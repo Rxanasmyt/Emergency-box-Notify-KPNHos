@@ -131,7 +131,7 @@ function startLoginBoxes(comp){
       // is never mistaken for live.
       let at='';try{at=new Date().toLocaleTimeString('en-GB',{timeZone:'Asia/Bangkok',hour:'2-digit',minute:'2-digit',hour12:false});}catch(_){}
       comp.setState({loginBoxes:boxes,loginBoxesSynced:true,loginBoxesError:false,loginBoxesAt:at,loginBoxesCached:!!(snap.metadata&&snap.metadata.fromCache)});
-    },err=>{console.warn('[Sync] Login boxes error:',err.message);comp.setState({loginBoxesError:true});});
+    },err=>{console.warn('[Sync] Login boxes error:',err.message);_loginBoxesUnsub=null;comp.setState({loginBoxesError:true});});
   }).catch(()=>{if(gen===_loginBoxesGen)comp.setState({loginBoxesError:true});});
 }
 function stopLoginBoxes(){
