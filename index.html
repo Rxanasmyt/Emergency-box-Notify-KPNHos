@@ -3115,7 +3115,7 @@ class Component extends DCLogic {
   // and daysLeft shown in the alert banner could differ by ±1 from what
   // register/detail screens compute for the very same lot.
   // Must equal sw.js's CACHE_NAME suffix — .github/scripts/check-syntax.js fails the deploy if they differ.
-  get APP_VERSION() { return '2.59.1'; }
+  get APP_VERSION() { return '2.60.0'; }
   get TODAY() { const d = new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Bangkok' })); d.setHours(0,0,0,0); return d; }
 
   DRUGS = [
@@ -3554,6 +3554,31 @@ class Component extends DCLogic {
     try {
       const ok = await this._dispatchResolutionAlertOnce(pat, kind, boxId, detail, action, note, resolvedBy, date, time);
       if (!ok) await this._dispatchResolutionAlertOnce(pat, kind, boxId, detail, action, note, resolvedBy, date, time);
+    } catch (_) { /* fire-and-forget */ }
+  }
+
+  async _dispatchReturnAlertOnce(pat, boxId, dept, receiver, retDate, usage, time) {
+    try {
+      const res = await fetch('https://api.github.com/repos/Rxanasmyt/Emergency-box-Notify-KPNHos/actions/workflows/return-alert.yml/dispatches', {
+        method: 'POST',
+        headers: { 'Authorization': `Bearer ${pat}`, 'Accept': 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28', 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ref: 'claude/eloquent-heisenberg-vqrypu', inputs: { boxId, dept: dept || '', receiver: receiver || '-', retDate, usage: usage || '', time } }),
+      });
+      if (!res.ok) { console.warn('[ReturnAlert] dispatch failed:', res.status); return false; }
+      return true;
+    } catch (e) { console.warn('[ReturnAlert] dispatch error:', e.message); return false; }
+  }
+  // Fire-and-forget LINE card for a confirmed box return. Called only AFTER
+  // returnBoxAndDrugsTx + logAction succeeded, so it can never create a false
+  // record; a failed alert is silent. Mirrors _triggerResolutionAlert (uses the
+  // PAT already loaded at login). usage = e.g. "Adrenaline ใช้ 2, ..." — no HN.
+  async _triggerReturnAlert(boxId, dept, receiver, retDate, usage) {
+    const pat = (this.state.ghPAT || '').trim();
+    if (!pat) return;
+    const time = this.nowTime();
+    try {
+      const ok = await this._dispatchReturnAlertOnce(pat, boxId, dept, receiver, retDate, usage, time);
+      if (!ok) await this._dispatchReturnAlertOnce(pat, boxId, dept, receiver, retDate, usage, time);
     } catch (_) { /* fire-and-forget */ }
   }
 
@@ -6261,6 +6286,7 @@ class Component extends DCLogic {
         this.logAction({ cat: 'return', action: 'รับคืน', eb: resolvedSwapEB, dept: swBox.dept || formDept, drug: `รับคืน วันที่ ${this.fmtISO(this.state.swapReturnDate)} · โดย ${swapReceiver || '-'}` });
         this.logBoxHist(resolvedSwapEB, `รับคืนจาก ${swBox.dept || formDept} วันที่ ${this.fmtISO(this.state.swapReturnDate)} (โดย ${swapReceiver || '-'})`);
         this._logKpiReturnLateness(resolvedSwapEB, swBox.expiry);
+        this._triggerReturnAlert(resolvedSwapEB, swBox.dept || formDept, swapReceiver, this.state.swapReturnDate, _swSummary.join(', '));
       }
       msg = swapReturn ? `เปลี่ยนกล่อง: จ่าย ${dispEB} → ${formDept} · รับคืน ${resolvedSwapEB} สำเร็จ` : `จ่าย ${dispEB} → ${formDept} สำเร็จ`;
     }
@@ -6323,6 +6349,7 @@ class Component extends DCLogic {
       this.logAction({ cat: 'return', action: 'รับคืน', eb: retEB, dept: retBox.dept || '—', drug: `รับคืน วันที่ ${this.fmtISO(retDate)} · โดย ${retReceiver || '-'}` });
       this.logBoxHist(retEB, `รับคืนเข้าห้องยา วันที่ ${this.fmtISO(retDate)} (โดย ${retReceiver || '-'})`);
       this._logKpiReturnLateness(retEB, retBox.expiry);
+      this._triggerReturnAlert(retEB, retBox.dept || '', retReceiver, retDate, _usageSummary.join(', '));
     }
     const sub = m === 'register' ? 'บันทึกเข้าคลัง · พร้อมจ่าย' : m === 'dispense' ? 'บันทึก Audit Log · แจ้งเตือนอัตโนมัติ' : 'รับคืนแล้ว · พร้อมตรวจสอบ/จัดเตรียม';
     this.setState({ showToast: true, toastTitle: msg, toastSubtitle: sub, submitting: false });

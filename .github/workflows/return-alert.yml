@@ -1,0 +1,63 @@
+name: Box Return LINE Alert
+
+# Fired via workflow_dispatch from the authenticated app right after a box
+# return (index.html's submit() return branch / swap-return) is confirmed in
+# Firestore. Sends a LINE card into the pharmacy group: which box came back,
+# from which department, who received it, and which drugs were used.
+# HN / patient names are deliberately NOT included. See .github/scripts/return-alert.js.
+on:
+  workflow_dispatch:
+    inputs:
+      boxId:
+        description: 'Box ID (e.g. EB-1)'
+        required: true
+        type: string
+      dept:
+        description: 'Department the box came back from'
+        required: false
+        type: string
+      receiver:
+        description: 'Name of the person who received the return'
+        required: true
+        type: string
+      retDate:
+        description: 'Return date (YYYY-MM-DD)'
+        required: true
+        type: string
+      usage:
+        description: 'Summary of drugs used (empty = none)'
+        required: false
+        type: string
+      time:
+        description: 'Time recorded (HH:MM, Bangkok)'
+        required: true
+        type: string
+
+jobs:
+  notify:
+    name: Send box-return LINE alert
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Send LINE alert via MOPH Notify
+        run: node .github/scripts/return-alert.js
+        env:
+          MOPH_NOTIFY_CLIENT_KEY: ${{ secrets.MOPH_NOTIFY_CLIENT_KEY }}
+          MOPH_NOTIFY_SECRET_KEY: ${{ secrets.MOPH_NOTIFY_SECRET_KEY }}
+          BOX_ID:   ${{ inputs.boxId }}
+          DEPT:     ${{ inputs.dept }}
+          RECEIVER: ${{ inputs.receiver }}
+          RET_DATE: ${{ inputs.retDate }}
+          USAGE:    ${{ inputs.usage }}
+          TIME:     ${{ inputs.time }}
