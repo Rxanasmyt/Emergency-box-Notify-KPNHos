@@ -1670,7 +1670,7 @@ select:focus-visible, textarea:focus-visible, [role="button"]:focus-visible {
           <span style="width: 8px; height: 8px; border-radius: 50%; background: #169C7F; box-shadow: 0 0 0 3px rgba(22,156,127,.16);"></span>
           <span style="font-size: 12px; font-weight: 600; color: #15242E;">MOPH Notify LINE &amp; Email</span>
         </div>
-        <div style="font-size: 11.5px; color: #7B8D9C; line-height: 1.5;">แจ้งเตือนล่วงหน้า <b style="color:#1A6FA3;">60 วัน</b> · ทุกวัน 08:30 น.</div>
+        <div style="font-size: 11.5px; color: #7B8D9C; line-height: 1.5;">แจ้งเตือนล่วงหน้า <b style="color:#1A6FA3;">60 วัน</b> · ทุกวัน 09:00 น.</div>
       </div>
       <div style="display: flex; align-items: center; gap: 11px; padding: 8px 8px; border-radius: 12px; background: #F7FAFC; border: 1px solid #EAF0F5;">
         <div style="width: 38px; height: 38px; flex-shrink: 0; border-radius: 50%; background: {{ userAvatarBg }}; color: {{ userAvatarColor }}; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 14px;">{{ userInitials }}</div>
@@ -1711,7 +1711,7 @@ select:focus-visible, textarea:focus-visible, [role="button"]:focus-visible {
           <button class="bell-btn {{ hasExpiryAlerts ? 'bell-btn-alert' : '' }}" style="width: 42px; height: 42px; border-radius: 11px; background: #F1F5F8; border: 1px solid #E5EEF2; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: all .22s cubic-bezier(.34,1.56,.64,1);" style-hover="transform: scale(1.08); background: #E5EEF5; box-shadow: 0 4px 14px rgba(20,40,55,.1);" style-active="transform: scale(.94);">
             <svg width="19" height="19" viewBox="0 0 24 24" fill="none"><path d="M6 9a6 6 0 0 1 12 0c0 5 2 6 2 6H4s2-1 2-6z" stroke="#4A5C6A" stroke-width="1.8" stroke-linejoin="round"/><path d="M10 20a2 2 0 0 0 4 0" stroke="#4A5C6A" stroke-width="1.8" stroke-linecap="round"/></svg>
           </button>
-          <sc-if value="{{ kpiUrgent > 0 }}" hint-placeholder-val="{{ false }}"><span style="position: absolute; top: -5px; right: -5px; min-width: 19px; height: 19px; padding: 0 5px; border-radius: 10px; background: #E03E3E; color: #fff; font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center; border: 2px solid #fff; animation: pulseRed 1.8s infinite;">{{ kpiUrgent }}</span></sc-if>
+          <sc-if value="{{ hasUrgentBoxes }}" hint-placeholder-val="{{ false }}"><span style="position: absolute; top: -5px; right: -5px; min-width: 19px; height: 19px; padding: 0 5px; border-radius: 10px; background: #E03E3E; color: #fff; font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center; border: 2px solid #fff; animation: pulseRed 1.8s infinite;">{{ kpiUrgent }}</span></sc-if>
         </div>
       </div>
     </header>
@@ -2687,7 +2687,7 @@ select:focus-visible, textarea:focus-visible, [role="button"]:focus-visible {
             </span>
             <div>
               <div style="font-size: 15px; font-weight: 700; color: #15242E;">ส่งแจ้งเตือนทันที</div>
-              <div style="font-size: 12.5px; color: #5A6B79; margin-top: 3px; line-height: 1.6;">กดเพื่อส่ง <strong>LINE กลุ่ม + Email</strong> พร้อมกันทันที<br>โดยไม่ต้องรอกำหนดการ 08:30 น.</div>
+              <div style="font-size: 12.5px; color: #5A6B79; margin-top: 3px; line-height: 1.6;">กดเพื่อส่ง <strong>LINE กลุ่ม + Email</strong> พร้อมกันทันที<br>โดยไม่ต้องรอกำหนดการ 09:00 น.</div>
             </div>
           </div>
 
@@ -3115,7 +3115,7 @@ class Component extends DCLogic {
   // and daysLeft shown in the alert banner could differ by ±1 from what
   // register/detail screens compute for the very same lot.
   // Must equal sw.js's CACHE_NAME suffix — .github/scripts/check-syntax.js fails the deploy if they differ.
-  get APP_VERSION() { return '2.60.0'; }
+  get APP_VERSION() { return '2.60.1'; }
   get TODAY() { const d = new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Bangkok' })); d.setHours(0,0,0,0); return d; }
 
   DRUGS = [
@@ -4638,7 +4638,7 @@ class Component extends DCLogic {
     if (!window.EB_Sync || !window.EB_Sync.syncBoxOpenAction) return;
     try {
       await window.EB_Sync.syncBoxOpenAction(box.id, box.openedAt, {
-        status: 'acknowledged', dept: box.dispense || '',
+        status: 'acknowledged', dept: box.dept || '',
         ackBy: this.state.currentUser.name, ackAt: `${this.isoOf(this.TODAY)} ${this.nowTime()}`,
       });
       this.flash(`รับทราบการเปิดใช้งาน ${box.id} แล้ว`);
@@ -4650,7 +4650,7 @@ class Component extends DCLogic {
   }
   openResolveBoxOpenModal(box) {
     if (!this._canVerifyReg()) return;
-    this.setState({ boxOpenActionModal: { boxId: box.id, openedAt: box.openedAt, dept: box.dispense || '', action: '', note: '' }, boxOpenActionModalError: '' });
+    this.setState({ boxOpenActionModal: { boxId: box.id, openedAt: box.openedAt, dept: box.dept || '', action: '', note: '' }, boxOpenActionModalError: '' });
   }
   closeBoxOpenActionModal() { this.setState({ boxOpenActionModal: null, boxOpenActionModalError: '' }); }
   setBoxOpenActionField(field) {
@@ -6109,7 +6109,7 @@ class Component extends DCLogic {
     if (this.state.currentUser && this.state.currentUser.role === 'nurse') { this.flash('บัญชีนี้ไม่มีสิทธิ์บันทึกรายการ'); return; }
     this.setState({ submitting: true });
     const m = this.state.formMode;
-    let msg;
+    let msg, regSub = '';
     if (m === 'register') {
       const { regEB } = this.state;
       if (expectedId !== undefined && expectedId !== regEB) {
@@ -6166,6 +6166,7 @@ class Component extends DCLogic {
         ]);
         if (!regBoxOk || !regDrugsOk) { this.setState({ submitting: false }); this.flash('⚠️ บันทึกไม่สำเร็จ — ตรวจสอบการเชื่อมต่ออินเทอร์เน็ตแล้วลองใหม่'); return; }
         msg = `ตรวจสอบและยืนยันลงทะเบียน ${regEB} สำเร็จ · ตรวจพบยาใกล้หมดอายุสุด: ${near || 'ไม่มีข้อมูล'}`;
+        regSub = 'ตรวจสอบครบแล้ว · พร้อมจ่าย';
         this.logAction({ cat: 'register', action: 'ตรวจสอบ/ยืนยันลงทะเบียน', eb: regEB, dept: '—', drug: `เภสัชกรตรวจสอบยาครบทุกรายการ · ใกล้หมดอายุสุด: ${near}` });
         this.logBoxHist(regEB, `ยืนยันลงทะเบียน — ผ่านการตรวจสอบ (ตรวจโดย ${regChecker || '-'})`);
         this._logKpiRegTiming(regEB, 'verified', verifyStartedAt);
@@ -6185,6 +6186,7 @@ class Component extends DCLogic {
         ]);
         if (!prepBoxOk || !prepDrugsOk) { this.setState({ submitting: false }); this.flash('⚠️ บันทึกไม่สำเร็จ — ตรวจสอบการเชื่อมต่ออินเทอร์เน็ตแล้วลองใหม่'); return; }
         msg = `จัดเตรียมกล่อง ${regEB} เรียบร้อย · รอเภสัชกรตรวจสอบก่อนจึงจะพร้อมจ่าย`;
+        regSub = 'บันทึกแล้ว · ขั้นต่อไป: เภสัชกรตรวจสอบ';
         this.logAction({ cat: 'register', action: 'จัดเตรียมกล่อง', eb: regEB, dept: '—', drug: `จพ.จัดยาเข้ากล่อง รอเภสัชกรตรวจสอบ` });
         this.logBoxHist(regEB, `จัดเตรียมกล่อง (จัดโดย ${regPreparer || '-'}) — รอเภสัชกรตรวจสอบ`);
         this._logKpiRegTiming(regEB, 'prepared', prepStartedAt);
@@ -6351,7 +6353,7 @@ class Component extends DCLogic {
       this._logKpiReturnLateness(retEB, retBox.expiry);
       this._triggerReturnAlert(retEB, retBox.dept || '', retReceiver, retDate, _usageSummary.join(', '));
     }
-    const sub = m === 'register' ? 'บันทึกเข้าคลัง · พร้อมจ่าย' : m === 'dispense' ? 'บันทึก Audit Log · แจ้งเตือนอัตโนมัติ' : 'รับคืนแล้ว · พร้อมตรวจสอบ/จัดเตรียม';
+    const sub = m === 'register' ? regSub : m === 'dispense' ? 'บันทึก Audit Log · แจ้งเตือนอัตโนมัติ' : 'รับคืนแล้ว · พร้อมตรวจสอบ/จัดเตรียม';
     this.setState({ showToast: true, toastTitle: msg, toastSubtitle: sub, submitting: false });
     clearTimeout(this._t);
     this._t = setTimeout(() => this.setState({ showToast: false }), 3600);
@@ -7415,7 +7417,7 @@ td.l{text-align:left;padding-left:4px}
           h('div', { style: { display: 'flex', alignItems: 'center', gap: 10 } },
             h('div', { style: { fontFamily: "'IBM Plex Mono', monospace", fontWeight: 700, fontSize: 14, color: '#B5740F', background: '#FBF1E0', border: '1px solid #F0DDB8', borderRadius: 8, padding: '5px 10px' } }, b.id),
             h('div', { style: { minWidth: 0 } },
-              h('div', { style: { fontSize: 13, fontWeight: 600, color: '#1B2A34' } }, `หน่วยงาน ${b.dispense || '—'}`),
+              h('div', { style: { fontSize: 13, fontWeight: 600, color: '#1B2A34' } }, `หน่วยงาน ${b.dept || '—'}`),
               h('div', { style: { fontSize: 11.5, color: '#7B8D9C', marginTop: 2 } }, `เปิดใช้งานเมื่อ ${this.fmtISO(b.openedAt)}`),
             ),
           ),
@@ -7903,6 +7905,7 @@ td.l{text-align:left;padding-left:4px}
     vals.kpiDispensed  = active.length;
     vals.kpiDeptText   = Object.entries(deptCount).filter(([,v])=>v>0).map(([k,v])=>`${k} ${v}`).join(' · ') || '—';
     vals.kpiUrgent     = urgentBoxes.length;
+    vals.hasUrgentBoxes = urgentBoxes.length > 0; // template {{ }} has no `>` operator
     vals.kpiNearExpiry = criticalList.length;
     vals.urgentTitle   = `ต้องส่งคืนด่วน · ${urgentBoxes.length} กล่อง เกินกำหนดหรือถึงกำหนดวันนี้`;
     vals.urgentDetail  = urgentBoxes.length ? urgentBoxes.map(x => x.id).join(', ') + ' — ต้องรับคืนเข้าห้องยาและเปลี่ยนกล่องใหม่' : '';
@@ -9259,7 +9262,7 @@ td.l{text-align:left;padding-left:4px}
     // permissions matrix
     const perms = {
       admin: ['จัดการผู้ใช้ทั้งหมด', 'ดู/แก้ไขทุกหน้า', 'ตั้งค่าระบบ & แจ้งเตือน', 'ส่งออกข้อมูล'],
-      pharmacist: ['ลงทะเบียน/ตรวจสอบกล่อง', 'จ่าย / รับคืน', 'ดู Dashboard & ประวัติ', 'ส่งออกข้อมูล'],
+      pharmacist: ['ลงทะเบียน/ตรวจสอบกล่อง', 'จ่าย / รับคืน', 'ดู Dashboard & ประวัติ', '— ไม่ส่งออกข้อมูล'],
       technician: ['ลงทะเบียน/จัดกล่อง', 'จ่าย / รับคืน', 'ดู Dashboard', '— ไม่จัดการผู้ใช้'],
       nurse: ['ดู Dashboard', 'ดูสถานะกล่อง', '— ไม่บันทึกรายการ', '— ไม่จัดการผู้ใช้'],
     };
