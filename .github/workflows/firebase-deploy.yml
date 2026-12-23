@@ -59,6 +59,9 @@ jobs:
           firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
           projectId: emergencyboxnotyfykpnhos
           channelId: live
+          # Without this the action runs firebase-tools@latest: v16 needs Node >= 22
+          # and broke every deploy on 2026-12-23. Same version as the rules step below.
+          firebaseToolsVersion: '15.28.1'
 
       # Firestore security rules only — this NEVER touches/deletes any document
       # data. Rules only control who is allowed to read/write/delete going
