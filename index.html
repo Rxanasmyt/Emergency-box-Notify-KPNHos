@@ -1473,6 +1473,36 @@ select:focus-visible, textarea:focus-visible, [role="button"]:focus-visible {
   .bb-tile { min-height: 96px; padding: 11px 12px; } .notice-grid { gap: 12px; margin-bottom: 16px; } .off-bar { padding: 10px 16px; }
   .bb-head h2 { flex: 1 0 100%; }
 }
+/* ===== v2.63 ========================================================== */
+.hist-foot { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 14px; font-size: 13px; color: #52636F; }
+.hist-foot b { color: #15242E; } .hist-foot .hist-warn { color: #B42121; font-weight: 600; }
+.hist-foot .hist-load::before { content: ''; display: inline-block; width: 12px; height: 12px; margin-right: 7px; vertical-align: -1px; border-radius: 50%; border: 2px solid #C9D8E3; border-top-color: #1A6FA3; animation: sweep .8s linear infinite; }
+.hist-foot button, .more-btn { min-height: 34px; padding: 0 14px; border-radius: 9px; border: 1.5px solid #C3DDEC; background: #fff; color: #165C88; font-family: inherit; font-weight: 600; font-size: 13px; line-height: 1; cursor: pointer; transition: background .16s, border-color .16s; }
+.hist-foot button:hover, .more-btn:hover { background: #EDF4F9; border-color: #1A6FA3; } .more-btn { align-self: center; margin-top: 4px; }
+.bb-refill { min-height: 36px; padding: 0 16px; border-radius: 10px; border: 0; background: #165C88; color: #fff; font-family: inherit; font-weight: 600; font-size: 13.5px; line-height: 1; cursor: pointer; transition: background .16s, transform .16s, box-shadow .16s; }
+.bb-refill:hover { background: #0F4A70; box-shadow: 0 6px 16px rgba(22,92,136,.26); transform: translateY(-1px); }
+.rf-ov { position: fixed; inset: 0; z-index: 300; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(14,42,60,.5); animation: overlayIn .2s ease both; }
+.rf { width: 100%; max-width: 620px; max-height: calc(100vh - 32px); max-height: calc(100dvh - 32px); display: flex; flex-direction: column; background: #fff; border-radius: 20px; overflow: hidden; box-shadow: 0 24px 60px rgba(14,42,60,.36); animation: modalPop .3s cubic-bezier(.2,.9,.2,1) both; }
+.rf-head { display: flex; align-items: flex-start; gap: 12px; padding: 20px 22px 14px; border-bottom: 1px solid #E7EEF3; } .rf-head > div { flex: 1; }
+.rf-head h2 { margin: 0; font-size: 18px; } .rf-head p { margin: 3px 0 0; font-size: 13px; color: #52636F; }
+.rf-x { width: 40px; height: 40px; flex-shrink: 0; border: 1.5px solid #DBE4EB; border-radius: 11px; background: #fff; color: #52636F; font-size: 21px; line-height: 1; cursor: pointer; }
+.rf-body { overflow-y: auto; padding: 4px 22px; overscroll-behavior: contain; }
+.rf-row { display: grid; grid-template-columns: 58px 1fr; gap: 16px; padding: 14px 0; border-bottom: 1px solid #EFF3F6; } .rf-row:last-child { border-bottom: 0; }
+.rf-n { align-self: start; display: flex; flex-direction: column; align-items: center; padding: 7px 0; border-radius: 12px; background: #EDF4F9; color: #165C88; } .rf-n b { font-size: 21px; line-height: 1.15; } .rf-n span { font-size: 11px; }
+.rf-name { font-size: 14.5px; font-weight: 700; color: #15242E; margin-bottom: 3px; } .rf-name i { font-style: normal; font-size: 11px; margin-left: 7px; padding: 1px 7px; border-radius: 6px; background: #FCEEE3; color: #A83A0A; }
+.rf-box { font-size: 13px; line-height: 1.65; color: #4A5C6A; } .rf-box b { color: #15242E; } .rf-none { padding: 30px 0; text-align: center; color: #0B6E59; font-weight: 600; }
+.rf-foot { padding: 14px 22px 18px; border-top: 1px solid #E7EEF3; } .rf-print { width: 100%; height: 46px; border: 0; border-radius: 12px; background: #165C88; color: #fff; font-family: inherit; font-weight: 700; font-size: 15px; line-height: 1; cursor: pointer; }
+.rf-print:hover { background: #0F4A70; }
+@media (max-width: 768px) {
+  /* the drug list is what people open this screen for: right after the box card */
+  .detail-grid > .dt-side { display: contents !important; }
+  .detail-grid > .dt-side > * { order: 3; } .detail-grid > .dt-side > :first-child { order: 1; } .detail-grid > .dt-drugs { order: 2; }
+  .audit-summary-grid { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 8px !important; }
+  .audit-summary-grid > div { flex-direction: column; align-items: flex-start !important; gap: 8px !important; padding: 12px !important; }
+  .audit-summary-grid > div > div:first-child { display: none !important; }
+  .bb-refill { width: 100%; min-height: 44px; } .hist-foot button, .more-btn { min-height: 40px; }
+  .rf-ov { padding: 0; align-items: flex-end; } .rf { max-height: 92dvh; border-radius: 20px 20px 0 0; } .rf-foot { padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px)); }
+}
 </style>
 </helmet>
 
@@ -2410,7 +2440,7 @@ select:focus-visible, textarea:focus-visible, [role="button"]:focus-visible {
 
         <div class="detail-grid">
           <!-- Box info -->
-          <div style="display: flex; flex-direction: column; gap: 16px;">
+          <div class="dt-side" style="display: flex; flex-direction: column; gap: 16px;">
             <div style="background: #fff; border: 1px solid #E7EEF3; border-radius: 18px; padding: 22px;">
               <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px;">
                 <div style="display: flex; align-items: center; gap: 12px;">
@@ -2466,9 +2496,9 @@ select:focus-visible, textarea:focus-visible, [role="button"]:focus-visible {
           </div>
 
           <!-- Drug list -->
-          <div style="background: #fff; border: 1px solid #E7EEF3; border-radius: 18px; padding: 22px; min-width: 0;">
+          <div class="dt-drugs" style="background: #fff; border: 1px solid #E7EEF3; border-radius: 18px; padding: 22px; min-width: 0;">
             <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 16px; flex-wrap: wrap;">
-              <h3 style="margin: 0; font-size: 15px; font-weight: 700;">รายการยาในกล่อง · 10 รายการ</h3>
+              <h3 style="margin: 0; font-size: 15px; font-weight: 700;">รายการยาในกล่อง · {{ drugCountText }} รายการ</h3>
               <span style="font-size: 12px; color: #C2410C; background: #FCEEE3; border: 1px solid #F3D8C2; border-radius: 7px; padding: 4px 10px; font-weight: 600;">HAD = High Alert Drug</span>
               <div style="margin-left: auto;">{{ editToggleEl }}</div>
             </div>
@@ -2554,7 +2584,7 @@ select:focus-visible, textarea:focus-visible, [role="button"]:focus-visible {
           </div>
           <!-- Footer -->
           <div style="padding: 13px 20px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; font-size: 12.5px; color: #5F7180; border-top: 1px solid #EFF3F6;">
-            <span>แสดง <b style="color: #15242E;">{{ auditCount }}</b> รายการล่าสุด (สูงสุด 500 รายการต่อการโหลด — ข้อมูลจริงเก็บถาวรใน Firestore ไม่มีวันลบ, การส่งออก CSV จะดึงข้อมูลย้อนหลังครบถ้วนเสมอไม่ว่าจะเกิน 500 รายการหรือไม่)</span>
+            {{ histFootEl }}
             <span style="margin-left: auto; display: flex; align-items: center; gap: 6px; color: #0E7D66; font-weight: 600;"><span style="width: 7px; height: 7px; border-radius: 50%; background: #169C7F; flex-shrink: 0;"></span>ทะเบียนจ่ายและรับคืน Emergency Box · ฝ่ายเภสัชกรรม โรงพยาบาลกรงปินัง</span>
           </div>
         </div>
@@ -2692,7 +2722,7 @@ select:focus-visible, textarea:focus-visible, [role="button"]:focus-visible {
               </div>
             </div>
             <div style="padding: 11px 18px; font-size: 12px; color: #5F7180; border-top: 1px solid #EFF3F6; display: flex; align-items: center; gap: 10px;">
-              <span>แสดง <b style="color: #15242E;">{{ adminAuditCount }}</b> รายการ (สูงสุด 500 รายการต่อการโหลด — CSV จะดึงข้อมูลย้อนหลังครบถ้วนเสมอ)</span>
+              {{ adminHistFootEl }}
               <span style="margin-left: auto; display: flex; align-items: center; gap: 5px; color: #B42121; font-weight: 600; font-size: 11.5px;"><span style="width: 6px; height: 6px; border-radius: 50%; background: #B42121; flex-shrink: 0;"></span>ข้อมูลลับ — เฉพาะ Admin</span>
             </div>
           </div>
@@ -3066,6 +3096,7 @@ select:focus-visible, textarea:focus-visible, [role="button"]:focus-visible {
   <sc-if value="{{ showIdle }}" hint-placeholder-val="{{ false }}">{{ idleEl }}</sc-if>
   <!-- Drug QR Code modal -->
   {{ drugQrEl }}
+  {{ refillEl }}
 
   <!-- Mobile bottom navigation bar -->
   {{ mobileBottomNavEl }}
@@ -3158,7 +3189,7 @@ class Component extends DCLogic {
     boxMeta: {},
     // history (dispense+return register — all users)
     query: '',
-    datePreset: 'all',
+    datePreset: 'all', histShow: 100, histAll: false, auditFull: null, alertsAll: false, showRefill: false,
     fiscalYear: 0,
     dateFrom: '',
     dateTo: '',
@@ -3253,7 +3284,7 @@ class Component extends DCLogic {
   // and daysLeft shown in the alert banner could differ by ±1 from what
   // register/detail screens compute for the very same lot.
   // Must equal sw.js's CACHE_NAME suffix — .github/scripts/check-syntax.js fails the deploy if they differ.
-  get APP_VERSION() { return '2.62.0'; }
+  get APP_VERSION() { return '2.63.0'; }
   get TODAY() { const d = new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Bangkok' })); d.setHours(0,0,0,0); return d; }
 
   DRUGS = [
@@ -3501,10 +3532,13 @@ class Component extends DCLogic {
     const dept = box ? box.dept : '';
     if (!dept) { this._verifyingPubPin = false; this.setState({ pubPinError: 'ไม่พบหน่วยงานของกล่องนี้' }); return; }
     if (!window.EB_Sync) { this._verifyingPubPin = false; this.setState({ pubPinError: 'ระบบยังไม่พร้อม กรุณาลองใหม่' }); return; }
-    const pins = await window.EB_Sync.getDeptPins();
+    // A failed read must not be reported as "no PIN set", and must not leave
+    // the guard stuck (that made the button dead until the page was reloaded).
+    let pins, inputHash;
+    try { pins = await window.EB_Sync.getDeptPins(); inputHash = await this.hashPw(this.state.pubPinInput.trim()); }
+    catch (_) { this._verifyingPubPin = false; this.setState({ pubPinError: 'ตรวจสอบรหัสไม่ได้ — ตรวจสอบสัญญาณอินเทอร์เน็ตแล้วลองใหม่' }); return; }
     const deptPin = pins[dept];
     if (!deptPin || !deptPin.hash) { this._verifyingPubPin = false; this.setState({ pubPinError: `หน่วยงาน ${dept} ยังไม่ได้ตั้งรหัส PIN — ติดต่อฝ่ายเภสัชกรรม` }); return; }
-    const inputHash = await this.hashPw(this.state.pubPinInput.trim());
     this._verifyingPubPin = false;
     if (inputHash !== deptPin.hash) { this._failPubPin(dept); return; }
     try { sessionStorage.removeItem(this._pubPinLockKey(dept)); sessionStorage.removeItem(this._pubPinAttemptsKey(dept)); } catch (_) {}
@@ -3882,7 +3916,7 @@ class Component extends DCLogic {
       const u = this.state.currentUser;
       if (u && u.role === 'nurse') return false;
     }
-    const patch = { screen };
+    const patch = { screen, histShow: 100 };
     // don't reset a still-in-flight trigger — triggerGHActions()'s own guard
     // (`if (this.state.ghTrigger === 'loading') return;`) only blocks a second
     // click while ghTrigger is still 'loading' from the SAME visit. Resetting
@@ -4036,11 +4070,16 @@ class Component extends DCLogic {
       const s = this.state;
       if (s.confirm) this.closeConfirm();
       else if (s.showDrugQR) this.setState({ showDrugQR: null });
+      else if (s.showRefill) this.setState({ showRefill: false });
+      else if (s.expiryActionModal) this.closeExpiryActionModal();
+      else if (s.boxOpenActionModal) this.closeBoxOpenActionModal();
       else if (s.showChangePw) this.setState({ showChangePw: false });
       else if (s.tasksOpen && s.tasksViaBell && !s.tasksBusy) this.finishTasks();
       else if (s.sidebarOpen) this.setState({ sidebarOpen: false });
     };
     window.addEventListener('keydown', this._onEsc);
+    this._onNotifySettings = () => { if (this.state.authed && window.EB_Notify) this.setState({ expiryAlerts: window.EB_Notify.findExpiringDrugs(this, window.EB_Notify.loadSettings().thresholdDays) }); };
+    window.addEventListener('eb-notify-settings', this._onNotifySettings);
     // PWA install prompt
     this._onBeforeInstallPrompt = (e) => {
       e.preventDefault();
@@ -4262,6 +4301,7 @@ class Component extends DCLogic {
     if (this._onOffline) window.removeEventListener('offline', this._onOffline);
     if (this._onOnline) window.removeEventListener('online', this._onOnline);
     if (this._onEsc) window.removeEventListener('keydown', this._onEsc);
+    if (this._onNotifySettings) window.removeEventListener('eb-notify-settings', this._onNotifySettings);
     if (this._onBeforeUnload) window.removeEventListener('beforeunload', this._onBeforeUnload);
     if (this._ripple) document.removeEventListener('click', this._ripple);
     if (this._onBeforeInstallPrompt) window.removeEventListener('beforeinstallprompt', this._onBeforeInstallPrompt);
@@ -4350,34 +4390,55 @@ class Component extends DCLogic {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a'); a.href = url; a.download = filename;
     document.body.appendChild(a); a.click(); document.body.removeChild(a);
-    URL.revokeObjectURL(url);
+    setTimeout(() => URL.revokeObjectURL(url), 10000);
   }
-  // listenAudit()'s live listener is deliberately capped at the 500 most-
-  // recent docs to keep the real-time History/dashboard view light — but a
-  // fiscal-year or custom date-range filter reaching further back than that
-  // window would otherwise silently export (or display) INCOMPLETE data
-  // with no indication anything was cut off. 'today'/'7days'/'month' can
-  // never plausibly exceed 500 docs for this box count, so only 'fiscal'/
-  // 'custom'/an-already-at-the-cap 'all' trigger the extra one-time fetch —
-  // CSV export must always be guaranteed complete since it's the compliance-
-  // critical path, unlike the live on-screen view (which still honors the
-  // cap and says so, see hasAuditCapWarning below).
+  // The live audit listener holds only the 500 newest rows. Real use writes
+  // ~25 rows a day, so even "this month" outgrows it: whether a range is fully
+  // covered is decided from the oldest loaded row, never from the preset name.
+  _auditOldest() { const a = this.AUDIT || []; return a.length < 500 ? '' : (a[a.length - 1].date || ''); }
+  _auditCovers(from) { const o = this._auditOldest(); return !o || (!!from && from > o); }
+  // Older rows from a one-time complete fetch + newer rows from the live list,
+  // so a merged table is complete and still updates by itself.
+  _auditMerge(full) {
+    const live = this.state.auditLog || this.AUDIT || [], o = this._auditOldest();
+    return full && o ? [...live.filter(r => (r.date || '') > o), ...full.filter(r => (r.date || '') <= o)] : live;
+  }
+  // One shared cache for the two history tables (never on screen together).
+  // Called from render; returns what the table may show right now.
+  _auditForScreen(preset, range) {
+    const ready = preset !== 'all' && !!range.from;
+    if (this._auditCovers(range.from)) return { rows: this._auditMerge(null) };
+    if (!ready && !this.state.histAll) return { rows: this._auditMerge(null), capped: true };
+    const from = ready ? range.from : null, to = ready ? range.to : null, sig = `${from}|${to}`;
+    const full = this.state.auditFull;
+    if (this._auditFullSig !== sig) {
+      this._auditFullSig = sig;
+      Promise.resolve().then(() => window.EB_Sync.fetchAuditRange(from, to))
+        .then(rows => { if (this._auditFullSig === sig) this.setState({ auditFull: { sig, rows } }); },
+          () => { if (this._auditFullSig === sig) this.setState({ auditFull: { sig, error: true } }); });
+    }
+    if (full && full.sig === sig) return full.error ? { rows: this._auditMerge(null), error: true } : { rows: this._auditMerge(full.rows) };
+    return { rows: this._auditMerge(null), loading: true };
+  }
   async _fetchCompleteAuditRows(preset, dateRange) {
-    const needsFetch = preset === 'fiscal' || preset === 'custom' || (preset === 'all' && this.AUDIT.length >= 500);
-    // fall back to state.auditLog (what the on-screen History table's `LOG`
-    // actually reads), NOT this.AUDIT alone — logAction() optimistically
-    // prepends a just-recorded event to state.auditLog immediately, but only
-    // updates this.AUDIT once that write's onSnapshot echo comes back. A
-    // user who dispenses/returns a box and immediately exports CSV before
-    // that round-trip completes would otherwise get an export silently
-    // missing a row they can see on screen at that exact moment.
-    if (!needsFetch || !window.EB_Sync || !window.EB_Sync.fetchAuditRange) return this.state.auditLog || this.AUDIT;
+    if (this._auditCovers(dateRange.from) || !window.EB_Sync || !window.EB_Sync.fetchAuditRange) return this._auditMerge(null);
     try {
-      return await window.EB_Sync.fetchAuditRange(dateRange.from, dateRange.to);
+      return this._auditMerge(await window.EB_Sync.fetchAuditRange(dateRange.from, dateRange.to));
     } catch (_) {
       this.flash('⚠️ ดึงข้อมูลย้อนหลังครบถ้วนไม่สำเร็จ — ส่งออกเฉพาะข้อมูลที่โหลดไว้ในเครื่องนี้ (อาจไม่ครบ)');
-      return this.state.auditLog || this.AUDIT;
+      return this._auditMerge(null);
     }
+  }
+  _histFoot(total, h) {
+    const e = React.createElement, shown = Math.min(total, this.state.histShow || 100);
+    return e('div', { className: 'hist-foot' },
+      e('span', null, 'แสดง ', e('b', null, String(shown)), ' จาก ', e('b', null, String(total)), ' รายการ'),
+      h.loading ? e('span', { className: 'hist-load' }, 'กำลังโหลดข้อมูลย้อนหลัง…') : null,
+      h.error ? e('span', { className: 'hist-warn' }, 'โหลดข้อมูลย้อนหลังไม่สำเร็จ รายการอาจไม่ครบ') : null,
+      h.capped ? e('span', null, `ข้อมูลตั้งแต่ ${this.fmtISO(this._auditOldest())}`) : null,
+      h.error ? e('button', { type: 'button', onClick: () => { this._auditFullSig = null; this.setState({ auditFull: null }); } }, 'ลองใหม่') : null,
+      h.capped ? e('button', { type: 'button', onClick: () => this.setState({ histAll: true }) }, 'โหลดประวัติทั้งหมด') : null,
+      total > shown ? e('button', { type: 'button', onClick: () => this.setState({ histShow: shown + 100 }) }, `แสดงเพิ่มอีก ${Math.min(100, total - shown)} รายการ`) : null);
   }
   // Same completeness fix as _fetchCompleteAuditRows, for the admin-wide
   // usage_log report/CSV export — listenAllUsageLog's live listener is
@@ -4622,22 +4683,7 @@ class Component extends DCLogic {
   }
   _kpiAuditRows(st) {
     const { from, to } = this._kpiDateRange();
-    // fiscal/custom: prefer the one-time complete fetch once it lands — it's
-    // already scoped to this exact range so no re-filter is needed. But
-    // WHILE it's still pending (st._kpiAuditComplete is null), this used to
-    // fall back to the entire live st.auditLog completely UNFILTERED by the
-    // fiscal year/custom range — not just "possibly incomplete for a
-    // far-back range" as the comment above claimed, but actually scoped to
-    // the wrong time period entirely (today's/this week's capped live data
-    // shown as if it were e.g. last fiscal year's numbers), with nothing
-    // indicating the transition (found by audit). Always filter the
-    // fallback by the resolved range so it's a correctly-scoped subset even
-    // before the complete fetch arrives — still possibly incomplete for a
-    // range past the 500-doc live cap, but never scoped to the wrong dates.
-    if (st.kpiDatePreset === 'fiscal' || st.kpiDatePreset === 'custom') {
-      if (st._kpiAuditComplete) return st._kpiAuditComplete;
-    }
-    return (st.auditLog || this.AUDIT || []).filter(r => (!from || (r.date || '') >= from) && (!to || (r.date || '') <= to));
+    return this._auditMerge(st._kpiAuditComplete).filter(r => (!from || (r.date || '') >= from) && (!to || (r.date || '') <= to));
   }
   // Starts (or restarts, on a date-range change) the KPI dashboard's two
   // live listeners — kpi_events and kpi_investigations — replacing the
@@ -4670,10 +4716,11 @@ class Component extends DCLogic {
     // never silently show wrong/incomplete data with no indication"
     // standard this file's other KPI-completeness fixes hold to.
     if (preset === 'custom' && (!from || !to)) {
-      this.setState({ kpiEvents: [], kpiInvestigations: [], _kpiAuditComplete: [], kpiLoading: false, kpiLoaded: true, kpiLoadError: false });
+      this.setState({ kpiEvents: [], kpiInvestigations: [], _kpiAuditComplete: null, _kpiAuditPending: false, kpiLoading: false, kpiLoaded: true, kpiLoadError: false });
       return;
     }
-    this.setState({ kpiLoading: true, kpiLoadError: false, _kpiAuditComplete: null });
+    const needAudit = !this._auditCovers(from) && !!window.EB_Sync.fetchAuditRange;
+    this.setState({ kpiLoading: true, kpiLoadError: false, _kpiAuditComplete: null, _kpiAuditPending: needAudit });
     let gotEvents = false, gotInv = false;
     const maybeLoaded = () => { if (gotEvents && gotInv) this.setState({ kpiLoading: false, kpiLoaded: true }); };
     this._kpiEventsUnsub = window.EB_Sync.listenKpiEvents(from, to, (rows, err) => {
@@ -4688,15 +4735,17 @@ class Component extends DCLogic {
       this.setState({ kpiInvestigations: rows || [] });
       maybeLoaded();
     });
-    if ((preset === 'fiscal' || preset === 'custom') && window.EB_Sync.fetchAuditRange) {
+    const run = this._kpiRun = (this._kpiRun || 0) + 1; // a slow answer for an earlier range must not land in this one
+    if (needAudit) {
       window.EB_Sync.fetchAuditRange(from, to).then(rows => {
-        this.setState({ _kpiAuditComplete: rows });
+        if (run === this._kpiRun) this.setState({ _kpiAuditComplete: rows, _kpiAuditPending: false });
       }).catch(() => {
+        if (run !== this._kpiRun) return;
         // kpiLoadError (persistent banner) is deliberately separate from the
         // flash() toast — a toast auto-dismisses in a few seconds, but an
         // admin reading KPI cards that still show stale/zero numbers needs a
         // standing reminder that what's on screen didn't actually refresh.
-        this.setState({ kpiLoadError: true });
+        this.setState({ kpiLoadError: true, _kpiAuditPending: false });
         this.flash('⚠️ ดึงข้อมูล audit_log ย้อนหลังไม่สำเร็จ — ตัวเลขของตัวชี้วัด 1.2/4.1 อาจไม่ครบสำหรับช่วงเวลานี้');
       });
     }
@@ -4706,7 +4755,7 @@ class Component extends DCLogic {
     if (this._kpiInvUnsub) { this._kpiInvUnsub(); this._kpiInvUnsub = null; }
   }
   async addKpiInvestigation() {
-    if (this._isOffline()) return;
+    if (this._savingAct || this._isOffline()) return; // a second click would log and send LINE twice
     const st = this.state;
     if (!st.currentUser || st.currentUser.role !== 'admin') return; // defense in depth — form is already hidden for non-admin
     const date = (st.kpiInvDate || '').trim() || this.isoOf(this.TODAY);
@@ -4714,13 +4763,14 @@ class Component extends DCLogic {
     if (!description) { this.setState({ kpiInvMsg: 'กรุณากรอกรายละเอียดเหตุการณ์' }); return; }
     const entry = { date, description, outcome: (st.kpiInvOutcome || '').trim(), createdBy: st.currentUser.name };
     if (!window.EB_Sync || !window.EB_Sync.logKpiInvestigation) return;
+    this._savingAct = true;
     try {
       await window.EB_Sync.logKpiInvestigation(entry);
       // the live listener already delivers the new row; adding it here too showed it twice
       this.setState(() => ({ kpiInvDate: '', kpiInvDesc: '', kpiInvOutcome: '', kpiInvMsg: '✅ บันทึกแล้ว' }));
     } catch (err) {
       this.setState({ kpiInvMsg: '⚠️ บันทึกไม่สำเร็จ — ตรวจสอบการเชื่อมต่ออินเทอร์เน็ต' });
-    }
+    } finally { this._savingAct = false; }
   }
   // Closes the loop on a near-expiry/expired LINE alert: acknowledge it was
   // seen, then record the concrete action taken. Gated to pharmacist/admin
@@ -4736,6 +4786,8 @@ class Component extends DCLogic {
     if (!window.EB_Sync || !window.EB_Sync.syncExpiryAction) return false;
     try {
       const _existing = this.state.expiryActions && this.state.expiryActions[this._expiryActionKey(a.boxId, a.drugName, a.expiry)];
+      // someone else already handled it (the task list can sit open a long time)
+      if (_existing && (_existing.status === 'acknowledged' || _existing.status === 'resolved')) return true;
       const patch = {
         status: 'acknowledged', severity: a.status,
         ackBy: this.state.currentUser.name, ackAt: `${this.isoOf(this.TODAY)} ${this.nowTime()}`,
@@ -4777,12 +4829,13 @@ class Component extends DCLogic {
   // Submit Flow section on why logging/closing before confirming a write
   // landed would leave a false trail on a network drop).
   async saveExpiryResolution() {
-    if (this._isOffline()) return;
+    if (this._savingAct || this._isOffline()) return; // a second click would log and send LINE twice
     const m = this.state.expiryActionModal;
     if (!m || !this._canVerifyReg()) return;
     const action = (m.action || '').trim();
     if (!action) { this.setState({ expiryActionModalError: 'กรุณาเลือกการดำเนินการ' }); return; }
     if (!window.EB_Sync || !window.EB_Sync.syncExpiryAction) return;
+    this._savingAct = true;
     try {
       await window.EB_Sync.syncExpiryAction(m.boxId, m.drugName, m.expiry, {
         status: 'resolved', severity: m.severity, action, note: (m.note || '').trim(),
@@ -4797,7 +4850,7 @@ class Component extends DCLogic {
       this._triggerResolutionAlert('expiry', m.boxId, m.drugName, action, (m.note || '').trim(), this.state.currentUser.name);
     } catch (err) {
       this.setState({ expiryActionModalError: '⚠️ บันทึกไม่สำเร็จ — ตรวจสอบการเชื่อมต่ออินเทอร์เน็ต' });
-    }
+    } finally { this._savingAct = false; }
   }
   // Closes the loop on the real-time "box opened" LINE alert (usage-alert.yml,
   // fired the moment a ward's first paperless usage-log entry lands on a
@@ -4808,8 +4861,10 @@ class Component extends DCLogic {
   // verified box to the ward, not a routine data-entry task.
   async ackBoxOpen(box) {
     if (this._isOffline()) return false;
-    if (!this._canVerifyReg()) return;
-    if (!window.EB_Sync || !window.EB_Sync.syncBoxOpenAction) return;
+    if (!this._canVerifyReg()) return false;
+    if (!window.EB_Sync || !window.EB_Sync.syncBoxOpenAction) return false;
+    const _ex = (this.state.boxOpenActions || {})[this._boxOpenActionKey(box.id, box.openedAt)];
+    if (_ex && (_ex.status === 'acknowledged' || _ex.status === 'resolved')) return true;
     try {
       await window.EB_Sync.syncBoxOpenAction(box.id, box.openedAt, {
         status: 'acknowledged', dept: box.dept || '',
@@ -4831,12 +4886,13 @@ class Component extends DCLogic {
     return (e) => { const v = e.target.value; this.setState(s => ({ boxOpenActionModal: s.boxOpenActionModal ? { ...s.boxOpenActionModal, [field]: v } : null })); };
   }
   async saveBoxOpenResolution() {
-    if (this._isOffline()) return;
+    if (this._savingAct || this._isOffline()) return; // a second click would log and send LINE twice
     const m = this.state.boxOpenActionModal;
     if (!m || !this._canVerifyReg()) return;
     const action = (m.action || '').trim();
     if (!action) { this.setState({ boxOpenActionModalError: 'กรุณาเลือกการดำเนินการ' }); return; }
     if (!window.EB_Sync || !window.EB_Sync.syncBoxOpenAction) return;
+    this._savingAct = true;
     try {
       await window.EB_Sync.syncBoxOpenAction(m.boxId, m.openedAt, {
         status: 'resolved', dept: m.dept, action, note: (m.note || '').trim(),
@@ -4850,12 +4906,31 @@ class Component extends DCLogic {
       this._triggerResolutionAlert('boxopen', m.boxId, m.dept || '—', action, (m.note || '').trim(), this.state.currentUser.name);
     } catch (err) {
       this.setState({ boxOpenActionModalError: '⚠️ บันทึกไม่สำเร็จ — ตรวจสอบการเชื่อมต่ออินเทอร์เน็ต' });
-    }
+    } finally { this._savingAct = false; }
+  }
+  // A report must never be built from numbers that are still loading or failed.
+  _kpiNotReady() {
+    const st = this.state;
+    const why = st.kpiDatePreset === 'custom' && (!st.kpiDateFrom || !st.kpiDateTo) ? 'เลือกวันที่เริ่มและสิ้นสุดก่อนส่งออก'
+      : st.kpiLoading || st._kpiAuditPending ? 'กำลังโหลดข้อมูล รอสักครู่แล้วส่งออกอีกครั้ง'
+      : st.kpiLoadError ? 'โหลดข้อมูลไม่สำเร็จ กด "รีเฟรช" ก่อนส่งออก' : '';
+    if (why) this.flash('⚠️ ' + why);
+    return !!why;
+  }
+  // The daily check logs a drug again every day it stays urgent. One lot in one
+  // box is ONE incident, however many days it takes to fix.
+  _kpiIncidents(events) {
+    const seen = new Set();
+    return (events || []).filter(e => e.type === 'expiry_incident').sort((a, b) => (a.date || '') < (b.date || '') ? -1 : 1).filter(e => {
+      const k = `${e.boxId}|${e.drugName}|${this.isoOf(this.addDays(e.date, e.daysLeft || 0))}`;
+      return !seen.has(k) && !!seen.add(k);
+    });
   }
   exportKpiCSV() {
     const st = this.state;
     if (!(st.currentUser && st.currentUser.role === 'admin')) return; // defense in depth — button is already hidden for non-admin
-    const incidents = (st.kpiEvents || []).filter(e => e.type === 'expiry_incident');
+    if (this._kpiNotReady()) return;
+    const incidents = this._kpiIncidents(st.kpiEvents);
     const timings = (st.kpiEvents || []).filter(e => e.type === 'reg_timing');
     const failures = (st.kpiEvents || []).filter(e => e.type === 'audit_write_failure');
     const avgMin = this._kpiRegDuration(timings).medianMin || 0;
@@ -4875,6 +4950,7 @@ class Component extends DCLogic {
     const resDur = this._kpiResolutionDuration(st.expiryActions, st.boxOpenActions, _resFrom, _resTo);
     const esc = (v) => { let s = String(v == null ? '' : v); if (s.length > 0 && '=+-@\t\r'.includes(s[0])) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; };
     const lines = [
+      ['ช่วงเวลา', this._kpiRangeLabel(st)].map(esc).join('\t'),
       ['ตัวชี้วัด', 'ค่า'].map(esc).join('\t'),
       ['1.1 อุบัติการณ์ยาใกล้หมดอายุ/หมดอายุแล้ว (ครั้ง)', incidents.length].map(esc).join('\t'),
       ['1.1ก เวลาเฉลี่ยรอตรวจสอบ Stage 2 (วัน)', avgWaitDays.toFixed(1)].map(esc).join('\t'),
@@ -4903,7 +4979,7 @@ class Component extends DCLogic {
   // trend line directly into the PDF table — jsPDF draws real vector lines
   // (doc.line), so no image/canvas rasterization is needed.
   _kpiIndicatorsForExport(st) {
-    const incidents = (st.kpiEvents || []).filter(e => e.type === 'expiry_incident');
+    const incidents = this._kpiIncidents(st.kpiEvents);
     const timings = (st.kpiEvents || []).filter(e => e.type === 'reg_timing');
     const failures = (st.kpiEvents || []).filter(e => e.type === 'audit_write_failure');
     const regDur = this._kpiRegDuration(timings);
@@ -4968,6 +5044,7 @@ class Component extends DCLogic {
   async exportKpiPDF() {
     const st = this.state;
     if (!(st.currentUser && st.currentUser.role === 'admin')) return; // defense in depth — button is already hidden for non-admin
+    if (this._kpiNotReady()) return;
     this.flash('⏳ กำลังสร้าง PDF...');
     try {
       await this._ensurePdfLibs();
@@ -4975,7 +5052,7 @@ class Component extends DCLogic {
       const doc = await this._buildKpiPDF(indicators, st);
       const url = doc.output('bloburl');
       const win = window.open(url, '_blank');
-      if (!win) { alert('กรุณาอนุญาต Pop-up เพื่อใช้งานรายงาน'); return; }
+      if (!win) doc.save(`EB_KPI_${this.isoOf(this.TODAY)}.pdf`); // pop-up blocked: download instead
       this._logKpiCsvExport('kpi_pdf');
     } catch (err) {
       console.error('[KPI PDF] error:', err);
@@ -5015,7 +5092,7 @@ class Component extends DCLogic {
     doc.roundedRect(ML, y - 5, MR - ML, 9, 1.5, 1.5, 'F');
     doc.setFont('Sarabun', 'bold'); doc.setFontSize(11.5);
     doc.setTextColor(...(allOk ? [22, 156, 127] : [181, 116, 15]));
-    doc.text(`${allOk ? '✓' : '!'} ผ่านเป้าหมาย ${okCount}/${targeted.length} ตัวชี้วัด`, ML + 4, y + 1);
+    doc.text(`ผ่านเป้าหมาย ${okCount}/${targeted.length} ตัวชี้วัด`, ML + 4, y + 1);
     doc.setTextColor(0, 0, 0);
     y += 9;
 
@@ -5129,6 +5206,7 @@ class Component extends DCLogic {
     for (const drug of drugs) {
       if (!drug.name || !drug.name.trim()) { this.flash('กรุณากรอกชื่อยาให้ครบทุกรายการ'); return; }
       for (const lot of (drug.lots || [])) {
+        if (lot.depleted && !(lot.qty > 0)) continue; // used up: nothing left to expire
         if (!lot.expiry) { this.flash('กรุณากรอกวันหมดอายุให้ครบทุก Lot'); return; }
         if (lot.expiry < this.isoOf(this.TODAY)) { this.flash('มียาที่หมดอายุแล้ว — แก้วันหมดอายุก่อนบันทึก'); return; }
       }
@@ -5288,7 +5366,7 @@ class Component extends DCLogic {
         const _t = Date.now();
         this.BOXES = this.BOXES.map(b => b.id === id ? { ...b, prepStartedAt: _t } : b);
         if (window.EB_Sync) window.EB_Sync.syncBoxes({ id, prepStartedAt: _t }).catch(() => {});
-      } else if (_stage === 'prepared' && !_selBox.verifyStartedAt) {
+      } else if (_stage === 'prepared' && !_selBox.verifyStartedAt && this._canVerifyReg()) {
         const _t = Date.now();
         this.BOXES = this.BOXES.map(b => b.id === id ? { ...b, verifyStartedAt: _t } : b);
         if (window.EB_Sync) window.EB_Sync.syncBoxes({ id, verifyStartedAt: _t }).catch(() => {});
@@ -5681,6 +5759,42 @@ class Component extends DCLogic {
     try { await this._loadQr(); this.setState({ showDrugQR: id }); }
     catch (_) { this.flash('⚠️ สร้าง QR Code ไม่สำเร็จ — ตรวจสอบการเชื่อมต่ออินเทอร์เน็ตแล้วลองใหม่'); }
   }
+  _esc(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+  // Small printable page in its own window (the app's own print styles never apply to it).
+  _printSheet(title, body) {
+    const win = window.open('', '_blank', 'width=900,height=820');
+    if (!win) { this.flash('กรุณาอนุญาต Pop-up เพื่อพิมพ์'); return; }
+    win.document.write(`<!DOCTYPE html><html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${this._esc(title)}</title><style>
+@font-face{font-family:Sarabun;src:url(${window.location.origin}/fonts/Sarabun-Regular.ttf)}@font-face{font-family:Sarabun;font-weight:700;src:url(${window.location.origin}/fonts/Sarabun-Bold.ttf)}
+*{box-sizing:border-box}body{font:15px/1.5 Sarabun,sans-serif;color:#111;margin:0;padding:22px}header{display:flex;align-items:flex-start;gap:16px;margin-bottom:14px}h1{font-size:20px;margin:0}header p{margin:2px 0 0;font-size:13px}button{margin-left:auto;font:700 15px Sarabun,sans-serif;padding:9px 22px;border:0;border-radius:9px;background:#1A6FA3;color:#fff;cursor:pointer}
+table{width:100%;border-collapse:collapse}th,td{border:1px solid #777;padding:6px 9px;text-align:left;vertical-align:top}th{background:#e6ebef}td.n,th.n{text-align:center;white-space:nowrap}tr{break-inside:avoid}.g{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.c{border:1px solid #bbb;border-radius:8px;padding:10px;text-align:center;font-size:13px;break-inside:avoid}.c img{width:130px;height:130px;display:block;margin:0 auto 6px}
+footer{margin-top:26px;display:flex;gap:40px;font-size:14px}@media print{button{display:none}body{padding:0}}@page{size:A4;margin:12mm}</style></head><body><header><div><h1>${this._esc(title)}</h1><p>โรงพยาบาลกรงปินัง · พิมพ์เมื่อ ${this.fmtISO(this.isoOf(this.TODAY))} ${this.nowTime()} น.</p></div><button onclick="print()">พิมพ์</button></header>${body}</body></html>`);
+    win.document.close();
+  }
+  // What the pharmacy must take from stock to make every box complete again:
+  // missing quantity, plus lots already past their return deadline.
+  _refillList() {
+    const by = {};
+    this.BOXES.forEach(b => ((this.BOX_DRUGS || {})[b.id] || []).forEach(d => {
+      let good = 0; const swap = [];
+      (d.lots || []).forEach(l => {
+        if (!(l.qty > 0)) return;
+        if (l.expiry && this.statusOf(l.expiry).key === 'critical') swap.push(l); else good += l.qty;
+      });
+      const need = Math.max(0, (d.par || 0) - good);
+      if (!need) return;
+      const bad = Math.min(need, swap.reduce((a, l) => a + l.qty, 0));
+      const g = by[d.name] || (by[d.name] = { name: d.name, had: !!d.had, total: 0, boxes: [] });
+      g.total += need;
+      g.boxes.push({ id: b.id, at: b.dispense && !b.receiver ? (b.dept || '—') : 'ห้องยา', need, miss: need - bad, bad, exp: bad ? swap.map(l => l.expiry).sort()[0] : '' });
+    }));
+    return Object.values(by).sort((a, b) => b.total - a.total || a.name.localeCompare(b.name));
+  }
+  _refillWhy(x) { return [x.miss ? `ขาด ${x.miss}` : '', x.bad ? `เปลี่ยน ${x.bad} (หมดอายุ ${this.fmtISO(x.exp)})` : ''].filter(Boolean).join(' · '); }
+  printRefill() {
+    const rows = this._refillList().map((g, i) => `<tr><td class="n">${i + 1}</td><td><b>${this._esc(g.name)}</b>${g.had ? ' (HAD)' : ''}</td><td class="n"><b>${g.total}</b></td><td>${g.boxes.map(x => `${this._esc(x.id)} (${this._esc(x.at)}): ${this._esc(this._refillWhy(x))}`).join('<br>')}</td><td></td></tr>`).join('');
+    this._printSheet('ใบเตรียมยาเติมกล่องฉุกเฉิน', `<table><thead><tr><th class="n">ที่</th><th>รายการยา</th><th class="n">จำนวน</th><th>เติมที่กล่อง</th><th class="n">จัดแล้ว</th></tr></thead><tbody>${rows}</tbody></table><footer><span>ผู้จัดยา ..............................</span><span>ผู้ตรวจสอบ ..............................</span></footer>`);
+  }
   async printQRCodes() {
     // the window must open inside the click itself or the pop-up is blocked
     const win = window.open('', '_blank', 'width=1150,height=820');
@@ -5709,6 +5823,7 @@ class Component extends DCLogic {
     }).catch(() => { this.setState({ canInstall: false }); this._installPrompt = null; });
   }
   logout() {
+    this._auditFullSig = null;
     clearTimeout(this._idleT); clearTimeout(this._idleWarnT); clearTimeout(this._syncT);
     clearTimeout(this._lockT); clearTimeout(this._t); clearTimeout(this._a);
     clearTimeout(this._saveSuccessT); clearTimeout(this._ghT);
@@ -5742,6 +5857,7 @@ class Component extends DCLogic {
       nu_name: '', nu_username: '', nu_role: 'technician', nu_dept: 'ห้องยา', nu_pass: '',
       showToast: false, toastTitle: '', toastSubtitle: '', shakeCount: 0, actionMsg: '',
       confirm: null, ghTrigger: 'idle', ghPAT: '', notifyThresholdDays: '', sidebarOpen: false, _fsLastSentDate: '',
+      histAll: false, auditFull: null, alertsAll: false, showRefill: false, _kpiAuditPending: false,
       query: '', datePreset: 'all', fiscalYear: 0, dateFrom: '', dateTo: '',
       aFilter: 'all', aQuery: '', aDatePreset: 'all', aFiscalYear: 0, aDateFrom: '', aDateTo: '',
       boxHist: {},
@@ -5989,7 +6105,7 @@ class Component extends DCLogic {
     if (!window.EB_Sync) return;
     window.EB_Sync.getDeptPins().then(pins => {
       this.setState({ deptPinsSet: { ER: !!(pins.ER && pins.ER.hash), WARD: !!(pins.WARD && pins.WARD.hash), LR: !!(pins.LR && pins.LR.hash) } });
-    });
+    }).catch(() => this.flash('⚠️ โหลดสถานะรหัส PIN ไม่สำเร็จ — ตรวจสอบการเชื่อมต่ออินเทอร์เน็ต'));
   }
   setDeptPinInput(dept, value) {
     this.setState(s => ({ deptPinInputs: { ...s.deptPinInputs, [dept]: value } }));
@@ -7268,6 +7384,17 @@ td.l{text-align:left;padding-left:4px}
     vals.goDetailOnKey = onKeyActivate(vals.goDetail);
     // Dashboard board: where every box is and whether it can be used, in fixed
     // box order so a box is always found in the same place.
+    const canRefill = !!st.currentUser && st.currentUser.role !== 'nurse';
+    const refill = canRefill && st.screen === 'dashboard' ? this._refillList() : [];
+    vals.refillEl = !(st.showRefill && canRefill) ? null : h('div', { className: 'rf-ov', onClick: () => this.setState({ showRefill: false }) },
+      h('div', { className: 'rf', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'ใบเตรียมยาเติมกล่อง', onClick: (e) => e.stopPropagation() },
+        h('div', { className: 'rf-head' }, h('div', null, h('h2', null, 'ใบเตรียมยาเติมกล่อง'), h('p', null, 'ยาที่ขาดจากมาตรฐาน และยาที่ถึงกำหนดเปลี่ยน รวมทุกกล่อง')),
+          h('button', { type: 'button', 'aria-label': 'ปิด', className: 'rf-x', onClick: () => this.setState({ showRefill: false }) }, '×')),
+        h('div', { className: 'rf-body' }, refill.length ? refill.map(g => h('div', { key: g.name, className: 'rf-row' },
+          h('div', { className: 'rf-n' }, h('b', null, String(g.total)), h('span', null, 'หน่วย')),
+          h('div', { style: { minWidth: 0 } }, h('div', { className: 'rf-name' }, g.name, g.had ? h('i', null, 'HAD') : null),
+            ...g.boxes.map(x => h('div', { key: x.id, className: 'rf-box' }, h('b', null, x.id), ` ${x.at} · ${this._refillWhy(x)}`))))) : h('p', { className: 'rf-none' }, 'ทุกกล่องมียาครบแล้ว')),
+        h('div', { className: 'rf-foot' }, h('button', { type: 'button', className: 'rf-print', onClick: () => this.printRefill() }, 'พิมพ์ใบเตรียมยา'))));
     vals.boxBoardEl = st.screen !== 'dashboard' ? null : (() => {
       const n = { ready: 0, out: 0, wait: 0 };
       const tiles = this.BOXES.map((b, i) => {
@@ -7292,7 +7419,8 @@ td.l{text-align:left;padding-left:4px}
       });
       return h('section', { className: 'bb', 'aria-label': 'สถานะกล่องทุกใบ' },
         h('div', { className: 'bb-head' }, h('h2', null, `พร้อมจ่าย ${n.ready} จาก ${this.BOXES.length} กล่อง`),
-          h('span', { className: 'bb-key bb-out' }, `อยู่หน่วยงาน ${n.out}`), h('span', { className: 'bb-key bb-check' }, `รอดำเนินการ ${n.wait}`)),
+          h('span', { className: 'bb-key bb-out' }, `อยู่หน่วยงาน ${n.out}`), h('span', { className: 'bb-key bb-check' }, `รอดำเนินการ ${n.wait}`),
+          canRefill && refill.length ? h('button', { type: 'button', className: 'bb-refill', onClick: () => this.setState({ showRefill: true }) }, `ยาที่ต้องเตรียม ${refill.length} รายการ`) : null),
         h('div', { className: 'bb-grid' }, ...tiles));
     })();
     vals.goActiveBoxesOnKey = onKeyActivate(vals.goActiveBoxes);
@@ -7552,9 +7680,9 @@ td.l{text-align:left;padding-left:4px}
     const _haE = st.highlightAlert;
     const _expAlertsOrdered = (_haE && _haE.type === 'expiry')
       ? [...alerts].sort((a, b) => (a.boxId === _haE.boxId && a.drugName === _haE.drugName && a.expiry === _haE.expiry) ? -1 : (b.boxId === _haE.boxId && b.drugName === _haE.drugName && b.expiry === _haE.expiry) ? 1 : 0)
-      : alerts;
+      : [...alerts].sort((a, b) => { const d = (x) => ((_expActions[this._expiryActionKey(x.boxId, x.drugName, x.expiry)] || {}).status === 'resolved' ? 1 : 0); return d(a) - d(b) || a.daysLeft - b.daysLeft; });
     vals.expiryAlertListEl = alerts.length ? h('div', { style: { marginTop: 10, display: 'flex', flexDirection: 'column', gap: 6 } },
-      ..._expAlertsOrdered.slice(0, 6).map((a, i) => {
+      ..._expAlertsOrdered.slice(0, st.alertsAll ? undefined : 6).map((a, i) => {
         const _isExpired = a.status === 'expired' || a.status === 'expired_today';
         const _isDanger = _isExpired || a.status === 'critical';
         const _col = _isExpired ? '#B42121' : a.status === 'critical' ? '#C2410C' : '#B5740F';
@@ -7590,7 +7718,7 @@ td.l{text-align:left;padding-left:4px}
           ),
         );
       }),
-      alerts.length > 6 ? h('div', { style: { fontSize: 11.5, color: '#667886', textAlign: 'center', paddingTop: 3 } }, `...และอีก ${alerts.length - 6} รายการ`) : null,
+      alerts.length > 6 ? h('button', { type: 'button', className: 'more-btn', onClick: () => this.setState(x => ({ alertsAll: !x.alertsAll })) }, st.alertsAll ? 'ย่อรายการ' : `ดูอีก ${alerts.length - 6} รายการ`) : null,
     ) : null;
     // Resolve-action modal — action type + optional free-text note. Only
     // ever open for pharmacist/admin (openResolveExpiryModal itself is also
@@ -7748,19 +7876,16 @@ td.l{text-align:left;padding-left:4px}
           body: JSON.stringify({ ref: 'claude/eloquent-heisenberg-vqrypu' }),
         });
         if (res.status === 204) {
-          if (this.state.screen !== 'notify') return;
           this.setState({ ghTrigger: 'success' });
           this.logAction({ cat: 'other', action: 'ส่งแจ้งเตือน', eb: '—', dept: '—', drug: 'Trigger GitHub Actions: manual LINE + Email drug-expiry alert' });
           clearTimeout(this._ghT); this._ghT = setTimeout(() => this.setState({ ghTrigger: 'idle' }), 10000);
         } else {
           console.warn('[GH Trigger] status:', res.status, await res.text().catch(()=>''));
-          if (this.state.screen !== 'notify') return;
           this.setState({ ghTrigger: 'error' });
           clearTimeout(this._ghT); this._ghT = setTimeout(() => this.setState({ ghTrigger: 'idle' }), 6000);
         }
       } catch (err) {
         console.error('[GH Trigger]', err.message);
-        if (this.state.screen !== 'notify') return;
         this.setState({ ghTrigger: 'error' });
         clearTimeout(this._ghT); this._ghT = setTimeout(() => this.setState({ ghTrigger: 'idle' }), 6000);
       }
@@ -9088,16 +9213,18 @@ td.l{text-align:left;padding-left:4px}
     const canEdit = st.currentUser && st.currentUser.role !== 'nurse';
     vals.ebChipsEl = h(React.Fragment, null, ...this.BOXES.map(b => {
       const on = st.selectedEB === b.id;
-      const status = this.statusOf(this.boxExpiryISO(b.id, BD));
+      const _out = b.dispense && !b.receiver, _stg = this._regStage(b);
+      const _due = _stg !== 'none' && this.boxExpiryISO(b.id, BD) && this.statusOf(this.boxExpiryISO(b.id, BD)).key === 'critical';
+      const [_dot, _tip] = _due ? ['#D43B3B', 'ถึงกำหนดส่งคืน'] : _out ? ['#2B8CC9', 'อยู่ที่ ' + (b.dept || '—')] : _stg === 'verified' ? ['#169C7F', 'พร้อมจ่าย'] : _stg === 'prepared' ? ['#D9901F', 'รอตรวจสอบ'] : b.rejectedAt ? ['#D43B3B', 'ถูกตีกลับ'] : ['#8496A4', 'รอจัดเตรียม'];
       return h('button', {
-        key: b.id + (on ? '_on' : '_off'), onClick: () => {
+        key: b.id + (on ? '_on' : '_off'), title: _tip, 'aria-label': `${b.id} ${_tip}`, onClick: () => {
           if (this.state.editDrugs) {
             this.askConfirm({ tone: 'warn', icon: 'warn', title: 'เปลี่ยนกล่อง?', body: 'การแก้ไขยาที่ยังไม่ได้บันทึกจะหายไป', yesLabel: 'เปลี่ยนโดยไม่บันทึก', noLabel: 'กลับไปแก้ไข', onYes: () => { this._bdBackup = null; this.setState({ selectedEB: b.id, editDrugs: false, boxDrugs: null }); } });
           } else { this.setState({ selectedEB: b.id }); }
         },
         style: { display: 'inline-flex', alignItems: 'center', gap: 8, padding: '9px 15px', borderRadius: 11, fontFamily: "'IBM Plex Mono', monospace", fontSize: 13, fontWeight: 600, cursor: 'pointer', whiteSpace: 'nowrap', transition: 'all .22s cubic-bezier(.34,1.56,.64,1)', background: on ? '#15242E' : '#fff', color: on ? '#fff' : '#4A5C6A', border: on ? '1.5px solid #15242E' : '1.5px solid #E5EBF0' },
       },
-        h('span', { style: { width: 8, height: 8, borderRadius: '50%', background: status.color, flexShrink: 0 } }),
+        h('span', { style: { width: 8, height: 8, borderRadius: '50%', background: _dot, flexShrink: 0 } }),
         h('span', null, b.id)
       );
     }));
@@ -9183,6 +9310,7 @@ td.l{text-align:left;padding-left:4px}
 
     // drug table (view / edit) — lots model
     const drugs = BD[box.id] || [];
+    vals.drugCountText = String(drugs.length);
     const headerRow = h('div', { className: 'dt-head', style: { display: 'flex', alignItems: 'center', gap: 10, padding: '0 4px 10px', borderBottom: '1px solid #EFF3F6', fontSize: 11.5, color: '#667886', fontWeight: 600 } },
       h('span', { style: { width: 22 } }, '#'), h('span', { style: { flex: 1 } }, 'ชื่อยา'), h('span', { style: { width: 68, textAlign: 'center' } }, 'จำนวน/par'), h('span', { style: { width: 180, textAlign: 'right' } }, 'วันหมดอายุ'));
     const rows = drugs.map((d, i) => {
@@ -9247,7 +9375,6 @@ td.l{text-align:left;padding-left:4px}
       }, h('span', { dangerouslySetInnerHTML: { __html: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="2"/><rect x="14" y="3" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="2"/><rect x="3" y="14" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="2"/><rect x="14" y="14" width="4" height="4" rx="1" fill="currentColor"/></svg>' } }), 'QR Code ยา') : null);
 
     // ----- HISTORY (dispense + return only, all users) -----
-    const LOG = st.auditLog || this.AUDIT;
     vals.query = st.query;
     vals.setQuery = (e) => this.setState({ query: e.target.value });
     // shared date helpers (reused for admin audit below)
@@ -9305,7 +9432,8 @@ td.l{text-align:left;padding-left:4px}
     vals.setFiscalYear       = (e) => this.setState({ fiscalYear: parseInt(e.target.value, 10) });
     vals.dateRangeLabel      = _mkDRLabel(st.datePreset, st.fiscalYear, _dateRange);
     const q = (st.query || '').trim().toLowerCase();
-    const filtered = LOG.filter(r => {
+    const _hist = screen === 'history' ? this._auditForScreen(st.datePreset, _dateRange) : { rows: [] };
+    const filtered = _hist.rows.filter(r => {
       if (r.cat !== 'dispense' && r.cat !== 'return') return false; // always dispense+return only
       if (_dateRange.from && (r.date||'') < _dateRange.from) return false;
       if (_dateRange.to   && (r.date||'') > _dateRange.to)   return false;
@@ -9324,7 +9452,9 @@ td.l{text-align:left;padding-left:4px}
     };
     // build rows — newest-first, with date-group dividers and descending seq numbers
     let _lastDateHdr = null;
-    vals.filteredAudit = filtered.map((r, i) => {
+    const _histN = st.histShow || 100;
+    vals.histFootEl = this._histFoot(filtered.length, _hist);
+    vals.filteredAudit = filtered.slice(0, _histN).map((r, i) => {
       const cs = auditCatStyle(r);
       const dateLabel = this.fmtISO(r.date) || '—';
       const showDateHeader = dateLabel !== _lastDateHdr;
@@ -9357,7 +9487,7 @@ td.l{text-align:left;padding-left:4px}
         h('div', null,
           h('div', { style: { fontSize: 11.5, color: '#5F7180', fontWeight: 600, marginBottom: 3 } }, 'จ่าย Emergency Box'),
           h('div', { style: { fontSize: 28, fontWeight: 700, color: '#1A6FA3', fontFamily: "'IBM Plex Mono', monospace", lineHeight: 1 } }, String(_dispCount)),
-          h('div', { style: { fontSize: 11, color: '#667886', marginTop: 3 } }, 'ครั้งทั้งหมด'),
+          h('div', { style: { fontSize: 11, color: '#667886', marginTop: 3 } }, _hist.capped ? 'ครั้งในข้อมูลที่โหลด' : 'ครั้ง'),
         ),
       ),
       h('div', { style: { background: '#fff', border: '1px solid #E7EEF3', borderRadius: 14, padding: '16px 20px', display: 'flex', alignItems: 'center', gap: 14 } },
@@ -9365,7 +9495,7 @@ td.l{text-align:left;padding-left:4px}
         h('div', null,
           h('div', { style: { fontSize: 11.5, color: '#5F7180', fontWeight: 600, marginBottom: 3 } }, 'รับคืน Emergency Box'),
           h('div', { style: { fontSize: 28, fontWeight: 700, color: '#0E7D66', fontFamily: "'IBM Plex Mono', monospace", lineHeight: 1 } }, String(_retCount)),
-          h('div', { style: { fontSize: 11, color: '#667886', marginTop: 3 } }, 'ครั้งทั้งหมด'),
+          h('div', { style: { fontSize: 11, color: '#667886', marginTop: 3 } }, _hist.capped ? 'ครั้งในข้อมูลที่โหลด' : 'ครั้ง'),
         ),
       ),
       h('div', { style: { background: '#fff', border: `1px solid ${_pendCount > 0 ? '#FDDCAB' : '#E7EEF3'}`, borderRadius: 14, padding: '16px 20px', display: 'flex', alignItems: 'center', gap: 14 } },
@@ -9599,7 +9729,7 @@ td.l{text-align:left;padding-left:4px}
             h('div', { style: { fontSize: 11, fontWeight: 600, color: '#374151', lineHeight: 1.35, wordBreak: 'break-word' } }, item.name)))),
         h('div', { style: { display: 'flex', gap: 10, alignItems: 'center', paddingTop: 14, borderTop: '1px solid #EFF3F6' } },
           h('div', { style: { flex: 1, fontSize: 11.5, color: '#667886', lineHeight: 1.5 } }, 'QR ที่ไม่มีข้อมูลหมายถึงยาที่ยังไม่มีข้อมูลรายละเอียดในระบบ'),
-          h('button', { onClick: () => { this.setState({ showDrugQR: null }); window.print(); }, style: { display: 'inline-flex', alignItems: 'center', gap: 7, height: 40, padding: '0 18px', border: 'none', borderRadius: 11, background: 'linear-gradient(135deg,#1E4FD8,#2B7FE0)', color: '#fff', fontFamily: 'inherit', fontSize: 13, fontWeight: 600, cursor: 'pointer', boxShadow: '0 4px 12px rgba(30,79,216,.3)' } },
+          h('button', { onClick: () => this._printSheet('QR Code ข้อมูลยา · ' + qrBoxId, `<div class="g">${qrItems.filter(x => x.qrImg).map(x => `<div class="c"><img src="${x.qrImg}" alt=""><b>${this._esc(x.name)}</b></div>`).join('')}</div>`), style: { display: 'inline-flex', alignItems: 'center', gap: 7, height: 40, padding: '0 18px', border: 'none', borderRadius: 11, background: 'linear-gradient(135deg,#1E4FD8,#2B7FE0)', color: '#fff', fontFamily: 'inherit', fontSize: 13, fontWeight: 600, cursor: 'pointer', boxShadow: '0 4px 12px rgba(30,79,216,.3)' } },
             h('span', { dangerouslySetInnerHTML: { __html: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none"><rect x="5" y="2" width="14" height="6" rx="1" stroke="currentColor" stroke-width="1.8"/><path d="M5 18H3a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1h18a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1h-2" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><rect x="5" y="14" width="14" height="8" rx="1" stroke="currentColor" stroke-width="1.8"/><circle cx="18" cy="11.5" r="1" fill="currentColor"/></svg>' } }),
             'พิมพ์'))));
     } else vals.drugQrEl = null;
@@ -9659,7 +9789,8 @@ td.l{text-align:left;padding-left:4px}
     vals.adminFiscalYearOptionsEl = _mkFYOptions(st.aFiscalYear);
     vals.setAFiscalYear          = (e) => this.setState({ aFiscalYear: parseInt(e.target.value, 10) });
     vals.adminDateRangeLabel     = _mkDRLabel(st.aDatePreset, st.aFiscalYear, _adr);
-    const _adminFiltered = LOG.filter(r => {
+    const _aHist = screen === 'users' && st.currentUser && st.currentUser.role === 'admin' ? this._auditForScreen(st.aDatePreset, _adr) : { rows: [] };
+    const _adminFiltered = _aHist.rows.filter(r => {
       const af = st.aFilter || 'all';
       if (af === 'user') { if (!_adminUserCats.includes(r.cat)) return false; }
       else if (af !== 'all' && r.cat !== af) return false;
@@ -9669,7 +9800,8 @@ td.l{text-align:left;padding-left:4px}
       return [r.eb, r.dept, r.person, r.drug, r.action].some(x => (x || '').toLowerCase().includes(_aq));
     });
     let _aLastDate = null;
-    vals.adminAuditRows = _adminFiltered.map((r, i) => {
+    vals.adminHistFootEl = this._histFoot(_adminFiltered.length, _aHist);
+    vals.adminAuditRows = _adminFiltered.slice(0, _histN).map((r, i) => {
       const cs = auditCatStyle(r);
       const dl = this.fmtISO(r.date) || '—';
       const sh = dl !== _aLastDate; _aLastDate = dl;
@@ -9889,7 +10021,7 @@ td.l{text-align:left;padding-left:4px}
         this._kpiListenSig = _kpiSig;
         this._startKpiListeners(_kpiRange.from, _kpiRange.to, st.kpiDatePreset);
       }
-      const _incidents = (st.kpiEvents || []).filter(e => e.type === 'expiry_incident');
+      const _incidents = this._kpiIncidents(st.kpiEvents);
       const _timings = (st.kpiEvents || []).filter(e => e.type === 'reg_timing');
       const _failures = (st.kpiEvents || []).filter(e => e.type === 'audit_write_failure');
       const _regDur = this._kpiRegDuration(_timings);

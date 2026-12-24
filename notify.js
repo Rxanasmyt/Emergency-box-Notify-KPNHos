@@ -34,9 +34,12 @@
   // other listener-fed value in this app.
   let _fsSettingsCache = null;
   function _startFsSettingsListener() {
-    if (!window.EB_Firebase || !window.EB_Firebase.db) return;
-    window.EB_Firebase.db.collection('app_settings').doc('notifications')
-      .onSnapshot(doc => { _fsSettingsCache = doc.exists ? doc.data() : null; }, () => {});
+    if (!window.EB_Firebase || !window.EB_Firebase.db || !window.EB_Sync) return;
+    // Wait for sign-in: on a device's first visit the rules reject a listener
+    // opened before it, and a rejected listener never comes back, so that
+    // device kept using 60 days whatever the admin had set.
+    window.EB_Sync.whenAuthReady().then(() => window.EB_Firebase.db.collection('app_settings').doc('notifications')
+      .onSnapshot(doc => { _fsSettingsCache = doc.exists ? doc.data() : null; window.dispatchEvent(new Event('eb-notify-settings')); }, () => {})).catch(() => {});
   }
   _startFsSettingsListener();
 

@@ -632,6 +632,7 @@ function fetchAuditRange(fromISO,toISO){
   return q.get({source:'server'}).then(snap=>{
     const logs=[];
     snap.forEach(doc=>{const d=doc.data();const cat=d.cat||(d.action==='จ่าย'?'dispense':d.action==='รับคืน'?'return':'other');logs.push({...d,cat});});
+    logs.sort((a,b)=>{const ka=(a.date||'')+' '+(a.time||''),kb=(b.date||'')+' '+(b.time||'');return kb<ka?-1:kb>ka?1:0;});
     return logs;
   }).catch(err=>{console.warn('[Sync] fetchAuditRange failed:',err.message);throw err;});
 }
@@ -648,6 +649,7 @@ function fetchUsageLogRange(fromISO,toISO){
   // source:'server' — see fetchAuditRange's comment above for why
   return q.get({source:'server'}).then(snap=>{
     const rows=[];snap.forEach(doc=>rows.push({id:doc.id,...doc.data()}));
+    rows.sort((a,b)=>{const ka=(a.recordedAt||'')+' '+(a.recordedTime||''),kb=(b.recordedAt||'')+' '+(b.recordedTime||'');return kb<ka?-1:kb>ka?1:0;});
     return rows;
   }).catch(err=>{console.warn('[Sync] fetchUsageLogRange failed:',err.message);throw err;});
 }
@@ -839,10 +841,10 @@ function listenBoxOpenActions(cb){
   },err=>{console.warn('[Sync] listenBoxOpenActions error:',err.message);cb(null,err);});
 }
 function getDeptPins(){
-  if(!db)return Promise.resolve({});
+  if(!db)return Promise.reject(new Error('no-db'));
   return db.collection(C.appSettings).doc('dept_pins').get()
     .then(doc=>doc.exists?doc.data():{})
-    .catch(err=>{console.warn('[Sync] getDeptPins failed:',err.message);return {};});
+    .catch(err=>{console.warn('[Sync] getDeptPins failed:',err.message);throw err;});
 }
 function syncDeptPins(pins){
   if(!db)return Promise.reject(new Error('no-db'));

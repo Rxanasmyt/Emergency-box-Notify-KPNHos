@@ -200,7 +200,8 @@ async function logKpiIncidents(alerts) {
     const chunk = incidents.slice(i, i + 400);
     const batch = db.batch();
     chunk.forEach(a => {
-      const ref = db.collection('kpi_events').doc();
+      // fixed id: a manual run on the same day must not count the lot twice
+      const ref = db.collection('kpi_events').doc(`incident_${TODAY_ISO}_${_expiryActionId(a.boxId, a.drugName, a.expiry)}`);
       batch.set(ref, {
         type: 'expiry_incident',
         date: TODAY_ISO,
@@ -245,14 +246,15 @@ async function logKpiReadiness(summaries) {
   if (!total) return;
   const ready = summaries.filter(s => s.stage === 'verified').length;
   const readyPct = Math.round((ready / total) * 1000) / 10;
-  await db.collection('kpi_events').add({
+  // create(): one snapshot per day, the first one stands
+  await db.collection('kpi_events').doc(`readiness_${TODAY_ISO}`).create({
     type: 'readiness_snapshot',
     date: TODAY_ISO,
     readyCount: ready,
     totalCount: total,
     readyPct,
     createdAt: admin.firestore.FieldValue.serverTimestamp(),
-  }).catch(err => console.error('❌ logKpiReadiness failed:', err.message));
+  }).catch(err => { if (err.code !== 6) console.error('❌ logKpiReadiness failed:', err.message); }); // 6 = already logged today
   console.log(`📈 KPI: readiness snapshot ${ready}/${total} (${readyPct}%) for ${TODAY_ISO}`);
 }
 
@@ -1302,7 +1304,7 @@ function buildAllClearHtml(boxCount, needsAttnCount) {
     </div>
     <div style="background:#fff;padding:32px;border:1px solid #E2E8F0;border-top:0;text-align:center">
       <div style="width:72px;height:72px;border-radius:50%;background:#E4F4EF;margin:0 auto 18px;display:flex;align-items:center;justify-content:center;font-size:36px">✅</div>
-      <h2 style="margin:0 0 10px;font-size:20px;color:#169C7F;font-weight:700">Emergency Box ทุกกล่องปลอดภัย</h2>
+      <h2 style="margin:0 0 10px;font-size:20px;color:#169C7F;font-weight:700">ไม่พบยาใกล้หมดอายุ</h2>
       <p style="margin:0 0 6px;font-size:15px;color:#4A5C6A">ไม่พบยาที่ใกล้หมดอายุภายใน <strong>${THRESHOLD_DAYS} วัน</strong></p>
       <p style="margin:0 0 24px;font-size:13px;color:#9AAAB8">ตรวจสอบ ${boxCount} กล่อง · ระบบอัตโนมัติ</p>
       <div style="background:#F0FAF6;border:1.5px solid #B2DED4;border-radius:12px;padding:16px 24px;display:inline-block;text-align:left">
@@ -1310,7 +1312,7 @@ function buildAllClearHtml(boxCount, needsAttnCount) {
         <div style="font-size:13px;color:#4A5C6A;line-height:2">
           ✅ &nbsp;ยาทุกรายการมีอายุการใช้งานเหลืออีกกว่า ${THRESHOLD_DAYS} วัน<br>
           ✅ &nbsp;ไม่มียากลุ่มวิกฤตหรือยาที่หมดอายุแล้ว<br>
-          ✅ &nbsp;Emergency Box พร้อมใช้งานทุกกล่อง
+          ${needsAttnCount > 0 ? `⚠️ &nbsp;พร้อมใช้งาน ${boxCount - needsAttnCount} จาก ${boxCount} กล่อง` : '✅ &nbsp;Emergency Box พร้อมใช้งานทุกกล่อง'}
         </div>
       </div>${attnBlock}
     </div>
@@ -1329,14 +1331,14 @@ function buildAllClearPlainText(boxCount, needsAttnCount) {
     'รายงานประจำสัปดาห์ — Emergency Box รพ.กรงปินัง',
     `วันที่: ${dateStr}`,
     '',
-    '✅ Emergency Box ทุกกล่องปลอดภัย',
+    '✅ ไม่พบยาใกล้หมดอายุ',
     `ไม่พบยาที่ใกล้หมดอายุภายใน ${THRESHOLD_DAYS} วัน`,
     `ตรวจสอบ ${boxCount} กล่อง`,
     '',
     'สรุปสถานะ:',
     `- ยาทุกรายการมีอายุเหลืออีกกว่า ${THRESHOLD_DAYS} วัน`,
     '- ไม่มียากลุ่มวิกฤตหรือยาหมดอายุ',
-    '- Emergency Box พร้อมใช้งานทุกกล่อง',
+    needsAttnCount > 0 ? `- พร้อมใช้งาน ${boxCount - needsAttnCount} จาก ${boxCount} กล่อง` : '- Emergency Box พร้อมใช้งานทุกกล่อง',
   ];
   if (needsAttnCount > 0) lines.push('', `⚠️ ${needsAttnCount} กล่องยังไม่ผ่านการตรวจสอบ (จัดเตรียม/ยืนยัน) — ยังจ่ายออกไม่ได้จนกว่าจะดำเนินการให้ครบ`);
   lines.push('', 'emergencyboxnotyfykpnhos.web.app', 'รายงานอัตโนมัติ · ฝ่ายเภสัชกรรม รพ.กรงปินัง');
@@ -1356,7 +1358,7 @@ async function sendAllClearEmail(boxCount, needsAttnCount) {
       from: `"EB Notify รพ.กรงปินัง" <${from}>`,
       to: to.split(',').map(e => e.trim()).filter(Boolean),
       replyTo: from,
-      subject: 'รายงานประจำสัปดาห์ Emergency Box — ทุกกล่องปลอดภัย',
+      subject: 'รายงานประจำสัปดาห์ Emergency Box — ไม่พบยาใกล้หมดอายุ',
       text: buildAllClearPlainText(boxCount, needsAttnCount),
       html: buildAllClearHtml(boxCount, needsAttnCount),
       headers: { 'Message-ID': msgId, 'X-Entity-Ref-ID': msgId },
