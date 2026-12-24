@@ -1701,6 +1701,30 @@ html.tx1 .rf, html.tx1 .cf-card { zoom: 1.08; max-height: calc((100dvh - 32px) /
   html.tx1 .bb-hand, html.tx1 .bb-refill, html.tx2 .bb-hand, html.tx2 .bb-refill { flex-basis: 100%; }
   html.tx1 .page-enter { zoom: 1.08; } html.tx2 .page-enter { zoom: 1.16; } html.tx1 .rf, html.tx2 .rf { zoom: 1.06; max-height: calc(92dvh / 1.06); }
 }
+/* ===== v2.71: usage entry, form footer, one-tap replacement ===== */
+.ut-h { display: flex; align-items: baseline; gap: 10px; margin-bottom: 10px; } .ut-h b { font-size: 14.5px; color: #15242E; } .ut-h span { font-size: 12.5px; color: #5F7180; }
+.ut-qr { display: flex; gap: 11px; margin-bottom: 12px; padding: 12px 14px; border-radius: 12px; background: #EAF3F9; color: #1F4A66; font-size: 13.5px; line-height: 1.6; animation: ckIn .3s cubic-bezier(.2,.8,.2,1) both; } .ut-qr .i { margin-top: 3px; color: #165C88; } .ut-qr b { color: #123E5A; } .ut-qr small { display: block; font-size: 12.5px; color: #3D647D; }
+.ut-list { border: 1px solid #E0E8EF; border-radius: 14px; overflow: hidden; background: #fff; }
+.ut-d { display: flex; align-items: center; gap: 16px; padding: 7px 16px; border-bottom: 1px solid #EFF3F6; } .ut-d:last-child { border-bottom: 0; }
+.ut-n { flex: 1; min-width: 0; font-size: 13.5px; font-weight: 600; color: #15242E; } .ut-ls { flex: 1.5; min-width: 0; } .ut-n i { margin-left: 7px; padding: 1px 6px; border-radius: 6px; background: #FCEEE3; color: #B4430D; font-style: normal; font-size: 10.5px; font-weight: 700; }
+.ut-l { display: flex; align-items: center; gap: 14px; min-height: 40px; } .ut-x { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; gap: 0 12px; font-size: 12.5px; color: #52636F; } .ut-x > span:first-child { min-width: 38px; font-weight: 700; color: #33485A; } .ut-x .bad { color: #B42121; font-weight: 700; }
+.ut-st { display: flex; flex: none; border: 1.5px solid #D5E0E8; border-radius: 11px; overflow: hidden; background: #fff; transition: border-color .15s ease; } .ut-l.on .ut-st { border-color: #C76A15; } .ut-st:focus-within { border-color: #1A6FA3; box-shadow: 0 0 0 3px rgba(26,111,163,.16); }
+.ut-st button { width: 38px; height: 38px; border: 0; background: #F6F9FB; color: #165C88; font-family: inherit; font-size: 19px; font-weight: 600; line-height: 1; cursor: pointer; transition: background .15s ease; } .ut-st button:hover:not(:disabled) { background: #E3EEF5; } .ut-st button:disabled { color: #B7C3CC; cursor: default; }
+.ut-st input { outline: none !important; width: 44px !important; height: 38px !important; padding: 0 !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; background: #fff !important; text-align: center; font-family: inherit; font-size: 15px; font-weight: 700; color: #15242E; } .ut-l.on .ut-st input { color: #A6520A; }
+.ut-l + .ut-l { margin-top: 6px; } .ut-r { flex: none; width: 66px; text-align: right; font-size: 12.5px; font-weight: 600; color: #5F7180; } .ut-l.on .ut-r { color: #A6520A; } .ut-none { font-size: 12.5px; color: #5F7180; }
+.rv { max-width: 480px; } .rv .rf-body { padding: 16px 22px; } .rv-opts { display: flex; flex-direction: column; gap: 8px; }
+.rv-opts label { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 10px 14px; border: 1.5px solid #DBE4EB; border-radius: 12px; font-size: 14px; font-weight: 600; color: #22333F; cursor: pointer; transition: border-color .15s ease, background .15s ease; } .rv-opts label:hover { background: #F6FAFC; } .rv-opts label.on { border-color: #165C88; background: #EAF3F9; } .rv-opts label:focus-within { box-shadow: 0 0 0 3px rgba(26,111,163,.18); }
+.rv-opts input { width: 18px; height: 18px; margin: 0; flex: none; accent-color: #165C88; } .rv-opts small { display: block; margin-top: 2px; font-size: 12.5px; font-weight: 400; color: #52636F; }
+.rv-note { display: block; margin-top: 16px; font-size: 13px; font-weight: 600; color: #33485A; } .rv-note textarea { display: block; width: 100%; margin-top: 6px; padding: 10px 12px; border: 1.5px solid #DBE4EB; border-radius: 12px; font-family: inherit; font-size: 14px; resize: vertical; } .rv-err { margin-top: 10px; color: #B42121; font-size: 13px; font-weight: 600; }
+.nt-btn { min-height: 34px; padding: 0 13px; border: 1.5px solid #9CCFC4; border-radius: 9px; background: #fff; color: #0B6E59; font-family: inherit; font-size: 12.5px; font-weight: 700; white-space: nowrap; cursor: pointer; transition: background .15s ease; } .nt-btn:hover { background: #EDF7F4; } .nt-btn.am { border-color: #E2C48E; color: #8A5407; } .nt-btn.am:hover { background: #FDF6EA; }
+.form-foot { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; } .form-foot > button { white-space: nowrap; }
+.sw-btn { width: 100%; min-height: 38px; margin-top: 10px; padding: 0 14px; border: 0; border-radius: 10px; background: #165C88; color: #fff; font-family: inherit; font-size: 13px; font-weight: 700; cursor: pointer; transition: background .16s ease, box-shadow .16s ease; } .sw-btn.ghost { margin-top: 0; min-height: 42px; background: #fff; color: #165C88; box-shadow: inset 0 0 0 1.5px #BFD3E0; } .sw-btn.ghost:hover { background: #F1F7FB; } .sw-btn:not(.ghost):hover { background: #0F4A70; box-shadow: 0 6px 16px rgba(22,92,136,.24); }
+@media (max-width: 768px) {
+  .form-foot > button { flex: 1 1 100%; justify-content: center; } .form-foot > div { width: 100%; margin: 0 !important; text-align: center; }
+  .bxi { grid-template-columns: 1fr 1fr !important; } .bxi > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .ut-d { display: block; padding: 11px 14px; } .ut-n { margin-bottom: 3px; } .ut-l { display: grid; grid-template-columns: minmax(0, 1fr) auto; min-height: 48px; gap: 0 10px; } .ut-x { align-self: end; } .ut-l:not(.on) .ut-x { grid-row: 1 / 3; align-self: center; } .ut-st { grid-column: 2; grid-row: 1 / 3; } .ut-r { width: auto; text-align: left; align-self: start; } .ut-l:not(.on) .ut-st + .ut-r { display: none; } .ut-st button, .ut-st input { height: 42px !important; } .ut-st button { width: 42px; } .ut-st input { width: 38px !important; font-size: 16px; } .ut-x > span { white-space: nowrap; } .ut-d { padding: 11px 12px; }
+  .sw-btn { min-height: 44px; } .nt-btn { min-height: 40px; } .rv-note textarea { font-size: 16px; }
+}
 </style>
 </helmet>
 
@@ -2428,7 +2452,7 @@ html.tx1 .rf, html.tx1 .cf-card { zoom: 1.08; max-height: calc((100dvh - 32px) /
                   <input type="text" value="{{ regPreparer }}" placeholder="ลงชื่อผู้จัดยา" style="width: 100%; height: 46px; border: 1.5px solid #DBE4EB; border-radius: 11px; padding: 0 14px; font-size: 14px; color: #15242E; background: #F4F8FB; cursor: not-allowed; pointer-events: none;">
                 </div>
               </div>
-              <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
+              <div class="form-foot">
                 {{ submitEl }}
                 {{ printEBFormBtn }}
                 <button onClick="{{ resetForm }}" style="height: 50px; padding: 0 22px; border: 1.5px solid #DBE4EB; background: #fff; color: #4A5C6A; border-radius: 13px; font-size: 14px; font-weight: 600; cursor: pointer; transition: all .22s cubic-bezier(.34,1.56,.64,1);" style-hover="background: #F4F8FB; border-color: #C3DDEC; transform: translateY(-1px);">ล้างฟอร์ม</button>
@@ -2444,7 +2468,7 @@ html.tx1 .rf, html.tx1 .cf-card { zoom: 1.08; max-height: calc((100dvh - 32px) /
                   <input type="text" value="{{ regChecker }}" placeholder="ลงชื่อเภสัชกรตรวจสอบความถูกต้อง" style="width: 100%; height: 46px; border: 1.5px solid #DBE4EB; border-radius: 11px; padding: 0 14px; font-size: 14px; color: #15242E; background: #F4F8FB; cursor: not-allowed; pointer-events: none;">
                 </div>
               </div>
-              <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
+              <div class="form-foot">
                 {{ submitEl }}
                 <button onClick="{{ resetForm }}" style="height: 50px; padding: 0 22px; border: 1.5px solid #DBE4EB; background: #fff; color: #4A5C6A; border-radius: 13px; font-size: 14px; font-weight: 600; cursor: pointer; transition: all .22s cubic-bezier(.34,1.56,.64,1);" style-hover="background: #F4F8FB; border-color: #C3DDEC; transform: translateY(-1px);">ล้างฟอร์ม</button>
                 <div style="margin-left: auto; font-size: 12.5px; color: #667886;">ติ๊กตรวจสอบครบทุกรายการ + ลงชื่อ แล้วบันทึกเพื่อยืนยัน</div>
@@ -2551,7 +2575,7 @@ html.tx1 .rf, html.tx1 .cf-card { zoom: 1.08; max-height: calc((100dvh - 32px) /
               </sc-if>
             </div>
 
-            <div style="display: flex; align-items: center; gap: 12px;">
+            <div class="form-foot">
               {{ submitEl }}
               <button onClick="{{ resetForm }}" style="height: 50px; padding: 0 22px; border: 1.5px solid #DBE4EB; background: #fff; color: #4A5C6A; border-radius: 13px; font-size: 14px; font-weight: 600; cursor: pointer; transition: all .22s cubic-bezier(.34,1.56,.64,1);" style-hover="background: #F4F8FB; border-color: #C3DDEC; transform: translateY(-1px);">ล้างฟอร์ม</button>
               <div style="margin-left: auto; font-size: 12.5px; color: #667886;">บันทึกลง Audit Log อัตโนมัติทุกครั้ง</div>
@@ -2600,7 +2624,7 @@ html.tx1 .rf, html.tx1 .cf-card { zoom: 1.08; max-height: calc((100dvh - 32px) /
               </div>
             </div>
 
-            <div style="display: flex; align-items: center; gap: 12px;">
+            <div class="form-foot">
               {{ submitEl }}
               <button onClick="{{ resetForm }}" style="height: 50px; padding: 0 22px; border: 1.5px solid #DBE4EB; background: #fff; color: #4A5C6A; border-radius: 13px; font-size: 14px; font-weight: 600; cursor: pointer; transition: all .22s cubic-bezier(.34,1.56,.64,1);" style-hover="background: #F4F8FB; border-color: #C3DDEC; transform: translateY(-1px);">ล้างฟอร์ม</button>
               <div style="margin-left: auto; font-size: 12.5px; color: #667886;">รับคืนแล้ว นำกล่องเข้าตรวจสอบ/จัดเตรียมใหม่</div>
@@ -3484,7 +3508,7 @@ class Component extends DCLogic {
   // and daysLeft shown in the alert banner could differ by ±1 from what
   // register/detail screens compute for the very same lot.
   // Must equal sw.js's CACHE_NAME suffix — .github/scripts/check-syntax.js fails the deploy if they differ.
-  get APP_VERSION() { return '2.70.0'; }
+  get APP_VERSION() { return '2.71.0'; }
   get TODAY() { const d = new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Bangkok' })); d.setHours(0,0,0,0); return d; }
 
   DRUGS = [
@@ -4670,6 +4694,7 @@ class Component extends DCLogic {
     clearInterval(this._notifyInterval); clearInterval(this._idleCountI); clearInterval(this._lockCountI);
     clearInterval(this._pubPinLockCountI);
     if (this._usageLogUnsub) this._usageLogUnsub();
+    this._watchCycle('');
     if (this._detailUsageLogUnsub) this._detailUsageLogUnsub();
     if (this._allUsageLogUnsub) this._allUsageLogUnsub();
     this._stopKpiListeners();
@@ -5179,7 +5204,7 @@ class Component extends DCLogic {
   }
   closeExpiryActionModal() { this.setState({ expiryActionModal: null, expiryActionModalError: '' }); }
   setExpiryActionField(field) {
-    return (e) => { const v = e.target.value; this.setState(s => ({ expiryActionModal: s.expiryActionModal ? { ...s.expiryActionModal, [field]: v } : null })); };
+    return (e) => { const v = e.target.value; this.setState(s => ({ expiryActionModalError: '', expiryActionModal: s.expiryActionModal ? { ...s.expiryActionModal, [field]: v } : null })); };
   }
   // await+check the write before flashing success/closing the modal — same
   // pattern every other admin write in this app follows (see CLAUDE.md's
@@ -5191,6 +5216,7 @@ class Component extends DCLogic {
     if (!m || !this._canVerifyReg()) return;
     const action = (m.action || '').trim();
     if (!action) { this.setState({ expiryActionModalError: 'กรุณาเลือกการดำเนินการ' }); return; }
+    if (/^อื่นๆ/.test(action) && !(m.note || '').trim()) { this.setState({ expiryActionModalError: 'กรุณาระบุรายละเอียดในหมายเหตุ' }); return; }
     if (!window.EB_Sync || !window.EB_Sync.syncExpiryAction) return;
     this._savingAct = true;
     try {
@@ -5234,13 +5260,15 @@ class Component extends DCLogic {
       return false;
     }
   }
+  // Chosen in the dialog above, this is NOT a finished job: the record stays open.
+  OPEN_WAIT = 'ยังไม่เปลี่ยน — ติดตามอาการ/ปริมาณยาคงเหลืออยู่';
   openResolveBoxOpenModal(box) {
     if (!this._canVerifyReg()) return;
     this.setState({ boxOpenActionModal: { boxId: box.id, openedAt: box.openedAt, dept: box.dept || '', action: '', note: '' }, boxOpenActionModalError: '' });
   }
   closeBoxOpenActionModal() { this.setState({ boxOpenActionModal: null, boxOpenActionModalError: '' }); }
   setBoxOpenActionField(field) {
-    return (e) => { const v = e.target.value; this.setState(s => ({ boxOpenActionModal: s.boxOpenActionModal ? { ...s.boxOpenActionModal, [field]: v } : null })); };
+    return (e) => { const v = e.target.value; this.setState(s => ({ boxOpenActionModalError: '', boxOpenActionModal: s.boxOpenActionModal ? { ...s.boxOpenActionModal, [field]: v } : null })); };
   }
   async saveBoxOpenResolution() {
     if (this._savingAct || this._isOffline()) return; // a second click would log and send LINE twice
@@ -5248,19 +5276,21 @@ class Component extends DCLogic {
     if (!m || !this._canVerifyReg()) return;
     const action = (m.action || '').trim();
     if (!action) { this.setState({ boxOpenActionModalError: 'กรุณาเลือกการดำเนินการ' }); return; }
+    if (/^อื่นๆ/.test(action) && !(m.note || '').trim()) { this.setState({ boxOpenActionModalError: 'กรุณาระบุรายละเอียดในหมายเหตุ' }); return; }
     if (!window.EB_Sync || !window.EB_Sync.syncBoxOpenAction) return;
     this._savingAct = true;
+    const wait = action === this.OPEN_WAIT, at = `${this.isoOf(this.TODAY)} ${this.nowTime()}`;
     try {
       await window.EB_Sync.syncBoxOpenAction(m.boxId, m.openedAt, {
-        status: 'resolved', dept: m.dept, action, note: (m.note || '').trim(),
-        resolvedBy: this.state.currentUser.name, resolvedAt: `${this.isoOf(this.TODAY)} ${this.nowTime()}`,
+        dept: m.dept, action, note: (m.note || '').trim(),
+        ...(wait ? { status: 'acknowledged', ackBy: this.state.currentUser.name, ackAt: at } : { status: 'resolved', resolvedBy: this.state.currentUser.name, resolvedAt: at }),
       });
       this.logAction({ cat: 'other', action: 'บันทึกการจัดการกล่องที่เปิดใช้งาน', eb: m.boxId, dept: m.dept || '—', drug: `${action}${m.note ? ' — ' + m.note : ''}` });
       this.setState({ boxOpenActionModal: null, boxOpenActionModalError: '' });
-      this.flash('บันทึกการดำเนินการแล้ว');
+      this.flash(wait ? 'บันทึกแล้ว งานนี้ยังเปิดอยู่จนกว่าจะเปลี่ยนกล่อง' : 'บันทึกการดำเนินการแล้ว');
       // Follow-up confirmation into the same LINE group the original
       // "box opened" alert went to — same reasoning as saveExpiryResolution.
-      this._triggerResolutionAlert('boxopen', m.boxId, m.dept || '—', action, (m.note || '').trim(), this.state.currentUser.name);
+      if (!wait) this._triggerResolutionAlert('boxopen', m.boxId, m.dept || '—', action, (m.note || '').trim(), this.state.currentUser.name);
     } catch (err) {
       this.setState({ boxOpenActionModalError: '⚠️ บันทึกไม่สำเร็จ — ตรวจสอบการเชื่อมต่ออินเทอร์เน็ต' });
     } finally { this._savingAct = false; }
@@ -6299,6 +6329,59 @@ footer{margin-top:26px;display:flex;gap:40px;font-size:14px}@media print{button{
     if (this.state.textSize !== n) this.setState({ textSize: n });
   }
   closeUsageSum() { this._usRun = (this._usRun || 0) + 1; this.setState({ usSum: null }); }
+  _watchCycle(id) {
+    if ((this._cycId || '') === id) return;
+    if (this._cycUnsub) this._cycUnsub();
+    this._cycId = id; this._cycRows = null;
+    this._cycUnsub = id && window.EB_Sync ? window.EB_Sync.listenUsageLog(id, rows => { if (this._cycId === id) { this._cycRows = rows; this.forceUpdate ? this.forceUpdate() : this.setState({}); } }) : null;
+  }
+  // Drugs the ward logged by QR since this box was opened; null = not loaded yet.
+  _cycleUsage(id) {
+    const b = this.BOXES.find(x => x.id === id);
+    if (!b || !b.openedAt) return [];
+    if (this._cycId !== id || !this._cycRows) return null;
+    const by = {};
+    this._usageView(this._cycRows).forEach(u => {
+      if (u.voided || u.voidOf || u.source === 'return' || !(u.qty > 0) || (u.recordedAt || '') < b.openedAt || u.dept !== b.dept || (u.cycle || '') !== (b.cycle || '')) return;
+      by[u.drugName] = (by[u.drugName] || 0) + u.qty;
+    });
+    return Object.keys(by).map(name => ({ name, qty: by[name] }));
+  }
+  // The "used" line of the LINE card for a returned box: QR entries + what was
+  // typed on the return form. It used to say "no drugs used" for a box whose
+  // whole usage had come in by QR.
+  _returnUsageText(qr, drugs, usage) {
+    const by = {};
+    (qr || []).forEach(x => { by[x.name] = (by[x.name] || 0) + x.qty; });
+    drugs.forEach((d, i) => { const n = Object.values((usage || {})[i] || {}).reduce((a, q) => a + (q || 0), 0); if (n > 0) by[d.name] = (by[d.name] || 0) + n; });
+    return Object.keys(by).map(k => `${k} ใช้ ${by[k]}`).concat(qr === null ? ['มีรายการที่บันทึกผ่าน QR ดูในประวัติกล่อง'] : []).join(', ');
+  }
+  // An opened box that has come back needs no more chasing: close its record
+  // (this also gives KPI 1.4 the real finish time). Never blocks the return.
+  _closeOpened(b, by, action) {
+    if (!b.openedAt || !window.EB_Sync || !window.EB_Sync.syncBoxOpenAction) return;
+    const ex = (this.state.boxOpenActions || {})[this._boxOpenActionKey(b.id, b.openedAt)];
+    if (ex && ex.status === 'resolved') return;
+    window.EB_Sync.syncBoxOpenAction(b.id, b.openedAt, { status: 'resolved', dept: b.dept || '', action, note: '', resolvedBy: by, resolvedAt: `${this.isoOf(this.TODAY)} ${this.nowTime()}` }).catch(() => {});
+  }
+  // The box to send as a replacement: complete and not due back, then the one
+  // that expires first, so stock rotates.
+  _bestBox() {
+    const c = this.BOXES.filter(b => !(b.dispense && !b.receiver) && b.registeredAt).map(b => {
+      const exp = this.boxExpiryISO(b.id, this.BOX_DRUGS);
+      return { id: b.id, exp: exp || '9999', bad: (!exp ? 4 : { critical: 4, warning: 1 }[this.statusOf(exp).key] || 0) + (this._shortDrugs((this.BOX_DRUGS || {})[b.id] || []).length ? 2 : 0) };
+    }).sort((a, b) => a.bad - b.bad || (a.exp < b.exp ? -1 : a.exp > b.exp ? 1 : 0));
+    return c.length ? c[0].id : '';
+  }
+  openSwap(id) {
+    const old = this.BOXES.find(b => b.id === id && b.dispense && !b.receiver), best = this._bestBox();
+    if (!old || (this.state.currentUser || {}).role === 'nurse') return;
+    if (!best) { this.flash('⚠️ ยังไม่มีกล่องพร้อมจ่าย ต้องจัดเตรียมและตรวจสอบกล่องก่อน'); return; }
+    this._openEntry('dispense', () => this.setState({
+      dispLanding: false, dispEB: best, formDept: old.dept || 'ER', swapReturn: true, swapEB: id, swapRetDrugUsage: {},
+      swapReceiver: this.state.currentUser.name, swapReturnDate: this.isoOf(this.TODAY),
+    }));
+  }
   // usage_log rows as the user should see them: a cancelled entry stays in the
   // list, marked, and its counter-entry (voidUsageTx) is folded into it.
   _usageView(rows) {
@@ -6433,6 +6516,7 @@ footer{margin-top:26px;display:flex;gap:40px;font-size:14px}@media print{button{
     }).catch(() => { this.setState({ canInstall: false }); this._installPrompt = null; });
   }
   logout() {
+    this._watchCycle('');
     this._auditFullSig = null;
     clearTimeout(this._idleT); clearTimeout(this._idleWarnT); clearTimeout(this._syncT);
     clearTimeout(this._lockT); clearTimeout(this._t); clearTimeout(this._a);
@@ -6873,6 +6957,7 @@ footer{margin-top:26px;display:flex;gap:40px;font-size:14px}@media print{button{
       if (!(st.dispenser || '').trim()) errs.push('ลงชื่อผู้จ่าย');
       if (!st.dispDate) errs.push('วันที่จ่าย');
       if (st.dispDate && st.dispDate > this.isoOf(this.TODAY)) errs.push('วันที่จ่ายต้องไม่เกินวันนี้');
+      if (st.dispDate && st.dispDate < this.isoOf(this.addDays(this.isoOf(this.TODAY), -366))) errs.push('วันที่จ่ายย้อนหลังเกิน 1 ปี ตรวจสอบปีอีกครั้ง');
       const _outIds = this.BOXES.filter(b => b.dispense && !b.receiver).map(b => b.id);
       if (st.swapReturn && !st.swapEB) errs.push('เลือกกล่องเก่าที่รับคืน');
       if (st.swapReturn && st.swapEB && !_outIds.includes(st.swapEB)) errs.push('กล่องที่รับคืนไม่ใช่กล่องที่ค้างอยู่ที่หน่วยงาน — รีเฟรชข้อมูลแล้วลองใหม่');
@@ -6949,8 +7034,9 @@ footer{margin-top:26px;display:flex;gap:40px;font-size:14px}@media print{button{
         const q = Object.values((usage || {})[di] || {}).reduce((a, n) => a + (n || 0), 0);
         if (q > 0) out.push(`${d.name} × ${q}`);
       });
-      return out.length ? out.join(', ') : 'ไม่ได้ใช้ยา';
+      return out.length ? out.join(', ') : (this.BOXES.find(b => b.id === boxId) || {}).openedAt ? 'ไม่มีเพิ่มจากที่บันทึกผ่าน QR' : 'ไม่ได้ใช้ยา';
     };
+    const qrRow = (boxId) => { const q = this._cycleUsage(boxId); return q && q.length ? [['บันทึกผ่าน QR แล้ว', q.map(x => `${x.name} × ${x.qty}`).join(', ')]] : []; };
     let rows, warns = [], danger = false, allThere = false;
     const sameHand = isReg && this._regStage(box) === 'prepared' && this._samePerson(box.preparer, st.regChecker);
     if (sameHand) warns.push(h('div', { key: 'p' }, h('b', null, 'ผู้จัดยาและผู้ตรวจเป็นคนเดียวกัน'), ` (${box.preparer}) ถ้ามีเภสัชกรอีกคน ควรให้ช่วยตรวจซ้ำ`));
@@ -6970,11 +7056,11 @@ footer{margin-top:26px;display:flex;gap:40px;font-size:14px}@media print{button{
     }
     if (isReg) rows = [['กล่อง', id]];
     else if (isD) rows = [['กล่อง', id], ['จ่ายให้', dept(st.formDept)], ['วันที่จ่าย', this.fmtISO(st.dispDate)]];
-    else rows = [['กล่อง', id], ['คืนจาก', dept(box.dept)], ['วันที่รับคืน', this.fmtISO(st.retDate)], ['ยาที่ใช้ไป', used(id, st.retDrugUsage)]];
+    else rows = [['กล่อง', id], ['คืนจาก', dept(box.dept)], ['วันที่รับคืน', this.fmtISO(st.retDate)], ...qrRow(id), ['ยาที่ใช้ไป', used(id, st.retDrugUsage)]];
     if (isD && st.swapReturn) {
       const outIds = this.BOXES.filter(b => b.dispense && !b.receiver && b.id !== id).map(b => b.id);
       const sw = st.swapEB || outIds[0] || '';
-      rows.push(['รับคืนพร้อมกัน', sw ? `${sw} · จาก ${(this.BOXES.find(b => b.id === sw) || {}).dept || '—'}` : '—'], ['ยาที่ใช้ไป', used(sw, st.swapRetDrugUsage)]);
+      rows.push(['รับคืนพร้อมกัน', sw ? `${sw} · จาก ${(this.BOXES.find(b => b.id === sw) || {}).dept || '—'}` : '—'], ...qrRow(sw), ['ยาที่ใช้ไป', used(sw, st.swapRetDrugUsage)]);
     }
     const verify = isReg && this._regStage(box) === 'prepared';
     return {
@@ -7114,7 +7200,7 @@ footer{margin-top:26px;display:flex;gap:40px;font-size:14px}@media print{button{
       }
     }
     else if (m === 'dispense') {
-      const { formDept, swapReturn, swapEB } = this.state;
+      const { formDept, swapReturn, swapEB, swapReturnDate, dispDate } = this.state;
       const dispEB = this._resolveDispEB() || this.state.dispEB;
       if (!dispEB) { this.setState({ submitting: false }); this.flash('ข้อผิดพลาด: ไม่พบกล่องยาที่เลือก'); return; }
       if (expectedId !== undefined && expectedId !== dispEB) {
@@ -7165,7 +7251,8 @@ footer{margin-top:26px;display:flex;gap:40px;font-size:14px}@media print{button{
       // append-only audit_log before confirming it actually landed would leave
       // a permanent false record if the write failed (network drop, etc.)
       const dispenser = (this.state.dispenser || '').trim();
-      const dispenseOk = await this._boxTx(box, { dept: formDept, dispense: this.state.dispDate, dispenser, receiver: '', retDate: '', openedAt: '', check: null });
+      const swapReceiver = (this.state.swapReceiver || '').trim(), _swQr = resolvedSwapEB ? this._cycleUsage(resolvedSwapEB) : [];
+      const dispenseOk = await this._boxTx(box, { dept: formDept, dispense: dispDate, dispenser, receiver: '', retDate: '', openedAt: '', check: null });
       if (!dispenseOk) { this.setState({ submitting: false }); return; }
       // Log the dispense here, immediately after ITS OWN write is confirmed —
       // not after the swap-return half below. When swapReturn is true this is
@@ -7181,14 +7268,13 @@ footer{margin-top:26px;display:flex;gap:40px;font-size:14px}@media print{button{
         const swBox = this.BOXES.find(b => b.id === resolvedSwapEB) || { id: resolvedSwapEB };
         // atomic: swap box marked returned + its drug quantities decremented
         // together, both re-read fresh from the server — see returnBoxAndDrugsTx
-        const swapReceiver = (this.state.swapReceiver || '').trim();
         let _swResult;
         try {
           // returning ALSO resets preparedAt/registeredAt/checker — a box that was
           // just out and used is no longer guaranteed full/verified, so it must go
           // through จพ. restock (Stage 1) + pharmacist re-verify (Stage 2) again
           // before _resolveDispEB()/the dispense list will allow it out a second time
-          _swResult = await window.EB_Sync.returnBoxAndDrugsTx(resolvedSwapEB, { receiver: swapReceiver, retDate: this.state.swapReturnDate, check: null, openedAt: '', preparedAt: '', registeredAt: '', checker: '', prepStartedAt: '', verifyStartedAt: '' }, _swUsageCheck, _swPrevDrugsCheck, { by: swapReceiver, date: this.isoOf(this.TODAY), time: this.nowTime() });
+          _swResult = await window.EB_Sync.returnBoxAndDrugsTx(resolvedSwapEB, { receiver: swapReceiver, retDate: swapReturnDate, check: null, openedAt: '', preparedAt: '', registeredAt: '', checker: '', prepStartedAt: '', verifyStartedAt: '' }, _swUsageCheck, _swPrevDrugsCheck, { by: swapReceiver, date: this.isoOf(this.TODAY), time: this.nowTime() });
         } catch (err) {
           this.setState({ submitting: false });
           // the dispense above is already logged and real — tell the user
@@ -7200,17 +7286,18 @@ footer{margin-top:26px;display:flex;gap:40px;font-size:14px}@media print{button{
             : '⚠️ บันทึกรับคืนไม่สำเร็จ — ตรวจสอบการเชื่อมต่ออินเทอร์เน็ต') + ` (จ่าย ${dispEB} → ${formDept} บันทึกสำเร็จแล้ว)`);
           return;
         }
-        this.BOXES = this.BOXES.map(b => b.id === resolvedSwapEB ? { ...b, receiver: swapReceiver, retDate: this.state.swapReturnDate, check: null, openedAt: '', preparedAt: '', registeredAt: '', checker: '', prepStartedAt: '', verifyStartedAt: '' } : b);
+        this.BOXES = this.BOXES.map(b => b.id === resolvedSwapEB ? { ...b, receiver: swapReceiver, retDate: swapReturnDate, check: null, openedAt: '', preparedAt: '', registeredAt: '', checker: '', prepStartedAt: '', verifyStartedAt: '' } : b);
         if (_swResult.drugs) this.BOX_DRUGS = { ...(this.BOX_DRUGS || {}), [resolvedSwapEB]: this.withHad(_swResult.drugs) };
         const _swSummary = _swPrevDrugsCheck.map((drug, di) => {
           const _used = Object.values((_swUsageCheck[di] || {})).reduce((s, q) => s + q, 0);
           return _used > 0 ? `${drug.name} ใช้ ${_used}` : null;
         }).filter(Boolean);
         if (_swSummary.length > 0) this.logBoxHist(resolvedSwapEB, `บันทึกยาที่ใช้: ${_swSummary.join(', ')}`);
-        this.logAction({ cat: 'return', action: 'รับคืน', eb: resolvedSwapEB, dept: swBox.dept || formDept, drug: `รับคืน วันที่ ${this.fmtISO(this.state.swapReturnDate)} · โดย ${swapReceiver || '-'}` });
-        this.logBoxHist(resolvedSwapEB, `รับคืนจาก ${swBox.dept || formDept} วันที่ ${this.fmtISO(this.state.swapReturnDate)} (โดย ${swapReceiver || '-'})`);
-        this._logKpiReturnLateness(resolvedSwapEB, swBox.expiry, this.state.swapReturnDate);
-        this._triggerReturnAlert(resolvedSwapEB, swBox.dept || formDept, swapReceiver, this.state.swapReturnDate, _swSummary.join(', '));
+        this.logAction({ cat: 'return', action: 'รับคืน', eb: resolvedSwapEB, dept: swBox.dept || formDept, drug: `รับคืน วันที่ ${this.fmtISO(swapReturnDate)} · โดย ${swapReceiver || '-'}` });
+        this.logBoxHist(resolvedSwapEB, `รับคืนจาก ${swBox.dept || formDept} วันที่ ${this.fmtISO(swapReturnDate)} (โดย ${swapReceiver || '-'})`);
+        this._logKpiReturnLateness(resolvedSwapEB, swBox.expiry, swapReturnDate);
+        this._triggerReturnAlert(resolvedSwapEB, swBox.dept || formDept, swapReceiver, swapReturnDate, this._returnUsageText(_swQr, _swPrevDrugsCheck, _swUsageCheck));
+        this._closeOpened(swBox, swapReceiver, 'เรียกคืนกล่องและเปลี่ยนกล่องใหม่แล้ว');
       }
       msg = swapReturn ? `เปลี่ยนกล่อง: จ่าย ${dispEB} → ${formDept} · รับคืน ${resolvedSwapEB} สำเร็จ` : `จ่าย ${dispEB} → ${formDept} สำเร็จ`;
     }
@@ -7249,6 +7336,7 @@ footer{margin-top:26px;display:flex;gap:40px;font-size:14px}@media print{button{
       // used is no longer guaranteed full/verified, so it must go through จพ.
       // restock (Stage 1) + pharmacist re-verify (Stage 2) again before it can be
       // dispensed a second time (see _resolveDispEB()'s registeredAt requirement).
+      const _retQr = this._cycleUsage(retEB);
       let _retResult;
       try {
         _retResult = await window.EB_Sync.returnBoxAndDrugsTx(retEB, { receiver: retReceiver, retDate, check: null, openedAt: '', preparedAt: '', registeredAt: '', checker: '', prepStartedAt: '', verifyStartedAt: '' }, retDrugUsage, _prevDrugsCheck, { by: retReceiver, date: this.isoOf(this.TODAY), time: this.nowTime() });
@@ -7274,7 +7362,8 @@ footer{margin-top:26px;display:flex;gap:40px;font-size:14px}@media print{button{
       this.logAction({ cat: 'return', action: 'รับคืน', eb: retEB, dept: retBox.dept || '—', drug: `รับคืน วันที่ ${this.fmtISO(retDate)} · โดย ${retReceiver || '-'}` });
       this.logBoxHist(retEB, `รับคืนเข้าห้องยา วันที่ ${this.fmtISO(retDate)} (โดย ${retReceiver || '-'})`);
       this._logKpiReturnLateness(retEB, retBox.expiry, retDate);
-      this._triggerReturnAlert(retEB, retBox.dept || '', retReceiver, retDate, _usageSummary.join(', '));
+      this._triggerReturnAlert(retEB, retBox.dept || '', retReceiver, retDate, this._returnUsageText(_retQr, _prevDrugsCheck, retDrugUsage));
+      this._closeOpened(retBox, retReceiver, 'รับคืนกล่องเข้าห้องยาแล้ว');
     }
     const sub = m === 'register' ? regSub : m === 'dispense' ? 'บันทึกลงทะเบียนจ่ายแล้ว' : 'รับคืนแล้ว · พร้อมตรวจสอบ/จัดเตรียม';
     this.setState({ showToast: true, toastTitle: msg, toastSubtitle: sub, submitting: false });
@@ -8441,48 +8530,41 @@ td.l{text-align:left;padding-left:4px}
             h('span', { style: { flex: 1, color: '#5A2A00', fontWeight: _isDanger ? 600 : 400, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' } }, a.drugName + (a.isHAD ? ' ⚠ HAD' : '')),
             h('span', { style: { fontWeight: 700, color: _col, flexShrink: 0 } }, _daysText),
           ),
-          h('div', { style: { display: 'flex', alignItems: 'center', gap: 8, marginTop: 4, fontSize: 11 } },
+          h('div', { style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, marginTop: 6, fontSize: 12 } },
             _actStatus === 'resolved'
               ? h('span', { style: { color: '#0A8C79', fontWeight: 700 } }, `✅ ดำเนินการแล้ว: ${_act.action}${_act.note ? ' — ' + _act.note : ''} (${_act.resolvedBy || '—'})`)
               : _actStatus === 'acknowledged'
                 ? h('span', { style: { color: '#95600C', fontWeight: 700 } }, `🟡 รับทราบแล้ว โดย ${_act.ackBy || '—'} — รอบันทึกการดำเนินการ`)
                 : h('span', { style: { color: '#667886', fontWeight: 600 } }, '🔴 ยังไม่รับทราบ'),
             _canActOnExpiry && h('div', { style: { display: 'flex', gap: 6, marginLeft: 'auto' } },
-              _actStatus === 'none' && h('button', { onClick: () => this.ackExpiryAlert(a), style: { fontSize: 10.5, padding: '3px 9px', borderRadius: 6, border: '1px solid #B5740F', background: '#fff', color: '#95600C', cursor: 'pointer', fontWeight: 700 } }, 'รับทราบ'),
-              _actStatus !== 'resolved' && h('button', { onClick: () => this.openResolveExpiryModal(a), style: { fontSize: 10.5, padding: '3px 9px', borderRadius: 6, border: '1px solid #0A8C79', background: '#fff', color: '#0A8C79', cursor: 'pointer', fontWeight: 700 } }, 'บันทึกการดำเนินการ'),
+              _actStatus === 'none' && h('button', { onClick: () => this.ackExpiryAlert(a), className: 'nt-btn am' }, 'รับทราบ'),
+              _actStatus !== 'resolved' && h('button', { onClick: () => this.openResolveExpiryModal(a), className: 'nt-btn' }, 'บันทึกการดำเนินการ'),
             ),
           ),
         );
       }),
       alerts.length > 6 ? h('button', { type: 'button', className: 'more-btn', onClick: () => this.setState(x => ({ alertsAll: !x.alertsAll })) }, st.alertsAll ? 'ย่อรายการ' : `ดูอีก ${alerts.length - 6} รายการ`) : null,
     ) : null;
+    const OTHER = 'อื่นๆ (ระบุในหมายเหตุ)';
+    const resolveDlg = o => h('div', { className: 'rf-ov', onClick: o.close },
+      h('div', { className: 'rf rv', role: 'dialog', 'aria-modal': 'true', 'aria-label': o.label, onClick: e => e.stopPropagation() },
+        h('div', { className: 'rf-head' }, h('div', null, h('h2', null, 'บันทึกการดำเนินการ'), h('p', null, o.sub)), h('button', { type: 'button', className: 'rf-x', 'aria-label': 'ปิด', onClick: o.close }, '×')),
+        h('div', { className: 'rf-body' },
+          h('div', { className: 'rv-opts', role: 'radiogroup', 'aria-label': 'การดำเนินการ' }, ...o.opts.map(v => h('label', { key: v, className: o.m.action === v ? 'on' : '' },
+            h('input', { type: 'radio', name: o.name, value: v, checked: o.m.action === v, onChange: o.set('action') }), h('span', null, v, (o.hints || {})[v] ? h('small', null, o.hints[v]) : null)))),
+          h('label', { className: 'rv-note' }, o.m.action === OTHER ? 'หมายเหตุ (จำเป็น)' : 'หมายเหตุ (ถ้ามี)', h('textarea', { value: o.m.note, rows: 2, maxLength: 300, onChange: o.set('note') })),
+          o.err ? h('div', { className: 'rv-err', role: 'alert' }, o.err) : null),
+        h('div', { className: 'rf-foot' }, h('button', { type: 'button', className: 'rf-print', onClick: o.save }, 'บันทึก'))));
     // Resolve-action modal — action type + optional free-text note. Only
     // ever open for pharmacist/admin (openResolveExpiryModal itself is also
     // gated, this is defense in depth matching every other modal in the app).
     {
       const _eam = st.expiryActionModal;
-      vals.expiryActionModalEl = _eam ? h('div', { role: 'dialog', 'aria-modal': 'true', 'aria-label': 'บันทึกการดำเนินการ', style: { position: 'fixed', inset: 0, background: 'rgba(15,30,43,.45)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 400, padding: 16 }, onClick: (e) => { if (e.target === e.currentTarget) this.closeExpiryActionModal(); } },
-        h('div', { style: { background: '#fff', borderRadius: 14, padding: 22, width: 420, maxWidth: '100%', maxHeight: '90vh', overflowY: 'auto' } },
-          h('div', { style: { fontWeight: 700, fontSize: 15, marginBottom: 4 } }, 'บันทึกการดำเนินการ'),
-          h('div', { style: { fontSize: 12.5, color: '#64798C', marginBottom: 14 } }, `${_eam.boxId} · ${_eam.drugName}`),
-          h('div', { style: { fontSize: 12, fontWeight: 700, marginBottom: 6 } }, 'การดำเนินการ *'),
-          h('select', { value: _eam.action, onChange: this.setExpiryActionField('action'), style: { width: '100%', padding: '9px 10px', borderRadius: 8, border: '1px solid #E3EBF2', marginBottom: 12, fontSize: 13 } },
-            h('option', { value: '' }, '— เลือกการดำเนินการ —'),
-            h('option', { value: 'ใช้ก่อนหมดอายุ (จ่ายให้ผู้ป่วยแล้ว)' }, 'ใช้ก่อนหมดอายุ (จ่ายให้ผู้ป่วยแล้ว)'),
-            h('option', { value: 'เปลี่ยน/สับเปลี่ยนล็อตใหม่แล้ว' }, 'เปลี่ยน/สับเปลี่ยนล็อตใหม่แล้ว'),
-            h('option', { value: 'ทำลาย/ตัดจำหน่ายแล้ว' }, 'ทำลาย/ตัดจำหน่ายแล้ว'),
-            h('option', { value: 'ส่งคืนบริษัท/เภสัชกรกลางแล้ว' }, 'ส่งคืนบริษัท/เภสัชกรกลางแล้ว'),
-            h('option', { value: 'อื่นๆ (ระบุในหมายเหตุ)' }, 'อื่นๆ (ระบุในหมายเหตุ)'),
-          ),
-          h('div', { style: { fontSize: 12, fontWeight: 700, marginBottom: 6 } }, 'หมายเหตุ (ถ้ามี)'),
-          h('textarea', { value: _eam.note, onChange: this.setExpiryActionField('note'), rows: 3, style: { width: '100%', padding: '9px 10px', borderRadius: 8, border: '1px solid #E3EBF2', marginBottom: 8, fontSize: 13, resize: 'vertical' } }),
-          st.expiryActionModalError && h('div', { style: { color: '#B42121', fontSize: 12, marginBottom: 8 } }, st.expiryActionModalError),
-          h('div', { style: { display: 'flex', gap: 10, marginTop: 8 } },
-            h('button', { onClick: () => this.closeExpiryActionModal(), style: { flex: 1, padding: '10px', borderRadius: 8, border: '1px solid #E3EBF2', background: '#fff', cursor: 'pointer', fontWeight: 700, fontSize: 13 } }, 'ยกเลิก'),
-            h('button', { onClick: () => this.saveExpiryResolution(), style: { flex: 1, padding: '10px', borderRadius: 8, border: 'none', background: '#0A8C79', color: '#fff', cursor: 'pointer', fontWeight: 700, fontSize: 13 } }, 'บันทึก'),
-          ),
-        ),
-      ) : null;
+      vals.expiryActionModalEl = _eam ? resolveDlg({
+        label: 'บันทึกการดำเนินการ', sub: `${_eam.boxId} · ${_eam.drugName}`, m: _eam, err: st.expiryActionModalError, name: 'eam',
+        opts: ['ใช้ก่อนหมดอายุ (จ่ายให้ผู้ป่วยแล้ว)', 'เปลี่ยน/สับเปลี่ยนล็อตใหม่แล้ว', 'ทำลาย/ตัดจำหน่ายแล้ว', 'ส่งคืนบริษัท/เภสัชกรกลางแล้ว', OTHER],
+        set: f => this.setExpiryActionField(f), close: () => this.closeExpiryActionModal(), save: () => this.saveExpiryResolution(),
+      }) : null;
     }
     // Closes the loop on the real-time "box opened" LINE alert: any box
     // currently dispensed-out AND opened this cycle (openedAt set — see
@@ -8514,42 +8596,28 @@ td.l{text-align:left;padding-left:4px}
               h('div', { style: { fontSize: 11.5, color: '#5F7180', marginTop: 2 } }, `เปิดใช้งานเมื่อ ${this.fmtISO(b.openedAt)}`),
             ),
           ),
-          h('div', { style: { display: 'flex', alignItems: 'center', gap: 8, marginTop: 8, fontSize: 11 } },
+          h('div', { style: { display: 'flex', alignItems: 'center', gap: 8, marginTop: 8, fontSize: 12 } },
             _actStatus === 'resolved'
               ? h('span', { style: { color: '#0A8C79', fontWeight: 700 } }, `✅ ${_act.action}${_act.note ? ' — ' + _act.note : ''} (${_act.resolvedBy || '—'})`)
               : _actStatus === 'acknowledged'
-                ? h('span', { style: { color: '#95600C', fontWeight: 700 } }, `🟡 รับทราบแล้ว โดย ${_act.ackBy || '—'} — รอเรียกคืน/เปลี่ยนกล่อง`)
+                ? h('span', { style: { color: '#95600C', fontWeight: 700 } }, _act.action ? `🟡 ติดตามอยู่ โดย ${_act.ackBy || '—'}${_act.note ? ' — ' + _act.note : ''}` : `🟡 รับทราบแล้ว โดย ${_act.ackBy || '—'} — รอเรียกคืน/เปลี่ยนกล่อง`)
                 : h('span', { style: { color: '#667886', fontWeight: 600 } }, '🔴 ยังไม่รับทราบ'),
           ),
+          (st.currentUser || {}).role !== 'nurse' ? h('button', { type: 'button', className: 'sw-btn', onClick: () => this.openSwap(b.id) }, 'ส่งกล่องใหม่ไปเปลี่ยน') : null,
           this._canVerifyReg() ? h('div', { style: { display: 'flex', gap: 6, marginTop: 8 } },
-            _actStatus === 'none' && h('button', { onClick: () => this.ackBoxOpen(b), style: { fontSize: 10.5, padding: '3px 9px', borderRadius: 6, border: '1px solid #B5740F', background: '#fff', color: '#95600C', cursor: 'pointer', fontWeight: 700 } }, 'รับทราบ'),
-            _actStatus !== 'resolved' && h('button', { onClick: () => this.openResolveBoxOpenModal(b), style: { fontSize: 10.5, padding: '3px 9px', borderRadius: 6, border: '1px solid #0A8C79', background: '#fff', color: '#0A8C79', cursor: 'pointer', fontWeight: 700 } }, 'บันทึกการดำเนินการ'),
+            _actStatus === 'none' && h('button', { onClick: () => this.ackBoxOpen(b), className: 'nt-btn am' }, 'รับทราบ'),
+            _actStatus !== 'resolved' && h('button', { onClick: () => this.openResolveBoxOpenModal(b), className: 'nt-btn' }, 'บันทึกการดำเนินการ'),
           ) : null,
         );
       }),
     ) : null;
     {
       const _bom = st.boxOpenActionModal;
-      vals.boxOpenActionModalEl = _bom ? h('div', { role: 'dialog', 'aria-modal': 'true', 'aria-label': 'บันทึกการดำเนินการกล่องที่เปิดใช้', style: { position: 'fixed', inset: 0, background: 'rgba(15,30,43,.45)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 400, padding: 16 }, onClick: (e) => { if (e.target === e.currentTarget) this.closeBoxOpenActionModal(); } },
-        h('div', { style: { background: '#fff', borderRadius: 14, padding: 22, width: 420, maxWidth: '100%', maxHeight: '90vh', overflowY: 'auto' } },
-          h('div', { style: { fontWeight: 700, fontSize: 15, marginBottom: 4 } }, 'บันทึกการดำเนินการ'),
-          h('div', { style: { fontSize: 12.5, color: '#64798C', marginBottom: 14 } }, `${_bom.boxId} · หน่วยงาน ${_bom.dept || '—'}`),
-          h('div', { style: { fontSize: 12, fontWeight: 700, marginBottom: 6 } }, 'การดำเนินการ *'),
-          h('select', { value: _bom.action, onChange: this.setBoxOpenActionField('action'), style: { width: '100%', padding: '9px 10px', borderRadius: 8, border: '1px solid #E3EBF2', marginBottom: 12, fontSize: 13 } },
-            h('option', { value: '' }, '— เลือกการดำเนินการ —'),
-            h('option', { value: 'เรียกคืนกล่องและเปลี่ยนกล่องใหม่แล้ว' }, 'เรียกคืนกล่องและเปลี่ยนกล่องใหม่แล้ว'),
-            h('option', { value: 'ยังไม่เปลี่ยน — ติดตามอาการ/ปริมาณยาคงเหลืออยู่' }, 'ยังไม่เปลี่ยน — ติดตามอาการ/ปริมาณยาคงเหลืออยู่'),
-            h('option', { value: 'อื่นๆ (ระบุในหมายเหตุ)' }, 'อื่นๆ (ระบุในหมายเหตุ)'),
-          ),
-          h('div', { style: { fontSize: 12, fontWeight: 700, marginBottom: 6 } }, 'หมายเหตุ (ถ้ามี)'),
-          h('textarea', { value: _bom.note, onChange: this.setBoxOpenActionField('note'), rows: 3, style: { width: '100%', padding: '9px 10px', borderRadius: 8, border: '1px solid #E3EBF2', marginBottom: 8, fontSize: 13, resize: 'vertical' } }),
-          st.boxOpenActionModalError && h('div', { style: { color: '#B42121', fontSize: 12, marginBottom: 8 } }, st.boxOpenActionModalError),
-          h('div', { style: { display: 'flex', gap: 10, marginTop: 8 } },
-            h('button', { onClick: () => this.closeBoxOpenActionModal(), style: { flex: 1, padding: '10px', borderRadius: 8, border: '1px solid #E3EBF2', background: '#fff', cursor: 'pointer', fontWeight: 700, fontSize: 13 } }, 'ยกเลิก'),
-            h('button', { onClick: () => this.saveBoxOpenResolution(), style: { flex: 1, padding: '10px', borderRadius: 8, border: 'none', background: '#0A8C79', color: '#fff', cursor: 'pointer', fontWeight: 700, fontSize: 13 } }, 'บันทึก'),
-          ),
-        ),
-      ) : null;
+      vals.boxOpenActionModalEl = _bom ? resolveDlg({
+        label: 'บันทึกการดำเนินการกล่องที่เปิดใช้', sub: `${_bom.boxId} · หน่วยงาน ${_bom.dept || '—'}`, m: _bom, err: st.boxOpenActionModalError, name: 'bom',
+        opts: ['เรียกคืนกล่องและเปลี่ยนกล่องใหม่แล้ว', this.OPEN_WAIT, OTHER], hints: { [this.OPEN_WAIT]: 'ยังไม่ปิดงาน ระบบจะเตือนต่อจนกว่าจะเปลี่ยนหรือรับคืนกล่อง' },
+        set: f => this.setBoxOpenActionField(f), close: () => this.closeBoxOpenActionModal(), save: () => this.saveBoxOpenResolution(),
+      }) : null;
     }
     // lastSentDate is written by GitHub Actions to Firestore — read it from there, not localStorage
     const _fsLastSent = st._fsLastSentDate || '';
@@ -9072,7 +9140,7 @@ td.l{text-align:left;padding-left:4px}
       value: ids.includes(value) ? value : (ids[0] || ''),
       onChange,
       style: { width: '100%', height: big ? 46 : 44, border: '1.5px solid #DBE4EB', borderRadius: big ? 11 : 10, padding: big ? '0 14px' : '0 12px', fontSize: big ? 14 : 13.5, color: '#15242E', background: `#fff ${chevron} no-repeat right 13px center`, cursor: 'pointer', appearance: 'none', WebkitAppearance: 'none' },
-    }, ids.length ? ids.map(id => h('option', { key: id, value: id }, id)) : h('option', { value: '' }, '— ไม่มีกล่อง —'));
+    }, ids.length ? ids.map(id => h('option', { key: id, value: id }, `${id} · ${(this.BOXES.find(b => b.id === id) || {}).dept || '—'}`)) : h('option', { value: '' }, '— ไม่มีกล่อง —'));
 
     // EB quick-tap chip grid (replaces dropdown for EB selection)
     // statusMap: optional { [id]: statusObj } for expiry dot per chip
@@ -9121,12 +9189,37 @@ td.l{text-align:left;padding-left:4px}
         ['สถานะ', status.label + ' · ' + this.daysText(bexp), status.color],
       ];
       if (b.dispense && !b.receiver) { rows.unshift(['จ่ายให้', `${b.dept || '—'} · ${this.fmtISO(b.dispense)}`, '#15242E']); }
-      return h('div', { key: 'boxinfo_' + b.id, style: { display: 'grid', gridTemplateColumns: `repeat(${rows.length}, 1fr)`, gap: 1, background: '#EFF3F6', border: '1px solid #E7EEF3', borderRadius: 13, overflow: 'hidden' } },
+      return h('div', { key: 'boxinfo_' + b.id, className: 'bxi', style: { display: 'grid', gridTemplateColumns: `repeat(${rows.length}, 1fr)`, gap: 1, background: '#EFF3F6', border: '1px solid #E7EEF3', borderRadius: 13, overflow: 'hidden' } },
         ...rows.map((r, i) => h('div', { key: i, style: { background: '#FAFCFD', padding: '12px 14px' } },
           h('div', { style: { fontSize: 11, color: '#667886', fontWeight: 500 } }, r[0]),
           h('div', { style: { fontSize: 13.5, fontWeight: 700, color: r[2], marginTop: 3 } }, r[1]),
         )),
       );
+    };
+
+    // What the ward already logged by QR is already off the quantities below, so
+    // say it here: otherwise the same ampoules get entered (and deducted) twice.
+    const usageTable = (boxId, drugs, usage, set) => {
+      const box = this.BOXES.find(b => b.id === boxId) || {}, qr = this._cycleUsage(boxId), today = this.isoOf(this.TODAY);
+      return h('div', { className: 'ut' },
+        h('div', { className: 'ut-h' }, h('b', null, 'ยาที่ใช้ไป'), h('span', null, 'กรอกเฉพาะยาที่ใช้')),
+        box.openedAt ? h('div', { className: 'ut-qr' }, h('span', { className: 'i i-phone' }), h('div', null,
+          qr === null ? 'กำลังโหลดรายการที่หน่วยงานบันทึกผ่าน QR'
+          : qr.length ? h(React.Fragment, null, h('b', null, 'หน่วยงานบันทึกผ่าน QR แล้ว '), qr.map(x => `${x.name} × ${x.qty}`).join(', '), h('small', null, 'ตัดยอดออกจากกล่องแล้ว ไม่ต้องกรอกซ้ำ กรอกเฉพาะที่ใช้เพิ่มแต่ยังไม่ได้บันทึก'))
+          : 'ไม่มีรายการที่หน่วยงานบันทึกผ่าน QR ในรอบนี้')) : null,
+        h('div', { className: 'ut-list' }, ...drugs.map((d, di) => h('div', { key: di, className: 'ut-d' },
+          h('div', { className: 'ut-n' }, d.name, d.had ? h('i', null, 'HAD') : null),
+          h('div', { className: 'ut-ls' }, (d.lots || []).length ? null : h('div', { className: 'ut-none' }, 'ไม่มียาในกล่อง'),
+          ...(d.lots || []).map((l, li) => {
+            const have = l.qty || 0, u = (usage[di] || {})[li] || 0, name = d.name + (d.lots.length > 1 ? ` ล็อต ${li + 1}` : '');
+            return h('div', { key: li, className: 'ut-l' + (u ? ' on' : '') },
+              h('div', { className: 'ut-x' }, h('span', null, `มี ${have}`), h('span', { className: l.expiry && l.expiry < today ? 'bad' : '' }, l.expiry ? `หมดอายุ ${this.fmtISO(l.expiry)}` : 'ไม่มีวันหมดอายุ'), l.lot ? h('span', null, `#${l.lot}`) : null),
+              have ? h('div', { className: 'ut-st' },
+                h('button', { type: 'button', 'aria-label': `ลด ${name}`, disabled: u <= 0, onClick: () => set(di, li, u - 1) }, '−'),
+                h('input', { 'aria-label': `จำนวนที่ใช้ ${name}`, type: 'text', inputMode: 'numeric', value: u, onFocus: e => e.target.select(), onChange: e => set(di, li, Math.min(have, parseInt(e.target.value.replace(/\D/g, '') || '0', 10))) }),
+                h('button', { type: 'button', 'aria-label': `เพิ่ม ${name}`, disabled: u >= have, onClick: () => set(di, li, Math.min(have, u + 1)) }, '+')) : null,
+              h('div', { className: 'ut-r' }, !have ? 'ใช้หมดแล้ว' : u === have ? 'หมด' : `เหลือ ${have - u}`));
+          }))))));
     };
 
     // ===== STEP 1: REGISTER =====
@@ -9594,7 +9687,7 @@ td.l{text-align:left;padding-left:4px}
     vals.swapReturn = st.swapReturn;
     vals.swapCheckEl = h('span', { key: 'swapchk_' + st.swapReturn, style: { width: 24, height: 24, flexShrink: 0, borderRadius: 7, display: 'flex', alignItems: 'center', justifyContent: 'center', border: st.swapReturn ? '1.5px solid #1A6FA3' : '1.5px solid #C4D0DA', background: st.swapReturn ? '#1A6FA3' : '#fff' } },
       st.swapReturn ? ic('<svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>', 14) : null);
-    vals.swapEBSelectEl = mkSelect(st.swapEB, (e) => this.setState({ swapEB: e.target.value, swapRetDrugUsage: {} }), outIds, false);
+    vals.swapEBSelectEl = mkSelect(st.swapEB, (e) => this.setState({ swapEB: e.target.value, swapRetDrugUsage: {} }), outIds.filter(id => id !== st.dispEB), false);
     vals.swapReturnDate = st.swapReturnDate;
     vals.swapReceiver = st.swapReceiver;
     vals.setSwapReturnDate = (e) => this.setState({ swapReturnDate: e.target.value });
@@ -9618,46 +9711,12 @@ td.l{text-align:left;padding-left:4px}
     vals.swapEBStale = st.swapReturn && !!st.swapEB && !_swapEBStillValid;
     vals.swapRetDrugUsageEl = vals.swapEBStale ? h('div', { style: { marginTop: 14, paddingTop: 14, borderTop: '1px solid #ECF1F5', fontSize: 12.5, color: '#B45F06', background: '#FFF8ED', border: '1px solid #F5DBAE', borderRadius: 10, padding: '10px 12px' } },
       `⚠️ กล่อง ${st.swapEB} ไม่ได้อยู่ในสถานะจ่ายออกแล้ว (อาจถูกรับคืนโดยผู้อื่น) — กรุณาเลือกกล่องอื่นที่ต้องการรับคืน`
-    ) : st.swapReturn && _swapDrugsU.length > 0 ? h('div', { style: { marginTop: 14, paddingTop: 14, borderTop: '1px solid #ECF1F5' } },
-      h('label', { style: { display: 'block', fontSize: 12, fontWeight: 600, color: '#4A5C6A', marginBottom: 10 } },
-        'บันทึกยาที่ใช้ในกล่องที่รับคืน ',
-        h('span', { style: { fontSize: 11, fontWeight: 400, color: '#667886' } }, '(ใส่ 0 สำหรับยาที่ไม่ได้ใช้)')
-      ),
-      h('div', { style: { border: '1px solid #E7EEF3', borderRadius: 12, overflow: 'hidden' } },
-        ..._swapDrugsU.map((drug, di) => {
-          const _lots = drug.lots || [];
-          const _totalUsed = Object.values(st.swapRetDrugUsage[di] || {}).reduce((s, q) => s + q, 0);
-          return h('div', { key: di, style: { borderBottom: di < _swapDrugsU.length - 1 ? '1px solid #F0F4F7' : 'none', padding: '9px 12px' } },
-            h('div', { style: { display: 'flex', alignItems: 'center', gap: 6, marginBottom: _lots.length > 0 ? 6 : 0 } },
-              h('span', { style: { fontSize: 12.5, fontWeight: 700, color: '#15242E' } }, drug.name),
-              drug.had ? h('span', { style: { fontSize: 10, fontWeight: 700, color: '#C2410C', background: '#FFF7ED', border: '1px solid #FDBA74', borderRadius: 5, padding: '1px 5px' } }, 'HAD') : null,
-              _totalUsed > 0 ? h('span', { style: { marginLeft: 'auto', fontSize: 11, color: '#E03E3E', fontWeight: 700 } }, `ใช้ ${_totalUsed} หน่วย`) : null,
-            ),
-            ..._lots.map((lot, li) => {
-              const _used = (st.swapRetDrugUsage[di] || {})[li] || 0;
-              const _rem = Math.max(0, (lot.qty || 0) - _used);
-              const _today2 = this.isoOf(this.TODAY);
-              return h('div', { key: li, style: { display: 'flex', alignItems: 'center', gap: 8, marginTop: li > 0 ? 4 : 0 } },
-                h('span', { style: { fontSize: 10, color: '#667886', fontWeight: 600, width: 40, flexShrink: 0, textAlign: 'right' } }, `Lot ${li+1}`),
-                h('span', { style: { fontSize: 11, color: '#4A5C6A', flex: 1, minWidth: 0 } },
-                  lot.lot ? `#${lot.lot} · ` : '',
-                  `มี ${lot.qty || 0} · Exp `,
-                  h('span', { style: { fontWeight: 600, color: lot.expiry && lot.expiry < _today2 ? '#E03E3E' : '#169C7F' } }, this.fmtISO(lot.expiry) || '-'),
-                ),
-                h('div', { style: { display: 'flex', alignItems: 'center', gap: 0, background: '#F7FAFC', border: '1.5px solid #DBE4EB', borderRadius: 9, overflow: 'hidden', height: 32, flexShrink: 0 } },
-                  h('button', { onClick: () => this.setSwapRetDrugUsage(di, li, _used - 1), style: { width: 28, height: '100%', border: 'none', background: 'transparent', cursor: 'pointer', fontSize: 15, fontWeight: 700, color: _used <= 0 ? '#C4D0DA' : '#5F7180', display: 'flex', alignItems: 'center', justifyContent: 'center' } }, '−'),
-                  h('input', { type: 'number', min: 0, max: lot.qty || 0, value: _used, onChange: (e) => this.setSwapRetDrugUsage(di, li, Math.min(lot.qty || 0, parseInt(e.target.value || '0', 10))), style: { width: 38, height: '100%', border: 'none', borderLeft: '1px solid #E7EEF3', borderRight: '1px solid #E7EEF3', textAlign: 'center', fontFamily: "'IBM Plex Mono', monospace", fontSize: 12, fontWeight: 700, color: _used > 0 ? '#E03E3E' : '#15242E', background: 'transparent', outline: 'none' } }),
-                  h('button', { onClick: () => this.setSwapRetDrugUsage(di, li, Math.min(lot.qty || 0, _used + 1)), style: { width: 28, height: '100%', border: 'none', background: 'transparent', cursor: 'pointer', fontSize: 15, fontWeight: 700, color: _used >= (lot.qty || 0) ? '#C4D0DA' : '#169C7F', display: 'flex', alignItems: 'center', justifyContent: 'center' } }, '+'),
-                ),
-                h('span', { style: { fontSize: 11, fontWeight: 700, color: _rem === 0 && _used > 0 ? '#E03E3E' : _rem < (lot.qty || 0) ? '#D97706' : '#667886', minWidth: 48, flexShrink: 0 } },
-                  _rem === 0 && _used > 0 ? '⚠ หมด' : `เหลือ ${_rem}`
-                ),
-              );
-            })
-          );
-        })
-      )
+    ) : st.swapReturn && _swapDrugsU.length > 0 ? h('div', { style: { marginTop: 16 } },
+      usageTable(st.swapEB, _swapDrugsU, st.swapRetDrugUsage, (d, l, q) => this.setSwapRetDrugUsage(d, l, q))
     ) : null;
+    // the ward's QR entries of the box being taken back, live
+    const _cycId = !st.authed || screen !== 'entry' ? '' : st.formMode === 'return' ? (st.retLanding ? '' : outIds.includes(st.retEB) ? st.retEB : outIds[0]) : st.formMode === 'dispense' && st.swapReturn && _swapEBStillValid ? st.swapEB : '';
+    this._watchCycle(_cycId && (this.BOXES.find(b => b.id === _cycId) || {}).openedAt ? _cycId : '');
     // ===== STEP 3: RETURN =====
     // Landing: overview grid of every EB box for the return action — only a
     // currently dispensed-out box (outIds, computed above) is selectable;
@@ -9746,45 +9805,8 @@ td.l{text-align:left;padding-left:4px}
     // drug usage table for return form
     const _retEBU = outIds.includes(st.retEB) ? st.retEB : outIds[0];
     const _retDrugsU = _retEBU ? (BDdash[_retEBU] || []) : [];
-    vals.retDrugUsageEl = _retDrugsU.length > 0 ? h('div', { style: { marginBottom: 20 } },
-      h('label', { style: { display: 'block', fontSize: 12.5, fontWeight: 600, color: '#4A5C6A', marginBottom: 10 } },
-        'บันทึกยาที่ใช้ในกล่อง ',
-        h('span', { style: { fontSize: 11.5, fontWeight: 400, color: '#667886' } }, '(ใส่ 0 สำหรับยาที่ไม่ได้ใช้)')
-      ),
-      h('div', { style: { border: '1px solid #E7EEF3', borderRadius: 14, overflow: 'hidden' } },
-        ..._retDrugsU.map((drug, di) => {
-          const _lots = drug.lots || [];
-          const _totalUsed = Object.values(st.retDrugUsage[di] || {}).reduce((s, q) => s + q, 0);
-          return h('div', { key: di, style: { borderBottom: di < _retDrugsU.length - 1 ? '1px solid #F0F4F7' : 'none', padding: '10px 14px' } },
-            h('div', { style: { display: 'flex', alignItems: 'center', gap: 6, marginBottom: _lots.length > 0 ? 7 : 0 } },
-              h('span', { style: { fontSize: 13, fontWeight: 700, color: '#15242E' } }, drug.name),
-              drug.had ? h('span', { style: { fontSize: 10.5, fontWeight: 700, color: '#C2410C', background: '#FFF7ED', border: '1px solid #FDBA74', borderRadius: 5, padding: '1px 5px' } }, 'HAD') : null,
-              _totalUsed > 0 ? h('span', { style: { marginLeft: 'auto', fontSize: 11.5, color: '#E03E3E', fontWeight: 700 } }, `ใช้ ${_totalUsed} หน่วย`) : null,
-            ),
-            ..._lots.map((lot, li) => {
-              const _used = (st.retDrugUsage[di] || {})[li] || 0;
-              const _rem = Math.max(0, (lot.qty || 0) - _used);
-              const _today2 = this.isoOf(this.TODAY);
-              return h('div', { key: li, style: { display: 'flex', alignItems: 'center', gap: 8, marginTop: li > 0 ? 5 : 0 } },
-                h('span', { style: { fontSize: 10.5, color: '#667886', fontWeight: 600, width: 40, flexShrink: 0, textAlign: 'right' } }, `Lot ${li+1}`),
-                h('span', { style: { fontSize: 11.5, color: '#4A5C6A', flex: 1, minWidth: 0 } },
-                  lot.lot ? `#${lot.lot} · ` : '',
-                  `มี ${lot.qty || 0} · Exp `,
-                  h('span', { style: { fontWeight: 600, color: lot.expiry && lot.expiry < _today2 ? '#E03E3E' : '#169C7F' } }, this.fmtISO(lot.expiry) || '-'),
-                ),
-                h('div', { style: { display: 'flex', alignItems: 'center', gap: 0, background: '#F7FAFC', border: '1.5px solid #DBE4EB', borderRadius: 9, overflow: 'hidden', height: 34, flexShrink: 0 } },
-                  h('button', { onClick: () => this.setRetDrugUsage(di, li, _used - 1), style: { width: 30, height: '100%', border: 'none', background: 'transparent', cursor: 'pointer', fontSize: 16, fontWeight: 700, color: _used <= 0 ? '#C4D0DA' : '#5F7180', display: 'flex', alignItems: 'center', justifyContent: 'center' } }, '−'),
-                  h('input', { type: 'number', min: 0, max: lot.qty || 0, value: _used, onChange: (e) => this.setRetDrugUsage(di, li, Math.min(lot.qty || 0, parseInt(e.target.value || '0', 10))), style: { width: 40, height: '100%', border: 'none', borderLeft: '1px solid #E7EEF3', borderRight: '1px solid #E7EEF3', textAlign: 'center', fontFamily: "'IBM Plex Mono', monospace", fontSize: 13, fontWeight: 700, color: _used > 0 ? '#E03E3E' : '#15242E', background: 'transparent', outline: 'none' } }),
-                  h('button', { onClick: () => this.setRetDrugUsage(di, li, Math.min(lot.qty || 0, _used + 1)), style: { width: 30, height: '100%', border: 'none', background: 'transparent', cursor: 'pointer', fontSize: 16, fontWeight: 700, color: _used >= (lot.qty || 0) ? '#C4D0DA' : '#169C7F', display: 'flex', alignItems: 'center', justifyContent: 'center' } }, '+'),
-                ),
-                h('span', { style: { fontSize: 11.5, fontWeight: 700, color: _rem === 0 && _used > 0 ? '#E03E3E' : _rem < (lot.qty || 0) ? '#D97706' : '#667886', minWidth: 52, flexShrink: 0 } },
-                  _rem === 0 && _used > 0 ? '⚠ หมด' : `เหลือ ${_rem}`
-                ),
-              );
-            })
-          );
-        })
-      )
+    vals.retDrugUsageEl = _retDrugsU.length > 0 ? h('div', { style: { margin: '20px 0' } },
+      usageTable(_retEBU, _retDrugsU, st.retDrugUsage, (d, l, q) => this.setRetDrugUsage(d, l, q))
     ) : null;
 
     // Enter key → submit (when form is valid)
@@ -9808,31 +9830,20 @@ td.l{text-align:left;padding-left:4px}
     // silently discarding an in-progress drug/expiry edit with no confirm at
     // all (a real gap in an otherwise-consistent "warn before discarding
     // unsaved edits" pattern used everywhere else in the app).
-    const _quickAct = (mode, ebField, patch) => {
-      if (st.editDrugs) {
-        this.askConfirm({
-          tone: 'warn', icon: 'warn',
-          title: 'ออกจากการแก้ไขยา?',
-          body: 'การแก้ไขยาที่ยังไม่ได้บันทึกจะหายไป ยืนยันออกโดยไม่บันทึก?',
-          yesLabel: 'ออกโดยไม่บันทึก', noLabel: 'กลับไปแก้ไข',
-          onYes: () => { this._bdBackup = null; this.go2(mode); this.setState({ screen: 'entry', editDrugs: false, boxDrugs: null, [ebField]: st.selectedEB }); },
-        });
-        return;
-      }
-      this.go2(mode);
-      this.setState({ screen: 'entry', [ebField]: st.selectedEB });
-    };
-    vals.detailQuickActionsEl = (st.currentUser && st.currentUser.role === 'nurse') || !(selBoxDispenseReady || selBoxOut) ? null : h('div', { style: { display: 'flex', gap: 8, marginTop: 14, paddingTop: 14, borderTop: '1px solid #EFF3F6' } },
+    // opens the form for this very box (it used to stop at the box picker)
+    const _quickAct = (mode) => { const id = st.selectedEB; this._openEntry(mode, () => mode === 'return' ? this.selectRetBox(id) : this.selectDispBox(id)); };
+    vals.detailQuickActionsEl = (st.currentUser && st.currentUser.role === 'nurse') || !(selBoxDispenseReady || selBoxOut) ? null : h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 14, paddingTop: 14, borderTop: '1px solid #EFF3F6' } },
       selBoxDispenseReady ? h('button', {
         className: 'btn-primary quick-act-btn',
-        onClick: () => _quickAct('dispense', 'dispEB'),
+        onClick: () => _quickAct('dispense'),
         style: { flex: 1, height: 44, borderRadius: 11, border: 'none', background: 'linear-gradient(135deg,#1E4FD8,#2B7FE0)', color: '#fff', fontFamily: 'inherit', fontSize: 13.5, fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, boxShadow: '0 4px 14px rgba(43,127,224,.4)', transition: 'all .22s cubic-bezier(.34,1.56,.64,1)' },
       }, ic('<svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M4 12h13m0 0l-5-5m5 5l-5 5" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',15), 'จ่าย EB นี้') : null,
       selBoxOut ? h('button', {
         className: 'btn-primary quick-act-btn',
-        onClick: () => _quickAct('return', 'retEB'),
+        onClick: () => _quickAct('return'),
         style: { flex: 1, height: 44, borderRadius: 11, border: 'none', background: 'linear-gradient(135deg,#059669,#0DB9A0)', color: '#fff', fontFamily: 'inherit', fontSize: 13.5, fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, boxShadow: '0 4px 14px rgba(13,185,160,.4)', transition: 'all .22s cubic-bezier(.34,1.56,.64,1)' },
       }, ic('<svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M20 12H7m0 0l5-5m-5 5l5 5" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',15), 'รับคืน EB นี้') : null,
+      selBoxOut ? h('button', { type: 'button', className: 'sw-btn ghost', onClick: () => this.openSwap(selBox.id) }, 'ส่งกล่องใหม่ไปเปลี่ยน') : null,
     );
 
     vals.resetForm = () => {

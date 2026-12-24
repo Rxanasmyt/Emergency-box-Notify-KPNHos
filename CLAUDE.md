@@ -739,3 +739,13 @@ Direct request, after the admin shared a screenshot of a different hospital app'
   4. **Text size** (`setTextSize(0-2)`, `localStorage.eb_text_size`, `html.tx1/.tx2` = `zoom` on `.page-enter` and dialogs, not on the shell, which is sized in vh). The control sits in `.sidebar-tx`, outside `.sidebar-bottom`, whose styles go by `:nth-child`.
   5. `check-expiry.js`: a scheduled run that finds today's report already sent by hand now records `lastDailyRunDate` (the app used to warn that the daily run was missing), and LINE sending retries once like the other scripts.
   6. A box out at a ward is blue on the register landing too (it was amber there). Detail opens on EB-1 first, not EB-4.
+- **v2.71.0 — ward usage on the return form, one-tap replacement, honest daily LINE.** Where this disagrees with older notes above, this wins:
+  1. **Return knows what the ward logged by QR.** `_watchCycle(id)` keeps one live `listenUsageLog` for the box being taken back (return form or swap); `_cycleUsage(id)` gives this cycle's drugs (`null` = not loaded yet, `[]` = none). It is shown on the form, in `_saveSummary()` and, through `_returnUsageText()`, in the LINE return card. Before this, LINE said "no drugs used" for a box whose usage came in by QR, and nothing on the form warned against entering it a second time.
+  2. **`usageTable()`** (`.ut-*`) is the only usage-entry table, shared by return and swap-return. Do not fork it again.
+  3. **`openSwap(id)`** ("ส่งกล่องใหม่ไปเปลี่ยน" on the opened-box notice and in Detail; not nurses) fills the dispense form: that box's department, the old box as the swap, and `_bestBox()` = complete and not close to its return date first, then the earliest expiry.
+  4. **`_closeOpened()`**: returning an opened box resolves its `box_open_actions` record by itself, after the return succeeded.
+  5. **`OPEN_WAIT` ("ยังไม่เปลี่ยน — ติดตาม…") keeps the record `acknowledged`**, with its note, and sends no "done" LINE card. It used to close the job and stop the reminders. "อื่นๆ" now needs a note. Both resolve dialogs are `resolveDlg()`.
+  6. Detail's quick "จ่าย/รับคืน EB นี้" goes through `_openEntry` + `selectDispBox`/`selectRetBox` and opens the form itself, not the box picker.
+  7. **`buildFlexMessages(alerts, boxSummaries, all)`**: on days when only urgent lots are sent, pass the full list as `all`. Boxes with a non-urgent lot used to be listed under "ไม่มียาใกล้หมดอายุ" and the yellow/blue counters read 0.
+  8. The all-clear preview text says "พร้อมใช้งาน X จาก Y กล่อง", and an all-clear that could not be sent on any channel exits 1 without marking the day as done, so the backup run retries.
+  9. A dispense date more than a year back is refused (mistyped year).

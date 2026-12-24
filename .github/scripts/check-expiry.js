@@ -723,7 +723,7 @@ function buildAllClearFlexMessages(summaries) {
 
   return [{
     type: 'flex',
-    altText: `✅ EB Notify — ไม่พบยาใกล้หมดอายุ · ${summaries.length} กล่องพร้อมใช้งาน`,
+    altText: `✅ EB Notify — ไม่พบยาใกล้หมดอายุ · พร้อมใช้งาน ${verifiedCount} จาก ${summaries.length} กล่อง`,
     contents: { type: 'carousel', contents: bubbles },
   }];
 }
@@ -740,7 +740,10 @@ function buildAllClearFlexMessages(summaries) {
 // near-expiry drug" and "not yet verified/dispensable" are independent
 // facts this app's own all-clear message already takes care never to
 // conflate — the same caution applies here.
-function buildOtherBoxesBubble(list) {
+// nearDays: boxId → days left, for boxes whose drug is inside the alert window
+// but not urgent. On non-Monday runs only urgent lots get a card, and these
+// boxes used to be listed here under "no near-expiry drugs", which was untrue.
+function buildOtherBoxesBubble(list, nearDays = {}) {
   const rows = list.map(s => {
     const { icon, label } = stageIconLabel(s.stage);
     const locText = s.isOut ? `📤 จ่ายออก → ${s.dept || 'หน่วยงาน'}` : '💊 อยู่ห้องยา';
@@ -748,7 +751,7 @@ function buildOtherBoxesBubble(list) {
       type: 'box', layout: 'horizontal', margin: 'md', alignItems: 'center',
       contents: [
         { type: 'text', text: s.boxId.toUpperCase(), size: 'sm', weight: 'bold', color: '#1A1A2E', flex: 2 },
-        { type: 'text', text: locText, size: 'xs', color: '#607D8B', flex: 3, wrap: true },
+        { type: 'text', text: s.boxId in nearDays ? `${locText}\nยาหมดอายุใน ${nearDays[s.boxId]} วัน` : locText, size: 'xs', color: s.boxId in nearDays ? '#B45F06' : '#607D8B', flex: 3, wrap: true },
         { type: 'text', text: `${icon} ${label}`, size: 'xs', color: '#455A64', flex: 3, align: 'end', wrap: true },
       ],
     };
@@ -760,7 +763,7 @@ function buildOtherBoxesBubble(list) {
       contents: [
         { type: 'text', text: '📦', size: 'xxl', flex: 0 },
         { type: 'box', layout: 'vertical', margin: 'md', flex: 1, contents: [
-          { type: 'text', text: 'กล่องอื่นๆ (ไม่มียาใกล้หมดอายุ)', color: '#FFFFFF', weight: 'bold', size: 'md', wrap: true },
+          { type: 'text', text: Object.keys(nearDays).length ? 'กล่องอื่นๆ (ไม่มีรายการด่วน)' : 'กล่องอื่นๆ (ไม่มียาใกล้หมดอายุ)', color: '#FFFFFF', weight: 'bold', size: 'md', wrap: true },
           { type: 'text', text: `${list.length} กล่อง`, color: '#CFD8DC', size: 'xs', margin: 'xs' },
         ] },
       ],
@@ -785,7 +788,7 @@ function buildOtherBoxesBubble(list) {
 // here too. Falls back to omitting the "other boxes" bubble if not given,
 // rather than throwing, so this function still works if ever called
 // without it.
-function buildFlexMessages(alerts, boxSummaries) {
+function buildFlexMessages(alerts, boxSummaries, all = alerts) {
   const expired  = alerts.filter(a => a.status === 'expired');
   const critical = alerts.filter(a => a.status === 'critical');
   const warning  = alerts.filter(a => a.status === 'warning');
@@ -889,18 +892,18 @@ function buildFlexMessages(alerts, boxSummaries) {
         { type: 'separator', margin: 'lg', color: '#2E4272' },
         { type: 'box', layout: 'horizontal', margin: 'lg',
           contents: [
-            statBox('🔴', expired.length,  'หมดอายุ',     '#C62828'),
-            statBox('🟠', critical.length, 'วิกฤต',       '#E64A19'),
+            statBox('🔴', all.filter(a => a.status === 'expired').length,  'หมดอายุ',     '#C62828'),
+            statBox('🟠', all.filter(a => a.status === 'critical').length, 'วิกฤต',       '#E64A19'),
           ],
         },
         { type: 'box', layout: 'horizontal', margin: 'sm',
           contents: [
-            statBox('🟡', warning.length,  'ใกล้กำหนด',   '#E65100'),
-            statBox('🔵', notice.length,   'เตือนล่วงหน้า','#1565C0'),
+            statBox('🟡', all.filter(a => a.status === 'warning').length,  'ใกล้กำหนด',   '#E65100'),
+            statBox('🔵', all.filter(a => a.status === 'notice').length,   'เตือนล่วงหน้า','#1565C0'),
           ],
         },
         { type: 'separator', margin: 'lg', color: '#2E4272' },
-        { type: 'text', text: `รวม ${alerts.length} รายการที่ต้องดำเนินการ`, size: 'xs', color: '#90A4AE', align: 'center', margin: 'md' },
+        { type: 'text', text: all.length > alerts.length ? `วันนี้แสดงเฉพาะรายการด่วน ${alerts.length} จากทั้งหมด ${all.length} รายการ` : `รวม ${alerts.length} รายการที่ต้องดำเนินการ`, size: 'xs', color: '#B0BEC5', align: 'center', wrap: true, margin: 'md' },
       ],
     },
     footer: {
@@ -966,7 +969,9 @@ function buildFlexMessages(alerts, boxSummaries) {
   // large severity list, matching this file's "no silent caps" rule.
   const alertedBoxIds = new Set(alerts.map(a => a.boxId));
   const otherBoxSummaries = (boxSummaries || []).filter(s => !alertedBoxIds.has(s.boxId));
-  const otherBoxesBubble = otherBoxSummaries.length ? buildOtherBoxesBubble(otherBoxSummaries) : null;
+  const nearDays = {};
+  all.forEach(a => { if (!alertedBoxIds.has(a.boxId) && !(nearDays[a.boxId] <= a.daysLeft)) nearDays[a.boxId] = a.daysLeft; });
+  const otherBoxesBubble = otherBoxSummaries.length ? buildOtherBoxesBubble(otherBoxSummaries, nearDays) : null;
 
   const MAX_SEVERITY_BUBBLES = otherBoxesBubble ? 10 : 11;
   if (severityBubbles.length > MAX_SEVERITY_BUBBLES) {
@@ -1502,6 +1507,10 @@ async function main() {
         lineSentAC = await sendMOPHNotify(process.env.MOPH_NOTIFY_CLIENT_KEY, process.env.MOPH_NOTIFY_SECRET_KEY, buildAllClearFlexMessages(summaries)).catch(err => { console.error('❌ MOPH Notify all-clear error:', err.message); return false; });
       }
       if (emailSent || lineSentAC) await markSentToday();
+      else if (process.env.MOPH_NOTIFY_CLIENT_KEY || process.env.EMAIL_FROM) {
+        console.error('\n❌ ส่งรายงานสรุปไม่สำเร็จทุกช่องทาง');
+        process.exit(1); // not recorded as done, so the backup run tries again
+      }
     } else {
       console.log('⏭  ไม่ใช่วันจันทร์ — ไม่ส่งแจ้งเตือน');
     }
@@ -1537,7 +1546,7 @@ async function main() {
   }
 
   const lineResult = (process.env.MOPH_NOTIFY_CLIENT_KEY && process.env.MOPH_NOTIFY_SECRET_KEY)
-    ? await sendMOPHNotify(process.env.MOPH_NOTIFY_CLIENT_KEY, process.env.MOPH_NOTIFY_SECRET_KEY, buildFlexMessages(alertsToSend, kpiSummaries)).catch(err => { console.error('❌ MOPH Notify exception:', err.message); return false; })
+    ? await sendMOPHNotify(process.env.MOPH_NOTIFY_CLIENT_KEY, process.env.MOPH_NOTIFY_SECRET_KEY, buildFlexMessages(alertsToSend, kpiSummaries, alerts)).catch(err => { console.error('❌ MOPH Notify exception:', err.message); return false; })
     : (console.log('⚠️  MOPH Notify: ไม่ได้ตั้งค่า MOPH_NOTIFY_CLIENT_KEY / MOPH_NOTIFY_SECRET_KEY'), false);
 
   const emailResult = await sendEmail(alertsToSend).catch(err => { console.error('❌ Email exception:', err.message); return false; });
