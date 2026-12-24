@@ -509,18 +509,20 @@ function returnBoxAndDrugsTx(boxId,boxFields,usageMap,expectDrugs){
 // transaction, closing that race the same way returnBoxAndDrugsTx/
 // logDrugUsageTx already close theirs. boxFields (expiry/nearDrug) is
 // optional and applied to the boxes doc in the same transaction.
-function saveEditDrugsTx(boxId,expectedDrugs,newDrugs,boxFields){
+// canVerify=false (technician): refused if the box is verified by commit time.
+function saveEditDrugsTx(boxId,expectedDrugs,newDrugs,boxFields,canVerify){
   if(!db)return Promise.reject(new Error('no-db'));
   const boxRef=db.collection(C.boxes).doc(boxId);
   const drugsRef=db.collection(C.boxDrugs).doc(boxId);
-  return db.runTransaction(tx=>tx.get(drugsRef).then(drugsSnap=>{
+  return db.runTransaction(tx=>Promise.all([tx.get(drugsRef),tx.get(boxRef)]).then(([drugsSnap,boxSnap])=>{
+    if(!canVerify&&boxSnap.exists&&boxSnap.data().registeredAt)throw _txErr('BOX_VERIFIED','box is verified');
     const liveDrugs=(drugsSnap.exists?drugsSnap.data().drugs:null)||[];
     if(_canonDrugs(liveDrugs)!==_canonDrugs(expectedDrugs)){
       const err=new Error('ข้อมูลยาของกล่องนี้เปลี่ยนไประหว่างที่คุณแก้ไข');err.code='CONCURRENT_CHANGE';throw err;
     }
     tx.set(drugsRef,{boxId,drugs:newDrugs,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
     if(boxFields)tx.update(boxRef,boxFields);
-  })).catch(err=>{if(err.code!=='CONCURRENT_CHANGE')console.error('[Sync] saveEditDrugsTx failed:',err.message);throw err;});
+  })).catch(err=>{if(err.code!=='CONCURRENT_CHANGE'&&err.code!=='BOX_VERIFIED')console.error('[Sync] saveEditDrugsTx failed:',err.message);throw err;});
 }
 // Paperless usage logging — a ward/dept scans the box QR and records a single
 // drug-use event (no login required, gated by a department PIN checked in the

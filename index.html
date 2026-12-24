@@ -3284,7 +3284,7 @@ class Component extends DCLogic {
   // and daysLeft shown in the alert banner could differ by ±1 from what
   // register/detail screens compute for the very same lot.
   // Must equal sw.js's CACHE_NAME suffix — .github/scripts/check-syntax.js fails the deploy if they differ.
-  get APP_VERSION() { return '2.63.0'; }
+  get APP_VERSION() { return '2.63.1'; }
   get TODAY() { const d = new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Bangkok' })); d.setHours(0,0,0,0); return d; }
 
   DRUGS = [
@@ -5182,7 +5182,16 @@ class Component extends DCLogic {
   // saveEditDrugs()'s concurrent-change guard would keep refusing to save
   // forever, even though "cancel then edit again" is the guard's own
   // suggested recovery step.
+  // Once a pharmacist has verified a box, its drug data is what they signed for:
+  // only a pharmacist/admin may change it. A technician still edits a box that
+  // is not verified yet (Stage 2 will check it).
+  _canEditDrugs(boxId) {
+    const r = this.state.currentUser && this.state.currentUser.role;
+    if (!r || r === 'nurse') return false;
+    return this._canVerifyReg() || this._regStage(this.BOXES.find(b => b.id === boxId)) !== 'verified';
+  }
   startEditDrugs() {
+    if (!this._canEditDrugs(this.state.selectedEB)) { this.flash('กล่องนี้ยืนยันแล้ว — เฉพาะเภสัชกรหรือแอดมินที่แก้ไขยาได้'); return; }
     const src = this.BOX_DRUGS || {};
     this._bdBackup = JSON.parse(JSON.stringify(src));
     this.setState({ editDrugs: true, boxDrugs: JSON.parse(JSON.stringify(src)) });
@@ -5201,6 +5210,7 @@ class Component extends DCLogic {
     if (this._isOffline()) return;
     if (this._savingDrugs) return; // prevent double-save race
     const id = this.state.selectedEB;
+    if (!this._canEditDrugs(id)) { this.flash('กล่องนี้ยืนยันแล้ว — เฉพาะเภสัชกรหรือแอดมินที่แก้ไขยาได้ กด "ยกเลิก" เพื่อออก'); return; }
     const drugs = (this.state.boxDrugs || this.BOX_DRUGS || {})[id] || [];
     if (drugs.length === 0) { this.flash('กล่องยาต้องมียาอย่างน้อย 1 รายการ'); return; }
     for (const drug of drugs) {
@@ -5245,10 +5255,12 @@ class Component extends DCLogic {
     const boxFields = boxToSync ? { expiry: nearISO || '', nearDrug: near || '' } : null;
     const expectedDrugs = (this._bdBackup || {})[id] || [];
     try {
-      await window.EB_Sync.saveEditDrugsTx(id, expectedDrugs, drugs, boxFields);
+      await window.EB_Sync.saveEditDrugsTx(id, expectedDrugs, drugs, boxFields, this._canVerifyReg());
     } catch (err) {
       this._savingDrugs = false;
-      if (err && err.code === 'CONCURRENT_CHANGE') {
+      if (err && err.code === 'BOX_VERIFIED') {
+        this.flash('กล่องนี้เพิ่งถูกยืนยัน — เฉพาะเภสัชกรหรือแอดมินที่แก้ไขยาได้ กด "ยกเลิก" เพื่อออก');
+      } else if (err && err.code === 'CONCURRENT_CHANGE') {
         this.flash('⚠️ ข้อมูลยาของกล่องนี้เปลี่ยนไประหว่างที่คุณแก้ไข (อาจมีการรับคืน/บันทึกใช้ยาเข้ามาใหม่) — กด "ยกเลิก" แล้วแก้ไขใหม่อีกครั้ง เพื่อไม่ให้ข้อมูลล่าสุดหาย');
       } else {
         this.flash('⚠️ บันทึกไม่สำเร็จ — ตรวจสอบการเชื่อมต่ออินเทอร์เน็ตแล้วลองใหม่');
@@ -9210,7 +9222,8 @@ td.l{text-align:left;padding-left:4px}
 
     // ----- DETAIL -----
     const BD = BDdash;
-    const canEdit = st.currentUser && st.currentUser.role !== 'nurse';
+    // keep the save/cancel buttons if the box gets verified while someone is editing
+    const canEdit = st.editDrugs || this._canEditDrugs(st.selectedEB);
     vals.ebChipsEl = h(React.Fragment, null, ...this.BOXES.map(b => {
       const on = st.selectedEB === b.id;
       const _out = b.dispense && !b.receiver, _stg = this._regStage(b);
@@ -9293,7 +9306,7 @@ td.l{text-align:left;padding-left:4px}
     const editing = st.editDrugs;
     if (!canEdit) {
       vals.editToggleEl = h('span', { style: { display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 12, color: '#667886', fontWeight: 600, background: '#F1F5F8', borderRadius: 8, padding: '6px 11px' } },
-        h('span', { style: { display: 'flex' }, dangerouslySetInnerHTML: { __html: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M3 12s4-6 9-6 9 6 9 6-4 6-9 6-9-6-9-6z" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="2.5" stroke="currentColor" stroke-width="1.8"/></svg>' } }), h('span', null, 'ดูอย่างเดียว'));
+        h('span', { style: { display: 'flex' }, dangerouslySetInnerHTML: { __html: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M3 12s4-6 9-6 9 6 9 6-4 6-9 6-9-6-9-6z" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="2.5" stroke="currentColor" stroke-width="1.8"/></svg>' } }), h('span', null, st.currentUser && st.currentUser.role !== 'nurse' ? 'ยืนยันแล้ว · เภสัชกรแก้ไขได้เท่านั้น' : 'ดูอย่างเดียว'));
     } else if (!editing) {
       vals.editToggleEl = h('button', { key: 'edit_off', onClick: () => this.startEditDrugs(),
         style: { display: 'inline-flex', alignItems: 'center', gap: 7, height: 36, padding: '0 14px', borderRadius: 10, border: '1.5px solid #C3DDEC', background: '#E8F0F6', color: '#1A6FA3', fontFamily: 'inherit', fontSize: 13, fontWeight: 600, cursor: 'pointer' } },
@@ -9634,8 +9647,8 @@ td.l{text-align:left;padding-left:4px}
     // permissions matrix
     const perms = {
       admin: ['จัดการผู้ใช้ทั้งหมด', 'ดู/แก้ไขทุกหน้า', 'ตั้งค่าระบบ & แจ้งเตือน', 'ส่งออกข้อมูล'],
-      pharmacist: ['ลงทะเบียน/ตรวจสอบกล่อง', 'จ่าย / รับคืน', 'ดู Dashboard & ประวัติ', '— ไม่ส่งออกข้อมูล'],
-      technician: ['ลงทะเบียน/จัดกล่อง', 'จ่าย / รับคืน', 'ดู Dashboard', '— ไม่จัดการผู้ใช้'],
+      pharmacist: ['ลงทะเบียน/ตรวจสอบกล่อง', 'แก้ไขยาในกล่องที่ยืนยันแล้ว', 'จ่าย / รับคืน', 'ดู Dashboard & ประวัติ', '— ไม่ส่งออกข้อมูล'],
+      technician: ['ลงทะเบียน/จัดกล่อง', 'จ่าย / รับคืน', 'ดู Dashboard', '— ไม่แก้ไขยาในกล่องที่ยืนยันแล้ว', '— ไม่จัดการผู้ใช้'],
       nurse: ['ดู Dashboard', 'ดูสถานะกล่อง', '— ไม่บันทึกรายการ', '— ไม่จัดการผู้ใช้'],
     };
     vals.permMatrixEl = h(React.Fragment, null, ...roleOrder.map(rk => {
