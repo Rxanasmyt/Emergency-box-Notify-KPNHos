@@ -76,13 +76,15 @@ function initFirebaseSync(comp){
   stopSync(); // clear any previous listeners before starting new ones
   db=window.EB_Firebase.db;component=comp;
   console.log('[Sync] Initializing full sync...');
-  seedIfEmpty()
-    .then(()=>{listenBoxes();listenAudit();listenBoxDrugs();_listenExpiryActionsInternal();_listenBoxOpenActionsInternal();console.log('[Sync] All listeners active.');})
-    .catch(err=>{
-      // seedIfEmpty has its own try/catch, but guard here as well
-      console.warn('[Sync] Seed error, starting listeners anyway:',err.message);
-      listenBoxes();listenAudit();listenBoxDrugs();_listenExpiryActionsInternal();_listenBoxOpenActionsInternal();
-    });
+  // The server check can take many seconds on a bad network; cached boxes should
+  // not wait for it. gen: a logout (or second login) meanwhile must not end with
+  // these listeners running on the login screen, or running twice.
+  const gen=++_syncGen;
+  Promise.race([seedIfEmpty(),new Promise(r=>setTimeout(r,2500))]).catch(()=>{}).then(()=>{
+    if(gen!==_syncGen)return;
+    listenBoxes();listenAudit();listenBoxDrugs();_listenExpiryActionsInternal();_listenBoxOpenActionsInternal();
+    console.log('[Sync] All listeners active.');
+  });
 }
 // Keeps the dashboard's near-expiry alert list annotated with each
 // incident's acknowledge/resolve status — started/stopped alongside
@@ -143,7 +145,8 @@ function stopLoginBoxes(){
 }
 
 // Called on logout — stops boxes/audit/boxDrugs; users listener stays active for next login
-function stopSync(){unsubscribers.forEach(fn=>fn());unsubscribers=[];_publicListening=false;}
+let _syncGen=0;
+function stopSync(){_syncGen++;unsubscribers.forEach(fn=>fn());unsubscribers=[];_publicListening=false;}
 
 // Called on componentWillUnmount — stops everything
 function stopAll(){
@@ -200,22 +203,24 @@ function startPublicSync(comp, boxId) {
 // instead, which the catch below turns into "do not seed".
 async function seedIfEmpty(){
   if(!component||!db)return;
+  // the defaults as they are now: the listeners may replace them before the answer comes
+  const boxes0=component.BOXES,audit0=component.AUDIT,drugs0=component.buildBoxDrugs();
   try{
     const snap=await db.collection(C.boxes).limit(1).get({source:'server'});
     if(snap.empty){
       console.log('[Sync] Seeding defaults...');
       const batch=db.batch();
-      component.BOXES.forEach(box=>{const ref=db.collection(C.boxes).doc(box.id);const{id,...data}=box;batch.set(ref,data);});
+      boxes0.forEach(box=>{const ref=db.collection(C.boxes).doc(box.id);const{id,...data}=box;batch.set(ref,data);});
       await batch.commit();
       const ab=db.batch();
-      component.AUDIT.filter(a=>a.date).forEach((a,i)=>{const ref=db.collection(C.audit).doc('audit-'+i);ab.set(ref,a);});
+      audit0.filter(a=>a.date).forEach((a,i)=>{const ref=db.collection(C.audit).doc('audit-'+i);ab.set(ref,a);});
       await ab.commit();
     }
     // seed box_drugs separately — may be empty even when boxes exist
     const bdSnap=await db.collection(C.boxDrugs).limit(1).get({source:'server'});
     if(bdSnap.empty){
       console.log('[Sync] Seeding box_drugs...');
-      const bd=component.buildBoxDrugs();
+      const bd=drugs0;
       const bb=db.batch();
       Object.entries(bd).forEach(([boxId,drugs])=>{bb.set(db.collection(C.boxDrugs).doc(boxId),{boxId,drugs,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});});
       await bb.commit();
@@ -468,7 +473,9 @@ function boxTx(boxId,expect,boxFields,drugs,expectDrugs){
 // expectDrugs (optional): the lots the user recorded usage against. Usage is
 // addressed by array position, so if someone edited the box meanwhile the same
 // position can be a different lot; that is refused instead of guessed.
-function returnBoxAndDrugsTx(boxId,boxFields,usageMap,expectDrugs){
+// log ({by,date,time}): also append one usage_log row per drug that was used, so
+// usage entered at return counts in the usage summary like the wards' QR entries.
+function returnBoxAndDrugsTx(boxId,boxFields,usageMap,expectDrugs,log){
   if(!db)return Promise.reject(new Error('no-db'));
   const boxRef=db.collection(C.boxes).doc(boxId);
   const drugsRef=db.collection(C.boxDrugs).doc(boxId);
@@ -484,6 +491,10 @@ function returnBoxAndDrugsTx(boxId,boxFields,usageMap,expectDrugs){
       if(!l||used>(l.qty||0)||(expectDrugs&&(!el||e.name!==d.name||(el.expiry||'')!==(l.expiry||''))))throw _txErr('DRUGS_CHANGED','drugs changed');
     }));
     tx.update(boxRef,boxFields);
+    if(log)drugs.forEach((d,di)=>{
+      const qty=Object.values((usageMap||{})[di]||{}).reduce((n,q)=>n+(q||0),0);
+      if(qty>0)tx.set(db.collection(C.usageLog).doc(),{boxId,dept:boxData.dept||'',drugName:d.name,qty,hn:'',patientName:'',source:'return',by:log.by||'',recordedAt:log.date,recordedTime:log.time,createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+    });
     let updatedDrugs=null;
     if(drugs.length>0){
       // every returned box needs จพ. to restock/re-check and a pharmacist to

@@ -713,3 +713,13 @@ Direct request, after the admin shared a screenshot of a different hospital app'
   3. LINE links use `?goto=problem&boxId=…`, which opens that box in Detail after login.
   4. **`_openEntry(mode, pick)` is the way for a shortcut to open the entry screen for one box**, and `go2()` now asks even when the mode stays the same. Before, opening a task from the bell on top of a half-filled form of the same mode (or pressing the current step) wiped it silently.
   5. In the admin audit table a `boxhist` row shows "ประวัติกล่อง" with its sentence in the detail column; CSV is unchanged.
+- **v2.68.0 — usage summary, shortcuts that reach their destination, listener start-up.** Where this disagrees with older notes above, this wins:
+  1. **Usage summary** (`openUsageSum(preset)`, `_usageTotals()`, `vals.usageSumEl`; button on the history screen and in quick search; not for nurses): units per drug and department for this month / last month / this fiscal year. It always reads complete from the server (`fetchUsageLogRange`), shows an error with retry instead of zeros, drops a slow answer for an earlier period (`_usRun`), and shows no HN or names.
+  2. **`returnBoxAndDrugsTx(…, log)`** with `log = {by, date, time}` also writes one `usage_log` row per used drug, `source: 'return'`, in the same transaction. Before this, usage entered at return existed only as text in the box history. Rows from the QR page have no `source`. The QR page must keep filtering `source: 'return'` out. Data from before 2026-12-24 was not back-filled.
+  3. **`go(screen, then)`**: put what comes after the navigation in `then`, never behind `if (this.go(…) !== false)`. When unsaved work needs a confirm, `go` returns false and the follow-up was lost: the user confirmed and landed on the wrong box or mode.
+  4. "ไปจัดการ" for an expiry or opened-box task now goes to the dashboard first; from any other screen it used to close the list and do nothing.
+  5. The lot/drug field setters mark the register form dirty only while `screen === 'entry'`. Editing the same box in Detail left a false "unsaved" question for the rest of the session.
+  6. `submit()` refuses Stage 1 over a box that is already `'prepared'` when the user cannot verify (two technicians preparing one box).
+  7. A nurse's expiry tasks only count boxes that are OUT to her department; `box.dept` keeps the last department after a return.
+  8. **`initFirebaseSync()`** waits at most 2.5 s for the seed check before starting the listeners, and `_syncGen` (raised by `stopSync()`) stops listeners from starting after a logout. `seedIfEmpty()` keeps its own copy of the defaults for that reason.
+  9. A LINE deep link is used once (`_deepLinkGoto` cleared at login).
