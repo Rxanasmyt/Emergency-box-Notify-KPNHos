@@ -573,7 +573,25 @@ function logBoxCheckTx(boxId,dept,check){
   return db.runTransaction(tx=>tx.get(ref).then(s=>{
     const b=s.exists?s.data():{};
     if(!(b.dispense&&!b.receiver)||(b.dept||'')!==dept)throw _txErr('NOT_OUT','กล่องนี้ไม่ได้อยู่ที่หน่วยงานนี้แล้ว — รีเฟรชหน้าแล้วลองใหม่');
-    tx.update(ref,{check});
+    // the same problem reported again is not news: keep the pharmacy's
+    // acknowledgement and tell the caller, so LINE is not sent twice
+    const p=b.check,same=!!p&&p.ok===false&&check.ok===false&&p.date>=b.dispense&&(p.note||'')===(check.note||'')&&JSON.stringify([...(p.why||[])].sort())===JSON.stringify([...(check.why||[])].sort());
+    const saved=same&&p.ack?{...check,ack:p.ack}:check;
+    tx.update(ref,{check:saved});
+    return {check:saved,repeat:same};
+  }));
+}
+// Pharmacy side: "we have seen this problem". Refused if the ward has sent a
+// newer result or the box moved on meanwhile; the first acknowledgement stays.
+function ackBoxCheckTx(boxId,seen,ack){
+  if(!db)return Promise.reject(new Error('no-db'));
+  const ref=db.collection(C.boxes).doc(boxId);
+  return db.runTransaction(tx=>tx.get(ref).then(s=>{
+    const b=s.exists?s.data():{},c=b.check;
+    if(!(b.dispense&&!b.receiver)||!c||c.ok!==false||c.date!==seen.date||c.time!==seen.time)throw _txErr('CHECK_CHANGED','ผลตรวจของกล่องนี้เปลี่ยนไปแล้ว — ตรวจสอบสถานะล่าสุดอีกครั้ง');
+    if(c.ack)return {ack:c.ack,already:true};
+    tx.update(ref,{check:{...c,ack}});
+    return {ack,already:false};
   }));
 }
 function listenUsageLog(boxId,cb){
@@ -856,5 +874,5 @@ function syncDeptPins(pins){
   return db.collection(C.appSettings).doc('dept_pins').set(pins,{merge:true})
     .catch(err=>{console.error('[Sync] syncDeptPins failed:',err.message);throw err;});
 }
-window.EB_Sync={startLoginBoxes,stopLoginBoxes,whenAuthReady,initUsersOnly,initFirebaseSync,startPublicSync,stopSync,stopAll,logAudit,syncBoxes,syncUsers,patchUser,deleteUser,guardedAdminChangeTx,boxTx,syncBoxDrugs,returnBoxAndDrugsTx,saveEditDrugsTx,logUsageListTx,logBoxCheckTx,listenUsageLog,listenAllUsageLog,getDeptPins,syncDeptPins,fetchAuditRange,fetchUsageLogRange,fetchBoxHistory,logKpiEvent,fetchKpiEvents,listenKpiEvents,logKpiInvestigation,fetchKpiInvestigations,listenKpiInvestigations,syncExpiryAction,listenExpiryActions,syncBoxOpenAction,listenBoxOpenActions};
+window.EB_Sync={startLoginBoxes,stopLoginBoxes,whenAuthReady,initUsersOnly,initFirebaseSync,startPublicSync,stopSync,stopAll,logAudit,syncBoxes,syncUsers,patchUser,deleteUser,guardedAdminChangeTx,boxTx,syncBoxDrugs,returnBoxAndDrugsTx,saveEditDrugsTx,logUsageListTx,logBoxCheckTx,ackBoxCheckTx,listenUsageLog,listenAllUsageLog,getDeptPins,syncDeptPins,fetchAuditRange,fetchUsageLogRange,fetchBoxHistory,logKpiEvent,fetchKpiEvents,listenKpiEvents,logKpiInvestigation,fetchKpiInvestigations,listenKpiInvestigations,syncExpiryAction,listenExpiryActions,syncBoxOpenAction,listenBoxOpenActions};
 })();

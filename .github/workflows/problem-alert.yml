@@ -1,0 +1,61 @@
+name: Box Problem LINE Alert
+
+# Fired via workflow_dispatch from the public QR page (index.html
+# submitPubCheck()) when a ward's box check finds a problem.
+# See .github/scripts/problem-alert.js.
+on:
+  workflow_dispatch:
+    inputs:
+      boxId:
+        description: 'Box ID (e.g. EB-1)'
+        required: true
+        type: string
+      dept:
+        description: 'Department holding the box'
+        required: true
+        type: string
+      problem:
+        description: 'Problem found (no patient data)'
+        required: true
+        type: string
+      by:
+        description: 'Who checked the box'
+        required: true
+        type: string
+      date:
+        description: 'Date (YYYY-MM-DD, Bangkok)'
+        required: true
+        type: string
+      time:
+        description: 'Time (HH:MM, Bangkok)'
+        required: true
+        type: string
+
+jobs:
+  notify:
+    name: Send box-problem LINE alert
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Send LINE alert via MOPH Notify
+        run: node .github/scripts/problem-alert.js
+        env:
+          MOPH_NOTIFY_CLIENT_KEY: ${{ secrets.MOPH_NOTIFY_CLIENT_KEY }}
+          MOPH_NOTIFY_SECRET_KEY: ${{ secrets.MOPH_NOTIFY_SECRET_KEY }}
+          BOX_ID: ${{ inputs.boxId }}
+          DEPT: ${{ inputs.dept }}
+          PROBLEM: ${{ inputs.problem }}
+          REPORTED_BY: ${{ inputs.by }}
+          DATE: ${{ inputs.date }}
+          TIME: ${{ inputs.time }}

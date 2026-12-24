@@ -395,8 +395,14 @@ async function fetchUnresolvedReminders(alerts) {
   }
 
   const boxOpenUnresolved = [];
+  // a ward's reported problem stays until the ward records "ปกติ" or the box is returned
+  const problems = [];
   boxSnap.forEach(doc => {
     const box = doc.data() || {};
+    const ck = box.check;
+    if (box.dispense && !box.receiver && ck && ck.ok === false && ck.date >= box.dispense) {
+      problems.push({ boxId: doc.id, dept: box.dept || '—', text: [(ck.why || []).filter(x => x !== 'อื่นๆ' || !ck.note).join(', '), ck.note].filter(Boolean).join(' · ') || 'พบปัญหา', actionStatus: ck.ack ? 'acknowledged' : 'none', daysUnresolved: Math.max(0, -daysUntil(ck.date)) });
+    }
     if (box.dispense && !box.receiver && box.openedAt) {
       const act = boxOpenActions[_boxOpenActionId(doc.id, box.openedAt)];
       const actionStatus = act ? act.status : 'none';
@@ -416,7 +422,9 @@ async function fetchUnresolvedReminders(alerts) {
   expiryUnresolved.sort((a, b) => b.daysUnresolved - a.daysUnresolved);
   boxOpenUnresolved.sort((a, b) => b.daysUnresolved - a.daysUnresolved);
 
-  return { expiryUnresolved, boxOpenUnresolved };
+  problems.sort((a, b) => b.daysUnresolved - a.daysUnresolved);
+
+  return { expiryUnresolved, boxOpenUnresolved, problems };
 }
 
 function _daysUnresolvedText(days) {
@@ -482,9 +490,9 @@ function _reminderStatBox(emoji, count, label, bg) {
   };
 }
 
-function buildUnresolvedReminderFlex(expiryUnresolved, boxOpenUnresolved) {
+function buildUnresolvedReminderFlex(expiryUnresolved, boxOpenUnresolved, problems = []) {
   const bubbles = [];
-  const maxDaysUnresolved = Math.max(0, ...expiryUnresolved.map(a => a.daysUnresolved), ...boxOpenUnresolved.map(b => b.daysUnresolved));
+  const maxDaysUnresolved = Math.max(0, ...expiryUnresolved.map(a => a.daysUnresolved), ...boxOpenUnresolved.map(b => b.daysUnresolved), ...problems.map(b => b.daysUnresolved));
 
   // Summary bubble — same header-image + dark-body + stat-tile family as
   // buildFlexMessages()'s own summary bubble, instead of a flatter, plainer
@@ -506,6 +514,7 @@ function buildUnresolvedReminderFlex(expiryUnresolved, boxOpenUnresolved) {
         { type: 'box', layout: 'horizontal', margin: 'lg', contents: [
           _reminderStatBox('💊', expiryUnresolved.length, 'ยาใกล้หมดอายุ', '#B71C1C'),
           _reminderStatBox('🔔', boxOpenUnresolved.length, 'กล่องเปิดใช้งาน', '#1A6FA3'),
+          ...(problems.length ? [_reminderStatBox('🔧', problems.length, 'พบปัญหา', '#8E1818')] : []),
         ] },
         maxDaysUnresolved >= 3 ? {
           type: 'box', layout: 'horizontal', margin: 'lg', backgroundColor: '#6B2E00',
@@ -560,9 +569,24 @@ function buildUnresolvedReminderFlex(expiryUnresolved, boxOpenUnresolved) {
     });
   }
 
+  // problems go right after the summary, and the carousel limit still holds
+  if (problems.length) {
+    bubbles.splice(1, 0, {
+      type: 'bubble', size: 'mega',
+      header: { type: 'box', layout: 'vertical', backgroundColor: '#8E1818', paddingAll: '14px', contents: [
+        { type: 'text', text: '🔧 หน่วยงานพบปัญหาที่กล่อง — รอรับคืน/แก้ไข', color: '#FFFFFF', weight: 'bold', size: 'sm', wrap: true },
+      ] },
+      body: {
+        type: 'box', layout: 'vertical', backgroundColor: '#FFF5F5', paddingAll: '12px', spacing: 'none',
+        contents: problems.slice(0, 10).map(b => _reminderRow(b.boxId, `${b.dept} · ${b.text}`, b.actionStatus, b.daysUnresolved, `https://emergencyboxnotyfykpnhos.web.app/?goto=problem&boxId=${encodeURIComponent(b.boxId)}`)),
+      },
+    });
+    bubbles.length = Math.min(bubbles.length, 12);
+  }
+
   return [{
     type: 'flex',
-    altText: `⏰ แจ้งเตือนค้าง — ยาใกล้หมดอายุ ${expiryUnresolved.length} รายการ, กล่องเปิดใช้งาน ${boxOpenUnresolved.length} กล่อง ยังไม่ดำเนินการ`,
+    altText: `⏰ แจ้งเตือนค้าง — ยาใกล้หมดอายุ ${expiryUnresolved.length} รายการ, กล่องเปิดใช้งาน ${boxOpenUnresolved.length} กล่อง${problems.length ? `, พบปัญหา ${problems.length} กล่อง` : ''} ยังไม่ดำเนินการ`,
     contents: { type: 'carousel', contents: bubbles },
   }];
 }
@@ -1431,11 +1455,11 @@ async function main() {
   // un-resolved gets re-surfaced every single day, not just the day it was
   // first detected.
   try {
-    const { expiryUnresolved, boxOpenUnresolved } = await fetchUnresolvedReminders(alerts);
-    if (expiryUnresolved.length || boxOpenUnresolved.length) {
-      console.log(`\n⏰ แจ้งเตือนค้าง: ยาใกล้หมดอายุ ${expiryUnresolved.length} รายการยังไม่ดำเนินการ, กล่องเปิดใช้งาน ${boxOpenUnresolved.length} กล่องยังไม่เรียกคืน`);
+    const { expiryUnresolved, boxOpenUnresolved, problems } = await fetchUnresolvedReminders(alerts);
+    if (expiryUnresolved.length || boxOpenUnresolved.length || problems.length) {
+      console.log(`\n⏰ แจ้งเตือนค้าง: ยาใกล้หมดอายุ ${expiryUnresolved.length} รายการยังไม่ดำเนินการ, กล่องเปิดใช้งาน ${boxOpenUnresolved.length} กล่องยังไม่เรียกคืน, พบปัญหา ${problems.length} กล่อง`);
       if (process.env.MOPH_NOTIFY_CLIENT_KEY && process.env.MOPH_NOTIFY_SECRET_KEY) {
-        const reminderSent = await sendMOPHNotify(process.env.MOPH_NOTIFY_CLIENT_KEY, process.env.MOPH_NOTIFY_SECRET_KEY, buildUnresolvedReminderFlex(expiryUnresolved, boxOpenUnresolved))
+        const reminderSent = await sendMOPHNotify(process.env.MOPH_NOTIFY_CLIENT_KEY, process.env.MOPH_NOTIFY_SECRET_KEY, buildUnresolvedReminderFlex(expiryUnresolved, boxOpenUnresolved, problems))
           .catch(err => { console.error('❌ MOPH Notify reminder error:', err.message); return false; });
         console.log(reminderSent ? '✅ ส่งแจ้งเตือนค้างเข้ากลุ่ม LINE สำเร็จ' : '❌ ส่งแจ้งเตือนค้างไม่สำเร็จ');
       } else {
