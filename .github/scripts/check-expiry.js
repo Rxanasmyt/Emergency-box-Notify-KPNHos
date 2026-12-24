@@ -1008,7 +1008,15 @@ function buildFlexMessages(alerts, boxSummaries) {
 // ส่งข้อความเข้ากลุ่ม LINE ที่บอท หมอพร้อม อยู่ในกลุ่ม
 // Endpoint: POST https://morpromt2f.moph.go.th/api/notify/send
 // messages = array of LINE message objects (text, flex, etc.)
-function sendMOPHNotify(clientKey, secretKey, messages) {
+async function sendMOPHNotify(clientKey, secretKey, messages) {
+  if (await sendMOPHNotifyOnce(clientKey, secretKey, messages)) return true;
+  // one retry, same as the other alert scripts: a single network blip must not
+  // cost the group its daily report
+  await new Promise(r => setTimeout(r, 3000));
+  console.log('🔁 MOPH Notify: ลองส่งอีกครั้ง');
+  return sendMOPHNotifyOnce(clientKey, secretKey, messages);
+}
+function sendMOPHNotifyOnce(clientKey, secretKey, messages) {
   return new Promise((resolve) => {
     // settled guards against a double-resolve AND is the real fix for the
     // timeout path below — req.destroy() with no error argument does not
@@ -1425,6 +1433,9 @@ async function main() {
     const lastSent = _notifSettings.lastSentDate || '';
     if (lastSent === TODAY_ISO) {
       console.log(`⏭  ส่งแจ้งเตือนไปแล้วในวันนี้ (${TODAY_ISO}) — ข้ามการส่งซ้ำ`);
+      // sent by hand before 09:00: that run did today's whole check, so record it
+      // or the app reports the daily run as missing
+      await markDailyRunDone();
       process.exit(0);
     }
   } else {

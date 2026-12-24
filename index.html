@@ -1673,6 +1673,34 @@ a.pb-drug:hover, a.pb-drug:active { background: #F1F7FB; } .pb-go { margin-left:
 @media (pointer: coarse) { .xp button { height: 38px; border-radius: 19px; } }
 @media (max-width: 768px) { .xp { padding-left: 0; } .hist-tools > :first-child { flex: 1 0 100% !important; } .hist-tools > button { flex: 1 1 0; justify-content: center; } }
 [aria-modal="true"]:focus { outline: none; }
+/* ===== v2.70: cancel a usage entry, text size, tighter phone dashboard ===== */
+.ul-it { display: flex; gap: 10px; align-items: flex-start; padding: 9px 0; border-bottom: 1px solid #F1F5F8; } .ul-it:last-child { border-bottom: 0; }
+.ul-dot { width: 7px; height: 7px; flex: none; margin-top: 7px; border-radius: 50%; background: #B5740F; }
+.ul-t { font-size: 13px; font-weight: 500; line-height: 1.5; color: #15242E; overflow-wrap: anywhere; } .ul-s { margin-top: 1px; font-size: 12px; color: #5F7180; } .ul-v { margin-top: 3px; font-size: 12px; font-weight: 600; color: #A82323; }
+.ul-x { flex: none; min-height: 32px; padding: 0 11px; border: 1px solid #DBE4EB; border-radius: 9px; background: #fff; color: #A82323; font-family: inherit; font-size: 12px; font-weight: 600; cursor: pointer; transition: background .15s ease, border-color .15s ease; } .ul-x:hover { background: #FDF2F2; border-color: #E9B9B9; }
+.off .ul-t, .pb-log .off > span { color: #667886; text-decoration: line-through; } .ul-it.off .ul-dot { background: #B7C3CC; }
+.ul-row.off > span:nth-child(4), .ul-row.off > span:nth-child(5) { color: #667886; text-decoration: line-through; } .ul-row.off > span:last-child { color: #A82323 !important; font-weight: 600; }
+.rf.vu { max-width: 480px; } .rf.vu .rf-body { padding-top: 16px; padding-bottom: 16px; }
+.vu-item { display: flex; flex-direction: column; gap: 2px; padding: 12px 14px; border-radius: 12px; background: #F3F7FA; font-size: 13px; color: #4A5C6A; } .vu-item b { font-size: 15.5px; color: #15242E; }
+.vu-lb { display: block; margin: 16px 0 7px; font-size: 13.5px; font-weight: 700; color: #15242E; }
+.vu-opts { display: flex; flex-wrap: wrap; gap: 8px; } .vu-opts button { min-height: 40px; padding: 0 14px; border: 1.5px solid #D5E0E8; border-radius: 11px; background: #fff; color: #33485A; font-family: inherit; font-size: 13.5px; font-weight: 600; cursor: pointer; transition: background .15s ease, border-color .15s ease, color .15s ease; }
+.vu-opts button:hover { border-color: #8FB4CC; } .vu-opts button.on { border-color: #165C88; background: #EAF3F9; color: #165C88; }
+.vu-in { width: 100%; height: 44px; padding: 0 13px; border: 1.5px solid #D5E0E8; border-radius: 11px; font-family: inherit; font-size: 14px; box-sizing: border-box; }
+.vu-hint { margin: 12px 0 0; font-size: 13px; line-height: 1.6; color: #52636F; } .vu-err { margin-top: 10px; padding: 10px 13px; border-radius: 10px; background: #FDEEEE; color: #A82323; font-size: 13.5px; font-weight: 600; }
+.vu-go { background: #B42121; } .vu-go:hover { background: #8F1717; } .vu-go:disabled { background: #C9D5DD; }
+.sidebar-tx { margin-top: auto; padding-top: 14px; } .txz { display: flex; align-items: center; gap: 6px; padding: 0 4px 0 10px; } .txz > span { flex: 1; font-size: 12.5px; color: #B9CBD8; }
+.txz button { width: 36px; height: 36px; border: 1px solid rgba(255,255,255,.16); border-radius: 10px; background: rgba(255,255,255,.05); color: #D7E4EC; font-family: inherit; font-weight: 700; line-height: 1; cursor: pointer; transition: background .18s ease, border-color .18s ease; }
+.txz button:hover { background: rgba(255,255,255,.13); } .txz button.on { background: #fff; border-color: #fff; color: #0E3350; }
+html.tx1 .page-enter { zoom: 1.12; } html.tx2 .page-enter { zoom: 1.25; }
+html.tx1 .rf, html.tx1 .cf-card { zoom: 1.08; max-height: calc((100dvh - 32px) / 1.08); } html.tx2 .rf, html.tx2 .cf-card { zoom: 1.16; max-height: calc((100dvh - 32px) / 1.16); }
+@media (max-width: 768px) {
+  .kpi-grid > div { padding: 13px 15px !important; } .kpi-grid > div > div:first-child > span:first-child { white-space: nowrap; font-size: 12.5px !important; letter-spacing: -.1px; }
+  .kpi-grid .kpi-num { margin-top: 2px !important; font-size: 30px !important; }
+  .kpi-grid > div > div:first-child > span:last-child { flex: none; } html.tx1 .kpi-grid > div > div:first-child > span:first-child, html.tx2 .kpi-grid > div > div:first-child > span:first-child { white-space: normal; }
+  .bb-hand, .bb-refill { flex: 1 1 38%; width: auto; min-width: max-content; padding: 0 8px; white-space: nowrap; } .ul-x { min-height: 40px; } .vu-in { font-size: 16px; }
+  html.tx1 .bb-hand, html.tx1 .bb-refill, html.tx2 .bb-hand, html.tx2 .bb-refill { flex-basis: 100%; }
+  html.tx1 .page-enter { zoom: 1.08; } html.tx2 .page-enter { zoom: 1.16; } html.tx1 .rf, html.tx2 .rf { zoom: 1.06; max-height: calc(92dvh / 1.06); }
+}
 </style>
 </helmet>
 
@@ -1989,7 +2017,8 @@ a.pb-drug:hover, a.pb-drug:active { background: #F1F7FB; } .pb-go { margin-left:
     <div class="sidebar-section-label" style="font-size: 11px; font-weight: 600; color: #667886; letter-spacing: .6px; padding: 6px 10px 8px;">เมนูหลัก</div>
     <nav style="display: flex; flex-direction: column; gap: 4px;">{{ navEl }}</nav>
 
-    <div class="sidebar-bottom" style="margin-top: auto; display: flex; flex-direction: column; gap: 14px;">
+    <div class="sidebar-tx">{{ textSizeEl }}</div>
+    <div class="sidebar-bottom" style="margin-top: 14px; display: flex; flex-direction: column; gap: 14px;">
       <div style="background: #F4F8FA; border: 1px solid #E5EEF2; border-radius: 14px; padding: 14px;">
         <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px;">
           <span style="width: 8px; height: 8px; border-radius: 50%; background: #169C7F; box-shadow: 0 0 0 3px rgba(22,156,127,.16);"></span>
@@ -2922,7 +2951,7 @@ a.pb-drug:hover, a.pb-drug:active { background: #F1F7FB; } .pb-go { margin-left:
               </div>
               <div>
                 <sc-for list="{{ usageLogReportRows }}" as="r" hint-placeholder-count="6">
-                  <div class="ul-row" style="display: grid; grid-template-columns: 44px 140px 68px minmax(140px,1.2fr) 70px 100px minmax(120px,1fr); gap: 0; min-width: 900px; align-items: center; padding: 11px 18px; border-bottom: 1px solid #F4F7F9; font-size: 12.5px;">
+                  <div class="{{ r.cls }}" style="display: grid; grid-template-columns: 44px 140px 68px minmax(140px,1.2fr) 70px 100px minmax(120px,1fr); gap: 0; min-width: 900px; align-items: center; padding: 11px 18px; border-bottom: 1px solid #F4F7F9; font-size: 12.5px;">
                     <span style="font-size: 10px; color: #6B7C8A; font-family: 'IBM Plex Mono', monospace; text-align: center;">{{ r.seq }}</span>
                     <span style="color: #4A5C6A; font-family: 'IBM Plex Mono', monospace; font-size: 11.5px; white-space: nowrap;">{{ r.dateTime }}</span>
                     <span style="font-family: 'IBM Plex Mono', monospace; font-weight: 600; font-size: 12px;">{{ r.boxId }}</span>
@@ -3264,6 +3293,7 @@ a.pb-drug:hover, a.pb-drug:active { background: #F1F7FB; } .pb-go { margin-left:
   {{ quickSearchEl }}
   {{ handoverEl }}
   {{ usageSumEl }}
+  {{ voidUseEl }}
 
   <!-- Mobile bottom navigation bar -->
   {{ mobileBottomNavEl }}
@@ -3349,7 +3379,7 @@ class Component extends DCLogic {
     notifyThresholdDays: '',
     sidebarOpen: false,
     // detail
-    selectedEB: 'EB-4',
+    selectedEB: 'EB-1',
     boxDrugs: null,
     editDrugs: false,
     saveSuccess: null,
@@ -3357,7 +3387,7 @@ class Component extends DCLogic {
     // history (dispense+return register — all users)
     query: '',
     datePreset: 'all', histShow: 100, histAll: false, auditFull: null, alertsAll: false, showRefill: false,
-    qsOpen: false, qsQ: '', qsI: 0, showHandover: false, planSel: '', usSum: null,
+    qsOpen: false, qsQ: '', qsI: 0, showHandover: false, planSel: '', usSum: null, voidUse: null,
     fiscalYear: 0,
     dateFrom: '',
     dateTo: '',
@@ -3454,7 +3484,7 @@ class Component extends DCLogic {
   // and daysLeft shown in the alert banner could differ by ±1 from what
   // register/detail screens compute for the very same lot.
   // Must equal sw.js's CACHE_NAME suffix — .github/scripts/check-syntax.js fails the deploy if they differ.
-  get APP_VERSION() { return '2.69.0'; }
+  get APP_VERSION() { return '2.70.0'; }
   get TODAY() { const d = new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Bangkok' })); d.setHours(0,0,0,0); return d; }
 
   DRUGS = [
@@ -3977,8 +4007,32 @@ class Component extends DCLogic {
   // par quantities now live in DRUGS[].par
   // HAD follows the DRUGS list, not the copy saved inside each box: boxes saved
   // before the list changed still carry the old flag.
+  // Every box_drugs record passes through here, so it is also where a damaged
+  // record (hand edit in the Firebase console) is made safe: one lot stored as
+  // null used to take the whole app down for everyone. Entries are repaired in
+  // place, never dropped, because usage is addressed by position. Good records
+  // come back unchanged.
   withHad(drugs) {
-    return (drugs || []).map(d => { const m = d && this.DRUGS.find(x => x.name === d.name); return m && !!d.had !== m.had ? { ...d, had: m.had } : d; });
+    const num = v => { const n = typeof v === 'object' ? NaN : +v; return n > 0 ? n : 0; };
+    return (Array.isArray(drugs) ? drugs : []).map(d0 => {
+      let d = d0 && typeof d0 === 'object' && !Array.isArray(d0) ? d0 : {};
+      if (typeof d.name !== 'string' || !d.name) d = { ...d, name: 'ไม่ทราบชื่อยา (ข้อมูลเสีย)' };
+      if (d.par !== undefined && typeof d.par !== 'number') d = { ...d, par: num(d.par) };
+      if (!Array.isArray(d.lots)) d = { ...d, lots: [] };
+      if (d.lots.some(l => !l || typeof l !== 'object' || (l.qty !== undefined && l.qty !== '' && !(typeof l.qty === 'number' && l.qty >= 0)) || (l.expiry && !this.parse(l.expiry)))) {
+        d = { ...d, lots: d.lots.map(l => { const o = l && typeof l === 'object' && !Array.isArray(l) ? l : {}; return { ...o, qty: num(o.qty), expiry: this.parse(o.expiry) ? o.expiry : '' }; }) };
+      }
+      const m = this.DRUGS.find(x => x.name === d.name);
+      return m && !!d.had !== m.had ? { ...d, had: m.had } : d;
+    });
+  }
+  cleanBox(b) {
+    const o = { ...b };
+    ['dept', 'mfg', 'expiry', 'nearDrug', 'dispense', 'dispenser', 'receiver', 'retDate', 'preparer', 'checker', 'preparedAt', 'registeredAt', 'rejectedAt', 'rejectedReason', 'openedAt']
+      .forEach(k => { if (o[k] !== undefined && typeof o[k] !== 'string') o[k] = ''; });
+    ['mfg', 'expiry'].forEach(k => { if (o[k] && !this.parse(o[k])) o[k] = ''; });
+    if (o.check && typeof o.check !== 'object') o.check = null;
+    return o;
   }
   buildBoxDrugs() {
     const bd = {};
@@ -4297,6 +4351,8 @@ class Component extends DCLogic {
     window.addEventListener('beforeunload', this._onBeforeUnload);
     // Escape closes the topmost dialog. The login task gate stays: it needs an
     // explicit acknowledgement.
+    let _tx = 0; try { _tx = +localStorage.getItem('eb_text_size') || 0; } catch (_) {}
+    if (_tx === 1 || _tx === 2) this.setTextSize(_tx);
     this._onEsc = (e) => {
       // Ctrl/Cmd+K by physical key, so it also works with a Thai keyboard layout
       if ((e.ctrlKey || e.metaKey) && e.code === 'KeyK' && !e.shiftKey && !e.altKey && this.state.authed) { e.preventDefault(); this.openQuickSearch(); return; }
@@ -4312,6 +4368,7 @@ class Component extends DCLogic {
       if (s.confirm) this.closeConfirm();
       else if (s.qsOpen) this.setState({ qsOpen: false });
       else if (s.showHandover) this.setState({ showHandover: false });
+      else if (s.voidUse) this.closeVoidUse();
       else if (s.usSum) this.closeUsageSum();
       else if (s.showResetBoxes) this.closeResetBoxes();
       else if (s.pubUsageConfirmOpen) { if (!s.pubUsageBusy) this.cancelPubUsageConfirm(); }
@@ -6234,19 +6291,59 @@ footer{margin-top:26px;display:flex;gap:40px;font-size:14px}@media print{button{
     // a slow answer for an earlier period, or after closing, must not come back
     if (run === this._usRun) this.setState({ usSum: { preset, range, loading: false, rows, err } });
   }
+  // Kept on this device only. The class sits on <html>, the sizes are in the CSS.
+  setTextSize(n) {
+    try { localStorage.setItem('eb_text_size', String(n)); } catch (_) {}
+    document.documentElement.classList.remove('tx1', 'tx2');
+    if (n) document.documentElement.classList.add('tx' + n);
+    if (this.state.textSize !== n) this.setState({ textSize: n });
+  }
   closeUsageSum() { this._usRun = (this._usRun || 0) + 1; this.setState({ usSum: null }); }
+  // usage_log rows as the user should see them: a cancelled entry stays in the
+  // list, marked, and its counter-entry (voidUsageTx) is folded into it.
+  _usageView(rows) {
+    const v = {}, ids = new Set((rows || []).map(u => u.id));
+    (rows || []).forEach(u => { if (u.voidOf) v[u.voidOf] = u; });
+    return (rows || []).filter(u => !(u.voidOf && ids.has(u.voidOf))).map(u => v[u.id] ? { ...u, voided: v[u.id] } : u);
+  }
+  openVoidUse(u) {
+    if (!this._canVerifyReg() || !u || !u.id || u.voided || u.voidOf) return;
+    this.setState({ voidUse: { u, reason: '', note: '', busy: false, err: '' } });
+  }
+  closeVoidUse() { if (this.state.voidUse && !this.state.voidUse.busy) this.setState({ voidUse: null }); }
+  async saveVoidUse() {
+    const m = this.state.voidUse;
+    if (!m || m.busy || !this._canVerifyReg() || this._isOffline()) return;
+    const reason = m.reason === 'อื่นๆ' ? m.note.trim() : [m.reason, m.note.trim()].filter(Boolean).join(' · ');
+    if (!m.reason || !reason) { this.setState({ voidUse: { ...m, err: m.reason ? 'กรุณาระบุเหตุผล' : 'กรุณาเลือกเหตุผล' } }); return; }
+    if (this._voiding) return;
+    this._voiding = true;
+    this.setState({ voidUse: { ...m, busy: true, err: '' } });
+    const u = m.u, by = this.state.currentUser.name;
+    try {
+      const res = await window.EB_Sync.voidUsageTx(u.id, { by, reason, date: this.isoOf(this.TODAY), time: this.nowTime() });
+      if (res.drugs) this.BOX_DRUGS = { ...(this.BOX_DRUGS || {}), [u.boxId]: this.withHad(res.drugs) };
+      const text = `${u.drugName} จำนวน ${u.qty} (บันทึกไว้ ${this.fmtISO(u.recordedAt)} ${u.recordedTime || ''}) · เหตุผล: ${reason} · ${res.restored ? 'คืนจำนวนเข้ากล่องแล้ว' : 'ไม่ได้ปรับจำนวนยาในกล่อง'}`;
+      this.logAction({ cat: 'usage', action: 'ยกเลิกรายการใช้ยา', eb: u.boxId, dept: u.dept || '—', drug: text });
+      this.logBoxHist(u.boxId, `ยกเลิกรายการใช้ยา: ${text}`);
+      this.setState(s => ({ voidUse: null, ...(res.drugs && !s.editDrugs ? { boxDrugs: { ...(s.boxDrugs || {}), [u.boxId]: this.BOX_DRUGS[u.boxId] } } : {}) }));
+      this.flash(res.restored ? `ยกเลิกรายการแล้ว คืน ${u.drugName} ${u.qty} หน่วยเข้ากล่อง` : '⚠️ ยกเลิกรายการแล้ว จำนวนยาในกล่องไม่ได้ปรับ กรุณาตรวจนับยาในกล่องด้วย');
+    } catch (e) {
+      this.setState({ voidUse: { ...m, busy: false, err: e && (e.code === 'ALREADY' || e.code === 'NOT_FOUND') ? e.message : 'ยกเลิกไม่สำเร็จ ตรวจสอบสัญญาณอินเทอร์เน็ตแล้วลองใหม่' } });
+    } finally { this._voiding = false; }
+  }
   _usageTotals(rows) {
     const by = {}, depts = new Set();
     let total = 0, atReturn = 0;
     rows.forEach(u => {
       const q = +u.qty || 0, d = u.dept || 'ไม่ระบุ', n = u.drugName || '—';
-      if (!(q > 0)) return;
+      if (!q) return; // a cancelled entry comes with a negative one on the same date
       const g = by[n] || (by[n] = { name: n, total: 0, depts: {}, boxes: new Set() });
       g.total += q; g.depts[d] = (g.depts[d] || 0) + q; if (u.boxId) g.boxes.add(u.boxId);
-      depts.add(d); total += q; if (u.source === 'return') atReturn += q;
+      depts.add(d); total += q; if ((u.voidSource || u.source) === 'return') atReturn += q;
     });
     const order = ['ER', 'WARD', 'LR'], at = d => { const i = order.indexOf(d); return i < 0 ? 9 : i; };
-    return { drugs: Object.values(by).sort((a, b) => b.total - a.total || a.name.localeCompare(b.name)), depts: [...depts].sort((a, b) => at(a) - at(b) || a.localeCompare(b)), total, atReturn };
+    return { drugs: Object.values(by).filter(g => g.total > 0).sort((a, b) => b.total - a.total || a.name.localeCompare(b.name)), depts: [...depts].filter(d => Object.values(by).some(g => g.depts[d] > 0)).sort((a, b) => at(a) - at(b) || a.localeCompare(b)), total, atReturn };
   }
   printUsageSum() {
     const s = this.state.usSum;
@@ -6259,7 +6356,7 @@ footer{margin-top:26px;display:flex;gap:40px;font-size:14px}@media print{button{
   // ---------- quick search (Ctrl+K) ----------
   openQuickSearch() {
     const s = this.state;
-    if (!s.authed || s.tasksOpen || s.confirm || s.expiryActionModal || s.boxOpenActionModal || s.showChangePw || s.showAddUser || s.showResetBoxes) return;
+    if (!s.authed || s.tasksOpen || s.confirm || s.voidUse || s.expiryActionModal || s.boxOpenActionModal || s.showChangePw || s.showAddUser || s.showResetBoxes) return;
     this.setState({ qsOpen: true, qsQ: '', qsI: 0, sidebarOpen: false, showRefill: false, showHandover: false, usSum: null });
   }
   _quickOpenBox(id) {
@@ -6362,7 +6459,7 @@ footer{margin-top:26px;display:flex;gap:40px;font-size:14px}@media print{button{
       dispEB: '', formDept: 'ER', dispenser: '', swapReturn: false, swapEB: '', swapReceiver: '', dispDate: '', swapReturnDate: '',
       retEB: '', retReceiver: '', retDate: '', retDrugUsage: {},
       swapRetDrugUsage: {}, submitting: false, capsOn: false,
-      selectedEB: 'EB-4', boxDrugs: null,
+      selectedEB: 'EB-1', boxDrugs: null,
       boxMeta: {}, editDrugs: false, saveSuccess: null, showChangePw: false, showAddUser: false,
       changePwUsername: null, changePwOld: '', changePwNew: '', changePwConfirm: '', changePwError: '',
       showResetBoxes: false, resetBoxesConfirmText: '',
@@ -6371,7 +6468,7 @@ footer{margin-top:26px;display:flex;gap:40px;font-size:14px}@media print{button{
       showToast: false, toastTitle: '', toastSubtitle: '', shakeCount: 0, actionMsg: '',
       confirm: null, ghTrigger: 'idle', ghPAT: '', notifyThresholdDays: '', sidebarOpen: false, _fsLastSentDate: '',
       histAll: false, auditFull: null, alertsAll: false, showRefill: false, _kpiAuditPending: false,
-      qsOpen: false, qsQ: '', qsI: 0, showHandover: false, planSel: '', usSum: null,
+      qsOpen: false, qsQ: '', qsI: 0, showHandover: false, planSel: '', usSum: null, voidUse: null,
       query: '', datePreset: 'all', fiscalYear: 0, dateFrom: '', dateTo: '',
       aFilter: 'all', aQuery: '', aDatePreset: 'all', aFiscalYear: 0, aDateFrom: '', aDateTo: '',
       boxHist: {},
@@ -7915,6 +8012,8 @@ td.l{text-align:left;padding-left:4px}
     // box order so a box is always found in the same place.
     const canRefill = !!st.currentUser && st.currentUser.role !== 'nurse';
     const refill = canRefill && st.screen === 'dashboard' ? this._refillList() : [];
+    vals.textSizeEl = h('div', { className: 'txz', role: 'group', 'aria-label': 'ขนาดตัวอักษร' }, h('span', null, 'ขนาดตัวอักษร'),
+      ...['ปกติ', 'ใหญ่', 'ใหญ่มาก'].map((l, i) => h('button', { key: l, type: 'button', title: l, 'aria-label': l, 'aria-pressed': (st.textSize || 0) === i ? 'true' : 'false', className: (st.textSize || 0) === i ? 'on' : '', style: { fontSize: 13 + i * 3 }, onClick: () => this.setTextSize(i) }, 'ก')));
     vals.refillEl = !(st.showRefill && canRefill) ? null : h('div', { className: 'rf-ov', onClick: () => this.setState({ showRefill: false }) },
       h('div', { className: 'rf', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'ใบเตรียมยาเติมกล่อง', onClick: (e) => e.stopPropagation() },
         h('div', { className: 'rf-head' }, h('div', null, h('h2', null, 'ใบเตรียมยาเติมกล่อง'), h('p', null, 'ยาที่ขาดจากมาตรฐาน และยาที่ถึงกำหนดเปลี่ยน รวมทุกกล่อง')),
@@ -7991,6 +8090,20 @@ td.l{text-align:left;padding-left:4px}
     })();
     vals.openUsageSum = () => this.openUsageSum('month');
     vals.canUsageSum = canRefill;
+    vals.voidUseEl = !(st.voidUse && st.authed) ? null : (() => {
+      const m = st.voidUse, u = m.u, set = (p) => this.setState({ voidUse: { ...m, ...p, err: '' } }), close = () => this.closeVoidUse();
+      return h('div', { className: 'rf-ov', onClick: close }, h('div', { className: 'rf vu', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'ยกเลิกรายการใช้ยา', onClick: (e) => e.stopPropagation() },
+        h('div', { className: 'rf-head' }, h('div', null, h('h2', null, 'ยกเลิกรายการใช้ยา'), h('p', null, 'รายการเดิมยังอยู่ในประวัติ และแสดงว่าถูกยกเลิก')), h('button', { type: 'button', 'aria-label': 'ปิด', className: 'rf-x', disabled: m.busy, onClick: close }, '×')),
+        h('div', { className: 'rf-body' },
+          h('div', { className: 'vu-item' }, h('b', null, `${u.drugName} × ${u.qty}`), h('span', null, [u.boxId, u.dept, `${this.fmtISO(u.recordedAt)} ${u.recordedTime || ''}`, u.hn ? 'HN ' + u.hn : ''].filter(Boolean).join(' · '))),
+          h('div', { className: 'vu-lb', id: 'vuL' }, 'เหตุผล'),
+          h('div', { className: 'vu-opts', role: 'radiogroup', 'aria-labelledby': 'vuL' }, ...['เลือกยาผิด', 'จำนวนผิด', 'HN หรือผู้ป่วยผิด', 'บันทึกซ้ำ', 'อื่นๆ'].map(x => h('button', { key: x, type: 'button', role: 'radio', 'aria-checked': m.reason === x ? 'true' : 'false', className: m.reason === x ? 'on' : '', onClick: () => set({ reason: x }) }, x))),
+          h('label', { className: 'vu-lb', htmlFor: 'vuN' }, m.reason === 'อื่นๆ' ? 'ระบุเหตุผล' : 'หมายเหตุ (ถ้ามี)'),
+          h('input', { id: 'vuN', className: 'vu-in', type: 'text', maxLength: 120, value: m.note, onChange: e => set({ note: e.target.value }) }),
+          h('p', { className: 'vu-hint' }, 'ถ้ากล่องยังอยู่ที่หน่วยงานในรอบเดิม ระบบจะคืนจำนวนยาเข้ากล่องให้ ถ้ารับคืนแล้วจะแก้เฉพาะประวัติและยอดสรุป'),
+          m.err ? h('div', { className: 'vu-err', role: 'alert' }, m.err) : null),
+        h('div', { className: 'rf-foot ho-foot' }, h('button', { type: 'button', className: 'rf-print vu-go', disabled: m.busy, onClick: () => this.saveVoidUse() }, m.busy ? 'กำลังบันทึก' : 'ยกเลิกรายการนี้'), h('button', { type: 'button', className: 'rf-print ghost', disabled: m.busy, onClick: close }, 'ไม่ยกเลิก'))));
+    })();
     vals.usageSumEl = !(st.usSum && canRefill && st.authed) ? null : (() => {
       const s = st.usSum, t = this._usageTotals(s.rows), max = Math.max(1, ...t.drugs.map(g => g.total)), close = () => this.closeUsageSum();
       const DC = { ER: '#1A6FA3', WARD: '#128068', LR: '#B87414' };
@@ -8669,7 +8782,7 @@ td.l{text-align:left;padding-left:4px}
         const itemList = list => h('ul', { className: 'pb-list' }, ...list.map(it => h('li', { key: it.drugIdx + '_' + it.lotIdx }, h('span', null, it.name), h('b', null, `× ${it.qty}`))));
         const who = (hn, patient) => h('div', { className: 'pb-who' }, h('span', null, 'HN ', h('b', null, hn)), patient ? h('span', null, patient) : null);
         // only this dispense cycle: earlier entries are other wards' patients
-        const log = pubBox.openedAt ? (st.pubUsageLog || []).filter(u => u.source !== 'return' && (u.recordedAt || '') >= pubBox.openedAt && u.dept === pubBox.dept) : [];
+        const log = pubBox.openedAt ? this._usageView(st.pubUsageLog).filter(u => u.source !== 'return' && (u.recordedAt || '') >= pubBox.openedAt && u.dept === pubBox.dept) : [];
         const chk = this.boxCheck(pubBox), cf = st.pubChk;
         const step = !verified ? 'pin' : st.pubMode === 'check' ? (st.pubChkDone ? 'chkdone' : !isOut ? 'back' : 'check') : st.pubUsageDone ? 'done' : !isOut ? 'back' : st.pubUsageConfirmOpen ? 'review' : 'pick';
         const lots = pubBD.flatMap((d, di) => (d.lots || []).map((l, li) => ({ d, di, li, l, n: d.lots.length })).filter(x => x.l.qty > 0));
@@ -8727,7 +8840,8 @@ td.l{text-align:left;padding-left:4px}
                       h('button', { 'aria-label': `เพิ่ม ${nm}`, disabled: q >= l.qty, onClick: () => set(q + 1) }, '+')));
                 })) : h('p', { className: 'pb-hint' }, 'ไม่มียาคงเหลือในกล่องนี้'),
                 log.length ? h('div', { className: 'pb-log' }, h('p', { className: 'pb-cap' }, 'บันทึกแล้วในรอบนี้'),
-                  ...log.slice(0, 20).map(u => h('div', { key: u.id }, h('span', null, `${u.drugName} × ${u.qty}`), h('small', null, `${this.fmtISO(u.recordedAt)} ${u.recordedTime || ''} · HN ${u.hn || '-'}`)))) : null),
+                  ...log.slice(0, 20).map(u => h('div', { key: u.id, className: u.voided ? 'off' : '' }, h('span', null, `${u.drugName} × ${u.qty}`), h('small', null, u.voided ? 'ห้องยายกเลิกแล้ว' : `${this.fmtISO(u.recordedAt)} ${u.recordedTime || ''} · HN ${u.hn || '-'}`))),
+                  h('p', { className: 'pb-hint' }, 'บันทึกผิด? โทรแจ้งห้องยาให้ยกเลิกรายการ')) : null),
               h('div', { className: 'pb-foot' }, msg,
                 h('button', { className: 'pb-btn', disabled: !items.length, onClick: () => this.openPubUsageConfirm() }, items.length ? `ตรวจสอบ ${items.length} รายการ (${total} หน่วย)` : 'เลือกยาที่ใช้ก่อน')))));
 
@@ -9169,14 +9283,14 @@ td.l{text-align:left;padding-left:4px}
         counts.prepared  ? { label: `🟡 รอตรวจสอบ ${counts.prepared}`,  bg: '#FBF1E0', color: '#95600C' } : null,
         counts.none      ? { label: `⚪ ยังไม่จัดเตรียม ${counts.none}`, bg: '#F1F4F7', color: '#5F7180' } : null,
         counts.verified  ? { label: `🟢 ยืนยันแล้ว ${counts.verified}`,  bg: '#E4F4EF', color: '#0E7D66' } : null,
-        counts.out       ? { label: `📤 จ่ายออกอยู่ ${counts.out}`,      bg: '#FBF1E0', color: '#95600C' } : null,
+        counts.out       ? { label: `📤 จ่ายออกอยู่ ${counts.out}`,      bg: '#E8F0F6', color: '#1A6FA3' } : null,
       ].filter(Boolean);
       return chips.length ? h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 14 } },
         ...chips.map((c, i) => h('span', { key: i, style: { display: 'inline-flex', alignItems: 'center', padding: '5px 12px', borderRadius: 20, fontSize: 12, fontWeight: 700, background: c.bg, color: c.color } }, c.label))
       ) : null;
     })();
     vals.regLandingCardsEl = h(React.Fragment, null, ..._landingItems.map(({ id, b, stage, isOut, rejected }, _li) => {
-      const badge = isOut ? { label: '📤 จ่ายออกอยู่', bg: '#FBF1E0', color: '#95600C', border: '#F0DDB8' } : _landingBadgeFor(stage, rejected);
+      const badge = isOut ? { label: '📤 จ่ายออกอยู่', bg: '#E8F0F6', color: '#1A6FA3', border: '#C9DEEC' } : _landingBadgeFor(stage, rejected);
       // verified boxes must show WHO verified them (checker), not just who
       // prepared them (preparer) — previously the verified branch fell
       // through to the same "จัดเตรียมโดย" text as 'prepared', so a
@@ -10407,7 +10521,7 @@ td.l{text-align:left;padding-left:4px}
     // keystroke/interaction anywhere else in the app. Purely a performance
     // cleanup — vals.usageLogReportRows/Count are only ever read by this
     // screen's own template section.
-    const _ulFiltered = (screen === 'users' && _isAdminNow) ? (st.allUsageLog || []).filter(u => {
+    const _ulFiltered = (screen === 'users' && _isAdminNow) ? this._usageView(st.allUsageLog).filter(u => {
       if (ulFilterDept !== 'all' && u.dept !== ulFilterDept) return false;
       if (st.ulDateFrom && (u.recordedAt || '') < st.ulDateFrom) return false;
       if (st.ulDateTo && (u.recordedAt || '') > st.ulDateTo) return false;
@@ -10419,13 +10533,14 @@ td.l{text-align:left;padding-left:4px}
     }) : [];
     vals.usageLogReportRows = _ulFiltered.map((u, i) => ({
       key: u.id || i,
+      cls: u.voided ? 'ul-row off' : 'ul-row',
       seq: _ulFiltered.length - i,
       dateTime: `${this.fmtISO(u.recordedAt)} · ${u.recordedTime || '—'}`,
       boxId: u.boxId || '—',
       drugName: u.drugName || '—',
       qty: u.qty || 0,
       dept: u.dept || '—',
-      patientLine: [u.hn ? `HN ${u.hn}` : '', u.patientName || ''].filter(Boolean).join(' · ') || (u.source === 'return' ? `กรอกตอนรับคืน โดย ${u.by || '—'}` : '—'),
+      patientLine: u.voided ? `ยกเลิกแล้ว: ${u.voided.reason}` : [u.hn ? `HN ${u.hn}` : '', u.patientName || ''].filter(Boolean).join(' · ') || (u.source === 'return' ? `กรอกตอนรับคืน โดย ${u.by || '—'}` : '—'),
     }));
     vals.usageLogReportCount = _ulFiltered.length;
     vals.ulQuery = st.ulQuery;
@@ -10455,9 +10570,10 @@ td.l{text-align:left;padding-left:4px}
         return true;
       });
       const hdr = ['ลำดับ', 'วันที่', 'เวลา', 'กล่อง EB', 'ยา', 'จำนวน', 'หน่วยงาน', 'HN', 'ชื่อผู้ป่วย', 'ที่มา'];
-      const esc = (v) => { let s = String(v == null ? '' : v); if (s.length > 0 && '=+-@\t\r'.includes(s[0])) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; };
+      // numbers go out as they are: a cancelled entry's counter-row is negative
+      const esc = (v) => { if (typeof v === 'number') return '"' + v + '"'; let s = String(v == null ? '' : v); if (s.length > 0 && '=+-@\t\r'.includes(s[0])) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; };
       const lines = [hdr.map(esc).join('\t')];
-      _ulFilteredComplete.forEach((u, i) => lines.push([_ulFilteredComplete.length - i, u.recordedAt || '', u.recordedTime || '', u.boxId || '', u.drugName || '', u.qty || 0, u.dept || '', u.hn || '', u.patientName || '', u.source === 'return' ? `กรอกตอนรับคืน โดย ${u.by || '—'}` : 'สแกน QR'].map(esc).join('\t')));
+      _ulFilteredComplete.forEach((u, i) => lines.push([_ulFilteredComplete.length - i, u.recordedAt || '', u.recordedTime || '', u.boxId || '', u.drugName || '', u.qty || 0, u.dept || '', u.hn || '', u.patientName || '', u.voidOf ? `ยกเลิกรายการ โดย ${u.by || '—'}: ${u.reason || ''}` : u.source === 'return' ? `กรอกตอนรับคืน โดย ${u.by || '—'}` : 'สแกน QR'].map(esc).join('\t')));
       this._downloadExcelText(lines.join('\r\n'), `EB_usage_log_${this.isoOf(this.TODAY)}.csv`);
       this._logKpiCsvExport('usage_log');
     };
@@ -10528,12 +10644,14 @@ td.l{text-align:left;padding-left:4px}
       this._detailUsageLogUnsub = null;
       this._detailUsageLogBoxId = null;
     }
-    const ul = _ulBoxSwitched ? [] : (st.detailUsageLog || []);
-    vals.usageLogEl = ul.length ? h(React.Fragment, null, ...ul.slice(0, 15).map((u, i) => h('div', { key: u.id || i, style: { display: 'flex', gap: 10, alignItems: 'flex-start', padding: '8px 0', borderBottom: i < Math.min(ul.length, 15) - 1 ? '1px solid #F4F7F9' : 'none' } },
-      h('span', { style: { width: 7, height: 7, flexShrink: 0, borderRadius: '50%', background: '#B5740F', marginTop: 6 } }),
+    const ul = _ulBoxSwitched ? [] : this._usageView(st.detailUsageLog);
+    vals.usageLogEl = ul.length ? h(React.Fragment, null, ...ul.slice(0, 15).map((u, i) => h('div', { key: u.id || i, className: 'ul-it' + (u.voided ? ' off' : '') },
+      h('i', { className: 'ul-dot' }),
       h('div', { style: { minWidth: 0, flex: 1 } },
-        h('div', { style: { fontSize: 12.5, color: '#15242E', fontWeight: 500 } }, `${u.drugName || '—'} × ${u.qty || 0}${u.hn ? ` · HN ${u.hn}` : ''}${u.patientName ? ` (${u.patientName})` : ''}`),
-        h('div', { style: { fontSize: 11, color: '#667886', marginTop: 1 } }, `${u.dept || '—'} · ${this.fmtISO(u.recordedAt)} ${u.recordedTime || ''}${u.source === 'return' ? ` · กรอกตอนรับคืน โดย ${u.by || '—'}` : ''}`))
+        h('div', { className: 'ul-t' }, `${u.drugName || '—'} × ${u.qty || 0}${u.hn ? ` · HN ${u.hn}` : ''}${u.patientName ? ` (${u.patientName})` : ''}`),
+        h('div', { className: 'ul-s' }, `${u.dept || '—'} · ${this.fmtISO(u.recordedAt)} ${u.recordedTime || ''}${u.source === 'return' ? ` · กรอกตอนรับคืน โดย ${u.by || '—'}` : ''}`),
+        u.voided ? h('div', { className: 'ul-v' }, `ยกเลิกแล้ว: ${u.voided.reason} โดย ${u.voided.by || '—'} เมื่อ ${this.fmtISO(u.voided.voidedAt)}`) : null),
+      this._canVerifyReg() && u.id && !u.voided && !u.voidOf ? h('button', { type: 'button', className: 'ul-x', 'aria-label': `ยกเลิกรายการ ${u.drugName} ${u.qty} หน่วย`, onClick: () => this.openVoidUse(u) }, 'ยกเลิก') : null
     )), ul.length > 15 ? h('div', { key: 'more', style: { paddingTop: 10, fontSize: 12, color: '#5F7180' } }, `แสดง 15 รายการล่าสุด จาก ${ul.length} รายการ`) : null) : h('div', { style: { textAlign: 'center', padding: '20px 10px' } },
       h('div', { style: { fontSize: 13, fontWeight: 600, color: '#4A5C6A' } }, 'ยังไม่มีประวัติการใช้ยา'),
       h('div', { style: { fontSize: 11.5, color: '#667886', marginTop: 4 } }, 'ยาที่บันทึกผ่าน QR หรือกรอกตอนรับคืนจะแสดงที่นี่'));
@@ -10780,6 +10898,8 @@ td.l{text-align:left;padding-left:4px}
       const _sparkline = (series, color, unit) => {
         if (!series || series.length < 2) return null;
         const w = 100, h2 = 30, pad = 4;
+        series = series.filter(s => Number.isFinite(s.value));
+        if (series.length < 2) return null;
         const vals2 = series.map(s => s.value);
         const min = Math.min(...vals2), max = Math.max(...vals2);
         const range = (max - min) || 1;

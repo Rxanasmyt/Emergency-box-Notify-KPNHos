@@ -127,7 +127,7 @@ function startLoginBoxes(comp){
     _loginBoxesUnsub=ldb.collection(C.boxes).onSnapshot(snap=>{
       const boxes=[];
       snap.forEach(doc=>{
-        const d=doc.data();
+        const d=comp.cleanBox(doc.data());
         boxes.push({id:doc.id,dept:d.dept||'',dispense:d.dispense||'',receiver:d.receiver||'',expiry:d.expiry||'',nearDrug:d.nearDrug||'',preparedAt:d.preparedAt||'',registeredAt:d.registeredAt||'',rejectedAt:d.rejectedAt||''});
       });
       boxes.sort((a,b)=>{const n=(x)=>parseInt(x.replace(/\D/g,''),10)||0;return n(a.id)-n(b.id);});
@@ -181,7 +181,7 @@ function startPublicSync(comp, boxId) {
         // exist". Only the server may say that, or the page tells the ward a
         // real box was not found.
         if (!doc.exists && doc.metadata && doc.metadata.fromCache) { component.setState({ _publicLoadError: true }); return; }
-        component.BOXES = doc.exists ? [{ id: doc.id, ...doc.data() }] : [];
+        component.BOXES = doc.exists ? [component.cleanBox({ ...doc.data(), id: doc.id })] : [];
         component.setState({ _publicSynced: true });
       }, err => { console.warn('[Sync] Public box error:', err.message); if (component) component.setState({ _publicLoadError: true }); });
       const u2 = db.collection(C.boxDrugs).doc(boxId).onSnapshot({ includeMetadataChanges: true }, doc => {
@@ -243,7 +243,7 @@ function _onListenerError(label,err){
 function listenBoxes(){
   const unsub=db.collection(C.boxes).onSnapshot(snap=>{
     if(!component)return;
-    const boxes=[];snap.forEach(doc=>{boxes.push({id:doc.id,...doc.data()});});
+    const boxes=[];snap.forEach(doc=>{boxes.push(component.cleanBox({...doc.data(),id:doc.id}));});
     boxes.sort((a,b)=>{const n=(s)=>parseInt(s.replace(/\D/g,''),10)||0;return n(a.id)-n(b.id);});
     // always update BOXES even when empty — prevents stale data after deletion
     // boxesSynced flips true here so the app can gate its very first
@@ -445,7 +445,7 @@ function guardedAdminChangeTx(username,candidateUsernames,action,fields){
 // `verified` is left out on request: ticking it is not a change to the stock.
 function _canonDrugs(drugs,skipVerified){
   const c=v=>Array.isArray(v)?v.map(c):v&&typeof v==='object'?Object.keys(v).sort().reduce((o,k)=>{if(v[k]!==undefined&&k!=='had'&&!(skipVerified&&k==='verified'))o[k]=c(v[k]);return o;},{}):v;
-  return JSON.stringify(c(drugs||[]));
+  return JSON.stringify(c(component&&component.withHad?component.withHad(drugs):drugs||[]));
 }
 function _txErr(code,msg){const e=new Error(msg);e.code=code;return e;}
 // One atomic, guarded change to a box (and optionally its drugs). Used by
@@ -571,10 +571,40 @@ function logUsageListTx(boxId,dept,items,hn,patientName,recordedAt,recordedTime)
     });
     const ts=firebase.firestore.FieldValue.serverTimestamp();
     tx.set(drugsRef,{boxId,drugs,updatedAt:ts},{merge:true});
-    if(!boxData.openedAt)tx.update(boxRef,{openedAt:recordedAt});
-    items.forEach((it,i)=>tx.set(usageRefs[i],{boxId,dept:dept||boxData.dept||'',drugName:it.name,qty:it.qty,hn:hn||'',patientName:patientName||'',recordedAt,recordedTime,createdAt:ts}));
+    // cycle = this opening of the box; a cancelled entry only gives its drug back
+    // while the box is still in the same cycle (voidUsageTx)
+    const cycle=boxData.openedAt?(boxData.cycle||''):usageRefs[0].id;
+    if(!boxData.openedAt)tx.update(boxRef,{openedAt:recordedAt,cycle});
+    items.forEach((it,i)=>tx.set(usageRefs[i],{boxId,dept:dept||boxData.dept||'',drugName:it.name,expiry:it.expiry||'',cycle,qty:it.qty,hn:hn||'',patientName:patientName||'',recordedAt,recordedTime,createdAt:ts}));
     return {drugs,openedNow:!boxData.openedAt};
   })).catch(err=>{if(!err.code)console.error('[Sync] logUsageListTx failed:',err.message);throw err;});
+}
+// Cancels one wrong usage entry. usage_log stays append-only: a counter-entry
+// (negative qty, same date as the original so every period nets out) is added
+// under a fixed id, which is also what stops a second cancel. The quantity goes
+// back into the lot only while the box is still out in the same cycle and the
+// lot is certain; otherwise restored=false and the caller says so.
+function voidUsageTx(id,info){
+  if(!db)return Promise.reject(new Error('no-db'));
+  const rowRef=db.collection(C.usageLog).doc(id),voidRef=db.collection(C.usageLog).doc('void_'+id);
+  return db.runTransaction(tx=>Promise.all([tx.get(rowRef),tx.get(voidRef)]).then(([rs,vs])=>{
+    const u=rs.exists?rs.data():null;
+    if(!u||u.voidOf||!(u.qty>0))throw _txErr('NOT_FOUND','ไม่พบรายการนี้แล้ว — รีเฟรชหน้าแล้วลองใหม่');
+    if(vs.exists)throw _txErr('ALREADY','รายการนี้ถูกยกเลิกไปแล้ว');
+    const boxRef=db.collection(C.boxes).doc(u.boxId),drugsRef=db.collection(C.boxDrugs).doc(u.boxId);
+    return Promise.all([tx.get(boxRef),tx.get(drugsRef)]).then(([bs,ds])=>{
+      const b=bs.exists?bs.data():{},ts=firebase.firestore.FieldValue.serverTimestamp();
+      let drugs=null;
+      if(u.source!=='return'&&b.dispense&&!b.receiver&&b.openedAt&&(b.cycle||'')===(u.cycle||'')&&u.recordedAt>=b.openedAt&&u.dept===b.dept){
+        const all=((ds.exists?ds.data().drugs:null)||[]).map(d=>({...d,lots:(d.lots||[]).map(l=>({...l}))}));
+        const lots=all.filter(d=>d.name===u.drugName).flatMap(d=>d.lots).filter(l=>u.expiry===undefined||(l.expiry||'')===u.expiry);
+        if(lots.length===1){lots[0].qty=(+lots[0].qty||0)+u.qty;delete lots[0].depleted;drugs=all;}
+      }
+      if(drugs)tx.set(drugsRef,{boxId:u.boxId,drugs,updatedAt:ts},{merge:true});
+      tx.set(voidRef,{boxId:u.boxId,dept:u.dept||'',drugName:u.drugName||'',qty:-u.qty,hn:u.hn||'',patientName:u.patientName||'',source:'void',voidSource:u.source||'',voidOf:id,by:info.by||'',reason:info.reason||'',voidedAt:info.date,voidedTime:info.time,restored:!!drugs,recordedAt:u.recordedAt,recordedTime:u.recordedTime||'',createdAt:ts});
+      return {row:u,drugs,restored:!!drugs};
+    });
+  })).catch(err=>{if(!err.code)console.error('[Sync] voidUsageTx failed:',err.message);throw err;});
 }
 // The ward's check of a box it is holding. Refused once the box has gone back
 // or moved to another department.
@@ -885,5 +915,5 @@ function syncDeptPins(pins){
   return db.collection(C.appSettings).doc('dept_pins').set(pins,{merge:true})
     .catch(err=>{console.error('[Sync] syncDeptPins failed:',err.message);throw err;});
 }
-window.EB_Sync={startLoginBoxes,stopLoginBoxes,whenAuthReady,initUsersOnly,initFirebaseSync,startPublicSync,stopSync,stopAll,logAudit,syncBoxes,syncUsers,patchUser,deleteUser,guardedAdminChangeTx,boxTx,syncBoxDrugs,returnBoxAndDrugsTx,saveEditDrugsTx,logUsageListTx,logBoxCheckTx,ackBoxCheckTx,listenUsageLog,listenAllUsageLog,getDeptPins,syncDeptPins,fetchAuditRange,fetchUsageLogRange,fetchBoxHistory,logKpiEvent,fetchKpiEvents,listenKpiEvents,logKpiInvestigation,fetchKpiInvestigations,listenKpiInvestigations,syncExpiryAction,listenExpiryActions,syncBoxOpenAction,listenBoxOpenActions};
+window.EB_Sync={startLoginBoxes,stopLoginBoxes,whenAuthReady,initUsersOnly,initFirebaseSync,startPublicSync,stopSync,stopAll,logAudit,syncBoxes,syncUsers,patchUser,deleteUser,guardedAdminChangeTx,boxTx,syncBoxDrugs,returnBoxAndDrugsTx,saveEditDrugsTx,logUsageListTx,voidUsageTx,logBoxCheckTx,ackBoxCheckTx,listenUsageLog,listenAllUsageLog,getDeptPins,syncDeptPins,fetchAuditRange,fetchUsageLogRange,fetchBoxHistory,logKpiEvent,fetchKpiEvents,listenKpiEvents,logKpiInvestigation,fetchKpiInvestigations,listenKpiInvestigations,syncExpiryAction,listenExpiryActions,syncBoxOpenAction,listenBoxOpenActions};
 })();
