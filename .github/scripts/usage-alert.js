@@ -2,7 +2,7 @@
  * Real-time "box opened" alert — fired once per dispense cycle, the moment
  * the FIRST paperless usage-log entry is recorded against a box via the
  * public QR page (see index.html's submitPubUsage(), which only triggers
- * this workflow when logDrugUsageTx()'s transaction result reports
+ * this workflow when logUsageListTx()'s transaction result reports
  * `openedNow: true`). Lets the pharmacy respond immediately by preparing a
  * replacement box, instead of finding out only when the box is eventually
  * returned or someone happens to check the dashboard — directly closes the
@@ -155,7 +155,7 @@ function buildUsageAlertFlex({ boxId, dept, drugName, qty, date, time }) {
         },
         { type: 'separator', margin: 'lg' },
         row('💊  ยาที่ใช้', drugName),
-        row('🔢  จำนวน', String(qty)),
+        row(drugName.includes(' × ') ? '🔢  รวม' : '🔢  จำนวน', `${qty} หน่วย`),
         row('📅  วันเวลา', `${thaiDate(date)} · ${time} น.`),
         { type: 'separator', margin: 'lg' },
         {
@@ -170,7 +170,7 @@ function buildUsageAlertFlex({ boxId, dept, drugName, qty, date, time }) {
     // replace action still requires a real login (see index.html's
     // ackBoxOpen/saveBoxOpenResolution, both role-gated), but the reader
     // lands exactly on the right card instead of hunting for it after
-    // logging in. `date` here is the same value logDrugUsageTx just wrote
+    // logging in. `date` here is the same value logUsageListTx just wrote
     // to box.openedAt (this alert only ever fires on openedNow===true, the
     // FIRST usage entry of the cycle — see index.html's submitPubUsage),
     // so it doubles as the (boxId, openedAt) key _armHighlightAlert needs
@@ -211,7 +211,7 @@ async function main() {
 
   const flex = buildUsageAlertFlex({ boxId, dept, drugName, qty, date, time });
   const ok = await sendMOPHNotify(clientKey, secretKey, [
-    { type: 'flex', altText: `🔔 กล่อง ${boxId} (${dept}) ถูกเปิดใช้งานแล้ว — ${drugName} × ${qty}`, contents: flex },
+    { type: 'flex', altText: `🔔 กล่อง ${boxId} (${dept}) ถูกเปิดใช้งานแล้ว — ${drugName}${drugName.includes(' × ') ? '' : ' × ' + qty}`.slice(0, 390), contents: flex },
   ]);
   if (!ok) process.exitCode = 1;
 }

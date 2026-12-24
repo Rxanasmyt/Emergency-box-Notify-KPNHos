@@ -125,7 +125,7 @@ async function main() {
     retDate: process.env.RET_DATE || '', usage: process.env.USAGE || '', time: process.env.TIME || '—',
   });
   const ok = await sendMOPHNotify(clientKey, secretKey, [
-    { type: 'flex', altText: `📥 รับคืน ${boxId} เข้าห้องยา${process.env.USAGE ? ' · ' + process.env.USAGE : ''}`, contents: flex },
+    { type: 'flex', altText: `📥 รับคืน ${boxId} เข้าห้องยา${process.env.USAGE ? ' · ' + process.env.USAGE : ''}`.slice(0, 390), contents: flex },
   ]);
   if (!ok) process.exitCode = 1;
 }

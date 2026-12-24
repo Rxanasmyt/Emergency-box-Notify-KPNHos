@@ -1503,6 +1503,59 @@ select:focus-visible, textarea:focus-visible, [role="button"]:focus-visible {
   .bb-refill { width: 100%; min-height: 44px; } .hist-foot button, .more-btn { min-height: 40px; }
   .rf-ov { padding: 0; align-items: flex-end; } .rf { max-height: 92dvh; border-radius: 20px 20px 0 0; } .rf-foot { padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px)); }
 }
+/* ===== v2.64: public QR page + daily-run status ====================== */
+.run-chip { margin-left: auto; font-size: 12px; font-weight: 700; padding: 5px 11px; border-radius: 20px; white-space: nowrap; background: #14532D; color: #BBF7D0; }
+.run-chip.late { background: #FDE68A; color: #5B3A00; }
+.run-late { margin-bottom: 16px; padding: 14px 18px; border-radius: 14px; border: 1.5px solid #EBCB8B; background: #FFF8E8; color: #6B4300; font-size: 13.5px; line-height: 1.65; }
+button.run-late { display: block; width: 100%; font-family: inherit; font-weight: 600; text-align: left; cursor: pointer; } button.run-late:hover { background: #FFEFC9; }
+.pb, .pb-wait, .pb-ov { font-family: 'IBM Plex Sans Thai', sans-serif; color: #15242E; }
+.pb-wait { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 24px; text-align: center; background: #EEF3F7; }
+.pb-wait b { font-size: 20px; } .pb-wait p { margin: 0; max-width: 320px; font-size: 14px; line-height: 1.6; color: #52636F; } .pb-wait .pb-btn { width: auto; padding: 0 28px; } .pb-wait code { color: #52636F; }
+.pb-spin { width: 42px; height: 42px; border-radius: 50%; border: 4px solid #D1E3F0; border-top-color: #1A6FA3; animation: sweep .8s linear infinite; }
+.pb { min-height: 100vh; background: #EEF3F7; } .pb.has-cta { padding-bottom: calc(86px + env(safe-area-inset-bottom, 0px)); }
+.pb-in { max-width: 620px; margin: 0 auto; padding: 0 16px; }
+.pb-top { padding: calc(24px + env(safe-area-inset-top, 0px)) 0 60px; color: #fff; background: radial-gradient(120% 130% at 10% -20%, #1A6FA3 0%, #17688F 42%, #14506E 100%); }
+.pb-top p { margin: 0 0 4px; font-size: 13px; color: #D3E7F3; } .pb-top h1 { margin: 0 0 14px; font-size: 46px; font-weight: 700; line-height: 1.05; letter-spacing: -.5px; }
+.pb-tags { display: flex; flex-wrap: wrap; gap: 8px; } .pb-tags span { padding: 6px 13px; border-radius: 9px; font-size: 14px; font-weight: 600; }
+.pb-tags .place { background: #fff; color: #14506E; } .pb-tags .ok { background: #D7F3E8; color: #0A5C49; } .pb-tags .wait { background: #FDEBC8; color: #6B4300; }
+.pb main { margin-top: -38px; } .pb main > * { animation: pbIn .34s cubic-bezier(.2,.8,.2,1) both; } .pb main > :nth-child(2) { animation-delay: .05s; } .pb main > :nth-child(n+3) { animation-delay: .1s; }
+@keyframes pbIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+.pb-card { margin-bottom: 14px; padding: 18px; border-radius: 18px; background: #fff; box-shadow: 0 1px 2px rgba(20,55,78,.06), 0 8px 24px rgba(20,55,78,.07); }
+.pb-card h2 { margin: 0 0 10px; font-size: 16px; font-weight: 700; display: flex; align-items: baseline; justify-content: space-between; } .pb-card h2 small { font-size: 13px; font-weight: 500; color: #52636F; }
+.pb-cap { margin: 0 0 4px; font-size: 13px; font-weight: 600; color: #52636F; }
+.pb-ret { display: flex; align-items: center; justify-content: space-between; gap: 12px; } .pb-ret strong { font-size: 23px; line-height: 1.25; }
+.pb-ret > span { flex-shrink: 0; padding: 7px 14px; border-radius: 20px; font-size: 14px; font-weight: 700; background: #E1F3EC; color: #0A5C49; }
+.pb-ret.warning > span { background: #FCEBCB; color: #7A4700; } .pb-ret.critical > span { background: #FBDFDF; color: #A01B1B; } .pb-ret.critical strong { color: #A01B1B; }
+.pb-note { margin-bottom: 14px; padding: 13px 16px; border-radius: 14px; font-size: 14px; line-height: 1.6; background: #E4F0F8; color: #123F5A; } .pb-note.warn { background: #FFF1DA; color: #6B4300; }
+.pb-drug { display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 9px 8px; margin: 0 -8px; color: inherit; text-decoration: none; transition: background .16s; } .pb-drug + .pb-drug { border-top: 1px solid #E9EFF3; }
+a.pb-drug:hover, a.pb-drug:active { background: #F1F7FB; } .pb-go { margin-left: -4px; font-size: 20px; color: #7C919F; }
+.pb-dot { width: 9px; height: 9px; flex-shrink: 0; border-radius: 50%; background: #B7C5CF; } .pb-dot.ok { background: #169C7F; } .pb-dot.warning { background: #E08A1E; } .pb-dot.critical { background: #D93636; }
+.pb-dn { flex: 1; min-width: 0; font-size: 15px; line-height: 1.4; } .pb-dn b { font-weight: 600; } .pb-dn em { margin-left: 7px; padding: 1px 6px; border-radius: 5px; font-size: 11px; font-style: normal; font-weight: 700; background: #FCEEE3; color: #A83A0A; }
+.pb-dn small { display: block; font-size: 13px; color: #52636F; } .pb-dn small.warning { color: #8A5000; font-weight: 600; } .pb-dn small.critical { color: #B42121; font-weight: 600; }
+.pb-dq { flex-shrink: 0; font-size: 13px; color: #52636F; } .pb-dq b { font-size: 17px; color: #15242E; } .pb-dq.low b { color: #B42121; }
+.pb dl { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 0; } .pb dt { font-size: 13px; color: #52636F; } .pb dd { margin: 1px 0 0; font-size: 14.5px; font-weight: 600; }
+.pb footer { padding: 8px 0 28px; text-align: center; font-size: 13px; color: #52636F; } .pb footer p { margin: 0 0 6px; } .pb footer a { display: inline-block; padding: 10px 18px; font-weight: 600; color: #165C88; } .pb-by { margin-top: 12px !important; line-height: 1.6; } .pb-by b { color: #15242E; }
+.pb-cta { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; padding: 14px 16px calc(16px + env(safe-area-inset-bottom, 0px)); background: linear-gradient(to top, #EEF3F7 72%, rgba(238,243,247,0)); } .pb-cta .pb-btn { display: block; max-width: 588px; margin: 0 auto; box-shadow: 0 8px 22px rgba(20,80,110,.28); }
+.pb-btn { width: 100%; min-height: 52px; padding: 0 14px; border: 0; border-radius: 14px; background: #165C88; color: #fff; font-family: inherit; font-size: 16px; font-weight: 700; cursor: pointer; transition: background .16s, transform .12s; }
+.pb-btn:hover { background: #0F4A70; } .pb-btn:active { transform: scale(.985); } .pb-btn:disabled { background: #C5D0D8; color: #3E4F5B; cursor: not-allowed; transform: none; box-shadow: none; } .pb-btn.ghost { background: #fff; color: #165C88; box-shadow: inset 0 0 0 1.5px #BFD3E0; } .pb-btn.ghost:hover { background: #F1F7FB; }
+.pb-ov { position: fixed; inset: 0; z-index: 300; display: flex; align-items: flex-end; justify-content: center; background: rgba(10,34,49,.55); animation: overlayIn .2s ease both; }
+.pb-sheet { width: 100%; max-width: 560px; max-height: 92vh; max-height: 92dvh; display: flex; flex-direction: column; overflow: hidden; border-radius: 22px 22px 0 0; background: #fff; animation: pbUp .3s cubic-bezier(.2,.85,.25,1) both; }
+@keyframes pbUp { from { transform: translateY(40px); opacity: 0; } to { transform: none; opacity: 1; } }
+.pb-sh { display: flex; align-items: flex-start; gap: 12px; padding: 18px 18px 12px; } .pb-sh > div { flex: 1; } .pb-sh h2 { margin: 0; font-size: 19px; } .pb-sh p { margin: 2px 0 0; font-size: 13.5px; color: #52636F; } .pb-sh .rf-x { width: 44px; height: 44px; }
+.pb-body { overflow-y: auto; overscroll-behavior: contain; padding: 4px 18px calc(20px + env(safe-area-inset-bottom, 0px)); } .pb-sheet .pb-body > * + * { margin-top: 14px; } .pb-sheet .pb-body > label + input { margin-top: 0; } .pb-body > .pb-cap { margin-bottom: -6px; }
+.pb-body label { display: block; margin-bottom: 5px; font-size: 14px; font-weight: 600; color: #33454F; } .pb-body input { width: 100%; height: 48px; box-sizing: border-box; padding: 0 13px; border: 1.5px solid #BFCDD6; border-radius: 12px; background: #fff; color: #15242E; font-family: inherit; font-size: 16px; }
+.pb-body input:focus { outline: none; border-color: #1A6FA3; box-shadow: 0 0 0 3px rgba(26,111,163,.18); } .pb-body .pb-pin { height: 60px; font-size: 26px; letter-spacing: 10px; text-align: center; }
+.pb-two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; } .pb-hint { margin: 0; font-size: 14px; line-height: 1.6; color: #52636F; }
+.pb-msg { margin-bottom: 14px; padding: 11px 14px; border-radius: 12px; font-size: 14px; font-weight: 600; line-height: 1.55; background: #FDEAEA; color: #A01B1B; } .pb-body .pb-msg { margin-bottom: 0; }
+.pb-pick { display: flex; align-items: center; gap: 10px; padding: 9px 10px; margin: 0 -10px; border-radius: 12px; transition: background .18s; } .pb-pick.on { background: #E6F2FA; } .pb-pick + .pb-pick { margin-top: 2px; }
+.pb-step { display: flex; align-items: center; gap: 4px; flex-shrink: 0; } .pb-step button { width: 44px; height: 44px; border: 1.5px solid #BFD3E0; border-radius: 12px; background: #fff; color: #165C88; font-family: inherit; font-size: 22px; line-height: 1; cursor: pointer; transition: background .14s; } .pb-step button:active { background: #D6E8F3; } .pb-step button:disabled { color: #A9B8C2; border-color: #E3EAEF; cursor: default; }
+.pb-body .pb-step input { width: 44px; height: 44px; padding: 0; border-color: transparent; background: transparent; text-align: center; font-size: 18px; font-weight: 700; } .pb-pick:not(.on) .pb-step input { color: #7C919F; }
+.pb-foot { padding: 12px 18px calc(16px + env(safe-area-inset-bottom, 0px)); border-top: 1px solid #E5ECF1; }
+.pb-who { display: flex; flex-wrap: wrap; gap: 4px 16px; padding: 12px 14px; border-radius: 12px; background: #EEF3F7; font-size: 15px; } .pb-list { list-style: none; margin: 0; padding: 0; } .pb-list li { display: flex; justify-content: space-between; gap: 12px; padding: 11px 2px; font-size: 15.5px; border-bottom: 1px solid #E9EFF3; } .pb-list b { font-size: 17px; white-space: nowrap; }
+.pb-log > div { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 2px 12px; padding: 8px 0; font-size: 14px; border-top: 1px solid #EDF2F5; } .pb-log small { font-size: 13px; color: #52636F; }
+.pb-ok { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 4px 0; font-size: 16px; font-weight: 600; color: #0A5C49; } .pb-ok svg { width: 68px; height: 68px; fill: none; stroke: #169C7F; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; } .pb-ok circle { fill: #E1F3EC; stroke: none; } .pb-ok path { stroke-dasharray: 40; animation: pbTick .45s .12s ease-out both; }
+@keyframes pbTick { from { stroke-dashoffset: 40; } to { stroke-dashoffset: 0; } }
+@media (min-width: 700px) { .pb-ov { align-items: center; padding: 20px; } .pb-sheet { border-radius: 22px; } }
 </style>
 </helmet>
 
@@ -1969,6 +2022,9 @@ select:focus-visible, textarea:focus-visible, [role="button"]:focus-visible {
 
         {{ boxBoardEl }}
 
+        <sc-if value="{{ dailyRunLateDash }}" hint-placeholder-val="{{ false }}">
+        <button type="button" class="run-late" onclick="{{ goNotifyScreen }}">วันนี้ระบบยังไม่ได้ส่งแจ้งเตือนประจำวัน (ปกติ 09:00 น.) แตะเพื่อดูและส่งเอง</button>
+        </sc-if>
         <div class="notice-grid">
         <!-- Overdue boxes warning -->
         <sc-if value="{{ hasOverdueBoxes }}" hint-placeholder-val="{{ false }}">
@@ -2810,7 +2866,7 @@ select:focus-visible, textarea:focus-visible, [role="button"]:focus-visible {
               <div style="font-size: 15px; font-weight: 700;">สถานะการแจ้งเตือนอัตโนมัติ</div>
               <div style="font-size: 12px; color: #90CAF9; margin-top: 2px;">ทำงานผ่าน GitHub Actions ทุกวัน</div>
             </div>
-            <span style="margin-left: auto; background: #1B5E20; color: #A5D6A7; font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 20px; white-space: nowrap;">● เปิดใช้งาน</span>
+            {{ dailyRunChipEl }}
           </div>
           <div class="notify-email-grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px;">
             <div style="background: rgba(255,255,255,.08); border-radius: 12px; padding: 12px 14px;">
@@ -2820,8 +2876,8 @@ select:focus-visible, textarea:focus-visible, [role="button"]:focus-visible {
             </div>
             <div style="background: rgba(255,255,255,.08); border-radius: 12px; padding: 12px 14px;">
               <div style="font-size: 11px; color: #90CAF9; margin-bottom: 4px;">📋 ระยะเตือนล่วงหน้า</div>
-              <div style="font-size: 13.5px; font-weight: 700;">60 วัน</div>
-              <div style="font-size: 11px; color: #B0BEC5; margin-top: 2px;">🔴 หมด · 🟠 ≤15 · 🟡 ≤30 · 🔵 ≤60</div>
+              <div style="font-size: 13.5px; font-weight: 700;">{{ thresholdDaysText }} วัน</div>
+              <div style="font-size: 11px; color: #B0BEC5; margin-top: 2px;">🔴 หมด · 🟠 ≤15 · 🟡 ≤30 · 🔵 เกิน 30</div>
             </div>
           </div>
           <div style="border-top: 1px solid rgba(255,255,255,.1); padding-top: 12px; display: flex; gap: 16px; flex-wrap: wrap;">
@@ -2846,6 +2902,10 @@ select:focus-visible, textarea:focus-visible, [role="button"]:focus-visible {
             <div style="margin-left: auto; font-size: 11.5px; color: #90CAF9; align-self: center;">{{ notifyLastSentText }}</div>
           </div>
         </div>
+
+        <sc-if value="{{ dailyRunLate }}" hint-placeholder-val="{{ false }}">
+        <div class="run-late" role="status">{{ dailyRunLateText }}</div>
+        </sc-if>
 
         <!-- Manual Trigger Card -->
         <div style="background: #fff; border: 1.5px solid #E0E8EF; border-radius: 16px; padding: 24px 28px; margin-bottom: 16px;">
@@ -3244,8 +3304,9 @@ class Component extends DCLogic {
     deptPinsSet: { ER: false, WARD: false, LR: false },
     deptPinMsg: '', deptPinMsgOk: true,
     // paperless: public QR "open box / log usage" flow
-    pubOpenFlow: false, pubPinInput: '', pubPinVerified: false, pubPinError: '', pubPinLocked: false, pubPinAttempts: 0, pubPinLockCountdown: 0,
-    pubUsageDrugIdx: null, pubUsageLotIdx: null, pubUsageSelDrugName: '', pubUsageSelLotExpiry: '', pubUsageQty: '', pubUsageHN: '', pubUsagePatient: '',
+    pubOpenFlow: false, pubPinInput: '', pubPinVerified: '', pubPinError: '', pubPinLocked: false, pubPinAttempts: 0, pubPinLockCountdown: 0,
+    // drugs picked on the QR page: { 'drugIdx_lotIdx': {drugIdx, lotIdx, qty, name, expiry} }
+    pubUse: {}, pubUsageHN: '', pubUsagePatient: '', pubUsageDone: null,
     pubUsageBusy: false, pubUsageConfirmOpen: false, pubUsageMsg: '', pubUsageMsgOk: true, pubUsageLog: [], pubOffline: false,
     // paperless: pharmacist detail-screen usage log for the selected box
     detailUsageLog: [],
@@ -3284,7 +3345,7 @@ class Component extends DCLogic {
   // and daysLeft shown in the alert banner could differ by ±1 from what
   // register/detail screens compute for the very same lot.
   // Must equal sw.js's CACHE_NAME suffix — .github/scripts/check-syntax.js fails the deploy if they differ.
-  get APP_VERSION() { return '2.63.1'; }
+  get APP_VERSION() { return '2.64.0'; }
   get TODAY() { const d = new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Bangkok' })); d.setHours(0,0,0,0); return d; }
 
   DRUGS = [
@@ -3455,13 +3516,11 @@ class Component extends DCLogic {
     const box = this.BOXES.find(b => b.id === this.state.publicBoxId);
     const dept = box ? box.dept : '';
     this.setState({ pubOpenFlow: true, pubPinInput: '', pubPinError: '', pubUsageMsg: '', ...this._loadPubPinLockStateFor(dept) });
-    if (!this._usageLogUnsub && window.EB_Sync && window.EB_Sync.listenUsageLog) {
-      this._usageLogUnsub = window.EB_Sync.listenUsageLog(this.state.publicBoxId, rows => this.setState({ pubUsageLog: rows }));
-    }
   }
   closePubUsageFlow() {
+    if (this.state.pubUsageBusy) return;
     clearTimeout(this._pubPinLockT); clearInterval(this._pubPinLockCountI);
-    this.setState({ pubOpenFlow: false, pubUsageConfirmOpen: false });
+    this.setState(s => ({ pubOpenFlow: false, pubUsageConfirmOpen: false, ...(s.pubUsageDone ? { pubUsageDone: null, pubUsageHN: '', pubUsagePatient: '' } : {}) }));
   }
   setPubPinInput(v) { this.setState({ pubPinInput: String(v).replace(/\D/g, ''), pubPinError: '' }); }
   // A 4-8 digit numeric PIN (saveDeptPins()'s own validation range) has as
@@ -3485,7 +3544,6 @@ class Component extends DCLogic {
         this._pubPinLockT = setTimeout(() => {
           try { sessionStorage.removeItem(this._pubPinLockKey(dept)); sessionStorage.removeItem(this._pubPinAttemptsKey(dept)); } catch (_) {}
           clearInterval(this._pubPinLockCountI);
-    clearTimeout(this._verT); clearInterval(this._verI); clearTimeout(this._tasksFallbackT);
           this.setState({ pubPinLocked: false, pubPinAttempts: 0, pubPinError: '', pubPinLockCountdown: 0 });
         }, remaining);
         this._pubPinLockCountI = setInterval(() => { this.setState(s => ({ pubPinLockCountdown: Math.max(0, s.pubPinLockCountdown - 1) })); }, 1000);
@@ -3535,6 +3593,8 @@ class Component extends DCLogic {
     // A failed read must not be reported as "no PIN set", and must not leave
     // the guard stuck (that made the button dead until the page was reloaded).
     let pins, inputHash;
+    // nothing typed is not a wrong attempt (5 of those would lock the ward out)
+    if (this.state.pubPinInput.trim().length < 4) { this._verifyingPubPin = false; this.setState({ pubPinError: 'กรุณากรอกรหัส PIN 4-8 หลัก' }); return; }
     try { pins = await window.EB_Sync.getDeptPins(); inputHash = await this.hashPw(this.state.pubPinInput.trim()); }
     catch (_) { this._verifyingPubPin = false; this.setState({ pubPinError: 'ตรวจสอบรหัสไม่ได้ — ตรวจสอบสัญญาณอินเทอร์เน็ตแล้วลองใหม่' }); return; }
     const deptPin = pins[dept];
@@ -3542,110 +3602,73 @@ class Component extends DCLogic {
     this._verifyingPubPin = false;
     if (inputHash !== deptPin.hash) { this._failPubPin(dept); return; }
     try { sessionStorage.removeItem(this._pubPinLockKey(dept)); sessionStorage.removeItem(this._pubPinAttemptsKey(dept)); } catch (_) {}
-    this.setState({ pubPinVerified: true, pubPinError: '', pubPinAttempts: 0 });
+    // tied to the department: if the box moves to another one while this page
+    // stays open, that department's PIN is needed
+    this.setState({ pubPinVerified: dept, pubPinError: '', pubPinAttempts: 0 });
+    // patient numbers are only loaded after the PIN
+    if (!this._usageLogUnsub && window.EB_Sync.listenUsageLog) {
+      this._usageLogUnsub = window.EB_Sync.listenUsageLog(this.state.publicBoxId, rows => this.setState({ pubUsageLog: rows }));
+    }
   }
-  setPubUsageDrug(drugIdx, lotIdx, drugName, lotExpiry) { this.setState({ pubUsageDrugIdx: drugIdx, pubUsageLotIdx: lotIdx, pubUsageSelDrugName: drugName, pubUsageSelLotExpiry: lotExpiry }); }
-  setPubUsageQty(v) { this.setState({ pubUsageQty: String(v).replace(/\D/g, '') }); }
-  setPubUsageHN(v) { this.setState({ pubUsageHN: v }); }
+  setPubUse(drugIdx, lotIdx, name, expiry, max, qty) {
+    const k = drugIdx + '_' + lotIdx, n = Math.max(0, Math.min(parseInt(String(qty).replace(/\D/g, ''), 10) || 0, max));
+    this.setState(s => {
+      const u = { ...s.pubUse };
+      if (n) u[k] = { drugIdx, lotIdx, qty: n, name, expiry: expiry || '' }; else delete u[k];
+      return { pubUse: u, pubUsageMsg: '' };
+    });
+  }
+  setPubUsageHN(v) { this.setState({ pubUsageHN: v, pubUsageMsg: '' }); }
   setPubUsagePatient(v) { this.setState({ pubUsagePatient: v }); }
-  // Basic form-completeness checks, shared by openPubUsageConfirm() (gates
-  // whether the confirm step even opens) and submitPubUsage() itself
-  // (re-checked as defense in depth right before the real write — the same
-  // pattern this app uses everywhere else: a gate at the UI entry point is
-  // never trusted as the only check before a real Firestore write).
-  _pubUsageBasicValid() {
-    const { publicBoxId, pubUsageDrugIdx, pubUsageLotIdx, pubUsageQty, pubUsageHN } = this.state;
-    if (pubUsageDrugIdx === null || pubUsageLotIdx === null) { this.setState({ pubUsageMsg: 'กรุณาเลือกยาที่ใช้', pubUsageMsgOk: false }); return false; }
-    const qty = parseInt(pubUsageQty, 10);
-    if (!qty || qty <= 0) { this.setState({ pubUsageMsg: 'กรุณากรอกจำนวนที่ใช้', pubUsageMsgOk: false }); return false; }
-    if (!(pubUsageHN || '').trim()) { this.setState({ pubUsageMsg: 'กรุณากรอก HN ผู้ป่วย', pubUsageMsgOk: false }); return false; }
-    // Client-side pre-check against the live selected lot — saves an
-    // avoidable round trip for the obvious case; logDrugUsageTx's
-    // server-side INSUFFICIENT_QTY check is still the real authority and
-    // stays in place regardless (a concurrent decrement between this check
-    // and the actual submit is still possible and still correctly caught
-    // there).
-    const liveLots = (((this.BOX_DRUGS || {})[publicBoxId] || {})[pubUsageDrugIdx] || {}).lots || [];
-    const lot = liveLots[pubUsageLotIdx];
-    if (lot && qty > (lot.qty || 0)) { this.setState({ pubUsageMsg: `จำนวนที่กรอกมากกว่าที่มีอยู่จริง (เหลือ ${lot.qty || 0} หน่วย)`, pubUsageMsgOk: false }); return false; }
+  _pubUseItems() { return Object.values(this.state.pubUse || {}).sort((a, b) => a.drugIdx - b.drugIdx || a.lotIdx - b.lotIdx); }
+  // Checked when the review step opens and again right before the write. Lots
+  // are addressed by position, so each one must still be the lot that was on
+  // screen; logUsageListTx checks the same against the server.
+  _pubUsageValid() {
+    const items = this._pubUseItems(), live = (this.BOX_DRUGS || {})[this.state.publicBoxId] || [];
+    const no = (m, x) => { this.setState({ pubUsageMsg: m, pubUsageMsgOk: false, pubUsageConfirmOpen: false, ...(x || {}) }); return false; };
+    if (!items.length) return no('กรุณาเลือกยาที่ใช้อย่างน้อย 1 รายการ');
+    if (!(this.state.pubUsageHN || '').trim()) return no('กรุณากรอก HN ผู้ป่วย');
+    const lotOf = it => { const d = live[it.drugIdx], l = d && (d.lots || [])[it.lotIdx]; return l && d.name === it.name && (l.expiry || '') === it.expiry ? l : null; };
+    if (items.some(it => !lotOf(it))) return no('ข้อมูลยาในกล่องมีการเปลี่ยนแปลง — กรุณาเลือกยาที่ใช้ใหม่อีกครั้ง', { pubUse: {} });
+    const over = items.find(it => it.qty > (lotOf(it).qty || 0));
+    if (over) return no(`${over.name}: เหลือในกล่อง ${lotOf(over).qty || 0} หน่วย น้อยกว่าที่เลือกไว้ ${over.qty}`);
     return true;
   }
-  // Opens a review step showing exactly what's about to be recorded before
-  // it's actually written — requested directly: a fat-fingered qty/drug on
-  // this one-tap form previously decremented real stock immediately with no
-  // way to undo short of an admin manually correcting it afterward on the
-  // Detail screen. Does not touch Firestore itself, just gates the button
-  // the form already had behind one extra confirm tap.
-  openPubUsageConfirm() {
-    if (!this._pubUsageBasicValid()) return;
-    this.setState({ pubUsageConfirmOpen: true, pubUsageMsg: '' });
-  }
-  cancelPubUsageConfirm() {
-    this.setState({ pubUsageConfirmOpen: false });
-  }
+  openPubUsageConfirm() { if (this._pubUsageValid()) this.setState({ pubUsageConfirmOpen: true, pubUsageMsg: '' }); }
+  cancelPubUsageConfirm() { this.setState({ pubUsageConfirmOpen: false, pubUsageMsg: '' }); }
+  // after a save: another entry for the same patient keeps the HN, a new patient clears it
+  nextPubUsage(samePatient) { this.setState({ pubUsageDone: null, pubUsageMsg: '', ...(samePatient ? {} : { pubUsageHN: '', pubUsagePatient: '' }) }); }
   async submitPubUsage() {
-    if (this.state.pubUsageBusy) return;
-    const { publicBoxId, pubUsageDrugIdx, pubUsageLotIdx, pubUsageSelDrugName, pubUsageSelLotExpiry, pubUsageQty, pubUsageHN, pubUsagePatient } = this.state;
-    if (!this._pubUsageBasicValid()) { this.setState({ pubUsageConfirmOpen: false }); return; }
-    const qty = parseInt(pubUsageQty, 10);
-    if (navigator.onLine === false) { this.setState({ pubUsageMsg: '📡 ไม่มีสัญญาณอินเทอร์เน็ต — ยังไม่ได้บันทึก ลองใหม่เมื่อสัญญาณกลับมา', pubUsageMsgOk: false }); return; }
-    if (!window.EB_Sync) { this.setState({ pubUsageMsg: '⚠️ ระบบซิงค์ยังไม่พร้อม', pubUsageMsgOk: false }); return; }
-    // re-validate the selected drug/lot against the LIVE box_drugs array right before
-    // submitting — logDrugUsageTx addresses a lot purely by array position, and a
-    // concurrent admin edit (Detail screen's removeLot()/saveEditDrugs(), a whole-array
-    // overwrite) can shift every later lot's index down between the moment this lot
-    // was clicked and this submit finally running, silently decrementing a DIFFERENT
-    // physical lot with no error surfaced (both index-out-of-range and insufficient-qty
-    // checks would still pass against the wrong lot that happens to now sit there).
-    const _liveDrugs = (this.BOX_DRUGS || {})[publicBoxId] || [];
-    const _liveDrug = _liveDrugs[pubUsageDrugIdx];
-    const _liveLot = _liveDrug && (_liveDrug.lots || [])[pubUsageLotIdx];
-    if (!_liveDrug || !_liveLot || _liveDrug.name !== pubUsageSelDrugName || _liveLot.expiry !== pubUsageSelLotExpiry) {
-      this.setState({
-        pubUsageDrugIdx: null, pubUsageLotIdx: null, pubUsageSelDrugName: '', pubUsageSelLotExpiry: '', pubUsageConfirmOpen: false,
-        pubUsageMsg: '⚠️ ข้อมูลยาในกล่องมีการเปลี่ยนแปลง กรุณาเลือกยาที่ใช้ใหม่อีกครั้ง', pubUsageMsgOk: false,
-      });
-      return;
-    }
-    this.setState({ pubUsageBusy: true });
-    const box = this.BOXES.find(b => b.id === publicBoxId);
-    const dept = box ? box.dept : '';
-    const today = this.isoOf(this.TODAY);
-    const nowT = this.nowTime();
+    if (this.state.pubUsageBusy || !this._pubUsageValid()) return;
+    const boxId = this.state.publicBoxId, items = this._pubUseItems();
+    const hn = this.state.pubUsageHN.trim(), patient = (this.state.pubUsagePatient || '').trim();
+    if (navigator.onLine === false) { this.setState({ pubUsageMsg: 'ไม่มีสัญญาณอินเทอร์เน็ต — ยังไม่ได้บันทึก ลองใหม่เมื่อสัญญาณกลับมา', pubUsageMsgOk: false }); return; }
+    if (!window.EB_Sync) { this.setState({ pubUsageMsg: 'ระบบซิงค์ยังไม่พร้อม', pubUsageMsgOk: false }); return; }
+    this.setState({ pubUsageBusy: true, pubUsageMsg: '' });
+    const box = this.BOXES.find(b => b.id === boxId), dept = box ? box.dept : '';
+    const today = this.isoOf(this.TODAY), nowT = this.nowTime();
     try {
-      const result = await window.EB_Sync.logDrugUsageTx(publicBoxId, dept, pubUsageDrugIdx, pubUsageLotIdx, qty, pubUsageHN.trim(), (pubUsagePatient || '').trim(), today, nowT, { name: pubUsageSelDrugName, expiry: pubUsageSelLotExpiry });
-      this.BOX_DRUGS = { ...(this.BOX_DRUGS || {}), [publicBoxId]: result.drugs };
+      const result = await window.EB_Sync.logUsageListTx(boxId, dept, items, hn, patient, today, nowT);
+      this.BOX_DRUGS = { ...(this.BOX_DRUGS || {}), [boxId]: result.drugs };
       this.setState(s => ({
-        boxDrugs: { ...(s.boxDrugs || {}), [publicBoxId]: result.drugs },
-        pubUsageBusy: false, pubUsageConfirmOpen: false, pubUsageQty: '', pubUsageHN: '', pubUsagePatient: '', pubUsageDrugIdx: null, pubUsageLotIdx: null, pubUsageSelDrugName: '', pubUsageSelLotExpiry: '',
-        pubUsageMsg: `บันทึกการใช้ ${result.drugName} จำนวน ${qty} เรียบร้อย`, pubUsageMsgOk: true,
+        boxDrugs: { ...(s.boxDrugs || {}), [boxId]: result.drugs },
+        pubUsageBusy: false, pubUsageConfirmOpen: false, pubUse: {}, pubUsageDone: { items, hn, patient, time: nowT },
       }));
-      // A drug-administration event is exactly the kind of thing an admin needs to
-      // find in the main audit trail — this used to write ONLY to usage_log,
-      // leaving a blind spot in audit_log (and the admin Audit screen/export)
-      // for every paperless usage entry. No individual login exists on this
-      // public page (only a per-department PIN), so attribute to the department.
-      const pinPerson = `หน่วยงาน ${dept || '-'} (สแกน QR)`;
-      const usageDrugDesc = `${result.drugName} จำนวน ${qty} · HN ${pubUsageHN.trim()}${(pubUsagePatient || '').trim() ? ' · ผู้ป่วย ' + pubUsagePatient.trim() : ''}`;
-      this.logAction({ cat: 'usage', action: 'เปิดใช้งาน/บันทึกใช้ยา (QR)', eb: publicBoxId, dept: dept || '—', drug: usageDrugDesc, person: pinPerson });
-      this.logBoxHist(publicBoxId, `บันทึกใช้ยาผ่าน QR: ${usageDrugDesc}`, pinPerson);
-      // real-time "box opened" alert to the pharmacy — only on the FIRST
-      // usage entry of this dispense cycle (result.openedNow, set inside
-      // logDrugUsageTx's transaction), never on every subsequent lot logged
-      // within the same cycle, or the pharmacy would get spammed with one
-      // LINE message per drug instead of one per box-opening event. See
-      // .github/scripts/usage-alert.js for why this is a separate GitHub
-      // Actions workflow (the MOPH Notify secret keys are never sent to
-      // this public, unauthenticated page) and why it deliberately omits
-      // HN/patient name. Fire-and-forget, same as every other KPI/notify
-      // side-effect in this app — a failed alert must never block or
-      // roll back the real usage-log write it's reporting on.
-      if (result.openedNow) this._triggerUsageAlert(publicBoxId, dept, result.drugName, qty, today, nowT);
+      // The admin's audit trail must show drug administration too, not only
+      // usage_log. There is no login here (a department PIN), so the entry is
+      // attributed to the department.
+      const person = `หน่วยงาน ${dept || '-'} (สแกน QR)`;
+      const desc = `${items.map(it => `${it.name} จำนวน ${it.qty}`).join(', ')} · HN ${hn}${patient ? ' · ผู้ป่วย ' + patient : ''}`;
+      this.logAction({ cat: 'usage', action: 'เปิดใช้งาน/บันทึกใช้ยา (QR)', eb: boxId, dept: dept || '—', drug: desc, person });
+      this.logBoxHist(boxId, `บันทึกใช้ยาผ่าน QR: ${desc}`, person);
+      // LINE card to the pharmacy on the FIRST entry of a dispense cycle only,
+      // without HN/patient name. Never blocks or undoes the record above.
+      if (result.openedNow) this._triggerUsageAlert(boxId, dept, items.length > 1 ? items.map(it => `${it.name} × ${it.qty}`).join(', ') : items[0].name, items.reduce((n, it) => n + it.qty, 0), today, nowT);
     } catch (err) {
-      this.setState({ pubUsageBusy: false, pubUsageMsg: ['BAD_QTY', 'NOT_OUT', 'NOT_FOUND', 'INSUFFICIENT_QTY'].includes(err && err.code) ? err.message : 'บันทึกไม่สำเร็จ — ตรวจสอบการเชื่อมต่ออินเทอร์เน็ตแล้วลองใหม่', pubUsageMsgOk: false });
+      const known = ['BAD_QTY', 'NOT_OUT', 'NOT_FOUND', 'INSUFFICIENT_QTY'].includes(err && err.code);
+      this.setState({ pubUsageBusy: false, pubUsageMsg: known ? err.message : 'บันทึกไม่สำเร็จ — ตรวจสอบการเชื่อมต่ออินเทอร์เน็ตแล้วลองใหม่', pubUsageMsgOk: false, ...(err && err.code === 'NOT_FOUND' ? { pubUse: {}, pubUsageConfirmOpen: false } : {}) });
     }
-    clearTimeout(this._pubUsageMsgT);
-    this._pubUsageMsgT = setTimeout(() => this.setState({ pubUsageMsg: '' }), 4000);
   }
   // One dispatch attempt — returns true only on a real 204 accepted.
   async _dispatchUsageAlertOnce(pat, boxId, dept, drugName, qty, date, time) {
@@ -3812,6 +3835,9 @@ class Component extends DCLogic {
   }
   drugNameToId(name) {
     const n = (name || '').toLowerCase();
+    // first: "noradrenaline" contains "adrenaline", and opening the wrong
+    // drug's dosing page is dangerous
+    if (n.includes('levophed') || n.includes('noradrenaline') || n.includes('norepinephrine')) return 'noradrenaline';
     if (n.includes('adrenaline') || n.includes('epinephrine')) return 'adrenaline';
     if (n.includes('adenosine')) return 'adenosine';
     if (n.includes('amiodarone')) return 'amiodarone';
@@ -3820,7 +3846,6 @@ class Component extends DCLogic {
     if (n.includes('dopamine')) return 'dopamine';
     if (n.includes('glucose') || n.includes('dextrose 50')) return 'glucose';
     if (n.includes('bicarbonate') || n.includes('bicarb') || n.includes('nahco')) return 'sodium_bicarbonate';
-    if (n.includes('levophed') || n.includes('noradrenaline') || n.includes('norepinephrine')) return 'noradrenaline';
     if (n.includes('diazepam')) return 'diazepam';
     return null;
   }
@@ -4069,6 +4094,8 @@ class Component extends DCLogic {
       if (e.key !== 'Escape' || e.isComposing) return;
       const s = this.state;
       if (s.confirm) this.closeConfirm();
+      else if (s.pubUsageConfirmOpen) { if (!s.pubUsageBusy) this.cancelPubUsageConfirm(); }
+      else if (s.pubOpenFlow) this.closePubUsageFlow();
       else if (s.showDrugQR) this.setState({ showDrugQR: null });
       else if (s.showRefill) this.setState({ showRefill: false });
       else if (s.expiryActionModal) this.closeExpiryActionModal();
@@ -4078,7 +4105,7 @@ class Component extends DCLogic {
       else if (s.sidebarOpen) this.setState({ sidebarOpen: false });
     };
     window.addEventListener('keydown', this._onEsc);
-    this._onNotifySettings = () => { if (this.state.authed && window.EB_Notify) this.setState({ expiryAlerts: window.EB_Notify.findExpiringDrugs(this, window.EB_Notify.loadSettings().thresholdDays) }); };
+    this._onNotifySettings = () => { if (this.state.authed && window.EB_Notify) this.setState({ ...window.EB_Notify.lastRuns(), expiryAlerts: window.EB_Notify.findExpiringDrugs(this, window.EB_Notify.loadSettings().thresholdDays) }); };
     window.addEventListener('eb-notify-settings', this._onNotifySettings);
     // PWA install prompt
     this._onBeforeInstallPrompt = (e) => {
@@ -4310,8 +4337,8 @@ class Component extends DCLogic {
     clearTimeout(this._syncT); clearTimeout(this._lockT);
     clearTimeout(this._t); clearTimeout(this._a);
     clearTimeout(this._saveSuccessT); clearTimeout(this._ghT);
-    clearTimeout(this._deptPinMsgT); clearTimeout(this._pubUsageMsgT);
-    clearTimeout(this._pubPinLockT);
+    clearTimeout(this._deptPinMsgT);
+    clearTimeout(this._pubPinLockT); clearTimeout(this._verT); clearInterval(this._verI); clearTimeout(this._tasksFallbackT);
     clearInterval(this._notifyInterval); clearInterval(this._idleCountI); clearInterval(this._lockCountI);
     clearInterval(this._pubPinLockCountI);
     if (this._usageLogUnsub) this._usageLogUnsub();
@@ -5720,6 +5747,7 @@ class Component extends DCLogic {
           const d = doc.data();
           const _p = {};
           if (d.lastSentDate) _p._fsLastSentDate = d.lastSentDate;
+          if (d.lastDailyRunDate) _p._fsLastDailyRun = d.lastDailyRunDate;
           if (d.thresholdDays != null && !this.state.notifyThresholdDays) _p.notifyThresholdDays = String(d.thresholdDays);
           if (Object.keys(_p).length) this.setState(_p);
         })
@@ -7032,7 +7060,11 @@ td.l{text-align:left;padding-left:4px}
       this.flash('⚠️ สร้าง PDF ไม่สำเร็จ — ตรวจสอบการเชื่อมต่ออินเทอร์เน็ตแล้วลองใหม่');
     }
   }
-  async _buildEBFormPDF(eb, mfg, preparer, BD) {
+  // fit: 0 = normal size. A box with many lots makes the table taller and used
+  // to push the signature and patient lines off the bottom of the sheet; the
+  // label is rebuilt one step smaller until everything is on the page.
+  async _buildEBFormPDF(eb, mfg, preparer, BD, fit = 0) {
+    const [_fs, _pad, _k] = [[9.5, 1.6, 1], [9.5, 1.1, .88], [8.8, .8, .8], [8, .5, .72], [7, .3, .66], [6, .2, .6]][fit];
     // checker line is printed blank — see printEBForm()'s identical comment
     const checker = '';
     const drugs = (BD || {})[eb] || [];
@@ -7140,12 +7172,12 @@ td.l{text-align:left;padding-left:4px}
       // ever grows, since the widened post-table spacing below already
       // narrows the margin for a taller table. See CLAUDE.md for the
       // measured numbers if DRUGS.length ever changes.
-      styles: { font: 'Sarabun', fontSize: 9.5, cellPadding: 1.6, lineColor: [50, 50, 50], lineWidth: 0.2, valign: 'middle' },
+      styles: { font: 'Sarabun', fontSize: _fs, cellPadding: _pad, lineColor: [50, 50, 50], lineWidth: 0.2, valign: 'middle' },
       // header stays the same gray design, just darker (170 vs the old 221)
       // so it still reads as the darkest element once the near-expiry row
       // below gets its own (lighter) highlight color — the header must not
       // blend in with or look lighter than a highlighted body row.
-      headStyles: { fillColor: [170, 170, 170], textColor: 0, fontStyle: 'bold', fontSize: 9.5, halign: 'center' },
+      headStyles: { fillColor: [170, 170, 170], textColor: 0, fontStyle: 'bold', fontSize: _fs, halign: 'center' },
       // no alternating light/dark row banding — only the single soonest-
       // expiring drug's row should stand out, so every other row is plain white.
       alternateRowStyles: { fillColor: [255, 255, 255] },
@@ -7183,18 +7215,23 @@ td.l{text-align:left;padding-left:4px}
     // from a printed label), so every gap here is widened proportionally to
     // spread the SAME fixed content down the page nicely, rather than
     // bolting on extra rows/content that weren't asked for.
-    y = doc.lastAutoTable.finalY + 6.5;
+    y = doc.lastAutoTable.finalY + 6.5 * _k;
     doc.setFont('Sarabun', 'bold'); doc.setFontSize(12);
     doc.text('ยาที่ Exp เร็วที่สุด', ML, y);
     doc.setFont('Sarabun', 'normal');
     const nearLabelW = doc.getTextWidth('ยาที่ Exp เร็วที่สุด');
-    doc.text(nearText, ML + nearLabelW + 3, y);
+    // several drugs can share the date: keep the line inside the sheet (the
+    // table above marks every one of them)
+    let near = nearText;
+    for (let n = nearDrugNames.length - 1; n > 0 && doc.getTextWidth(near) > CW - nearLabelW - 3; n--)
+      near = nearDrugNames.slice(0, n).map(x => parseDrug(x).drug).join(', ') + ` +${nearDrugNames.length - n} รายการ  ` + fmtCE(nearDate);
+    doc.text(near, ML + nearLabelW + 3, y);
     doc.line(ML + nearLabelW + 3, y + 0.8, MR, y + 0.8);
 
-    y += 8.5;
+    y += 8.5 * _k;
     doc.setFont('Sarabun', 'bold'); doc.setFontSize(13);
     doc.text('ส่งคืนห้องยาก่อน exp 15 วัน', MR, y, { align: 'right' });
-    y += 7;
+    y += 7 * _k;
     // measure retDateText's width at the font size it's ACTUALLY drawn at
     // (14pt) before positioning the label next to it — measuring at the
     // label's own size (12pt) understates the gap needed and the two
@@ -7210,23 +7247,23 @@ td.l{text-align:left;padding-left:4px}
     doc.line(MR - retDateW, y + 0.8, MR, y + 0.8);
     doc.setTextColor(0, 0, 0);
 
-    y += 9.5;
+    y += 9.5 * _k;
     doc.setFont('Sarabun', 'bold'); doc.setFontSize(10.5);
     doc.text('ผู้จัด', ML, y);
     doc.setFont('Sarabun', 'normal');
     doc.text(preparer, ML + 10, y);
     doc.line(ML + 10, y + 0.8, MR, y + 0.8);
 
-    y += 7.5;
+    y += 7.5 * _k;
     doc.setFont('Sarabun', 'bold');
     doc.text('ผู้ตรวจสอบ', ML, y);
     doc.line(ML + 16, y + 0.8, MR, y + 0.8);
 
-    y += 4;
+    y += 4 * _k;
     doc.setLineWidth(0.4);
     doc.line(ML, y, MR, y);
 
-    y += 8.5;
+    y += 8.5 * _k;
     doc.setFont('Sarabun', 'normal'); doc.setFontSize(10.5);
     const wr = (label1, x1end, label2, x2start, x2end) => {
       doc.text(label1, ML, y);
@@ -7235,13 +7272,14 @@ td.l{text-align:left;padding-left:4px}
       doc.line(x2start + 10, y + 0.8, x2end, y + 0.8);
     };
     wr('ชื่อผู้ป่วย', ML + CW * 0.62, 'HN', ML + CW * 0.66, MR);
-    y += 9.5;
+    y += 9.5 * _k;
     wr('ยาที่ใช้', ML + CW * 0.62, 'จำนวน', ML + CW * 0.66, MR);
-    y += 9.5;
+    y += 9.5 * _k;
     wr('ยาที่ใช้', ML + CW * 0.62, 'จำนวน', ML + CW * 0.66, MR);
-    y += 9.5;
+    y += 9.5 * _k;
     wr('ยาที่ใช้', ML + CW * 0.62, 'จำนวน', ML + CW * 0.66, MR);
 
+    if (fit < 5 && (y > 205 || doc.internal.getNumberOfPages() > 1)) return this._buildEBFormPDF(eb, mfg, preparer, BD, fit + 1);
     return doc;
   }
 
@@ -7305,7 +7343,7 @@ td.l{text-align:left;padding-left:4px}
     // that form has no `formMode`/`_isFormDirty` concept of its own, so a
     // closed tab mid-entry lost whatever was typed with no prompt, unlike
     // every authenticated-app form which already had this protection.
-    const _pubUsageDirty = !!st.publicView && (st.pubUsageDrugIdx !== null || !!(st.pubUsageQty || '').trim() || !!(st.pubUsageHN || '').trim() || !!(st.pubUsagePatient || '').trim());
+    const _pubUsageDirty = !!st.publicView && !st.pubUsageDone && (Object.keys(st.pubUse || {}).length > 0 || !!(st.pubUsageHN || '').trim() || !!(st.pubUsagePatient || '').trim());
     window.__ebHasUnsavedWork = !!st.editDrugs || (screen === 'entry' && !!st.formMode && this._isFormDirty(st.formMode)) || _pubUsageDirty;
     const h = React.createElement;
     const ic = (svg, sz) => h('span', { style: { display: 'flex', alignItems: 'center', width: sz || 19, height: sz || 19, flexShrink: 0 }, dangerouslySetInnerHTML: { __html: svg } });
@@ -7829,7 +7867,16 @@ td.l{text-align:left;padding-left:4px}
     }
     // lastSentDate is written by GitHub Actions to Firestore — read it from there, not localStorage
     const _fsLastSent = st._fsLastSentDate || '';
-    vals.notifyLastSentText = _fsLastSent ? `ส่งแจ้งเตือนล่าสุด: ${_fsLastSent}` : 'ยังไม่มีข้อมูลการส่งล่าสุด';
+    vals.notifyLastSentText = _fsLastSent ? `ส่งรายงานล่าสุด ${this.fmtISO(_fsLastSent)}` : 'ยังไม่มีข้อมูลการส่งล่าสุด';
+    // Did this morning's 09:00 check really run? Half an hour of grace, then
+    // the chip turns amber so a stopped scheduler is noticed the same day.
+    const _lastRun = this.state._fsLastDailyRun || '', _ranToday = [_lastRun, _fsLastSent].includes(this.isoOf(this.TODAY));
+    const _runLate = !!_lastRun && !_ranToday && this.nowTime() >= '09:30';
+    vals.dailyRunChipEl = h('span', { className: 'run-chip' + (_runLate ? ' late' : '') }, _ranToday ? 'วันนี้ตรวจแล้ว' : _runLate ? 'วันนี้ยังไม่ได้ตรวจ' : _lastRun ? 'รอรอบ 09:00 น.' : 'เปิดใช้งาน');
+    vals.dailyRunLate = _runLate;
+    vals.dailyRunLateDash = _runLate && !!st.currentUser && st.currentUser.role === 'admin';
+    vals.goNotifyScreen = () => this.go('notify');
+    vals.dailyRunLateText = _runLate ? `ระบบตรวจครั้งล่าสุดเมื่อ ${this.fmtISO(_lastRun)} — เลย 09:30 น. แล้ววันนี้ยังไม่ได้ตรวจ กด "ส่ง LINE + Email ตอนนี้" ด้านล่างเพื่อส่งเอง และตรวจดูว่าตัวตั้งเวลา (cron-job.org) ยังทำงานอยู่` : '';
     // GitHub Actions manual trigger — PAT lives in Firestore only (never localStorage)
     vals.githubPAT = st.ghPAT;
     vals.setGithubPAT = (e) => {
@@ -8004,237 +8051,124 @@ td.l{text-align:left;padding-left:4px}
       const isLoaded = st._publicSynced && st.boxDrugs !== null;
 
       if (!isLoaded) {
-        const _loadingTooLong = st._publicLoadError;
-        vals.publicViewEl = h('div', { style: { display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', minHeight: '100vh', gap: 16, background: '#EDF2F7', fontFamily: "'IBM Plex Sans Thai', sans-serif" } },
-          _loadingTooLong
-            ? h('div', { style: { fontSize: 15, color: '#B42121', fontWeight: 600 } }, '⚠ ไม่สามารถเชื่อมต่อได้ — กรุณาตรวจสอบการเชื่อมต่ออินเทอร์เน็ตแล้วโหลดซ้ำ')
-            : h('div', { style: { width: 48, height: 48, border: '4px solid #D1E3F0', borderTop: '4px solid #1A6FA3', borderRadius: '50%', animation: 'sweep .8s linear infinite' } }),
-          !_loadingTooLong && h('div', { style: { fontSize: 14, color: '#5F7180', fontWeight: 500 } }, 'กำลังโหลดข้อมูลกล่อง...'),
-          h('div', { style: { fontSize: 13, color: '#667886', fontFamily: "'IBM Plex Mono', monospace" } }, pubBoxId)
-        );
+        vals.publicViewEl = h('div', { className: 'pb-wait' },
+          st._publicLoadError
+            ? h(React.Fragment, null,
+                h('b', null, 'เชื่อมต่อข้อมูลไม่ได้'),
+                h('p', null, 'ตรวจสอบสัญญาณอินเทอร์เน็ต หน้านี้จะแสดงข้อมูลเองเมื่อสัญญาณกลับมา'),
+                h('button', { className: 'pb-btn', onClick: () => window.location.reload() }, 'โหลดใหม่'))
+            : h(React.Fragment, null, h('i', { className: 'pb-spin' }), h('p', null, 'กำลังโหลดข้อมูลกล่อง')),
+          h('code', null, pubBoxId));
       } else if (!pubBox) {
-        vals.publicViewEl = h('div', { style: { display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', minHeight: '100vh', gap: 16, background: '#EDF2F7', padding: '0 24px', textAlign: 'center', fontFamily: "'IBM Plex Sans Thai', sans-serif" } },
-          h('div', { style: { fontSize: 44 } }, '❌'),
-          h('div', { style: { fontSize: 20, fontWeight: 700, color: '#E03E3E' } }, `ไม่พบกล่อง ${pubBoxId}`),
-          h('div', { style: { fontSize: 13, color: '#5F7180' } }, 'กรุณาตรวจสอบ QR Code หรือติดต่อห้องยา')
-        );
+        vals.publicViewEl = h('div', { className: 'pb-wait' },
+          h('b', null, `ไม่พบกล่อง ${pubBoxId}`),
+          h('p', null, 'กรุณาตรวจสอบ QR Code หรือติดต่อห้องยา'));
       } else {
         const pubExpiry = this.boxExpiryISO(pubBoxId, st.boxDrugs);
         const pubStatus = this.statusOf(pubExpiry);
         const pubRetISO = this.returnDateISO(pubExpiry);
-        const pubRetDate = pubRetISO ? this.fmtISO(pubRetISO) : '—';
-        const pubDaysText = this.daysText(pubExpiry);
         const isOut = !!pubBox.dispense && !pubBox.receiver;
         const pubStage = this._regStage(pubBox);
-        const pubStageBadge = {
-          none: null, // no registration data yet — nothing meaningful to show
-          prepared: { label: '🟡 รอเภสัชกรตรวจสอบ — ยังไม่พร้อมจ่าย', bg: 'rgba(238,138,43,.22)', border: 'rgba(238,138,43,.4)' },
-          verified: { label: isOut ? '🟢 ผ่านการตรวจสอบแล้ว' : '🟢 ยืนยันแล้ว — พร้อมจ่าย', bg: 'rgba(22,156,127,.3)', border: 'rgba(22,156,127,.4)' },
-        }[pubStage];
+        const place = isOut ? `อยู่ที่ ${pubBox.dept || 'หน่วยงาน'}` : 'อยู่ในห้องยา';
+        const [stageText, stageKey] = pubStage === 'verified' ? [isOut ? 'เภสัชกรตรวจสอบแล้ว' : 'ตรวจสอบแล้ว พร้อมจ่าย', 'ok']
+          : pubStage === 'prepared' ? ['รอเภสัชกรตรวจสอบ ยังไม่พร้อมจ่าย', 'wait'] : ['ยังไม่ได้จัดเตรียม ยังไม่พร้อมจ่าย', 'wait'];
+        const pubShort = pubStage === 'none' && !isOut ? [] : this._shortDrugs(pubBD);
+        const fld = (k, v) => v ? h('div', { key: k }, h('dt', null, k), h('dd', null, v)) : null;
 
         const drugRows = pubBD.map((d, i) => {
-          const minExp = this.drugMinExp(d);
-          const qty = this.drugQty(d);
-          const expDate = minExp ? this.fmtISO(minExp) : '—';
-          const daysToExp = minExp ? this.daysBetween(this.parse(minExp)) : null;
-          const isExpired = daysToExp !== null && daysToExp < 0;
-          const dRet = minExp ? this.daysBetween(this.addDays(minExp, -15)) : null;
-          let dotColor = '#169C7F';
-          let expColor = '#1B2A34';
-          if (dRet !== null) {
-            if (isExpired) { dotColor = '#7B1010'; expColor = '#7B1010'; }
-            else if (dRet <= 0) { dotColor = '#E03E3E'; expColor = '#E03E3E'; }
-            else if (dRet <= 15) { dotColor = '#EE8A2B'; expColor = '#D9810F'; }
-          }
-          const drugInfoId = this.drugNameToId(d.name);
-          const drugInfoUrl = drugInfoId ? `./drug.html?id=${drugInfoId}` : null;
-          const rowEl = h('div', { key: d.name + i,
-            onClick: drugInfoUrl ? () => window.open(drugInfoUrl, '_blank') : undefined,
-            style: { display: 'flex', alignItems: 'center', gap: 12, padding: '11px 16px', borderBottom: '1px solid #F0F4F7', cursor: drugInfoUrl ? 'pointer' : 'default', transition: 'background .15s', WebkitTapHighlightColor: 'transparent' },
-            onMouseEnter: drugInfoUrl ? (e) => { e.currentTarget.style.background = '#F5F9FC'; } : undefined,
-            onMouseLeave: drugInfoUrl ? (e) => { e.currentTarget.style.background = ''; } : undefined,
-          },
-            h('span', { style: { width: 8, height: 8, borderRadius: '50%', background: dotColor, flexShrink: 0 } }),
-            h('div', { style: { flex: 1, minWidth: 0 } },
-              h('div', { style: { fontSize: 13, lineHeight: 1.4, display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' } },
-                h('span', { style: { color: drugInfoUrl ? '#1A6FA3' : 'inherit', fontWeight: drugInfoUrl ? 600 : 400 } }, d.name),
-                d.had ? h('span', { style: { fontSize: 9, fontWeight: 700, color: '#C2410C', background: '#FCEEE3', borderRadius: 4, padding: '1px 5px' } }, 'HAD') : null,
-                isExpired ? h('span', { style: { fontSize: 9, fontWeight: 700, color: '#fff', background: '#7B1010', borderRadius: 4, padding: '1px 5px' } }, 'หมดอายุแล้ว') : null,
-                drugInfoUrl ? h('span', { style: { fontSize: 10, color: '#7BB8D8', fontWeight: 500 } }, 'ดูข้อมูล →') : null
-              )
-            ),
-            h('div', { style: { textAlign: 'right', flexShrink: 0 } },
-              h('div', { style: { fontSize: 12, fontWeight: 600, color: expColor } }, expDate),
-              h('div', { style: { fontSize: 11, color: '#667886', marginTop: 1 } }, `${qty} หน่วย`)
-            )
-          );
-          return rowEl;
+          const minExp = this.drugMinExp(d), qty = this.drugQty(d), sKey = minExp ? this.statusOf(minExp).key : 'none';
+          const gone = minExp && this.daysBetween(this.parse(minExp)) < 0;
+          const id = this.drugNameToId(d.name);
+          const body = [
+            h('i', { key: 'd', className: 'pb-dot ' + (qty ? sKey : 'critical') }),
+            h('span', { key: 'n', className: 'pb-dn' }, h('b', null, d.name), d.had ? h('em', null, 'HAD') : null,
+              h('small', { className: qty && sKey !== 'none' ? sKey : '' }, !qty ? 'ใช้หมดแล้ว' : !minExp ? 'ไม่มีวันหมดอายุ' : `${gone ? 'หมดอายุแล้ว' : 'หมดอายุ'} ${this.fmtISO(minExp)}`)),
+            h('span', { key: 'q', className: 'pb-dq' + (qty === 0 || qty < d.par ? ' low' : '') }, h('b', null, qty), d.par ? '/' + d.par : ''),
+            id ? h('span', { key: 'a', className: 'pb-go', 'aria-hidden': 'true' }, '›') : null,
+          ];
+          return id ? h('a', { key: d.name + i, className: 'pb-drug', href: `./drug.html?id=${id}`, target: '_blank', rel: 'noopener', title: 'ดูข้อมูลยา' }, ...body) : h('div', { key: d.name + i, className: 'pb-drug' }, ...body);
         });
 
-        const pubUsageModalEl = !st.pubOpenFlow ? null : h('div', {
-          onClick: () => this.closePubUsageFlow(),
-          style: { position: 'fixed', inset: 0, background: 'rgba(14,42,60,.55)', backdropFilter: 'blur(3px)', display: 'flex', alignItems: 'flex-end', justifyContent: 'center', zIndex: 300, animation: 'overlayIn .2s ease both' },
-        },
-          h('div', {
-            onClick: (e) => e.stopPropagation(),
-            style: { width: '100%', maxWidth: 480, background: '#fff', borderRadius: '20px 20px 0 0', padding: '22px 22px 28px', maxHeight: '88vh', overflowY: 'auto', boxShadow: '0 -8px 40px rgba(14,42,60,.3)', animation: 'modalPop .3s cubic-bezier(.2,.9,.2,1) both', boxSizing: 'border-box' },
-          },
-            h('div', { style: { display: 'flex', alignItems: 'center', marginBottom: 16 } },
-              h('div', { style: { fontSize: 16, fontWeight: 700 } }, `เปิดใช้งานกล่อง ${pubBox.id}`),
-              h('button', { onClick: () => this.closePubUsageFlow(), style: { marginLeft: 'auto', width: 32, height: 32, border: 'none', background: '#F1F5F8', borderRadius: 9, fontSize: 18, cursor: 'pointer', color: '#5F7180' } }, '×')
-            ),
-            // Offline banner — a dropped ward wifi connection is a real,
-            // common failure mode for this exact form; better to warn
-            // before the user fills it in than to let them discover it only
-            // after tapping "บันทึกการใช้ยา" and getting a generic error.
-            st.pubOffline ? h('div', { style: { display: 'flex', alignItems: 'center', gap: 8, background: '#FBE7E7', border: '1.5px solid #E0A0A0', borderRadius: 10, padding: '9px 12px', marginBottom: 14, fontSize: 12.5, fontWeight: 600, color: '#B42121' } }, '📡 ไม่มีสัญญาณอินเทอร์เน็ต — กรอกข้อมูลได้ตามปกติ แต่จะบันทึกไม่ได้จนกว่าสัญญาณจะกลับมา') : null,
-            !st.pubPinVerified ? h('div', null,
-              h('div', { style: { fontSize: 13, color: '#5A6B79', marginBottom: 12 } }, `กรุณากรอกรหัส PIN ของหน่วยงาน ${pubBox.dept || ''} เพื่อยืนยันตัวตน`),
-              h('input', {
-                type: 'password', inputMode: 'numeric', maxLength: 8, value: st.pubPinInput,
-                disabled: st.pubPinLocked,
-                onChange: (e) => this.setPubPinInput(e.target.value),
-                placeholder: 'รหัส PIN',
-                style: { width: '100%', height: 50, border: '1.5px solid #DBE4EB', borderRadius: 12, padding: '0 16px', fontSize: 18, letterSpacing: 4, textAlign: 'center', fontFamily: "'IBM Plex Mono', monospace", boxSizing: 'border-box', marginBottom: 10, opacity: st.pubPinLocked ? 0.6 : 1 },
-              }),
-              st.pubPinError ? h('div', { style: { fontSize: 12.5, color: '#E03E3E', marginBottom: 10, fontWeight: 600 } }, st.pubPinLocked ? `${st.pubPinError} (${Math.floor(st.pubPinLockCountdown / 60)}:${String(st.pubPinLockCountdown % 60).padStart(2, '0')})` : st.pubPinError) : null,
-              h('button', { onClick: () => this.verifyPubPin(), disabled: st.pubPinLocked, style: { width: '100%', height: 48, border: 'none', borderRadius: 12, background: st.pubPinLocked ? '#B8C4CC' : 'linear-gradient(135deg,#1E4FD8,#2B7FE0)', color: '#fff', fontFamily: 'inherit', fontSize: 14, fontWeight: 700, cursor: st.pubPinLocked ? 'not-allowed' : 'pointer' } }, 'ยืนยัน')
-            ) : st.pubUsageConfirmOpen ? h('div', null,
-              // Review step — shows exactly what's about to be recorded
-              // before the real write happens. Requested directly: a
-              // mis-typed qty/drug on this one-tap form previously
-              // decremented real stock immediately with no way to undo
-              // short of an admin manually correcting it afterward.
-              h('div', { style: { fontSize: 13, color: '#5A6B79', marginBottom: 14 } }, 'กรุณาตรวจสอบข้อมูลก่อนบันทึก'),
-              h('div', { style: { background: '#F5F9FB', borderRadius: 12, padding: '14px 16px', marginBottom: 16, display: 'flex', flexDirection: 'column', gap: 10 } },
-                h('div', { style: { display: 'flex', justifyContent: 'space-between', gap: 10 } }, h('span', { style: { color: '#5F7180', fontSize: 12.5, flexShrink: 0 } }, '💊 ยาที่ใช้'), h('span', { style: { fontWeight: 700, fontSize: 13, textAlign: 'right' } }, st.pubUsageSelDrugName)),
-                h('div', { style: { display: 'flex', justifyContent: 'space-between', gap: 10 } }, h('span', { style: { color: '#5F7180', fontSize: 12.5, flexShrink: 0 } }, '🔢 จำนวน'), h('span', { style: { fontWeight: 700, fontSize: 13 } }, st.pubUsageQty)),
-                h('div', { style: { display: 'flex', justifyContent: 'space-between', gap: 10 } }, h('span', { style: { color: '#5F7180', fontSize: 12.5, flexShrink: 0 } }, '🆔 HN ผู้ป่วย'), h('span', { style: { fontWeight: 700, fontSize: 13 } }, st.pubUsageHN)),
-                st.pubUsagePatient ? h('div', { style: { display: 'flex', justifyContent: 'space-between', gap: 10 } }, h('span', { style: { color: '#5F7180', fontSize: 12.5, flexShrink: 0 } }, '👤 ชื่อผู้ป่วย'), h('span', { style: { fontWeight: 700, fontSize: 13, textAlign: 'right' } }, st.pubUsagePatient)) : null,
-              ),
-              st.pubUsageMsg ? h('div', { style: { fontSize: 12.5, fontWeight: 600, color: st.pubUsageMsgOk ? '#169C7F' : '#E03E3E', marginBottom: 10 } }, st.pubUsageMsg) : null,
-              h('div', { style: { display: 'flex', gap: 10 } },
-                h('button', { onClick: () => this.cancelPubUsageConfirm(), disabled: st.pubUsageBusy, style: { flex: 1, height: 48, border: '1.5px solid #DBE4EB', borderRadius: 12, background: '#fff', color: '#4A5C6A', fontFamily: 'inherit', fontSize: 14, fontWeight: 700, cursor: st.pubUsageBusy ? 'default' : 'pointer' } }, '← แก้ไข'),
-                h('button', { onClick: () => this.submitPubUsage(), disabled: st.pubUsageBusy, style: { flex: 1, height: 48, border: 'none', borderRadius: 12, background: st.pubUsageBusy ? '#B0BEC5' : 'linear-gradient(135deg,#059669,#0DB9A0)', color: '#fff', fontFamily: 'inherit', fontSize: 14, fontWeight: 700, cursor: st.pubUsageBusy ? 'default' : 'pointer' } }, st.pubUsageBusy ? 'กำลังบันทึก...' : '✅ ยืนยันบันทึก')
-              )
-            ) : h('div', null,
-              h('div', { style: { fontSize: 12.5, fontWeight: 600, color: '#4A5C6A', marginBottom: 8 } }, 'เลือกยาที่ใช้'),
-              h('div', { style: { display: 'flex', flexDirection: 'column', gap: 6, marginBottom: 14, maxHeight: 160, overflowY: 'auto' } },
-                ...pubBD.flatMap((d, di) => (d.lots || []).map((lot, li) => (lot.qty > 0) ? h('button', {
-                  key: di + '_' + li,
-                  onClick: () => this.setPubUsageDrug(di, li, d.name, lot.expiry),
-                  style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', textAlign: 'left', padding: '10px 14px', borderRadius: 10, border: (st.pubUsageDrugIdx === di && st.pubUsageLotIdx === li) ? '1.5px solid #2B7FE0' : '1.5px solid #E7EEF3', background: (st.pubUsageDrugIdx === di && st.pubUsageLotIdx === li) ? '#EEF5FA' : '#fff', cursor: 'pointer', fontFamily: 'inherit', fontSize: 12.5 },
-                },
-                  h('span', null, d.name, d.lots.length > 1 ? ` (Lot ${li + 1})` : ''),
-                  h('span', { style: { color: '#5F7180', fontWeight: 600 } }, `${lot.qty} หน่วย`)
-                ) : null).filter(Boolean))
-              ),
-              pubBD.every(d => (d.lots || []).every(l => !(l.qty > 0))) ? h('div', { style: { fontSize: 12.5, color: '#667886', marginBottom: 14 } }, 'ไม่มียาคงเหลือในกล่องนี้') : null,
-              h('div', { style: { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, marginBottom: (() => {
-                const _pubSelLot = (st.pubUsageDrugIdx !== null && st.pubUsageLotIdx !== null) ? ((pubBD[st.pubUsageDrugIdx] || {}).lots || [])[st.pubUsageLotIdx] : null;
-                return (_pubSelLot && (parseInt(st.pubUsageQty, 10) || 0) > (_pubSelLot.qty || 0)) ? 4 : 10;
-              })() } },
-                h('div', null,
-                  h('label', { style: { fontSize: 11.5, fontWeight: 600, color: '#4A5C6A', display: 'block', marginBottom: 4 } }, 'จำนวนที่ใช้'),
-                  h('input', { type: 'text', inputMode: 'numeric', value: st.pubUsageQty, onChange: (e) => this.setPubUsageQty(e.target.value), placeholder: '0', style: { width: '100%', height: 42, border: '1.5px solid #DBE4EB', borderRadius: 9, padding: '0 12px', fontSize: 13.5, boxSizing: 'border-box' } })),
-                h('div', null,
-                  h('label', { style: { fontSize: 11.5, fontWeight: 600, color: '#4A5C6A', display: 'block', marginBottom: 4 } }, 'HN ผู้ป่วย'),
-                  h('input', { type: 'text', value: st.pubUsageHN, onChange: (e) => this.setPubUsageHN(e.target.value), placeholder: 'HN', style: { width: '100%', height: 42, border: '1.5px solid #DBE4EB', borderRadius: 9, padding: '0 12px', fontSize: 13.5, boxSizing: 'border-box' } }))
-              ),
-              // Client-side pre-check against the live selected lot's remaining
-              // quantity — logDrugUsageTx's server-side INSUFFICIENT_QTY check
-              // already rejects an over-limit submit correctly; this just saves
-              // ward staff an avoidable round trip by catching the obvious case
-              // immediately, before they even tap submit.
-              (() => {
-                const _pubSelLot = (st.pubUsageDrugIdx !== null && st.pubUsageLotIdx !== null) ? ((pubBD[st.pubUsageDrugIdx] || {}).lots || [])[st.pubUsageLotIdx] : null;
-                const _pubQtyExceeds = !!(_pubSelLot && (parseInt(st.pubUsageQty, 10) || 0) > (_pubSelLot.qty || 0));
-                return _pubQtyExceeds ? h('div', { style: { fontSize: 12, fontWeight: 600, color: '#E03E3E', marginBottom: 12 } }, `⚠️ จำนวนที่กรอกมากกว่าที่มีอยู่จริง (เหลือ ${_pubSelLot.qty || 0} หน่วย)`) : null;
-              })(),
-              h('div', { style: { marginBottom: 14 } },
-                h('label', { style: { fontSize: 11.5, fontWeight: 600, color: '#4A5C6A', display: 'block', marginBottom: 4 } }, 'ชื่อผู้ป่วย (ถ้ามี)'),
-                h('input', { type: 'text', value: st.pubUsagePatient, onChange: (e) => this.setPubUsagePatient(e.target.value), placeholder: 'ชื่อ-สกุล', style: { width: '100%', height: 42, border: '1.5px solid #DBE4EB', borderRadius: 9, padding: '0 12px', fontSize: 13.5, boxSizing: 'border-box' } })),
-              st.pubUsageMsg ? h('div', { style: { fontSize: 12.5, fontWeight: 600, color: st.pubUsageMsgOk ? '#169C7F' : '#E03E3E', marginBottom: 10 } }, st.pubUsageMsg) : null,
-              h('button', {
-                onClick: () => this.openPubUsageConfirm(), disabled: st.pubUsageBusy,
-                style: { width: '100%', height: 48, border: 'none', borderRadius: 12, background: st.pubUsageBusy ? '#B0BEC5' : 'linear-gradient(135deg,#059669,#0DB9A0)', color: '#fff', fontFamily: 'inherit', fontSize: 14, fontWeight: 700, cursor: st.pubUsageBusy ? 'default' : 'pointer', marginBottom: 16 },
-              }, 'บันทึกการใช้ยา'),
-              (st.pubUsageLog || []).length ? h('div', null,
-                h('div', { style: { fontSize: 12, fontWeight: 700, color: '#5F7180', marginBottom: 8, borderTop: '1px solid #F0F4F7', paddingTop: 12 } }, 'ประวัติการใช้ล่าสุด'),
-                ...st.pubUsageLog.slice(0, 10).map(u => h('div', { key: u.id, style: { display: 'flex', justifyContent: 'space-between', fontSize: 12, padding: '6px 0', borderBottom: '1px solid #F5F7F9' } },
-                  h('span', null, `${u.drugName} × ${u.qty}`),
-                  h('span', { style: { color: '#667886' } }, `${u.recordedTime || ''} · HN ${u.hn || '-'}`)
-                ))
-              ) : null
-            )
-          )
-        );
+        // ----- usage sheet: PIN -> pick drugs -> review -> saved -----
+        const items = this._pubUseItems(), total = items.reduce((n, it) => n + it.qty, 0);
+        const verified = !!pubBox.dept && st.pubPinVerified === pubBox.dept;
+        const msg = st.pubUsageMsg ? h('div', { className: 'pb-msg', role: 'alert' }, st.pubUsageMsg) : null;
+        const itemList = list => h('ul', { className: 'pb-list' }, ...list.map(it => h('li', { key: it.drugIdx + '_' + it.lotIdx }, h('span', null, it.name), h('b', null, `× ${it.qty}`))));
+        const who = (hn, patient) => h('div', { className: 'pb-who' }, h('span', null, 'HN ', h('b', null, hn)), patient ? h('span', null, patient) : null);
+        // only this dispense cycle: earlier entries are other wards' patients
+        const log = pubBox.openedAt ? (st.pubUsageLog || []).filter(u => (u.recordedAt || '') >= pubBox.openedAt && u.dept === pubBox.dept) : [];
+        const step = !verified ? 'pin' : st.pubUsageDone ? 'done' : !isOut ? 'back' : st.pubUsageConfirmOpen ? 'review' : 'pick';
+        const lots = pubBD.flatMap((d, di) => (d.lots || []).map((l, li) => ({ d, di, li, l, n: d.lots.length })).filter(x => x.l.qty > 0));
+        const sheet = !st.pubOpenFlow ? null : h('div', { className: 'pb-ov', onClick: () => this.closePubUsageFlow() },
+          h('div', { className: 'pb-sheet', role: 'dialog', 'aria-modal': 'true', 'aria-label': `บันทึกการใช้ยา ${pubBox.id}`, onClick: e => e.stopPropagation() },
+            h('div', { className: 'pb-sh' },
+              h('div', null, h('h2', null, { pin: 'ยืนยันหน่วยงาน', done: 'บันทึกแล้ว', review: 'ตรวจสอบก่อนบันทึก' }[step] || 'บันทึกการใช้ยา'), h('p', null, `กล่อง ${pubBox.id} · ${pubBox.dept || ''}`)),
+              h('button', { className: 'rf-x', 'aria-label': 'ปิด', disabled: st.pubUsageBusy, onClick: () => this.closePubUsageFlow() }, '×')),
+            step === 'pin' ? h('form', { key: 'pin', className: 'pb-body', onSubmit: e => { e.preventDefault(); this.verifyPubPin(); } },
+              h('label', { htmlFor: 'pbPin' }, `รหัส PIN ของหน่วยงาน ${pubBox.dept || ''}`),
+              h('input', { id: 'pbPin', className: 'pb-pin', type: 'password', inputMode: 'numeric', autoComplete: 'off', autoFocus: true, maxLength: 8, value: st.pubPinInput, disabled: st.pubPinLocked, onChange: e => this.setPubPinInput(e.target.value) }),
+              st.pubPinError ? h('div', { className: 'pb-msg', role: 'alert' }, st.pubPinLocked ? `${st.pubPinError} (${Math.floor(st.pubPinLockCountdown / 60)}:${String(st.pubPinLockCountdown % 60).padStart(2, '0')})` : st.pubPinError) : null,
+              h('button', { type: 'submit', className: 'pb-btn', disabled: st.pubPinLocked }, 'ยืนยัน'))
+            : step === 'back' ? h('div', { key: 'back', className: 'pb-body' }, h('p', { className: 'pb-hint' }, 'กล่องนี้ถูกรับคืนเข้าห้องยาแล้ว จึงบันทึกการใช้ยาไม่ได้'), h('button', { className: 'pb-btn', onClick: () => this.closePubUsageFlow() }, 'ปิด'))
+            : step === 'done' ? h('div', { key: 'done', className: 'pb-body' },
+              h('div', { className: 'pb-ok', role: 'status' }, h('svg', { viewBox: '0 0 52 52', 'aria-hidden': 'true' }, h('circle', { cx: 26, cy: 26, r: 24 }), h('path', { d: 'M15 27l8 8 15-17' })), `บันทึกเวลา ${st.pubUsageDone.time} น.`),
+              who(st.pubUsageDone.hn, st.pubUsageDone.patient), itemList(st.pubUsageDone.items),
+              h('button', { className: 'pb-btn', onClick: () => this.closePubUsageFlow() }, 'เสร็จสิ้น'),
+              h('div', { className: 'pb-two' },
+                h('button', { className: 'pb-btn ghost', onClick: () => this.nextPubUsage(true) }, 'เพิ่มยา ผู้ป่วยเดิม'),
+                h('button', { className: 'pb-btn ghost', onClick: () => this.nextPubUsage(false) }, 'ผู้ป่วยรายใหม่')))
+            : step === 'review' ? h('div', { key: 'rev', className: 'pb-body' },
+              who(st.pubUsageHN.trim(), (st.pubUsagePatient || '').trim()), itemList(items),
+              h('p', { className: 'pb-hint' }, 'จำนวนยาในกล่องจะถูกตัดทันทีที่บันทึก'), msg,
+              h('div', { className: 'pb-two' },
+                h('button', { className: 'pb-btn ghost', disabled: st.pubUsageBusy, onClick: () => this.cancelPubUsageConfirm() }, 'กลับไปแก้ไข'),
+                h('button', { className: 'pb-btn', disabled: st.pubUsageBusy, onClick: () => this.submitPubUsage() }, st.pubUsageBusy ? 'กำลังบันทึก…' : 'ยืนยันบันทึก')))
+            : h(React.Fragment, { key: 'pick' },
+              h('div', { className: 'pb-body' },
+                st.pubOffline ? h('div', { className: 'pb-msg' }, 'ไม่มีสัญญาณอินเทอร์เน็ต กรอกไว้ก่อนได้ แต่จะบันทึกได้เมื่อสัญญาณกลับมา') : null,
+                h('div', { className: 'pb-two' },
+                  h('div', null, h('label', { htmlFor: 'pbHn' }, 'HN ผู้ป่วย'), h('input', { id: 'pbHn', inputMode: 'numeric', autoComplete: 'off', value: st.pubUsageHN, onChange: e => this.setPubUsageHN(e.target.value) })),
+                  h('div', null, h('label', { htmlFor: 'pbPt' }, 'ชื่อผู้ป่วย (ถ้ามี)'), h('input', { id: 'pbPt', autoComplete: 'off', value: st.pubUsagePatient, onChange: e => this.setPubUsagePatient(e.target.value) }))),
+                h('p', { className: 'pb-cap' }, 'ยาที่ใช้ เลือกได้หลายรายการ'),
+                lots.length ? h('div', null, ...lots.map(({ d, di, li, l, n }) => {
+                  const q = ((st.pubUse || {})[di + '_' + li] || {}).qty || 0, set = v => this.setPubUse(di, li, d.name, l.expiry, l.qty, v), nm = d.name + (n > 1 ? ` (Lot ${li + 1})` : '');
+                  return h('div', { key: di + '_' + li, className: 'pb-pick' + (q ? ' on' : '') },
+                    h('span', { className: 'pb-dn' }, h('b', null, nm), h('small', null, `เหลือ ${l.qty} · หมดอายุ ${l.expiry ? this.fmtISO(l.expiry) : '—'}`)),
+                    h('span', { className: 'pb-step' },
+                      h('button', { 'aria-label': `ลด ${nm}`, disabled: !q, onClick: () => set(q - 1) }, '−'),
+                      h('input', { 'aria-label': `จำนวน ${nm}`, inputMode: 'numeric', value: q, onFocus: e => e.target.select(), onChange: e => set(e.target.value) }),
+                      h('button', { 'aria-label': `เพิ่ม ${nm}`, disabled: q >= l.qty, onClick: () => set(q + 1) }, '+')));
+                })) : h('p', { className: 'pb-hint' }, 'ไม่มียาคงเหลือในกล่องนี้'),
+                log.length ? h('div', { className: 'pb-log' }, h('p', { className: 'pb-cap' }, 'บันทึกแล้วในรอบนี้'),
+                  ...log.slice(0, 20).map(u => h('div', { key: u.id }, h('span', null, `${u.drugName} × ${u.qty}`), h('small', null, `${this.fmtISO(u.recordedAt)} ${u.recordedTime || ''} · HN ${u.hn || '-'}`)))) : null),
+              h('div', { className: 'pb-foot' }, msg,
+                h('button', { className: 'pb-btn', disabled: !items.length, onClick: () => this.openPubUsageConfirm() }, items.length ? `ตรวจสอบ ${items.length} รายการ (${total} หน่วย)` : 'เลือกยาที่ใช้ก่อน')))));
 
-        vals.publicViewEl = h(React.Fragment, null, h('div', { style: { minHeight: '100vh', background: '#EDF2F7', fontFamily: "'IBM Plex Sans Thai', sans-serif", WebkitFontSmoothing: 'antialiased' } },
-          h('div', { style: { background: 'linear-gradient(135deg, #1A6FA3 0%, #169C7F 100%)', padding: '32px 20px 52px', color: '#fff' } },
-            h('div', { style: { fontSize: 11.5, opacity: .75, marginBottom: 8, fontWeight: 500, letterSpacing: .3 } }, '🏥 Emergency Box · ฝ่ายเภสัชกรรม รพ.กรงปินัง'),
-            h('div', { style: { fontSize: 38, fontWeight: 700, fontFamily: "'IBM Plex Mono', monospace", letterSpacing: -1, lineHeight: 1 } }, pubBox.id),
-            h('div', { style: { marginTop: 14, display: 'flex', gap: 8, flexWrap: 'wrap' } },
-              isOut
-                ? h('span', { style: { background: 'rgba(255,255,255,.18)', borderRadius: 9, padding: '6px 14px', fontSize: 13, fontWeight: 600 } }, `หน่วยงาน: ${pubBox.dept || '—'}`)
-                : h('span', { style: { background: 'rgba(255,255,255,.12)', borderRadius: 9, padding: '6px 14px', fontSize: 13, fontWeight: 500, opacity: .85 } }, 'ยังไม่มีหน่วยงานเบิก'),
-              isOut
-                ? h('span', { style: { background: 'rgba(224,62,62,.25)', border: '1px solid rgba(224,62,62,.4)', borderRadius: 9, padding: '6px 14px', fontSize: 13, fontWeight: 600 } }, '📤 จ่ายออกไปแล้ว')
-                : h('span', { style: { background: 'rgba(22,156,127,.3)', border: '1px solid rgba(22,156,127,.4)', borderRadius: 9, padding: '6px 14px', fontSize: 13, fontWeight: 600 } }, '✅ อยู่ในห้องยา'),
-              // registration stage — real-time so ward staff scanning a box that's
-              // only "prepared" (awaiting pharmacist verification) see that clearly,
-              // instead of assuming any box with mfg/preparer data is ready to use
-              pubStageBadge ? h('span', { key: 'pubstage_' + pubStage, style: { background: pubStageBadge.bg, border: `1px solid ${pubStageBadge.border}`, borderRadius: 9, padding: '6px 14px', fontSize: 13, fontWeight: 600, animation: 'chipPop .35s cubic-bezier(.34,1.56,.64,1) both' } }, pubStageBadge.label) : null
-            )
-          ),
-          h('div', { style: { padding: '0 16px 40px', marginTop: -24 } },
-            h('div', { style: { background: '#fff', borderRadius: 16, padding: '18px 20px', marginBottom: 14, border: `1.5px solid ${pubStatus.border}`, boxShadow: '0 4px 20px rgba(20,40,55,.1)' } },
-              h('div', { style: { fontSize: 12, fontWeight: 600, color: '#5F7180', marginBottom: 6 } }, '📅 กำหนดส่งคืนห้องยา'),
-              h('div', { style: { fontSize: 24, fontWeight: 700, color: pubStatus.color } }, pubRetDate),
-              h('span', { style: { display: 'inline-block', marginTop: 8, fontSize: 12, fontWeight: 700, color: pubStatus.color, background: pubStatus.soft, border: `1px solid ${pubStatus.border}`, borderRadius: 20, padding: '4px 14px' } }, pubDaysText || '—')
-            ),
-            pubBox.mfg ? h('div', { style: { background: '#fff', borderRadius: 16, padding: '14px 20px', marginBottom: 14, border: '1px solid #E7EEF3', boxShadow: '0 4px 20px rgba(20,40,55,.08)' } },
-              h('div', { style: { fontSize: 12, fontWeight: 600, color: '#5F7180', marginBottom: 8 } }, '📋 ข้อมูลลงทะเบียนกล่อง'),
-              h('div', { style: { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, fontSize: 12.5 } },
-                h('div', null, h('div', { style: { color: '#667886', fontSize: 11 } }, 'วันที่ผลิต'), h('div', { style: { fontWeight: 600, marginTop: 2 } }, this.fmtISO(pubBox.mfg))),
-                h('div', null, h('div', { style: { color: '#667886', fontSize: 11 } }, 'ผู้จัดเตรียม'), h('div', { style: { fontWeight: 600, marginTop: 2 } }, pubBox.preparer || '—')),
-                h('div', null, h('div', { style: { color: '#667886', fontSize: 11 } }, 'เภสัชกรผู้ตรวจสอบ'), h('div', { style: { fontWeight: 600, marginTop: 2 } }, pubBox.checker || '—')),
-                pubBox.registeredAt ? h('div', null, h('div', { style: { color: '#667886', fontSize: 11 } }, 'ยืนยันเมื่อ'), h('div', { style: { fontWeight: 600, marginTop: 2, color: '#0E7D66' } }, this.fmtISO(pubBox.registeredAt))) : null,
-                pubBox.openedAt ? h('div', null, h('div', { style: { color: '#667886', fontSize: 11 } }, 'เปิดใช้งานครั้งแรก'), h('div', { style: { fontWeight: 600, marginTop: 2, color: '#95600C' } }, this.fmtISO(pubBox.openedAt))) : null,
-              )
-            ) : null,
-            isOut ? h('div', { style: { background: '#fff', borderRadius: 16, padding: '14px 20px', marginBottom: 14, border: '1px solid #E7EEF3', boxShadow: '0 4px 20px rgba(20,40,55,.08)' } },
-              h('div', { style: { fontSize: 12, fontWeight: 600, color: '#5F7180', marginBottom: 4 } }, '📤 บันทึกการเบิก'),
-              h('div', { style: { fontSize: 14, fontWeight: 600 } }, `จ่ายเมื่อ ${this.fmtISO(pubBox.dispense)}`),
-              pubBox.dispenser ? h('div', { style: { fontSize: 12, color: '#5F7180', marginTop: 3 } }, `โดย ${pubBox.dispenser}`) : null,
-              h('button', {
-                type: 'button', onClick: () => this.openPubUsageFlow(),
-                style: { marginTop: 12, width: '100%', height: 46, border: 'none', borderRadius: 12, background: 'linear-gradient(135deg,#1E4FD8,#2B7FE0)', color: '#fff', fontFamily: 'inherit', fontSize: 13.5, fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, boxShadow: '0 4px 14px rgba(43,127,224,.35)' },
-              }, '📱 เปิดใช้งานกล่อง / บันทึกการใช้ยา')
-            ) : null,
-            h('div', { style: { background: '#fff', borderRadius: 16, overflow: 'hidden', border: '1px solid #E7EEF3', boxShadow: '0 4px 20px rgba(20,40,55,.08)', marginBottom: 14 } },
-              h('div', { style: { padding: '14px 20px 12px', borderBottom: '1px solid #F0F4F7', display: 'flex', alignItems: 'center' } },
-                h('span', { style: { fontSize: 14, fontWeight: 700 } }, '💊 รายการยาในกล่อง'),
-                h('span', { style: { fontSize: 11, color: '#667886', marginLeft: 'auto' } }, `${pubBD.length} รายการ`)
-              ),
-              pubBD.length ? h(React.Fragment, null, ...drugRows)
-                : h('div', { style: { padding: '20px', textAlign: 'center', color: '#667886', fontSize: 13 } }, 'ยังไม่มีข้อมูลยา')
-            ),
-            h('div', { style: { textAlign: 'center', fontSize: 11.5, color: '#667886', lineHeight: 1.7 } },
-              h('div', null, `ข้อมูล Real-time จาก Firebase · ${this.fmt(this.TODAY)}`),
-              h('a', { href: window.location.href.split('?')[0], style: { display: 'inline-block', marginTop: 8, fontSize: 13, color: '#1A6FA3', fontWeight: 600, textDecoration: 'none', background: '#E8F0F6', borderRadius: 8, padding: '6px 18px' } }, '→ เปิดระบบเต็ม (ต้อง Login)'),
-              h('div', { style: { marginTop: 22, display: 'flex', justifyContent: 'center' } },
-                h('div', { style: { display: 'inline-flex', alignItems: 'center', gap: 10, background: 'linear-gradient(135deg, rgba(26,111,163,.06), rgba(22,156,127,.07))', border: '1px solid #E2EEF5', borderRadius: 999, padding: '7px 18px 7px 8px' } },
-                  h('span', { style: { width: 26, height: 26, borderRadius: '50%', background: 'linear-gradient(135deg, #1A6FA3, #169C7F)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 12.5, flexShrink: 0, boxShadow: '0 2px 6px rgba(26,111,163,.3)' } }, '💊'),
-                  h('div', { style: { textAlign: 'left', lineHeight: 1.35 } },
-                    h('div', { style: { fontSize: 11.5, fontWeight: 700, color: '#1A6FA3', letterSpacing: .1 } }, 'จัดทำโดย ภก.อนัส มะยีแต'),
-                    h('div', { style: { fontSize: 10, color: '#667886', fontWeight: 500 } }, 'เภสัชกร โรงพยาบาลกรงปินัง')
-                  )
-                )
-              )
-            )
-          )
-        ), pubUsageModalEl);
+        vals.publicViewEl = h(React.Fragment, null, h('div', { className: 'pb' + (isOut ? ' has-cta' : '') },
+          h('header', { className: 'pb-top' }, h('div', { className: 'pb-in' },
+            h('p', null, 'Emergency Box · ห้องยา รพ.กรงปินัง'),
+            h('h1', null, pubBox.id),
+            h('div', { className: 'pb-tags' }, h('span', { className: 'place' }, place), h('span', { className: stageKey }, stageText)))),
+          h('main', { className: 'pb-in' },
+            st.pubOffline ? h('div', { className: 'pb-msg', role: 'status' }, 'ไม่มีสัญญาณอินเทอร์เน็ต ข้อมูลที่เห็นอาจไม่ใช่ล่าสุด') : null,
+            h('section', { className: 'pb-card pb-ret ' + pubStatus.key },
+              h('div', null, h('p', { className: 'pb-cap' }, 'ส่งคืนห้องยาภายใน'), h('strong', null, pubRetISO ? this.fmtISO(pubRetISO) : 'ยังไม่มีวันหมดอายุ')),
+              pubRetISO ? h('span', null, this.daysText(pubExpiry)) : null),
+            isOut && pubBox.openedAt ? h('div', { className: 'pb-note' }, `เปิดใช้งานแล้วเมื่อ ${this.fmtISO(pubBox.openedAt)} กรุณาส่งคืนห้องยาเพื่อเติมยา`) : null,
+            pubShort.length ? h('div', { className: 'pb-note warn' }, h('b', null, `ยาไม่ครบ ${pubShort.length} รายการ`), ' ', pubShort.map(d => `${d.name} (เหลือ ${d.qty}/${d.par})`).join(', ')) : null,
+            h('section', { className: 'pb-card' }, h('h2', null, 'ยาในกล่อง', h('small', null, `${pubBD.length} รายการ`)),
+              pubBD.length ? h('div', { className: 'pb-drugs' }, ...drugRows) : h('p', { className: 'pb-hint' }, 'ยังไม่มีข้อมูลยา')),
+            h('section', { className: 'pb-card' }, h('h2', null, 'ประวัติกล่องรอบนี้'),
+              h('dl', null,
+                fld('วันที่ผลิต', pubBox.mfg && this.fmtISO(pubBox.mfg)), fld('ผู้จัดเตรียม', pubBox.preparer),
+                fld('เภสัชกรผู้ตรวจสอบ', pubBox.checker), fld('ตรวจสอบเมื่อ', pubBox.registeredAt && this.fmtISO(pubBox.registeredAt)),
+                isOut ? fld('จ่ายเมื่อ', this.fmtISO(pubBox.dispense)) : null, isOut ? fld('ผู้จ่าย', pubBox.dispenser) : null,
+                pubBox.mfg || isOut ? null : h('div', null, h('dd', null, 'ยังไม่มีข้อมูล')))),
+            h('footer', null, h('p', null, `ข้อมูลปัจจุบัน · ${this.fmt(this.TODAY)}`),
+              h('a', { href: window.location.href.split('?')[0] }, 'เปิดระบบเต็ม (ต้องเข้าสู่ระบบ)'),
+              h('p', { className: 'pb-by' }, h('b', null, 'จัดทำโดย ภก.อนัส มะยีแต'), h('br'), 'เภสัชกร โรงพยาบาลกรงปินัง'))),
+          isOut ? h('div', { className: 'pb-cta' }, h('button', { type: 'button', className: 'pb-btn', onClick: () => this.openPubUsageFlow() }, 'เปิดใช้งานกล่อง / บันทึกการใช้ยา')) : null,
+        ), sheet);
       }
     } else {
       vals.publicViewEl = null;

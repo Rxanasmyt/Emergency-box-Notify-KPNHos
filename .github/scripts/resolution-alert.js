@@ -147,7 +147,7 @@ async function main() {
 
   const flex = buildResolutionFlex({ kind, boxId, detail, action, note, resolvedBy, date, time });
   const ok = await sendMOPHNotify(clientKey, secretKey, [
-    { type: 'flex', altText: `✅ ${boxId} ดำเนินการเรียบร้อยแล้ว — ${action}`, contents: flex },
+    { type: 'flex', altText: `✅ ${boxId} ดำเนินการเรียบร้อยแล้ว — ${action}`.slice(0, 390), contents: flex },
   ]);
   if (!ok) process.exitCode = 1;
 }

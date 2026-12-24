@@ -2,153 +2,92 @@
 <html lang="th">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
-<meta name="theme-color" content="#1E4FD8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#14506E">
 <title>ข้อมูลยา Emergency Box — โรงพยาบาลกรงปินัง</title>
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%231E4FD8'/><path d='M14 8h4v6h6v4h-6v6h-4v-6H8v-4h6z' fill='white'/></svg>">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%2314506E'/><path d='M14 8h4v6h6v4h-6v6h-4v-6H8v-4h6z' fill='white'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap">
 <style>
+  :root{color-scheme:light dark;--bg:#EEF3F7;--card:#fff;--ink:#15242E;--sub:#52636F;--line:#E5ECF1;--tint:#E8F1F7;--link:#165C88;--red:#A01B1B;--redbg:#FDEAEA;--grn:#0A5C49;--grnbg:#E1F3EC;--amb:#6B4300;--ambbg:#FFF1DA;--hi:#165C88;--shadow:0 1px 2px rgba(20,55,78,.06),0 8px 24px rgba(20,55,78,.07);}
+  @media(prefers-color-scheme:dark){:root{--bg:#0C1A23;--card:#152834;--ink:#E9F0F4;--sub:#A9BBC7;--line:#26404F;--tint:#1C3646;--link:#8CC8EC;--red:#FFB4B4;--redbg:#45201F;--grn:#9BE3CB;--grnbg:#143D34;--amb:#FFD99A;--ambbg:#3F2F14;--hi:#1F6E9E;--shadow:none;}}
   *{box-sizing:border-box;margin:0;padding:0;}
-  body{font-family:'Noto Sans Thai',Sarabun,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#F0F4FA;min-height:100vh;color:#1A2B4A;}
-  .header{background:linear-gradient(135deg,#1E4FD8,#2B7FE0);color:#fff;padding:16px 20px 14px;position:sticky;top:0;z-index:10;box-shadow:0 2px 12px rgba(30,79,216,.35);}
-  .header-inner{max-width:600px;margin:0 auto;display:flex;align-items:center;gap:12px;}
-  .header-logo{width:36px;height:36px;background:rgba(255,255,255,.2);border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
-  .header-logo svg{width:22px;height:22px;}
-  .header-title{font-size:16px;font-weight:700;line-height:1.2;}
-  .header-sub{font-size:11px;opacity:.8;margin-top:2px;}
-  .back-btn{margin-left:auto;background:rgba(255,255,255,.18);border:none;color:#fff;border-radius:8px;padding:7px 13px;font-size:13px;font-family:inherit;cursor:pointer;display:flex;align-items:center;gap:5px;font-weight:600;text-decoration:none;white-space:nowrap;}
+  html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;}
+  body{font-family:'IBM Plex Sans Thai',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--bg);min-height:100vh;color:var(--ink);line-height:1.55;}
+  :focus-visible{outline:3px solid #4AA3D6;outline-offset:2px;border-radius:8px;}
+  .header{background:#14506E;color:#fff;padding:calc(12px + env(safe-area-inset-top,0px)) 16px 12px;position:sticky;top:0;z-index:10;}
+  .header-inner{max-width:720px;margin:0 auto;display:flex;align-items:center;gap:12px;min-height:40px;}
+  .header img{width:36px;height:36px;border-radius:9px;}
+  .header-title{font-size:16px;font-weight:700;line-height:1.3;}
+  .header-sub{font-size:13px;color:#C9E0EE;}
+  .back-btn{margin-left:auto;background:rgba(255,255,255,.16);border:none;color:#fff;border-radius:10px;min-height:44px;padding:0 14px;font-size:14px;font-family:inherit;cursor:pointer;display:flex;align-items:center;gap:6px;font-weight:600;white-space:nowrap;transition:background .16s;}
   .back-btn:hover{background:rgba(255,255,255,.28);}
+  .wrap{max-width:720px;margin:0 auto;padding:18px 16px calc(40px + env(safe-area-inset-bottom,0px));}
+  @keyframes in{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:none;}}
+  .wrap>*{animation:in .3s cubic-bezier(.2,.8,.2,1) both;}
 
-  /* Drug list view */
-  .drug-list{max-width:600px;margin:0 auto;padding:16px;}
-  .list-title{font-size:18px;font-weight:700;color:#1A2B4A;margin-bottom:4px;}
-  .list-sub{font-size:13px;color:#6B7A99;margin-bottom:16px;}
-  .drug-card-thumb{background:#fff;border-radius:16px;padding:16px;margin-bottom:10px;display:flex;align-items:center;gap:14px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.07);border:1.5px solid transparent;transition:all .2s;}
-  .drug-card-thumb:hover,.drug-card-thumb:active{box-shadow:0 4px 16px rgba(30,79,216,.18);border-color:#2B7FE0;transform:translateY(-1px);}
-  .drug-icon{width:48px;height:48px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:22px;}
-  .drug-thumb-info{flex:1;min-width:0;}
-  .drug-thumb-name{font-size:15px;font-weight:700;color:#1A2B4A;}
-  .drug-thumb-form{font-size:12px;color:#6B7A99;margin-top:2px;}
-  .drug-thumb-tags{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px;}
-  .tag{font-size:10.5px;font-weight:600;padding:2px 8px;border-radius:20px;}
-  .tag-blue{background:#DBEAFE;color:#1D4ED8;}
-  .tag-red{background:#FEE2E2;color:#DC2626;}
-  .tag-green{background:#D1FAE5;color:#059669;}
-  .tag-orange{background:#FEF3C7;color:#D97706;}
-  .tag-purple{background:#EDE9FE;color:#7C3AED;}
-  .drug-arrow{color:#B0BAD0;font-size:18px;margin-left:auto;flex-shrink:0;}
-  .no-data{text-align:center;padding:40px 20px;color:#9AA5BF;}
-  .no-data-icon{font-size:40px;margin-bottom:10px;}
+  .wrap>h1{font-size:22px;margin-bottom:2px;}.wrap>.lead{font-size:14px;color:var(--sub);margin-bottom:14px;}
+  .find{width:100%;height:48px;padding:0 15px;margin-bottom:14px;border:1.5px solid var(--line);border-radius:13px;background:var(--card);color:var(--ink);font-family:inherit;font-size:16px;}
+  .find:focus{outline:none;border-color:var(--link);}
+  .list{background:var(--card);border-radius:18px;box-shadow:var(--shadow);overflow:hidden;}
+  .item{display:flex;align-items:center;gap:14px;padding:13px 16px;color:inherit;text-decoration:none;transition:background .16s;}
+  .item+.item{border-top:1px solid var(--line);}
+  .item:hover,.item:active{background:var(--tint);}
+  .item>i{width:8px;align-self:stretch;border-radius:4px;flex-shrink:0;}
+  .item>div{flex:1;min-width:0;}.item b{font-size:16px;}.item small{display:block;font-size:13.5px;color:var(--sub);}
+  .item>span:last-child{color:var(--sub);font-size:20px;}
+  .had{display:inline-block;margin-left:8px;padding:0 7px;border-radius:6px;background:var(--redbg);color:var(--red);font-size:12px;font-weight:700;vertical-align:1px;}
+  .none{padding:26px 16px;text-align:center;color:var(--sub);}
 
-  /* Drug detail view */
-  .drug-detail{max-width:600px;margin:0 auto;padding:0 0 40px;}
-  .drug-hero{background:var(--drug-color,#1E4FD8);padding:20px;color:#fff;position:relative;overflow:hidden;}
-  .drug-hero::before{content:'';position:absolute;top:-30px;right:-30px;width:140px;height:140px;border-radius:50%;background:rgba(255,255,255,.1);}
-  .drug-hero::after{content:'';position:absolute;bottom:-20px;left:30%;width:80px;height:80px;border-radius:50%;background:rgba(255,255,255,.07);}
-  .drug-hero-content{position:relative;z-index:1;}
-  .drug-badge{display:inline-flex;align-items:center;gap:5px;background:rgba(255,255,255,.2);border-radius:20px;padding:4px 12px;font-size:11px;font-weight:600;margin-bottom:10px;}
-  .drug-hero-name{font-size:22px;font-weight:800;line-height:1.2;margin-bottom:4px;}
-  .drug-hero-generic{font-size:13px;opacity:.85;margin-bottom:8px;}
-  .drug-hero-form{font-size:13px;font-weight:600;opacity:.9;}
-  .had-badge{display:inline-flex;align-items:center;gap:4px;background:rgba(255,200,0,.25);border:1.5px solid rgba(255,200,0,.6);color:#FFE566;border-radius:8px;padding:3px 10px;font-size:11.5px;font-weight:700;margin-top:8px;}
+  .hero{background:var(--card);border-radius:18px;box-shadow:var(--shadow);padding:18px 18px 16px 22px;position:relative;overflow:hidden;}
+  .hero::before{content:'';position:absolute;inset:0 auto 0 0;width:7px;background:var(--drug-color);}
+  .hero h1{font-size:25px;line-height:1.25;}.hero p{font-size:15px;color:var(--sub);}
+  .facts{display:flex;flex-wrap:wrap;gap:7px;margin-top:11px;}
+  .facts span{padding:4px 11px;border-radius:8px;background:var(--tint);font-size:13.5px;font-weight:600;}.facts .hadf{background:var(--redbg);color:var(--red);}
+  .jump{position:sticky;top:calc(64px + env(safe-area-inset-top,0px));z-index:5;display:flex;gap:7px;overflow-x:auto;margin:0 -16px;padding:11px 16px;background:var(--bg);scrollbar-width:none;}
+  .jump::-webkit-scrollbar{display:none;}
+  .jump button{flex-shrink:0;min-height:44px;padding:0 15px;border:1.5px solid var(--line);border-radius:22px;background:var(--card);color:var(--link);font-family:inherit;font-size:14.5px;font-weight:600;cursor:pointer;transition:background .16s;}
+  .jump button:hover{background:var(--tint);}
+  .section{background:var(--card);border-radius:18px;box-shadow:var(--shadow);margin-bottom:14px;padding:18px;scroll-margin-top:calc(134px + env(safe-area-inset-top,0px));}
+  .section h2{font-size:17px;margin-bottom:10px;}
+  .section h3{font-size:14.5px;margin:12px 0 7px;color:var(--grn);}.section h3.no{color:var(--red);}
+  .section li{list-style:none;}
+  .ind li{padding:7px 0;font-size:15px;font-weight:600;}.ind li+li{border-top:1px solid var(--line);}.ind small{display:block;font-size:13.5px;font-weight:400;color:var(--sub);}
+  .dose{display:grid;grid-template-columns:minmax(104px,30%) 1fr;font-size:15px;}
+  .dose dt,.dose dd{padding:10px 0;white-space:pre-line;overflow-wrap:anywhere;}
+  .dose dt{padding-right:14px;font-weight:600;color:var(--sub);font-size:14px;}
+  .dose dt~dt,.dose dt~dt+dd{border-top:1px solid var(--line);}
+  .chips{display:flex;flex-wrap:wrap;gap:7px;}.chips span{padding:6px 12px;border-radius:9px;font-size:14.5px;font-weight:600;background:var(--grnbg);color:var(--grn);}.chips.no span,.chips span.no{background:var(--redbg);color:var(--red);}
+  .plain{font-size:15px;}
+  .rows li{padding:9px 0;font-size:15px;}.rows li+li{border-top:1px solid var(--line);}
+  .section.warn{background:var(--ambbg);box-shadow:none;}.section.warn h2,.section.warn li{color:var(--amb);}.section.warn li+li{border-color:rgba(180,120,20,.28);}
+  .ref-btn{display:inline-flex;align-items:center;min-height:46px;margin-top:10px;padding:0 18px;border-radius:12px;background:var(--hi);color:#fff;font-size:15px;font-weight:700;text-decoration:none;}
+  .note{font-size:13.5px;color:var(--sub);padding:2px 4px;}
 
-  .section{background:#fff;border-radius:16px;margin:12px 12px 0;padding:16px;box-shadow:0 1px 6px rgba(0,0,0,.06);}
-  .section-title{font-size:12px;font-weight:700;color:#6B7A99;text-transform:uppercase;letter-spacing:.06em;margin-bottom:10px;display:flex;align-items:center;gap:6px;}
-  .section-title-icon{font-size:14px;}
-
-  .indication-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px;}
-  .indication-chip{background:#EEF5FA;border-radius:10px;padding:9px 12px;font-size:12.5px;font-weight:600;color:#1A6FA3;display:flex;align-items:flex-start;gap:7px;line-height:1.35;}
-  .indication-chip span{font-size:16px;flex-shrink:0;}
-
-  .dose-table{width:100%;border-collapse:collapse;}
-  .dose-table td{padding:7px 0;font-size:13px;vertical-align:top;}
-  .dose-table td:first-child{color:#6B7A99;font-weight:600;min-width:90px;padding-right:10px;white-space:nowrap;}
-  .dose-table tr+tr td{border-top:1px solid #F0F4FA;}
-
-  .compat-list{display:flex;flex-wrap:wrap;gap:6px;}
-  .compat-chip{background:#D1FAE5;color:#065F46;border-radius:8px;padding:4px 11px;font-size:12.5px;font-weight:600;}
-  .incompat-chip{background:#FEE2E2;color:#991B1B;border-radius:8px;padding:4px 11px;font-size:12.5px;font-weight:600;}
-
-  .warn-box{background:#FFF3CD;border:1.5px solid #FFC107;border-radius:12px;padding:12px 14px;display:flex;gap:10px;align-items:flex-start;}
-  .warn-box-icon{font-size:18px;flex-shrink:0;margin-top:1px;}
-  .warn-box-text{font-size:13px;color:#92400E;line-height:1.5;}
-
-  .alert-list li{font-size:13px;color:#1A2B4A;padding:5px 0;padding-left:18px;position:relative;line-height:1.4;}
-  .alert-list li::before{content:'•';position:absolute;left:4px;color:#EF4444;font-weight:700;}
-  .alert-list{list-style:none;}
-
-  .monitor-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px;}
-  .monitor-item{background:#F8F9FC;border-radius:10px;padding:9px 12px;font-size:12.5px;font-weight:600;color:#374151;display:flex;align-items:center;gap:7px;}
-  .monitor-icon{font-size:15px;}
-
-  .safety-pills{display:flex;flex-wrap:wrap;gap:6px;}
-  .safety-pill{border-radius:20px;padding:4px 12px;font-size:12px;font-weight:600;}
-
-  .footer-note{margin:16px 12px 0;background:#EEF5FA;border-radius:12px;padding:12px 14px;font-size:12px;color:#1A6FA3;line-height:1.5;}
-  .footer-note strong{font-weight:700;}
-
-  .coming-soon{text-align:center;padding:60px 20px;}
-  .coming-soon-icon{font-size:48px;margin-bottom:12px;}
-  .coming-soon-title{font-size:18px;font-weight:700;color:#1A2B4A;margin-bottom:6px;}
-  .coming-soon-sub{font-size:14px;color:#6B7A99;line-height:1.5;}
-
-  /* Reference section */
-  .ref-box{background:linear-gradient(135deg,#F0F7FF,#EEF5FA);border:1.5px solid #BFDBFE;border-radius:14px;padding:14px 16px;display:flex;align-items:center;gap:12px;}
-  .ref-icon{width:42px;height:42px;background:#DBEAFE;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:20px;}
-  .ref-body{flex:1;min-width:0;}
-  .ref-title{font-size:11px;font-weight:700;color:#1D4ED8;letter-spacing:.04em;text-transform:uppercase;margin-bottom:3px;}
-  .ref-label{font-size:12.5px;color:#1A2B4A;line-height:1.4;margin-bottom:8px;}
-  .ref-btn{display:inline-flex;align-items:center;gap:6px;background:#1E4FD8;color:#fff;border-radius:8px;padding:7px 14px;font-size:13px;font-weight:700;text-decoration:none;font-family:inherit;}
-  .ref-btn:hover{background:#1741B5;}
-  .ref-btn svg{flex-shrink:0;}
-  @media(prefers-color-scheme:dark){.ref-box{background:linear-gradient(135deg,#1E3A5F,#1E293B);border-color:#3B5888;}.ref-label{color:#CBD5E1;}.ref-icon{background:#1D3A6A;}.ref-title{color:#60A5FA;}}
-
-  /* Dilution rate tables */
-  .dilu-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;border-radius:10px;border:1px solid #E2E8F0;margin-top:4px;}
-  .dilu-prep{background:#EEF5FA;border-radius:8px;padding:8px 12px;font-size:12px;color:#1A6FA3;line-height:1.6;margin-bottom:8px;}
-  .dilu-tbl{width:100%;border-collapse:collapse;font-size:11.5px;white-space:nowrap;}
-  .dilu-tbl th{background:#1E4FD8;color:#fff;padding:5px 7px;text-align:center;font-weight:700;}
-  .dilu-tbl th.left{text-align:left;min-width:110px;}
-  .dilu-tbl td{padding:5px 7px;text-align:center;border-bottom:1px solid #F0F4FA;}
-  .dilu-tbl td.lbl{background:#EEF5FA;color:#1A6FA3;font-weight:700;text-align:left;}
-  .d-low{background:#D1FAE5;color:#065F46;font-weight:600;}
-  .d-med{background:#FEF3C7;color:#92400E;font-weight:600;}
-  .d-hi{background:#FEE2E2;color:#991B1B;font-weight:600;}
-  .d-cat{font-size:10px;font-weight:700;padding:2px 5px;border-bottom:none;}
-
-  @media(prefers-color-scheme:dark){
-    body{background:#0F172A;color:#E2E8F0;}
-    .drug-card-thumb{background:#1E293B;box-shadow:0 2px 8px rgba(0,0,0,.3);}
-    .drug-thumb-name{color:#E2E8F0;}
-    .drug-thumb-form{color:#94A3B8;}
-    .drug-arrow{color:#475569;}
-    .section{background:#1E293B;}
-    .section-title{color:#94A3B8;}
-    .indication-chip{background:#1E3A5F;color:#60A5FA;}
-    .dose-table td:first-child{color:#94A3B8;}
-    .dose-table tr+tr td{border-color:#334155;}
-    .monitor-item{background:#0F172A;color:#CBD5E1;}
-    .footer-note{background:#1E3A5F;color:#60A5FA;}
-    .list-title{color:#E2E8F0;}
-    .list-sub{color:#94A3B8;}
-    .header{background:linear-gradient(135deg,#1E3A8A,#1D4ED8);}
-  }
+  .dilu-prep{font-size:14.5px;margin-bottom:10px;}.dilu-prep small{display:block;font-size:13px;color:var(--sub);}
+  .dilu-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;border-radius:12px;border:1px solid var(--line);}
+  .dilu-tbl{border-collapse:separate;border-spacing:0;font-size:14px;white-space:nowrap;width:100%;font-variant-numeric:tabular-nums;}
+  .dilu-tbl th,.dilu-tbl td{padding:9px 11px;text-align:center;border-bottom:1px solid var(--line);}
+  .dilu-tbl tr:last-child>*{border-bottom:0;}
+  .dilu-tbl th{background:var(--hi);color:#fff;}
+  .dilu-tbl tr>:first-child{position:sticky;left:0;z-index:1;text-align:left;font-weight:700;border-right:1px solid var(--line);}
+  .dilu-tbl td:first-child{background:var(--tint);}
+  .d-low{background:var(--grnbg);color:var(--grn);font-weight:600;}.d-med{background:var(--ambbg);color:var(--amb);font-weight:600;}.d-hi{background:var(--redbg);color:var(--red);font-weight:600;}
+  @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important;}}
+  @media print{.header,.jump{display:none;}.section,.hero{box-shadow:none;border:1px solid #bbb;break-inside:avoid;}}
 </style>
 </head>
 <body>
 
 <div class="header">
   <div class="header-inner">
-    <div class="header-logo">
-      <svg viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="18" height="18" rx="4" stroke="white" stroke-width="2"/><path d="M12 8v8M8 12h8" stroke="white" stroke-width="2.2" stroke-linecap="round"/></svg>
-    </div>
+    <img src="./icons/icon-192.svg" alt="" width="36" height="36">
     <div>
       <div class="header-title">ข้อมูลยา Emergency Box</div>
       <div class="header-sub">โรงพยาบาลกรงปินัง</div>
     </div>
-    <a href="javascript:void(0)" class="back-btn" id="backBtn" style="display:none" onclick="showList()">
-      <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M20 12H4M4 12l7-7M4 12l7 7" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      รายการยา
-    </a>
+    <button type="button" class="back-btn" id="backBtn" style="display:none" onclick="showList()">รายการยา</button>
   </div>
 </div>
 
@@ -585,246 +524,91 @@ function showList() {
   render();
 }
 
-function showDrug(id) {
-  history.pushState({}, '', '?id=' + id);
-  render();
-  window.scrollTo({ top: 0, behavior: 'smooth' });
-}
-
 function render() {
   const id = getParam('id');
   const app = document.getElementById('app');
-  const backBtn = document.getElementById('backBtn');
-
-  if (id) {
-    backBtn.style.display = 'flex';
-    // DRUGS is a plain object literal, so a bare DRUGS[id] inherits
-    // Object.prototype for ids like "constructor"/"toString"/"__proto__" —
-    // hasOwnProperty guards against that resolving to an inherited function
-    // instead of undefined, which would otherwise crash renderDrugDetail()
-    // (it expects a real drug record) and leave a blank page instead of
-    // falling through to the "coming soon" state below.
-    const drug = Object.prototype.hasOwnProperty.call(DRUGS, id) ? DRUGS[id] : undefined;
-    if (!drug) {
-      app.innerHTML = renderComingSoon(id);
-    } else {
-      app.innerHTML = renderDrugDetail(drug);
-    }
-  } else {
-    backBtn.style.display = 'none';
-    app.innerHTML = renderDrugList();
-  }
+  document.getElementById('backBtn').style.display = id ? 'flex' : 'none';
+  // hasOwnProperty: a bare DRUGS[id] would find inherited names ("constructor")
+  const drug = Object.prototype.hasOwnProperty.call(DRUGS, id) ? DRUGS[id] : undefined;
+  app.innerHTML = !id ? renderDrugList() : drug ? renderDrugDetail(drug) : renderComingSoon(id);
+  document.title = (drug ? drug.name + ' — ' : '') + 'ข้อมูลยา Emergency Box — โรงพยาบาลกรงปินัง';
+  window.scrollTo(0, 0);
 }
 
+// The list is real links (keyboard, long-press, open in new tab all work).
+document.addEventListener('click', e => {
+  const a = e.target.closest && e.target.closest('a.item');
+  if (a && !e.ctrlKey && !e.metaKey && !e.shiftKey) { e.preventDefault(); history.pushState({}, '', a.getAttribute('href')); render(); return; }
+  const j = e.target.closest && e.target.closest('[data-jump]');
+  if (j) document.getElementById(j.dataset.jump).scrollIntoView();
+});
+document.addEventListener('input', e => {
+  if (e.target.id !== 'find') return;
+  const q = e.target.value.trim().toLowerCase(); let n = 0;
+  document.querySelectorAll('.item').forEach(x => { x.hidden = !!q && !x.dataset.q.includes(q); x.style.display = x.hidden ? 'none' : ''; if (!x.hidden) n++; });
+  document.getElementById('none').hidden = n > 0;
+});
+
+// drug.html builds HTML strings, so every value goes through this
 function esc(s) {
-  // Also escapes single quotes — this helper is used both inside plain HTML
-  // text/double-quoted attributes AND inside single-quoted JS string
-  // literals embedded in onclick="showDrug('...')" attributes (see
-  // renderDrugList() below); an unescaped ' would close that JS string
-  // literal early, letting the rest of the attribute run as script. Drug ids
-  // are hardcoded static data today, not Firestore-sourced, but this page
-  // has no React-style auto-escaping backstop the way index.html does, so
-  // the helper itself must be safe for both contexts it's actually used in.
-  return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+  return String(s === 0 ? 0 : s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
 }
 
+function item(d, had, q) {
+  return `<a class="item" href="?id=${esc(d.id)}" data-q="${esc(q.toLowerCase())}"><i style="background:${esc(d.color)}"></i><div><b>${esc(d.name)}</b>${had ? '<span class="had">HAD</span>' : ''}<small>${esc(d.form)}${d.category ? ' · ' + esc(d.category) : ' · ยังไม่มีข้อมูล'}</small></div><span aria-hidden="true">›</span></a>`;
+}
 function renderDrugList() {
-  const allDrugs = Object.values(DRUGS);
-  const stubs = DRUG_STUBS;
-
-  let html = '<div class="drug-list">';
-  html += '<div class="list-title">รายการยาใน Emergency Box</div>';
-  html += '<div class="list-sub">กดเลือกยาเพื่อดูข้อมูลรายละเอียด</div>';
-
-  allDrugs.forEach(d => {
-    const tags = [{ cls: 'tag-blue', label: d.category }];
-    if (d.had) tags.push({ cls: 'tag-red', label: 'HAD ⚠️' });
-    tags.push({ cls: 'tag-green', label: 'Pregnancy ' + d.pregnancy });
-
-    html += `<div class="drug-card-thumb" onclick="showDrug('${esc(d.id)}')">
-      <div class="drug-icon" style="background:${esc(d.color)}22;">${esc(d.icon)}</div>
-      <div class="drug-thumb-info">
-        <div class="drug-thumb-name">${esc(d.name)}</div>
-        <div class="drug-thumb-form">${esc(d.form)}</div>
-        <div class="drug-thumb-tags">${tags.map(t => `<span class="tag ${esc(t.cls)}">${esc(t.label)}</span>`).join('')}</div>
-      </div>
-      <div class="drug-arrow">›</div>
-    </div>`;
-  });
-
-  if (stubs.length) {
-    html += '<div style="font-size:12px;font-weight:700;color:#9AA5BF;text-transform:uppercase;letter-spacing:.06em;padding:8px 4px 6px;margin-top:4px;">กำลังรวบรวมข้อมูล</div>';
-    stubs.forEach(d => {
-      html += `<div class="drug-card-thumb" style="opacity:.7;" onclick="showDrug('${esc(d.id)}')">
-        <div class="drug-icon" style="background:${esc(d.color)}22;">${esc(d.icon)}</div>
-        <div class="drug-thumb-info">
-          <div class="drug-thumb-name">${esc(d.name)}</div>
-          <div class="drug-thumb-form">${esc(d.form)}</div>
-          <div class="drug-thumb-tags"><span class="tag tag-orange">ยังไม่มีข้อมูล</span></div>
-        </div>
-        <div class="drug-arrow">›</div>
-      </div>`;
-    });
-  }
-
-  html += '</div>';
-  return html;
+  return `<div class="wrap"><h1>ยาในกล่องฉุกเฉิน</h1><p class="lead">ขนาดยา การผสม และข้อควรระวัง</p>
+    <input class="find" id="find" type="search" placeholder="ค้นหาชื่อยาหรือข้อบ่งใช้" aria-label="ค้นหายา" autocomplete="off">
+    <div class="list">${Object.values(DRUGS).map(d => item(d, d.had, [d.name, d.generic, d.category, ...d.indications.flatMap(x => [x.label, x.en])].join(' '))).join('')}${DRUG_STUBS.map(d => item(d, false, d.name)).join('')}<div class="none" id="none" hidden>ไม่พบยาที่ค้นหา</div></div></div>`;
 }
 
 function renderComingSoon(id) {
   const stub = DRUG_STUBS.find(d => d.id === id);
-  const name = stub ? stub.name : id;
-  return `<div class="coming-soon">
-    <div class="coming-soon-icon">🔬</div>
-    <div class="coming-soon-title">${esc(name)}</div>
-    <div class="coming-soon-sub">ข้อมูลยานี้กำลังอยู่ระหว่างการรวบรวม<br>จะอัปเดตในเร็วๆ นี้</div>
-  </div>`;
+  return `<div class="wrap"><div class="section"><h2>${esc(stub ? stub.name : 'ไม่พบยานี้')}</h2><p class="plain">${stub ? 'ข้อมูลยานี้กำลังรวบรวม สอบถามห้องยาได้โดยตรง' : 'ตรวจสอบ QR Code หรือเลือกจากรายการยา'}</p></div></div>`;
 }
 
 function renderDilutionTables(d) {
-  if (!d.dilutionTables || !d.dilutionTables.length) return '';
-  let html = '';
-  const catBg = {low:'#D1FAE5',med:'#FEF3C7',hi:'#FEE2E2'};
-  const catFg = {low:'#065F46',med:'#92400E',hi:'#991B1B'};
-  const catLabel = {low:'Low',med:'Med',hi:'High'};
-
-  d.dilutionTables.forEach(tbl => {
-    html += `<div class="section">
-      <div class="section-title"><span class="section-title-icon">📋</span>ตารางอัตราการหยดยา — ${esc(tbl.title)}</div>`;
-
+  const catLabel = { low: 'Low', med: 'Med', hi: 'High' };
+  return (d.dilutionTables || []).map(tbl => {
+    let prep, rows;
     if (tbl.type === 'norad') {
-      html += `<div class="dilu-prep">💧 ${esc(tbl.prep)}<br><span style="font-size:10.5px;color:#6B7A99;">หน่วย: Rate = mL/hr | Dose = mcg/min</span></div>`;
-      html += `<div class="dilu-wrap"><table class="dilu-tbl">`;
-      // Category row
-      html += `<tr><td class="lbl d-cat">หมวด</td>` + tbl.doses.map((_, i) => {
-        const c = tbl.cats[i];
-        return `<td class="d-cat" style="background:${catBg[c]};color:${catFg[c]};">${catLabel[c]}</td>`;
-      }).join('') + `</tr>`;
-      // Dose row
-      html += `<tr><th class="left">Dose (mcg/min)</th>` + tbl.doses.map(d => `<th>${d}</th>`).join('') + `</tr>`;
-      // Rate row
-      html += `<tr><td class="lbl">Rate (mL/hr)</td>` + tbl.rates.map((r, i) => {
-        const c = tbl.cats[i];
-        return `<td class="d-${c}">${r}</td>`;
-      }).join('') + `</tr>`;
-      html += `</table></div>`;
-    } else if (tbl.type === 'dopa') {
-      html += `<div class="dilu-prep">`;
-      tbl.preps.forEach(p => { html += `• ${esc(p)}<br>`; });
-      html += `<span style="font-weight:700;">สารละลาย: ${esc(tbl.solvents)}</span><br>`;
-      html += `<span style="font-size:10.5px;color:#6B7A99;">หน่วย: Rate = mL/hr | BW = น้ำหนักตัว (kg)</span>`;
-      html += `</div>`;
-      html += `<div class="dilu-wrap"><table class="dilu-tbl">`;
-      html += `<tr><th class="left">Dose↓ / BW→</th>` + tbl.bws.map(w => `<th>${w}</th>`).join('') + `</tr>`;
-      tbl.rows.forEach(row => {
-        html += `<tr><td class="lbl">${row.d} mcg/kg/min</td>` + row.r.map(v => `<td>${v}</td>`).join('') + `</tr>`;
-      });
-      html += `</table></div>`;
+      prep = `${esc(tbl.prep)}<small>Rate = mL/hr, Dose = mcg/min</small>`;
+      rows = `<tr><th>Dose (mcg/min)</th>${tbl.doses.map(x => `<th>${esc(x)}</th>`).join('')}</tr>
+        <tr><td>Rate (mL/hr)</td>${tbl.rates.map((r, i) => `<td class="d-${tbl.cats[i]}">${esc(r)}</td>`).join('')}</tr>
+        <tr><td>หมวด</td>${tbl.cats.map(c => `<td class="d-${c}">${catLabel[c]}</td>`).join('')}</tr>`;
+    } else {
+      prep = `${tbl.preps.map(esc).join('<br>')}<br><b>สารละลาย: ${esc(tbl.solvents)}</b><small>Rate = mL/hr, BW = น้ำหนักตัว (kg)</small>`;
+      rows = `<tr><th>Dose / BW (kg)</th>${tbl.bws.map(w => `<th>${esc(w)}</th>`).join('')}</tr>${tbl.rows.map(r => `<tr><td>${esc(r.d)} mcg/kg/min</td>${r.r.map(v => `<td>${esc(v)}</td>`).join('')}</tr>`).join('')}`;
     }
-    html += `</div>`;
-  });
-  return html;
+    return `<div class="section"><h2>อัตราการหยดยา ${esc(tbl.title)}</h2><div class="dilu-prep">${prep}</div><div class="dilu-wrap" tabindex="0" role="region" aria-label="ตารางอัตราการหยดยา ${esc(tbl.title)}"><table class="dilu-tbl">${rows}</table></div></div>`;
+  }).join('');
+}
+
+// Some "compatible" entries carry a prohibition after a dash ("D5W — ห้ามผสมใน
+// NSS ..."). Same words, but the prohibition must not sit in a green chip.
+function compat(c) {
+  const i = c.indexOf(' — ห้าม');
+  return i < 0 ? `<span>${esc(c)}</span>` : `<span>${esc(c.slice(0, i))}</span><span class="no">${esc(c.slice(i + 3))}</span>`;
 }
 
 function renderDrugDetail(d) {
-  let html = `<div class="drug-detail">
-    <div class="drug-hero" style="--drug-color:${esc(d.color)}; background:linear-gradient(135deg,${esc(d.color)},${esc(d.color)}CC);">
-      <div class="drug-hero-content">
-        <div class="drug-badge"><span>${esc(d.icon)}</span>${esc(d.category)}</div>
-        <div class="drug-hero-name">${esc(d.name)}</div>
-        <div class="drug-hero-generic">${esc(d.generic)}</div>
-        <div class="drug-hero-form">${esc(d.form)}</div>
-        ${d.had ? '<div class="had-badge">⚠️ HAD — High Alert Drug</div>' : ''}
-      </div>
-    </div>`;
-
-  // Indications
-  html += `<div class="section">
-    <div class="section-title"><span class="section-title-icon">📋</span>ข้อบ่งใช้ (Indications)</div>
-    <div class="indication-grid">
-      ${d.indications.map(ind => `<div class="indication-chip"><span>${esc(ind.icon)}</span><div><div>${esc(ind.label)}</div><div style="font-size:11px;opacity:.7;font-weight:500">${esc(ind.en)}</div></div></div>`).join('')}
-    </div>
+  const sec = (id, title, body, cls) => `<div class="section${cls ? ' ' + cls : ''}" id="${id}"><h2>${title}</h2>${body}</div>`;
+  const jump = [['dose', 'ขนาดยา'], ['mix', 'การผสม'], ['alert', 'ข้อควรระวัง'], ['mon', 'การติดตาม'], ['ind', 'ข้อบ่งใช้']];
+  return `<div class="wrap">
+    <div class="hero" style="--drug-color:${esc(d.color)}"><h1>${esc(d.name)}</h1><p>${esc(d.generic)} · ${esc(d.form)}</p>
+      <div class="facts">${d.had ? '<span class="hadf">HAD ยาความเสี่ยงสูง</span>' : ''}<span>${esc(d.category)}</span><span>Pregnancy Cat. ${esc(d.pregnancy)}</span></div></div>
+    <nav class="jump" aria-label="ไปยังหัวข้อ">${jump.map(j => `<button type="button" data-jump="${j[0]}">${j[1]}</button>`).join('')}</nav>
+    ${sec('ind', 'ข้อบ่งใช้', `<ul class="ind">${d.indications.map(x => `<li>${esc(x.label)}<small>${esc(x.en)}</small></li>`).join('')}</ul>`)}
+    ${sec('dose', 'ขนาดยาและวิธีใช้', `<dl class="dose">${d.doses.map(x => `<dt>${esc(x.label)}</dt><dd>${esc(x.value)}</dd>`).join('')}</dl>`)}
+    ${renderDilutionTables(d)}
+    ${sec('mix', 'สารน้ำที่ใช้ผสม', `<h3>เข้ากันได้ (Compatible)</h3><div class="chips">${d.compatible.map(compat).join('')}</div><h3 class="no">ห้ามผสม (Incompatible)</h3><div class="chips no">${d.incompatible.map(c => `<span>${esc(c)}</span>`).join('')}</div>`)}
+    ${sec('stab', 'ความคงตัว', `<p class="plain">${esc(d.stability)}</p>`)}
+    ${sec('mon', 'การติดตามผู้ป่วย', `<ul class="rows">${d.monitoring.map(m => `<li>${esc(m.label)}</li>`).join('')}</ul>`)}
+    ${sec('alert', 'แจ้งแพทย์ / ข้อควรระวัง', `<ul class="rows">${d.alerts.map(x => `<li>${esc(x)}</li>`).join('')}</ul>`, 'warn')}
+    ${d.pdfRef ? sec('ref', 'เอกสารอ้างอิง', `<p class="plain">${esc(d.pdfRef.label)}</p><a class="ref-btn" href="${esc(d.pdfRef.file)}" target="_blank" rel="noopener">เปิดเอกสาร PDF</a>`) : ''}
+    <p class="note">ข้อมูลนี้จัดทำโดยฝ่ายเภสัชกรรม โรงพยาบาลกรงปินัง เพื่อใช้ในการบริหารยา Emergency Box ในสถานพยาบาลเท่านั้น กรุณาปรึกษาเภสัชกรหรือแพทย์ก่อนการใช้ยาทุกครั้ง</p>
   </div>`;
-
-  // Dosage
-  html += `<div class="section">
-    <div class="section-title"><span class="section-title-icon">💉</span>ขนาดยาและวิธีใช้</div>
-    <table class="dose-table">${d.doses.map(ds => `<tr><td>${esc(ds.label)}</td><td>${esc(ds.value)}</td></tr>`).join('')}</table>
-  </div>`;
-  html += renderDilutionTables(d);
-
-  // Compatibility
-  html += `<div class="section">
-    <div class="section-title"><span class="section-title-icon">🧴</span>สารน้ำที่ใช้ผสม</div>
-    <div style="margin-bottom:10px;">
-      <div style="font-size:11.5px;font-weight:700;color:#065F46;margin-bottom:6px;">✅ เข้ากันได้ (Compatible)</div>
-      <div class="compat-list">${d.compatible.map(c => `<span class="compat-chip">${esc(c)}</span>`).join('')}</div>
-    </div>
-    <div>
-      <div style="font-size:11.5px;font-weight:700;color:#991B1B;margin-bottom:6px;">❌ ห้ามผสม (Incompatible)</div>
-      <div class="compat-list">${d.incompatible.map(c => `<span class="incompat-chip">${esc(c)}</span>`).join('')}</div>
-    </div>
-  </div>`;
-
-  // Stability
-  html += `<div class="section">
-    <div class="section-title"><span class="section-title-icon">🌡️</span>ความคงตัว (Stability)</div>
-    <div style="font-size:13px;color:#374151;line-height:1.5;">${esc(d.stability)}</div>
-  </div>`;
-
-  // Monitoring
-  html += `<div class="section">
-    <div class="section-title"><span class="section-title-icon">📊</span>การติดตามผู้ป่วย (Monitoring)</div>
-    <div class="monitor-grid">${d.monitoring.map(m => `<div class="monitor-item"><span class="monitor-icon">${esc(m.icon)}</span>${esc(m.label)}</div>`).join('')}</div>
-  </div>`;
-
-  // Alerts
-  html += `<div class="section">
-    <div class="warn-box">
-      <div class="warn-box-icon">⚠️</div>
-      <div class="warn-box-text" style="flex:1;">
-        <div style="font-size:12.5px;font-weight:700;margin-bottom:6px;">แจ้งแพทย์ / ข้อควรระวัง</div>
-        <ul class="alert-list">${d.alerts.map(a => `<li>${esc(a)}</li>`).join('')}</ul>
-      </div>
-    </div>
-  </div>`;
-
-  // Safety
-  html += `<div class="section">
-    <div class="section-title"><span class="section-title-icon">🛡️</span>ความปลอดภัย</div>
-    <div class="safety-pills">
-      <span class="safety-pill" style="background:#DBEAFE;color:#1D4ED8;">Pregnancy Cat. ${esc(d.pregnancy)}</span>
-      ${d.had ? '<span class="safety-pill" style="background:#FEE2E2;color:#DC2626;">⚠️ High Alert Drug</span>' : ''}
-      <span class="safety-pill" style="background:#F3F4F6;color:#374151;">ฝ่ายเภสัชกรรม โรงพยาบาลกรงปินัง</span>
-    </div>
-  </div>`;
-
-  // Reference PDF
-  if (d.pdfRef) {
-    html += `<div class="section">
-      <div class="section-title"><span class="section-title-icon">📄</span>เอกสารอ้างอิง (Reference)</div>
-      <div class="ref-box">
-        <div class="ref-icon">📑</div>
-        <div class="ref-body">
-          <div class="ref-title">แหล่งที่มา · คกก.พัฒนาระบบยา</div>
-          <div class="ref-label">${esc(d.pdfRef.label)}</div>
-          <a class="ref-btn" href="${esc(d.pdfRef.file)}" target="_blank" rel="noopener">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8l-6-6z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M14 2v6h6M16 13H8M16 17H8M10 9H8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-            เปิดเอกสาร PDF
-          </a>
-        </div>
-      </div>
-    </div>`;
-  }
-
-  html += `<div class="footer-note">
-    <strong>หมายเหตุ:</strong> ข้อมูลนี้จัดทำโดยฝ่ายเภสัชกรรม โรงพยาบาลกรงปินัง
-    เพื่อใช้ในการบริหารยา Emergency Box ในสถานพยาบาลเท่านั้น
-    กรุณาปรึกษาเภสัชกรหรือแพทย์ก่อนการใช้ยาทุกครั้ง
-  </div>`;
-
-  html += '</div>';
-  return html;
 }
 
 window.addEventListener('popstate', render);

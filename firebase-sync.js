@@ -172,13 +172,17 @@ function startPublicSync(comp, boxId) {
       // accepted trust model is about a visitor actively probing Firestore
       // with devtools — this was a much larger, purely incidental exposure
       // with zero effort required to trigger it.
-      const u1 = db.collection(C.boxes).doc(boxId).onSnapshot(doc => {
+      const u1 = db.collection(C.boxes).doc(boxId).onSnapshot({ includeMetadataChanges: true }, doc => {
         if (!component) return;
+        // Without signal and with nothing cached the SDK reports "does not
+        // exist". Only the server may say that, or the page tells the ward a
+        // real box was not found.
+        if (!doc.exists && doc.metadata && doc.metadata.fromCache) { component.setState({ _publicLoadError: true }); return; }
         component.BOXES = doc.exists ? [{ id: doc.id, ...doc.data() }] : [];
         component.setState({ _publicSynced: true });
       }, err => { console.warn('[Sync] Public box error:', err.message); if (component) component.setState({ _publicLoadError: true }); });
-      const u2 = db.collection(C.boxDrugs).doc(boxId).onSnapshot(doc => {
-        if (!component) return;
+      const u2 = db.collection(C.boxDrugs).doc(boxId).onSnapshot({ includeMetadataChanges: true }, doc => {
+        if (!component || (!doc.exists && doc.metadata && doc.metadata.fromCache)) return;
         const d = doc.exists ? doc.data() : null;
         const bd = (d && d.drugs) ? { [d.boxId || boxId]: d.drugs } : {};
         component.BOX_DRUGS = bd;
@@ -321,7 +325,7 @@ function listenBoxDrugs(){
 }
 function logAudit(entry){
   // reject (not resolve) when Firebase never initialized — mirrors
-  // syncUsers/deleteUser/returnBoxAndDrugsTx/logDrugUsageTx below. A silent
+  // syncUsers/deleteUser/returnBoxAndDrugsTx/logUsageListTx below. A silent
   // resolve() here used to make every write path built on it (_syncBox,
   // logAction, logBoxHist) report success while nothing was ever persisted,
   // if firebase-init.js failed to reach Firestore (blocked CDN, ad-blocker,
@@ -507,7 +511,7 @@ function returnBoxAndDrugsTx(boxId,boxFields,usageMap,expectDrugs){
 // box_drugs fresh at commit time and compares against the same
 // editing-started snapshot (expectedDrugs) ATOMICALLY inside the
 // transaction, closing that race the same way returnBoxAndDrugsTx/
-// logDrugUsageTx already close theirs. boxFields (expiry/nearDrug) is
+// logUsageListTx already close theirs. boxFields (expiry/nearDrug) is
 // optional and applied to the boxes doc in the same transaction.
 // canVerify=false (technician): refused if the box is verified by commit time.
 function saveEditDrugsTx(boxId,expectedDrugs,newDrugs,boxFields,canVerify){
@@ -524,54 +528,41 @@ function saveEditDrugsTx(boxId,expectedDrugs,newDrugs,boxFields,canVerify){
     if(boxFields)tx.update(boxRef,boxFields);
   })).catch(err=>{if(err.code!=='CONCURRENT_CHANGE'&&err.code!=='BOX_VERIFIED')console.error('[Sync] saveEditDrugsTx failed:',err.message);throw err;});
 }
-// Paperless usage logging — a ward/dept scans the box QR and records a single
-// drug-use event (no login required, gated by a department PIN checked in the
-// UI layer before this is called). Atomic in one transaction, same reasoning
-// as returnBoxAndDrugsTx: reads box + box_drugs fresh at commit time so two
-// nurses logging usage on the same box around the same moment compose
-// correctly instead of one clobbering the other, verifies the box is still
-// actually out, verifies the requested quantity does not exceed what the
-// server currently holds (rejects rather than silently clamping — a nurse
-// should be told the count looks wrong, not have it silently adjusted), sets
-// openedAt the first time a box is used in its current dispense cycle, and
-// appends a permanent usage_log entry (append-only, see firestore.rules) for
-// the box's real-time usage history.
-function logDrugUsageTx(boxId,dept,drugIdx,lotIdx,qty,hn,patientName,recordedAt,recordedTime,expect){
+// Paperless usage logging: a ward scans the box QR and records what was used on
+// one patient, one or several drugs at a time. One transaction for the whole
+// list, so it is saved completely or not at all. Reads box + box_drugs fresh at
+// commit time (two people logging on the same box compose correctly), refuses
+// if the box is no longer out, if a lot is not the one that was on screen, or
+// if there is less left than asked for (never clamps). Sets openedAt on the
+// first use of a dispense cycle and appends one permanent usage_log entry per
+// drug (append-only, see firestore.rules).
+// items: [{drugIdx,lotIdx,qty,name,expiry}]
+function logUsageListTx(boxId,dept,items,hn,patientName,recordedAt,recordedTime){
   if(!db)return Promise.reject(new Error('no-db'));
-  if(!(qty>0)){const err=new Error('จำนวนต้องมากกว่า 0');err.code='BAD_QTY';return Promise.reject(err);}
+  if(!items||!items.length||items.some(it=>!(it.qty>0)))return Promise.reject(_txErr('BAD_QTY','จำนวนต้องมากกว่า 0'));
   const boxRef=db.collection(C.boxes).doc(boxId);
   const drugsRef=db.collection(C.boxDrugs).doc(boxId);
-  const usageRef=db.collection(C.usageLog).doc();
+  const usageRefs=items.map(()=>db.collection(C.usageLog).doc());
   return db.runTransaction(tx=>Promise.all([tx.get(boxRef),tx.get(drugsRef)]).then(([boxSnap,drugsSnap])=>{
     const boxData=boxSnap.exists?boxSnap.data():{};
-    const isOut=!!(boxData.dispense&&!boxData.receiver);
-    if(!isOut){const err=new Error('กล่องนี้ไม่ได้อยู่ในสถานะจ่ายออกอยู่ — รีเฟรชหน้าแล้วลองใหม่');err.code='NOT_OUT';throw err;}
-    const drugs=(drugsSnap.exists?drugsSnap.data().drugs:null)||[];
-    const drug=drugs[drugIdx];
-    const lot=drug&&(drug.lots||[])[lotIdx];
-    if(!drug||!lot){const err=new Error('ไม่พบรายการยานี้ในกล่อง — ข้อมูลอาจเปลี่ยนไปแล้ว รีเฟรชแล้วลองใหม่');err.code='NOT_FOUND';throw err;}
-    if(expect&&(expect.name!==drug.name||(expect.expiry||'')!==(lot.expiry||'')))throw _txErr('NOT_FOUND','ข้อมูลยาในกล่องมีการเปลี่ยนแปลง — กรุณาเลือกยาที่ใช้ใหม่อีกครั้ง');
-    if(qty>(lot.qty||0)){const err=new Error(`จำนวนที่กรอก (${qty}) มากกว่าที่มีอยู่จริง (${lot.qty||0}) — ตรวจสอบแล้วลองใหม่`);err.code='INSUFFICIENT_QTY';throw err;}
-    // Deliberately does NOT filter out a lot that reaches qty=0 here (unlike
-    // returnBoxAndDrugsTx's one-time full-return cleanup) — drugIdx/lotIdx are
-    // plain array positions chosen from whatever snapshot the client had
-    // rendered, and two concurrent public-page usage submissions on the same
-    // drug's different lots is a realistic scenario (multiple ward staff
-    // scanning the same box's QR around the same time). If an earlier-index
-    // lot were removed here, every later lot's index would shift for the NEXT
-    // transaction that re-reads this array, silently decrementing the wrong
-    // physical lot with no error surfaced. Keeping the (now-empty) lot in
-    // place preserves index stability across concurrent calls; it disappears
-    // the normal way on the next register Stage 1 restock/edit.
-    const updatedDrugs=drugs.map((d,di)=>di!==drugIdx?d:{
-      ...d,
-      lots:(d.lots||[]).map((l,li)=>li!==lotIdx?l:{...l,qty:l.qty-qty,...(l.qty-qty===0?{depleted:true}:{})}),
+    if(!(boxData.dispense&&!boxData.receiver))throw _txErr('NOT_OUT','กล่องนี้ไม่ได้อยู่ในสถานะจ่ายออกอยู่ — รีเฟรชหน้าแล้วลองใหม่');
+    const drugs=((drugsSnap.exists?drugsSnap.data().drugs:null)||[]).map(d=>({...d,lots:(d.lots||[]).map(l=>({...l}))}));
+    items.forEach(it=>{
+      const drug=drugs[it.drugIdx],lot=drug&&drug.lots[it.lotIdx];
+      if(!drug||!lot||it.name!==drug.name||(it.expiry||'')!==(lot.expiry||''))throw _txErr('NOT_FOUND','ข้อมูลยาในกล่องมีการเปลี่ยนแปลง — กรุณาเลือกยาที่ใช้ใหม่อีกครั้ง');
+      if(it.qty>(lot.qty||0))throw _txErr('INSUFFICIENT_QTY',`${drug.name}: จำนวนที่กรอก (${it.qty}) มากกว่าที่มีอยู่จริง (${lot.qty||0}) — ตรวจสอบแล้วลองใหม่`);
+      lot.qty-=it.qty;
+      // An emptied lot stays in the list: lots are addressed by position, and
+      // removing one would shift the next ones under a colleague who is
+      // logging on the same box right now. Stage 1 clears it.
+      if(lot.qty===0)lot.depleted=true;
     });
-    tx.set(drugsRef,{boxId,drugs:updatedDrugs,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
+    const ts=firebase.firestore.FieldValue.serverTimestamp();
+    tx.set(drugsRef,{boxId,drugs,updatedAt:ts},{merge:true});
     if(!boxData.openedAt)tx.update(boxRef,{openedAt:recordedAt});
-    tx.set(usageRef,{boxId,dept:dept||boxData.dept||'',drugName:drug.name,qty,hn:hn||'',patientName:patientName||'',recordedAt,recordedTime,createdAt:firebase.firestore.FieldValue.serverTimestamp()});
-    return {drugs:updatedDrugs,drugName:drug.name,openedNow:!boxData.openedAt};
-  })).catch(err=>{if(!err.code)console.error('[Sync] logDrugUsageTx failed:',err.message);throw err;});
+    items.forEach((it,i)=>tx.set(usageRefs[i],{boxId,dept:dept||boxData.dept||'',drugName:it.name,qty:it.qty,hn:hn||'',patientName:patientName||'',recordedAt,recordedTime,createdAt:ts}));
+    return {drugs,openedNow:!boxData.openedAt};
+  })).catch(err=>{if(!err.code)console.error('[Sync] logUsageListTx failed:',err.message);throw err;});
 }
 function listenUsageLog(boxId,cb){
   if(!db)return ()=>{};
@@ -813,7 +804,7 @@ function listenExpiryActions(cb){
 // (usage-alert.yml, fired the moment a ward's first paperless usage-log
 // entry lands on a dispensed box — see index.html's submitPubUsage()/
 // _triggerUsageAlert()). One doc per (box, openedAt) opening event — openedAt
-// is set once per dispense cycle (index.html's logDrugUsageTx result /
+// is set once per dispense cycle (index.html's logUsageListTx result /
 // box.openedAt) and cleared on the next register/return, so keying on it
 // here means a NEW dispense-and-open cycle for the same box automatically
 // starts a fresh, unacknowledged incident rather than reusing a stale one
@@ -853,5 +844,5 @@ function syncDeptPins(pins){
   return db.collection(C.appSettings).doc('dept_pins').set(pins,{merge:true})
     .catch(err=>{console.error('[Sync] syncDeptPins failed:',err.message);throw err;});
 }
-window.EB_Sync={startLoginBoxes,stopLoginBoxes,whenAuthReady,initUsersOnly,initFirebaseSync,startPublicSync,stopSync,stopAll,logAudit,syncBoxes,syncUsers,patchUser,deleteUser,guardedAdminChangeTx,boxTx,syncBoxDrugs,returnBoxAndDrugsTx,saveEditDrugsTx,logDrugUsageTx,listenUsageLog,listenAllUsageLog,getDeptPins,syncDeptPins,fetchAuditRange,fetchUsageLogRange,fetchBoxHistory,logKpiEvent,fetchKpiEvents,listenKpiEvents,logKpiInvestigation,fetchKpiInvestigations,listenKpiInvestigations,syncExpiryAction,listenExpiryActions,syncBoxOpenAction,listenBoxOpenActions};
+window.EB_Sync={startLoginBoxes,stopLoginBoxes,whenAuthReady,initUsersOnly,initFirebaseSync,startPublicSync,stopSync,stopAll,logAudit,syncBoxes,syncUsers,patchUser,deleteUser,guardedAdminChangeTx,boxTx,syncBoxDrugs,returnBoxAndDrugsTx,saveEditDrugsTx,logUsageListTx,listenUsageLog,listenAllUsageLog,getDeptPins,syncDeptPins,fetchAuditRange,fetchUsageLogRange,fetchBoxHistory,logKpiEvent,fetchKpiEvents,listenKpiEvents,logKpiInvestigation,fetchKpiInvestigations,listenKpiInvestigations,syncExpiryAction,listenExpiryActions,syncBoxOpenAction,listenBoxOpenActions};
 })();

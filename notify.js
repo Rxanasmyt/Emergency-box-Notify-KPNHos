@@ -56,6 +56,14 @@
     return s;
   }
 
+  // when the daily script last ran / last sent, live from the settings doc
+  function lastRuns() {
+    const c = _fsSettingsCache || {}, r = {};
+    if (c.lastDailyRunDate) r._fsLastDailyRun = c.lastDailyRunDate;
+    if (c.lastSentDate) r._fsLastSentDate = c.lastSentDate;
+    return r;
+  }
+
   function saveSettings(s) {
     if (!s) return;
     const { githubPAT, ...rest } = s;
@@ -270,6 +278,7 @@
     loadSettings,
     saveSettings,
     saveToFirestore,
+    lastRuns,
     checkAndNotify,
     findExpiringDrugs,
     buildAlertMessage,

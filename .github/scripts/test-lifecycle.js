@@ -101,7 +101,7 @@ async function resetTestBoxToOut() {
   // two drugs (not one) specifically so the usage-logging concurrency test
   // below can decrement two DIFFERENT drugs' lots at once and confirm
   // neither call's array index shifts under the other — the real invariant
-  // logDrugUsageTx's own no-filter-empty-lots comment in firebase-sync.js
+  // logUsageListTx's no-filter-empty-lots comment in firebase-sync.js
   // depends on and this smoke test never exercised until now.
   await adminDb.collection('box_drugs').doc(TEST_BOX_ID).set({
     boxId: TEST_BOX_ID,
@@ -112,7 +112,7 @@ async function resetTestBoxToOut() {
   });
 }
 
-// Mirrors firebase-sync.js's logDrugUsageTx exactly, against the client
+// Mirrors firebase-sync.js's logUsageListTx for a one-drug list, against the client
 // SDK — this is the paperless QR-page usage-logging transaction, never
 // previously covered by this smoke test even though the entire paperless
 // rollout depends on it. Deliberately does NOT filter out an emptied lot
