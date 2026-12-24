@@ -60,6 +60,7 @@
   function lastRuns() {
     const c = _fsSettingsCache || {}, r = {};
     if (c.lastDailyRunDate) r._fsLastDailyRun = c.lastDailyRunDate;
+    if (c.lastBackupDate) r._fsLastBackup = c.lastBackupDate;
     if (c.lastSentDate) r._fsLastSentDate = c.lastSentDate;
     return r;
   }

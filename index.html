@@ -1763,6 +1763,46 @@ html.tx1 .rf, html.tx1 .cf-card { zoom: 1.08; max-height: calc((100dvh - 32px) /
   .rg-seg { flex: 1 1 100%; margin: 0; } .rg-seg button { flex: 1; min-height: 40px; } .rg-dept { height: 40px; flex: 1 1 100%; font-size: 16px; } .rg-btn { padding: 0 10px; }
   .rg-h { display: none; } .rg-r { grid-template-columns: 1fr 1fr; gap: 8px 12px; padding: 14px 16px; } .rg-r > span:nth-child(2) { justify-self: end; } .rg-r > [data-l]::before { content: attr(data-l); display: block; font-size: 12px; color: #52636F; } .rg-u, .rg-n { grid-column: 1 / -1; } .rg-id { min-height: 40px; font-size: 17px; margin-top: -8px; }
 }
+
+/* ===== v2.75 ===== */
+.btn-primary::after { display: none; }
+.sc-line { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; font-size: 13.5px; color: #52636F; }
+.sc-pick { flex: none; display: inline-flex; align-items: center; gap: 9px; height: 42px; padding: 0 16px; border: 1.5px solid #BCD4E3; border-radius: 12px; background: #fff; color: #165C88; font: 600 14px 'IBM Plex Sans Thai', sans-serif; cursor: pointer; transition: background .16s ease, border-color .16s ease; }
+.sc-pick:hover { background: #EDF5FA; border-color: #165C88; }
+.sc-fab { position: fixed; z-index: 85; right: 16px; bottom: calc(78px + env(safe-area-inset-bottom, 0px)); display: none; align-items: center; gap: 9px; height: 50px; padding: 0 18px 0 15px; border: 0; border-radius: 25px; background: #165C88; color: #fff; font: 700 15px 'IBM Plex Sans Thai', sans-serif; box-shadow: 0 8px 22px rgba(10,46,71,.32); cursor: pointer; transition: transform .16s ease, background .16s ease; }
+.sc-fab:active { transform: scale(.97); background: #0F4A70; }
+.sc { max-width: 440px; } .sc .rf-head + * { margin-top: 18px; }
+.sc-cam { position: relative; margin: 0 20px; aspect-ratio: 4 / 3; border-radius: 16px; overflow: hidden; background: #0B1F2E; }
+.sc-cam video { width: 100%; height: 100%; object-fit: cover; display: block; }
+.sc-fr { position: absolute; inset: 14% 22%; border-radius: 18px; box-shadow: 0 0 0 400px rgba(6,20,31,.42); border: 3px solid rgba(255,255,255,.92); }
+.sc-cam p { position: absolute; left: 12px; right: 12px; bottom: 12px; margin: 0; padding: 9px 12px; border-radius: 11px; background: #FFF3D9; color: #6B4300; font-size: 13.5px; font-weight: 600; text-align: center; }
+.sc-err { margin: 0 20px; padding: 18px; border-radius: 16px; background: #FFF8E8; color: #6B4300; } .sc-err p { margin: 0 0 14px; font-size: 14.5px; line-height: 1.6; }
+.sc-man { padding: 16px 20px 20px; font-size: 13px; color: #52636F; } .sc-man > div { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-top: 8px; }
+.sc-man button { min-height: 44px; padding: 0; border: 1px solid #D5E1E9; border-radius: 11px; background: #F7FAFC; color: #15242E; font: 600 13.5px 'IBM Plex Sans Thai', sans-serif; cursor: pointer; } .sc-man button:hover { border-color: #165C88; background: #EDF5FA; }
+.sc-hit { display: grid; gap: 10px; padding: 0 20px 20px; animation: fadeUp .22s ease both; } .sc-hit .rf-print { width: 100%; justify-content: center; }
+.sc-why { margin: 0; padding: 12px 14px; border-radius: 12px; background: #FFF3D9; color: #6B4300; font-size: 14px; font-weight: 600; line-height: 1.55; }
+.sc-st { display: grid; gap: 3px; margin-bottom: 4px; padding: 16px 18px; border-radius: 14px; background: #F1F5F8; font-size: 14px; color: #3F5462; } .sc-st b { font-size: 18px; color: #15242E; } .sc-st .bad { color: #B42121; font-weight: 700; }
+.sc-st.ok { background: #E8F6F1; } .sc-st.ok b { color: #0B6B56; } .sc-st.out { background: #E9F2F9; } .sc-st.out b { color: #165C88; } .sc-st.wait { background: #FFF6E5; } .sc-st.wait b { color: #85530A; } .sc-st.bad { background: #FDEEEE; } .sc-st.bad b { color: #B42121; }
+.sc-again { height: 44px; border: 0; background: none; color: #165C88; font: 600 14px 'IBM Plex Sans Thai', sans-serif; cursor: pointer; }
+.st-bk { display: flex; align-items: center; justify-content: space-between; gap: 18px 28px; flex-wrap: wrap; margin-bottom: 18px; } .st-bk > div { flex: 1 1 420px; } .st-bk .st-p { margin-bottom: 0; max-width: 70ch; } .st-bk footer { margin: 0; }
+.dl-r { display: flex; gap: 14px; padding: 13px 12px; border-bottom: 1px solid #EFF3F6; border-radius: 10px; transition: background .16s ease; } .dl-r:hover { background: #F7FAFC; } .dl-r.near { background: #FFF7EC; border-bottom-color: transparent; }
+.dl-r > i { flex: none; width: 18px; padding-top: 1px; font-style: normal; font-size: 13px; color: #667886; text-align: right; } .dl-m { flex: 1; min-width: 0; }
+.dl-n { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-size: 14.5px; font-weight: 600; color: #15242E; } .dl-n u { padding: 1px 6px; border-radius: 5px; background: #FCEEE3; color: #A93A0A; font-size: 11px; font-weight: 700; text-decoration: none; }
+.dl-r > strong { flex: none; min-width: 48px; font-size: 17px; color: #15242E; text-align: right; } .dl-r > strong small { font-size: 13px; font-weight: 500; color: #667886; } .dl-r > strong.low { color: #B42121; }
+.dl-v { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 7px; margin-top: 4px; font-size: 13px; color: #52636F; } .dl-v b { color: #33485A; } .dl-exp { margin-left: 5px; } .dl-v.min .dl-exp { color: #A93A0A; font-weight: 600; }
+.dl-v em { padding: 2px 9px; border-radius: 10px; background: #EEF3F6; color: #52636F; font-style: normal; font-size: 12px; font-weight: 600; } .dl-v em.warning { background: #FBE9C8; color: #6B4300; } .dl-v em.critical { background: #FBDCDC; color: #A82323; }
+.dl-e { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; } .dl-e > small { width: 34px; font-size: 12px; color: #52636F; }
+.dl-q { display: flex; height: 40px; border: 1.5px solid #CBD9E2; border-radius: 11px; overflow: hidden; background: #fff; } .dl-q button { width: 38px !important; min-width: 38px; border: 0; background: #F4F8FA; color: #165C88; font-size: 18px; font-weight: 700; cursor: pointer; } .dl-q button:hover { background: #E4EFF6; } .dl-q input { width: 48px; border: 0; background: none; text-align: center; font: 600 15px 'IBM Plex Sans Thai', sans-serif; color: #15242E; -moz-appearance: textfield; } .dl-q input::-webkit-inner-spin-button { -webkit-appearance: none; }
+.dl-d { height: 40px; width: 150px; padding: 0 10px; border: 1.5px solid #CBD9E2; border-radius: 11px; background: #fff; color: #15242E; font: 500 14px 'IBM Plex Sans Thai', sans-serif; box-sizing: border-box; }
+.dl-x { width: 40px; height: 40px; border: 0; border-radius: 11px; background: #FCEDED; color: #B42121; font-size: 17px; font-weight: 700; cursor: pointer; } .dl-add { height: 32px; padding: 0 12px; border: 1px solid #BCD4E3; border-radius: 9px; background: #fff; color: #165C88; font: 600 13px 'IBM Plex Sans Thai', sans-serif; cursor: pointer; }
+@media (max-width: 768px), (pointer: coarse) and (max-width: 1280px) { .sc-fab { display: inline-flex; } }
+@media (max-width: 768px) {
+  .page-enter { padding-bottom: 64px; } .sc-line { flex-wrap: wrap; } .sc-pick { width: 100%; height: 48px; justify-content: center; font-size: 15px; }
+  .dl-r { gap: 10px; padding: 12px 6px; } .dl-r > i { width: 15px; } .dl-q, .dl-d, .dl-x { height: 44px; } .dl-q input, .dl-d { font-size: 16px; } .dl-e { margin-left: -25px; margin-right: -58px; } .dl-add { height: 40px; }
+  .st-bk > div { flex-basis: 100%; } .st-bk footer { width: 100%; }
+}
+@media (min-width: 769px) and (pointer: coarse) { .sc-fab { bottom: calc(22px + env(safe-area-inset-bottom, 0px)); } }
+@media print { .sc-fab { display: none !important; } }
 </style>
 </helmet>
 
@@ -2328,7 +2368,7 @@ html.tx1 .rf, html.tx1 .cf-card { zoom: 1.08; max-height: calc((100dvh - 32px) /
 
             <!-- Landing: overview grid of every EB box + its current stage — pick one to open it -->
             <sc-if value="{{ regShowLanding }}" hint-placeholder-val="{{ true }}">
-              <div style="margin-bottom: 10px; font-size: 12.5px; color: #5F7180;">เลือกกล่อง EB ที่ต้องการจัดเตรียมหรือตรวจสอบ</div>
+              <div class="sc-line"><span>เลือกกล่อง EB ที่ต้องการจัดเตรียมหรือตรวจสอบ</span>{{ scanPickEl }}</div>
               {{ regLandingSummaryEl }}
               <div class="pk-grid">{{ regLandingCardsEl }}</div>
             </sc-if>
@@ -2436,7 +2476,7 @@ html.tx1 .rf, html.tx1 .cf-card { zoom: 1.08; max-height: calc((100dvh - 32px) /
 
             <!-- Landing: overview grid of every EB box — pick one to open the dispense form -->
             <sc-if value="{{ dispShowLanding }}" hint-placeholder-val="{{ true }}">
-              <div style="margin-bottom: 10px; font-size: 12.5px; color: #5F7180;">เลือกกล่อง EB ที่ต้องการจ่ายออก</div>
+              <div class="sc-line"><span>เลือกกล่อง EB ที่ต้องการจ่ายออก</span>{{ scanPickEl }}</div>
               {{ dispLandingSummaryEl }}
               <div class="pk-grid">{{ dispLandingCardsEl }}</div>
             </sc-if>
@@ -2509,7 +2549,7 @@ html.tx1 .rf, html.tx1 .cf-card { zoom: 1.08; max-height: calc((100dvh - 32px) /
 
             <!-- Landing: overview grid of every EB box — pick one to open the return form -->
             <sc-if value="{{ retShowLanding }}" hint-placeholder-val="{{ true }}">
-              <div style="margin-bottom: 10px; font-size: 12.5px; color: #5F7180;">เลือกกล่อง EB ที่ต้องการรับคืน</div>
+              <div class="sc-line"><span>เลือกกล่อง EB ที่ต้องการรับคืน</span>{{ scanPickEl }}</div>
               {{ retLandingSummaryEl }}
               <div class="pk-grid">{{ retLandingCardsEl }}</div>
             </sc-if>
@@ -2937,6 +2977,7 @@ html.tx1 .rf, html.tx1 .cf-card { zoom: 1.08; max-height: calc((100dvh - 32px) /
         </div>
 
         {{ tokenEl }}
+        {{ backupEl }}
 
       </div>
       </sc-if>
@@ -3074,6 +3115,8 @@ html.tx1 .rf, html.tx1 .cf-card { zoom: 1.08; max-height: calc((100dvh - 32px) /
   {{ drugQrEl }}
   {{ refillEl }}
   {{ quickSearchEl }}
+  {{ scanFabEl }}
+  {{ scanEl }}
   {{ handoverEl }}
   {{ usageSumEl }}
   {{ voidUseEl }}
@@ -3267,7 +3310,7 @@ class Component extends DCLogic {
   // and daysLeft shown in the alert banner could differ by ±1 from what
   // register/detail screens compute for the very same lot.
   // Must equal sw.js's CACHE_NAME suffix — .github/scripts/check-syntax.js fails the deploy if they differ.
-  get APP_VERSION() { return '2.74.0'; }
+  get APP_VERSION() { return '2.75.0'; }
   get TODAY() { const d = new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Bangkok' })); d.setHours(0,0,0,0); return d; }
 
   DRUGS = [
@@ -4103,7 +4146,7 @@ class Component extends DCLogic {
     this._idleEvents = ['mousemove', 'keydown', 'click', 'touchstart'];
     this._resetIdle = () => this.bumpIdle();
     this._idleEvents.forEach(ev => window.addEventListener(ev, this._resetIdle, true));
-    this._onVisibility = () => { if (!document.hidden) this.bumpIdle(); };
+    this._onVisibility = () => { if (!document.hidden) { this.bumpIdle(); if (this.state.scan && !this.state.scan.hit) this._scanStart(); } else this._scanStop(); };
     document.addEventListener('visibilitychange', this._onVisibility);
     this.bumpIdle();
     // Offline banner (public QR page's paperless usage form especially —
@@ -4149,6 +4192,7 @@ class Component extends DCLogic {
       if (e.key !== 'Escape' || e.isComposing) return;
       const s = this.state;
       if (s.confirm) this.closeConfirm();
+      else if (s.scan) this.closeScan();
       else if (s.qsOpen) this.setState({ qsOpen: false });
       else if (s.showHandover) this.setState({ showHandover: false });
       else if (s.voidUse) this.closeVoidUse();
@@ -4436,6 +4480,7 @@ class Component extends DCLogic {
     if (t) this._gotoTask(t);
   }
   componentWillUnmount() {
+    this._scanStop();
     (this._idleEvents || []).forEach(ev => window.removeEventListener(ev, this._resetIdle, true));
     if (this._onVisibility) document.removeEventListener('visibilitychange', this._onVisibility);
     if (this._onOffline) window.removeEventListener('offline', this._onOffline);
@@ -4489,8 +4534,19 @@ class Component extends DCLogic {
   // ---------- idle / session ----------
   IDLE_WARN_MS = 4 * 60 * 1000;   // warn at 4 min
   IDLE_OUT_MS = 60 * 1000;        // logout 1 min after warn
+  // Timers stand still while a computer sleeps or a phone keeps the app in the
+  // background, so the elapsed time is checked too: a session left overnight used
+  // to come back open under the previous person's name.
+  _idleLogout() {
+    this.logAction({ cat: 'auth', action: 'ออกระบบ', eb: '—', dept: '—', drug: 'หมดเวลาใช้งาน (auto logout)' });
+    this.logout();
+    this.setState({ loginError: 'ออกจากระบบอัตโนมัติ เพราะไม่มีการใช้งานเกิน 5 นาที กรุณาเข้าสู่ระบบใหม่' });
+  }
   bumpIdle() {
     if (!this.state.authed) return;
+    const now = Date.now(), was = this._lastActive;
+    this._lastActive = now;
+    if (was && now - was > this.IDLE_WARN_MS + this.IDLE_OUT_MS + 5000) { this._idleLogout(); return; }
     if (this.state.idleWarn) this.setState({ idleWarn: false });
     clearTimeout(this._idleT); clearTimeout(this._idleWarnT); clearInterval(this._idleCountI);
     this._idleT = setTimeout(() => {
@@ -4503,7 +4559,7 @@ class Component extends DCLogic {
       }, 1000);
       this._idleWarnT = setTimeout(() => {
         clearInterval(this._idleCountI);
-        if (this.state.authed) { this.logAction({ cat: 'auth', action: 'ออกระบบ', eb: '—', dept: '—', drug: 'หมดเวลาใช้งาน (auto logout)' }); this.logout(); }
+        if (this.state.authed) this._idleLogout();
       }, this.IDLE_OUT_MS);
     }, this.IDLE_WARN_MS);
   }
@@ -5926,6 +5982,7 @@ class Component extends DCLogic {
       this.setState({ loginError: 'กรุณากรอกรหัสพนักงานและรหัสผ่านให้ครบ' });
       return;
     }
+    this._lastActive = Date.now();
     let u = this.state.users.find(x => (x.username || '').toLowerCase() === this.state.loginUser.trim().toLowerCase());
     if (!u) {
       if (this.state.users.length === 0) {
@@ -5957,8 +6014,8 @@ class Component extends DCLogic {
     // re-fetch user after async gap — state may have changed (password reset, suspension)
     const uFresh = this.state.users.find(x => x.username === u.username);
     if (!uFresh || uFresh.status === 'suspended') { this._loggingIn = false; this._failLogin(); return; }
-    const matchPlain = uFresh.password === inputPw;
-    const matchHash  = uFresh.password === inputHash;
+    const matchHash = uFresh.password === inputHash;
+    const matchPlain = !matchHash && this._isPlainPw(uFresh.password, inputPw);
     if (!matchPlain && !matchHash) { this._loggingIn = false; this._failLogin(); return; }
     u = uFresh;
     // auto-upgrade plain-text password to hash on first login after update
@@ -6018,6 +6075,7 @@ class Component extends DCLogic {
           const _p = {};
           if (d.lastSentDate) _p._fsLastSentDate = d.lastSentDate;
           if (d.lastDailyRunDate) _p._fsLastDailyRun = d.lastDailyRunDate;
+          if (d.lastBackupDate) _p._fsLastBackup = d.lastBackupDate;
           if (d.thresholdDays != null && !this.state.notifyThresholdDays) _p.notifyThresholdDays = String(d.thresholdDays);
           if (Object.keys(_p).length) this.setState(_p);
         })
@@ -6048,7 +6106,7 @@ class Component extends DCLogic {
     if (updatedU.role === 'admin') this.loadDeptPinStatus();
     setTimeout(() => {
       if (!this.state.authed) return;
-      this.logAction({ cat: 'auth', action: 'เข้าระบบ', eb: '—', dept: u.dept, drug: 'เข้าสู่ระบบสำเร็จ' });
+      this.logAction({ cat: 'auth', action: 'เข้าระบบ', eb: '—', dept: u.dept || '—', drug: 'เข้าสู่ระบบสำเร็จ' });
       this.bumpIdle();
       if (window.EB_Notify) {
         window.EB_Notify.checkAndNotify(this, false).then(result => {
@@ -6343,9 +6401,114 @@ footer{margin-top:26px;display:flex;gap:40px;font-size:14px}@media print{button{
     this._printSheet(`สรุปการใช้ยาจากกล่องฉุกเฉิน ${s.range.label}`, `<p>ช่วงวันที่ ${this.fmtISO(s.range.from)} ถึง ${this.fmtISO(s.range.to)}</p><table><thead><tr><th class="n">ที่</th><th>รายการยา</th>${t.depts.map(d => `<th class="n">${this._esc(d)}</th>`).join('')}<th class="n">รวม (หน่วย)</th></tr></thead><tbody>${rows}${foot}</tbody></table><p>บันทึกผ่าน QR ${t.total - t.atReturn} หน่วย · กรอกตอนรับคืน ${t.atReturn} หน่วย (เริ่มเก็บ 24 ธ.ค. 2569)</p>`);
   }
   // ---------- quick search (Ctrl+K) ----------
+  // ---------- scan a box's QR with the camera ----------
+  // Reading the label on the box itself is the surest way not to record the wrong
+  // box. mode = the entry form asking for a box; without one the box is shown with
+  // what can be done with it now.
+  openScan(mode) {
+    const s = this.state;
+    if (!s.authed || s.scan || s.tasksOpen || s.confirm) return;
+    this.setState({ scan: { mode: mode || '', hit: '', err: '', note: '' }, qsOpen: false, sidebarOpen: false });
+    this._scanStart();
+  }
+  closeScan() { this._scanStop(); this.setState({ scan: null }); }
+  _scanStop() {
+    this._scanRun = (this._scanRun || 0) + 1;
+    clearTimeout(this._scanT);
+    if (this._scanStream) this._scanStream.getTracks().forEach(t => t.stop());
+    this._scanStream = null;
+  }
+  _setScan(patch) { this.setState(s => s.scan ? { scan: { ...s.scan, ...patch } } : {}); }
+  async _scanStart() {
+    this._scanStop();
+    const run = this._scanRun, live = () => run === this._scanRun && !!this.state.scan;
+    try {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw Object.assign(new Error('no camera api'), { name: 'NotFoundError' });
+      const lib = window.jsQR ? null : this._loadScriptOnce('./vendor/jsqr.js');
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } } });
+      if (!live()) { stream.getTracks().forEach(t => t.stop()); return; }
+      this._scanStream = stream;
+      const v = document.getElementById('scanVideo');
+      if (v) { v.srcObject = stream; const p = v.play(); if (p) p.catch(() => {}); }
+      if (lib) await lib;
+    } catch (e) {
+      if (!live()) return;
+      const n = e && e.name;
+      this._scanStop();
+      this._setScan({ err: n === 'NotAllowedError' || n === 'SecurityError' ? 'ยังไม่ได้อนุญาตให้แอปใช้กล้อง เปิดสิทธิ์กล้องของเว็บนี้ในการตั้งค่าเบราว์เซอร์ แล้วลองใหม่' : n === 'NotFoundError' || n === 'OverconstrainedError' ? 'เครื่องนี้ไม่มีกล้องที่ใช้ได้' : n === 'NotReadableError' ? 'กล้องกำลังถูกแอปอื่นใช้อยู่ ปิดแอปนั้นแล้วลองใหม่' : 'เปิดกล้องไม่สำเร็จ ตรวจสอบอินเทอร์เน็ตแล้วลองใหม่' });
+      return;
+    }
+    const cv = document.createElement('canvas'), cx = cv.getContext('2d', { willReadFrequently: true });
+    const tick = () => {
+      if (!live()) return;
+      const v = document.getElementById('scanVideo');
+      if (v && v.readyState >= 2 && v.videoWidth) {
+        const k = Math.min(1, 720 / Math.max(v.videoWidth, v.videoHeight));
+        cv.width = Math.round(v.videoWidth * k); cv.height = Math.round(v.videoHeight * k);
+        cx.drawImage(v, 0, 0, cv.width, cv.height);
+        const got = window.jsQR(cx.getImageData(0, 0, cv.width, cv.height).data, cv.width, cv.height, { inversionAttempts: 'dontInvert' });
+        if (got && got.data && this._scanText(got.data)) return;
+      }
+      this._scanT = setTimeout(tick, 140);
+    };
+    tick();
+  }
+  // true = done with this code, stop reading
+  _scanText(text) {
+    const t = String(text).trim();
+    let id = '', drug = '';
+    try { const u = new URL(t); if (/\/drug(\.html)?$/.test(u.pathname)) drug = u.searchParams.get('id') || ''; else id = u.searchParams.get('id') || ''; } catch (_) { id = t; }
+    const b = !drug && this.BOXES.find(x => x.id.toUpperCase() === id.trim().toUpperCase());
+    if (b) { this._scanPick(b.id); return true; }
+    this._setScan({ note: drug ? 'นี่คือ QR ข้อมูลยา กรุณาสแกน QR ที่ติดบนกล่อง' : 'QR นี้ไม่ใช่กล่องในระบบ' });
+    return false;
+  }
+  _scanPick(id) {
+    const sc = this.state.scan, b = this.BOXES.find(x => x.id === id);
+    if (!sc || !b) return;
+    this._scanStop();
+    try { if (navigator.vibrate) navigator.vibrate(60); } catch (_) {}
+    const out = !!(b.dispense && !b.receiver);
+    const fits = { dispense: !out && !!b.registeredAt, return: out, register: !out }[sc.mode];
+    if (fits && this.state.screen === 'entry' && this.state.formMode === sc.mode) {
+      this.setState({ scan: null });
+      if (sc.mode === 'dispense') this.selectDispBox(id); else if (sc.mode === 'return') this.selectRetBox(id); else this.selectRegBox(id, { force: true });
+      return;
+    }
+    this._setScan({ hit: id, note: '', err: '' });
+  }
+  // the one next step for a box, by where it is in its cycle
+  _nextStep(b) {
+    if ((this.state.currentUser || {}).role === 'nurse') return null;
+    if (b.dispense && !b.receiver) return { label: 'รับคืนกล่องนี้', run: () => this._openEntry('return', () => this.selectRetBox(b.id)) };
+    const g = this._regStage(b), reg = () => this._openEntry('register', () => this.selectRegBox(b.id, { force: true }));
+    if (g === 'verified') return { label: 'จ่ายกล่องนี้', run: () => this._openEntry('dispense', () => this.selectDispBox(b.id)) };
+    if (g === 'prepared') return this._canVerifyReg() ? { label: 'ตรวจสอบกล่องนี้', run: reg } : null;
+    return { label: b.rejectedAt ? 'แก้ไขกล่องนี้' : 'จัดเตรียมกล่องนี้', run: reg };
+  }
+  // ---------- backup file (admin) ----------
+  // Firestore on this plan keeps no backups. Everything is read from the server,
+  // so an incomplete file is never handed out; login secrets stay out of it.
+  async downloadBackup() {
+    if ((this.state.currentUser || {}).role !== 'admin' || this.state.bkBusy || this._isOffline()) return;
+    this.setState({ bkBusy: true, bkMsg: '' });
+    try {
+      const data = await window.EB_Sync.fetchBackup();
+      if (!this.state.authed) return;
+      const n = Object.values(data).reduce((a, x) => a + Object.keys(x).length, 0), day = this.isoOf(this.TODAY);
+      const url = URL.createObjectURL(new Blob([JSON.stringify({ app: 'Emergency Box Notify', version: this.APP_VERSION, savedAt: `${day} ${this.nowTime()}`, records: n, data })], { type: 'application/json' }));
+      const a = document.createElement('a'); a.href = url; a.download = `EB_backup_${day}.json`;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 10000);
+      this.setState({ bkMsg: `ดาวน์โหลดแล้ว ${n.toLocaleString()} รายการ`, _fsLastBackup: day });
+      this.logAction({ cat: 'other', action: 'สำรองข้อมูล', eb: '—', dept: '—', drug: `ดาวน์โหลดไฟล์สำรอง ${n} รายการ` });
+      if (window.EB_Notify) window.EB_Notify.saveToFirestore({ lastBackupDate: day });
+    } catch (_) { if (this.state.authed) this.setState({ bkMsg: 'อ่านข้อมูลไม่ครบ จึงไม่ได้สร้างไฟล์ ตรวจสอบอินเทอร์เน็ตแล้วลองใหม่' }); }
+    if (this.state.authed) this.setState({ bkBusy: false });
+  }
   openQuickSearch() {
     const s = this.state;
-    if (!s.authed || s.tasksOpen || s.confirm || s.voidUse || s.expiryActionModal || s.boxOpenActionModal || s.showChangePw || s.showAddUser || s.showResetBoxes) return;
+    if (!s.authed || s.scan || s.tasksOpen || s.confirm || s.voidUse || s.expiryActionModal || s.boxOpenActionModal || s.showChangePw || s.showAddUser || s.showResetBoxes) return;
     this.setState({ qsOpen: true, qsQ: '', qsI: 0, sidebarOpen: false, showRefill: false, showHandover: false, usSum: null });
   }
   _quickOpenBox(id) {
@@ -6423,6 +6586,7 @@ footer{margin-top:26px;display:flex;gap:40px;font-size:14px}@media print{button{
   }
   logout() {
     this._watchCycle('');
+    this._scanStop(); this._lastActive = 0;
     this._auditFullSig = null;
     clearTimeout(this._idleT); clearTimeout(this._idleWarnT); clearTimeout(this._syncT);
     clearTimeout(this._lockT); clearTimeout(this._t); clearTimeout(this._a);
@@ -6462,6 +6626,7 @@ footer{margin-top:26px;display:flex;gap:40px;font-size:14px}@media print{button{
       showToast: false, toastTitle: '', toastSubtitle: '', shakeCount: 0, actionMsg: '',
       confirm: null, ghTrigger: 'idle', ghPAT: '', notifyThresholdDays: '', sidebarOpen: false, _fsLastSentDate: '',
       histAll: false, auditFull: null, alertsAll: false, showRefill: false, _kpiAuditPending: false,
+      scan: null, bkBusy: false, bkMsg: '',
       qsOpen: false, qsQ: '', qsI: 0, showHandover: false, planSel: '', usSum: null, voidUse: null,
       query: '', datePreset: 'all', fiscalYear: 0, dateFrom: '', dateTo: '',
       aFilter: 'all', aQuery: '', aDatePreset: 'all', aFiscalYear: 0, aDateFrom: '', aDateTo: '',
@@ -6601,6 +6766,10 @@ footer{margin-top:26px;display:flex;gap:40px;font-size:14px}@media print{button{
   }
   // The password every new account starts with (see addUser). Also true for the
   // very old plain-text form.
+  // Accounts made by hand in the console may still hold plain text. A stored
+  // SHA-256 value never counts as one: typing the stored value itself used to log
+  // in (and then replaced the real password with the hash of the hash).
+  _isPlainPw(stored, typed) { return !!stored && !/^[0-9a-f]{64}$/i.test(stored) && stored === typed; }
   _isDefaultPw(u) { return !!u && (u.password === '1234' || u.password === '03ac674216f3e15c761ee1a5e255f067953623c8b388b4459e13f978d7c846f4'); }
   // Runs an account action once at a time: a second click while the first is
   // still saving would write (and log) it twice.
@@ -6650,7 +6819,7 @@ footer{margin-top:26px;display:flex;gap:40px;font-size:14px}@media print{button{
     if (isSelf) {
       const oldHash = await this.hashPw(changePwOld.trim());
       u = this.state.users.find(x => x.username === changePwUsername) || u; // re-fetch after async gap
-      if (u.password !== changePwOld.trim() && u.password !== oldHash) { this.setState({ changePwError: 'รหัสผ่านเดิมไม่ถูกต้อง' }); return; }
+      if (u.password !== oldHash && !this._isPlainPw(u.password, changePwOld.trim())) { this.setState({ changePwError: 'รหัสผ่านเดิมไม่ถูกต้อง' }); return; }
     }
     if (!window.EB_Sync) { this.setState({ changePwError: '⚠️ ระบบซิงค์ยังไม่พร้อม — กรุณารีเฟรชหน้าแล้วลองใหม่' }); return; }
     const hashed = await this.hashPw(changePwNew.trim());
@@ -7599,7 +7768,8 @@ td.l{text-align:left;padding-left:4px}
       const s = document.createElement('script');
       s.src = src;
       s.onload = () => resolve();
-      s.onerror = () => reject(new Error(`โหลด ${src} ไม่สำเร็จ`));
+      // forget a failed load, or one network blip kept printing broken until a reload
+      s.onerror = () => { delete this._scriptPromises[src]; s.remove(); reject(new Error(`โหลด ${src} ไม่สำเร็จ`)); };
       document.head.appendChild(s);
     });
     return this._scriptPromises[src];
@@ -8112,6 +8282,35 @@ td.l{text-align:left;padding-left:4px}
         h('div', { className: 'bb-grid' }, ...tiles));
     })();
     vals.openQuickSearch = () => this.openQuickSearch();
+    const scanIc = () => h('svg', { width: 20, height: 20, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true }, h('path', { d: 'M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M7 12h10' }));
+    vals.scanPickEl = h('button', { type: 'button', className: 'sc-pick', onClick: () => this.openScan(this.state.formMode) }, scanIc(), 'สแกน QR บนกล่อง');
+    vals.scanFabEl = st.authed && (st.screen === 'dashboard' || st.screen === 'history' || (st.screen === 'detail' && !st.editDrugs)) ? h('button', { type: 'button', className: 'sc-fab', onClick: () => this.openScan('') }, scanIc(), 'สแกน') : null;
+    vals.scanEl = !(st.scan && st.authed) ? null : (() => {
+      const sc = st.scan, b = sc.hit && (this.BOXES || []).find(x => x.id === sc.hit), close = () => this.closeScan();
+      const again = () => { this._setScan({ hit: '', err: '', note: '' }); this._scanStart(); };
+      const head = h('div', { className: 'rf-head' }, h('div', null, h('h2', null, b ? b.id : 'สแกน QR บนกล่อง'), h('p', null, b ? 'กล่องที่สแกนได้' : 'ถือกล้องให้เห็น QR ทั้งดวง ระบบจะอ่านเอง')), h('button', { type: 'button', 'aria-label': 'ปิด', className: 'rf-x', onClick: close }, '×'));
+      let body;
+      if (b) {
+        const out = !!(b.dispense && !b.receiver), g = this._regStage(b), exp = this.boxExpiryISO(b.id, this.BOX_DRUGS), short = this._shortDrugs((this.BOX_DRUGS || {})[b.id] || []), nx = this._nextStep(b);
+        const state = out ? ['out', `อยู่ที่ ${b.dept || '—'} ตั้งแต่ ${this.fmtISO(b.dispense)}`] : g === 'verified' ? ['ok', 'พร้อมจ่าย'] : g === 'prepared' ? ['wait', 'รอเภสัชกรตรวจสอบ'] : b.rejectedAt ? ['bad', 'ถูกตีกลับให้แก้ไข'] : ['none', 'รอจัดเตรียม'];
+        const why = { dispense: out ? 'กล่องนี้จ่ายออกอยู่แล้ว จึงจ่ายซ้ำไม่ได้' : 'กล่องนี้ยังไม่ผ่านการตรวจสอบ จึงยังจ่ายไม่ได้', return: 'กล่องนี้อยู่ในห้องยาแล้ว ไม่มีรายการให้รับคืน', register: 'กล่องนี้อยู่ที่หน่วยงาน ต้องรับคืนก่อนจึงจะจัดเตรียมได้' }[sc.mode];
+        body = h('div', { className: 'sc-hit' },
+          why ? h('p', { className: 'sc-why', role: 'status' }, why) : null,
+          h('div', { className: 'sc-st ' + state[0] }, h('b', null, state[1]), exp ? h('span', null, `ต้องส่งคืนภายใน ${this.fmtISO(this.returnDateISO(exp))}`) : null, short.length ? h('span', { className: 'bad' }, `ยาไม่ครบ ${short.length} รายการ`) : null),
+          nx ? h('button', { type: 'button', className: 'rf-print', onClick: () => { this.setState({ scan: null }); nx.run(); } }, nx.label) : null,
+          h('button', { type: 'button', className: 'rf-print ghost', onClick: () => { this.setState({ scan: null }); this._quickOpenBox(b.id); } }, 'ดูรายละเอียดกล่อง'),
+          h('button', { type: 'button', className: 'sc-again', onClick: again }, 'สแกนกล่องอื่น'));
+      } else body = h(React.Fragment, null,
+        sc.err ? h('div', { className: 'sc-err', role: 'alert' }, h('p', null, sc.err), h('button', { type: 'button', className: 'rf-print ghost', onClick: again }, 'ลองเปิดกล้องอีกครั้ง'))
+          : h('div', { className: 'sc-cam' }, h('video', { id: 'scanVideo', playsInline: true, muted: true, autoPlay: true, 'aria-label': 'ภาพจากกล้อง' }), h('i', { className: 'sc-fr' }), sc.note ? h('p', { role: 'status' }, sc.note) : null),
+        h('div', { className: 'sc-man' }, h('span', null, 'หรือแตะเลขกล่อง'), h('div', null, ...(this.BOXES || []).map(x => h('button', { key: x.id, type: 'button', onClick: () => this._scanPick(x.id) }, x.id)))));
+      return h('div', { className: 'rf-ov', onClick: close }, h('div', { className: 'rf sc', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'สแกน QR บนกล่อง', onClick: (e) => e.stopPropagation() }, head, body));
+    })();
+    const _bk = st._fsLastBackup, _bkDays = _bk ? -this.daysBetween(this.parse(_bk)) : -1;
+    vals.backupEl = h('section', { className: 'st-c st-bk' },
+      h('div', null, h('header', null, h('h2', null, 'สำรองข้อมูล'), h('span', { className: 'run-chip' + (_bk && _bkDays <= 31 ? '' : ' late') }, _bk ? (_bkDays <= 0 ? 'สำรองแล้ววันนี้' : `สำรองล่าสุด ${_bkDays} วันก่อน`) : 'ยังไม่เคยสำรอง')),
+        h('p', { className: 'st-p' }, 'ดาวน์โหลดข้อมูลทั้งหมดเป็นไฟล์เดียว ควรทำเดือนละครั้ง ไฟล์มี HN และชื่อผู้ป่วย จึงต้องเก็บในที่ที่คนอื่นเปิดไม่ได้ (ไม่มีรหัสผ่านอยู่ในไฟล์)')),
+      h('footer', null, h('button', { type: 'button', className: 'st-main', disabled: !!st.bkBusy, onClick: () => this.downloadBackup() }, st.bkBusy ? 'กำลังอ่านข้อมูล' : 'ดาวน์โหลดไฟล์สำรอง'), h('span', { role: 'status', style: { color: /ไม่ครบ/.test(st.bkMsg || '') ? '#B42121' : '#0E7D66' } }, st.bkMsg || '')));
     vals.quickSearchEl = !(st.qsOpen && st.authed) ? null : (() => {
       const q = st.qsQ, res = this._quickResults(q), cur = Math.min(st.qsI, Math.max(0, res.length - 1));
       const move = (n) => { if (!res.length) return; const i = (cur + n + res.length) % res.length; this.setState({ qsI: i }); setTimeout(() => { const el = document.getElementById('qs' + i); if (el) el.scrollIntoView({ block: 'nearest' }); }, 0); };
@@ -9928,8 +10127,8 @@ td.l{text-align:left;padding-left:4px}
     // drug table (view / edit) — lots model
     const drugs = BD[box.id] || [];
     vals.drugCountText = String(drugs.length);
-    const headerRow = h('div', { className: 'dt-head', style: { display: 'flex', alignItems: 'center', gap: 10, padding: '0 4px 10px', borderBottom: '1px solid #EFF3F6', fontSize: 11.5, color: '#667886', fontWeight: 600 } },
-      h('span', { style: { width: 22 } }, '#'), h('span', { style: { flex: 1 } }, 'ชื่อยา และวันหมดอายุแต่ละ Lot'), h('span', { style: { textAlign: 'right' } }, 'จำนวน/มาตรฐาน'));
+    const headerRow = h('div', { className: 'dt-head', style: { display: 'flex', alignItems: 'center', gap: 10, padding: '0 12px 10px', borderBottom: '1px solid #EFF3F6', fontSize: 12.5, color: '#667886', fontWeight: 600 } },
+      h('span', { style: { width: 22, textAlign: 'right' } }, '#'), h('span', { style: { flex: 1 } }, 'ชื่อยา และวันหมดอายุแต่ละ Lot'), h('span', { style: { textAlign: 'right' } }, 'จำนวน/มาตรฐาน'));
     const rows = drugs.map((d, i) => {
       const dExp = this.drugMinExp(d);
       const totalQ = this.drugQty(d);
@@ -9938,43 +10137,28 @@ td.l{text-align:left;padding-left:4px}
       const lotEls = (d.lots || []).map((lot, li) => {
         const lotIsMin = lot.expiry === dExp && isNearDrug;
         const status = lot.expiry ? this.statusOf(lot.expiry) : null;
-        if (editing) {
-          return h('div', { key: li, style: { display: 'flex', alignItems: 'center', gap: 6, marginTop: li > 0 ? 5 : 0, flexWrap: 'wrap', rowGap: 4 } },
-            h('span', { style: { fontSize: 10, color: '#667886', width: 34, textAlign: 'right', flexShrink: 0 } }, 'Lot '+(li+1)),
-            h('div', { style: { display: 'flex', alignItems: 'center', gap: 1, background: '#F7FAFC', border: '1.5px solid #DBE4EB', borderRadius: 8, overflow: 'hidden', height: 34 } },
-              h('button', { onClick: () => this.setLotField(box.id, i, li, 'qty', Math.max(0, (lot.qty||0)-1)), style: { width: 28, height: '100%', border: 'none', background: 'transparent', cursor: 'pointer', fontSize: 16, fontWeight: 700, color: '#5F7180' } }, '−'),
-              h('input', { type: 'number', min: 0, value: lot.qty, onChange: (e) => this.setLotField(box.id, i, li, 'qty', Math.max(0, parseInt(e.target.value||'0',10))),
-                style: { width: 36, height: '100%', border: 'none', borderLeft: '1px solid #E7EEF3', borderRight: '1px solid #E7EEF3', textAlign: 'center', fontFamily: "'IBM Plex Mono', monospace", fontSize: 13, fontWeight: 600, background: 'transparent', outline: 'none' } }),
-              h('button', { onClick: () => this.setLotField(box.id, i, li, 'qty', (lot.qty||0)+1), style: { width: 28, height: '100%', border: 'none', background: 'transparent', cursor: 'pointer', fontSize: 16, fontWeight: 700, color: '#1A6FA3' } }, '+'),
-            ),
-            h('input', { type: 'date', value: lot.expiry, onChange: (e) => this.setLotField(box.id, i, li, 'expiry', e.target.value),
-              style: { width: 140, height: 34, border: '1.5px solid #DBE4EB', borderRadius: 8, padding: '0 8px', fontSize: 12.5, color: '#15242E', flexShrink: 0 } }),
-            this._ceYearBadge(lot.expiry),
-            d.lots.length > 1 ? h('button', { onClick: () => this.removeLot(box.id, i, li), style: { width: 26, height: 26, flexShrink: 0, border: 'none', borderRadius: 6, background: '#FCEDED', color: '#E03E3E', cursor: 'pointer', fontSize: 13, fontWeight: 700 } }, '×') : null,
-            this._expPicks(d.name, lot.expiry, (x) => this.setLotField(box.id, i, li, 'expiry', x)),
-          );
-        }
-        return h('div', { key: li, style: { display: 'flex', alignItems: 'center', gap: 6, marginTop: li > 0 ? 4 : 0 } },
-          d.lots.length > 1 ? h('span', { style: { fontSize: 10, color: '#667886', width: 34, textAlign: 'right', flexShrink: 0 } }, 'Lot '+(li+1)) : null,
-          h('span', { style: { fontFamily: "'IBM Plex Mono', monospace", fontSize: 12.5, fontWeight: 500, color: '#4A5C6A', minWidth: 24 } }, lot.qty || 0),
-          h('span', { style: { color: '#748593', fontSize: 11 } }, lot.expiry ? '×' : 'หน่วย'),
-          h('span', { style: { fontSize: 12, color: lotIsMin ? '#C2410C' : lot.expiry ? '#4A5C6A' : '#5F7180', fontWeight: lotIsMin ? 600 : 400 } }, lot.expiry ? this.fmtISO(lot.expiry) : 'ยังไม่ใส่วันหมดอายุ'),
-          status ? h('span', { className: status.key === 'critical' ? 'badge-critical' : (status.key === 'warning' ? 'badge-expired' : ''), style: { display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: 10.5, fontWeight: 600, color: status.color, background: status.soft, borderRadius: 16, padding: '2px 8px' } },
-            h('span', { style: { width: 5, height: 5, borderRadius: '50%', background: status.color } }), this.daysText(lot.expiry)) : null,
-        );
+        if (editing) return h('div', { key: li, className: 'dl-e' },
+          h('small', null, 'Lot ' + (li + 1)),
+          h('div', { className: 'dl-q' },
+            h('button', { type: 'button', 'aria-label': `ลด ${d.name}`, onClick: () => this.setLotField(box.id, i, li, 'qty', Math.max(0, (lot.qty || 0) - 1)) }, '−'),
+            h('input', { type: 'number', min: 0, inputMode: 'numeric', 'aria-label': `จำนวน ${d.name}`, value: lot.qty, onChange: (e) => this.setLotField(box.id, i, li, 'qty', Math.max(0, parseInt(e.target.value || '0', 10) || 0)) }),
+            h('button', { type: 'button', 'aria-label': `เพิ่ม ${d.name}`, onClick: () => this.setLotField(box.id, i, li, 'qty', (lot.qty || 0) + 1) }, '+')),
+          h('input', { type: 'date', className: 'dl-d', 'aria-label': `วันหมดอายุ ${d.name}`, value: lot.expiry, onChange: (e) => this.setLotField(box.id, i, li, 'expiry', e.target.value) }),
+          this._ceYearBadge(lot.expiry),
+          d.lots.length > 1 ? h('button', { type: 'button', className: 'dl-x', 'aria-label': `ลบ Lot ${li + 1} ของ ${d.name}`, onClick: () => this.removeLot(box.id, i, li) }, '×') : null,
+          this._expPicks(d.name, lot.expiry, (x) => this.setLotField(box.id, i, li, 'expiry', x)));
+        return h('div', { key: li, className: 'dl-v' + (lotIsMin ? ' min' : '') },
+          h('b', null, lot.qty || 0), h('span', null, 'หน่วย'),
+          h('span', { className: 'dl-exp' }, lot.expiry ? `หมดอายุ ${this.fmtISO(lot.expiry)}` : 'ยังไม่ใส่วันหมดอายุ'),
+          status ? h('em', { className: status.key }, `ส่งคืน ${this.daysText(lot.expiry)}`) : null);
       });
-      return h('div', { key: i + '_' + d.name, className: 'drug-row', style: { padding: '11px 4px', borderBottom: '1px solid #F4F7F9', background: isNearDrug ? '#FFF8F2' : 'transparent' } },
-        // (d.lots || []) — see the register-screen's identical fix above
-        h('div', { style: { display: 'flex', alignItems: 'center', gap: 10, marginBottom: (d.lots || []).length > 0 ? 6 : 0 } },
-          h('span', { style: { fontFamily: "'IBM Plex Mono', monospace", fontSize: 12, color: '#748593', width: 22, textAlign: 'center', flexShrink: 0 } }, String(i+1).padStart(2,'0')),
-          h('div', { style: { flex: 1, minWidth: 0, display: 'flex', alignItems: 'baseline', gap: 7, flexWrap: 'wrap' } },
-            h('span', { style: { fontSize: 13.5, fontWeight: 500 } }, d.name),
-            d.had ? h('span', { style: { fontSize: 9.5, fontWeight: 700, color: '#C2410C', background: '#FCEEE3', borderRadius: 4, padding: '1px 5px' } }, 'HAD') : null),
-          h('span', { style: { fontSize: 12, fontWeight: 600, color: qtyOk ? '#0E7D66' : '#B42121', background: qtyOk ? '#E4F4EF' : '#FCEDED', borderRadius: 7, padding: '3px 9px', fontFamily: "'IBM Plex Mono', monospace", flexShrink: 0 } }, totalQ+'/'+d.par),
-          editing ? h('button', { onClick: () => this.addLot(box.id, i), style: { height: 28, padding: '0 9px', border: '1.5px dashed #C3DDEC', borderRadius: 7, background: '#F7FAFC', color: '#1A6FA3', fontSize: 11, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit', flexShrink: 0 } }, '+Lot') : null,
-        ),
-        h('div', { style: { paddingLeft: 32 } }, ...lotEls),
-      );
+      return h('div', { key: i + '_' + d.name, className: 'dl-r' + (isNearDrug ? ' near' : '') },
+        h('i', null, i + 1),
+        h('div', { className: 'dl-m' },
+          h('div', { className: 'dl-n' }, h('span', null, d.name), d.had ? h('u', null, 'HAD') : null,
+            editing ? h('button', { type: 'button', className: 'dl-add', onClick: () => this.addLot(box.id, i) }, 'เพิ่ม Lot') : null),
+          ...lotEls),
+        h('strong', { className: qtyOk ? '' : 'low' }, totalQ, h('small', null, '/' + d.par)));
     });
     vals.drugTableEl = h('div', null, headerRow, h('div', null, ...rows));
 

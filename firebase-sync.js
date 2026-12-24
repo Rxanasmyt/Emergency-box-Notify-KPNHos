@@ -337,6 +337,9 @@ function listenBoxDrugs(){
   },err=>_onListenerError('BoxDrugs',err));
   unsubscribers.push(unsub);
 }
+// Firestore throws on an undefined field, before any promise exists: one missing
+// department lost the whole entry without the warning a failed write gives.
+function _defined(o){return Object.fromEntries(Object.entries(o).filter(([,v])=>v!==undefined));}
 function logAudit(entry){
   // reject (not resolve) when Firebase never initialized — mirrors
   // syncUsers/deleteUser/returnBoxAndDrugsTx/logUsageListTx below. A silent
@@ -345,7 +348,7 @@ function logAudit(entry){
   // if firebase-init.js failed to reach Firestore (blocked CDN, ad-blocker,
   // bad config) for the whole session.
   if(!db)return Promise.reject(new Error('no-db'));
-  return db.collection(C.audit).add({...entry,createdAt:firebase.firestore.FieldValue.serverTimestamp()}).catch(err=>{console.error('[Sync] Audit write failed:',err.message);throw err;});
+  return db.collection(C.audit).add({..._defined(entry),createdAt:firebase.firestore.FieldValue.serverTimestamp()}).catch(err=>{console.error('[Sync] Audit write failed:',err.message);throw err;});
 }
 function syncBoxes(box){
   if(!box.id)return Promise.resolve();
@@ -934,5 +937,20 @@ function syncDeptPins(pins){
   return db.collection(C.appSettings).doc('dept_pins').set(pins,{merge:true})
     .catch(err=>{console.error('[Sync] syncDeptPins failed:',err.message);throw err;});
 }
-window.EB_Sync={startLoginBoxes,stopLoginBoxes,whenAuthReady,initUsersOnly,initFirebaseSync,startPublicSync,stopSync,stopAll,logAudit,syncBoxes,syncUsers,patchUser,deleteUser,guardedAdminChangeTx,boxTx,syncBoxDrugs,resetBoxesBatch,returnBoxAndDrugsTx,saveEditDrugsTx,logUsageListTx,voidUsageTx,logBoxCheckTx,ackBoxCheckTx,listenUsageLog,listenAllUsageLog,getDeptPins,syncDeptPins,fetchAuditRange,fetchUsageLogRange,fetchBoxHistory,logKpiEvent,fetchKpiEvents,listenKpiEvents,logKpiInvestigation,fetchKpiInvestigations,listenKpiInvestigations,syncExpiryAction,listenExpiryActions,syncBoxOpenAction,listenBoxOpenActions};
+// Every collection, straight from the server: {collection:{id:fields}}. Password
+// hashes, PIN hashes and the GitHub token are left out.
+function fetchBackup(){
+  if(!db)return Promise.reject(new Error('no-db'));
+  const plain=v=>v&&typeof v.toDate==='function'?v.toDate().toISOString():Array.isArray(v)?v.map(plain):v&&typeof v==='object'?Object.fromEntries(Object.entries(v).map(([k,x])=>[k,plain(x)])):v;
+  return Promise.all(Object.values(C).map(name=>db.collection(name).get({source:'server'}).then(snap=>{
+    const rows={};
+    snap.forEach(doc=>{
+      if(name===C.appSettings&&doc.id==='dept_pins')return;
+      const {password,githubPAT,...rest}=doc.data();
+      rows[doc.id]=plain(rest);
+    });
+    return [name,rows];
+  }))).then(Object.fromEntries);
+}
+window.EB_Sync={fetchBackup,startLoginBoxes,stopLoginBoxes,whenAuthReady,initUsersOnly,initFirebaseSync,startPublicSync,stopSync,stopAll,logAudit,syncBoxes,syncUsers,patchUser,deleteUser,guardedAdminChangeTx,boxTx,syncBoxDrugs,resetBoxesBatch,returnBoxAndDrugsTx,saveEditDrugsTx,logUsageListTx,voidUsageTx,logBoxCheckTx,ackBoxCheckTx,listenUsageLog,listenAllUsageLog,getDeptPins,syncDeptPins,fetchAuditRange,fetchUsageLogRange,fetchBoxHistory,logKpiEvent,fetchKpiEvents,listenKpiEvents,logKpiInvestigation,fetchKpiInvestigations,listenKpiInvestigations,syncExpiryAction,listenExpiryActions,syncBoxOpenAction,listenBoxOpenActions};
 })();

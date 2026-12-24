@@ -777,3 +777,11 @@ Direct request, after the admin shared a screenshot of a different hospital app'
   7. When a combined dispense + return saves the dispense but not the return, `submit()` opens the return form for that box with the entered usage kept.
   8. The QR page has a staff link `?goto=box&boxId=…`, which opens the box in Detail after login.
   9. Box picker tiles are `.pk`, in the board's colours. `.btn-primary` is one flat colour.
+- **v2.75.0 — scan the box label, backup file, idle logout after sleep, login hole closed.** Where this disagrees with older notes above, this wins:
+  1. **Scan** (`openScan(mode)`, `vals.scanEl`, `.sc-*`; phone button `scanFabEl`, picker button `scanPickEl`): camera + `vendor/jsqr.js` (jsQR, Apache-2.0, lazy). With a `mode` a fitting box opens straight in that form; otherwise the box is shown with its one next step (`_nextStep(b)`) or the reason it does not fit. `_scanStop()` must run on every way out (close, hit, hidden tab, logout), or the camera light stays on. After an `await`, check `live()`: the dialog may be gone. The box numbers under the picture are the fallback without a camera.
+  2. **Backup** (`downloadBackup()` → `EB_Sync.fetchBackup()`, admin, settings screen): every collection from the server as one JSON, all or nothing. Password hashes, `dept_pins` and `githubPAT` are left out; a new secret field must be excluded there too. A new collection belongs in `C`, which is what the backup walks. There is no restore button. `lastBackupDate` sits in `app_settings/notifications`.
+  3. **Idle logout compares clock time** (`_lastActive`), because timers stop while a computer sleeps or a phone keeps the app in the background: the previous person's session used to come back open hours later. `_idleLogout()` tells the reason on the login form.
+  4. **`_isPlainPw(stored, typed)`**: a stored SHA-256 value is never accepted as the password itself. It used to be, and logging in with it also replaced the real password. Use it for any password comparison.
+  5. `logAudit` drops `undefined` fields (`_defined`): Firestore throws on them synchronously, so the entry was lost without the usual warning.
+  6. `_loadScriptOnce` forgets a failed load; one network blip used to keep label printing and QR sheets broken until a reload.
+  7. Detail's drug table is `.dl-*` (no longer `.drug-row`); the chip says "ส่งคืน อีก N วัน".
