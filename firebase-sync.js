@@ -45,7 +45,10 @@ function _startUsersListener(){
   // 0 and the seed condition never fired — permanently skipping admin seeding
   // with no retry path (every future page load hits the same empty
   // collection and races the same way).
-  db.collection(C.users).limit(1).get().then(snap=>{
+  // source:'server' is essential: offline with an empty cache, a default get()
+  // resolves as an EMPTY snapshot, and the seed below would then be queued and
+  // overwrite the real admin account once the device reconnected.
+  db.collection(C.users).limit(1).get({source:'server'}).then(snap=>{
     if(snap.empty&&component&&component.state&&component.state.users&&component.state.users.length){
       console.log('[Sync] Seeding users (admin)...');
       const ub=db.batch();
@@ -186,10 +189,15 @@ function startPublicSync(comp, boxId) {
     .catch(err => { _publicListening = false; console.warn('[Sync] Public anon auth failed:', err.message); if (component) component.setState({ _publicLoadError: true }); });
 }
 
+// "Is it empty?" may only be answered by the server. A default get() resolves
+// as an empty snapshot when the device is offline with nothing cached (new PC,
+// cleared browser); the default boxes would then sit in the offline write queue
+// and wipe every real box and drug lot on reconnect. source:'server' rejects
+// instead, which the catch below turns into "do not seed".
 async function seedIfEmpty(){
   if(!component||!db)return;
   try{
-    const snap=await db.collection(C.boxes).limit(1).get();
+    const snap=await db.collection(C.boxes).limit(1).get({source:'server'});
     if(snap.empty){
       console.log('[Sync] Seeding defaults...');
       const batch=db.batch();
@@ -200,7 +208,7 @@ async function seedIfEmpty(){
       await ab.commit();
     }
     // seed box_drugs separately — may be empty even when boxes exist
-    const bdSnap=await db.collection(C.boxDrugs).limit(1).get();
+    const bdSnap=await db.collection(C.boxDrugs).limit(1).get({source:'server'});
     if(bdSnap.empty){
       console.log('[Sync] Seeding box_drugs...');
       const bd=component.buildBoxDrugs();
