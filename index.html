@@ -505,38 +505,19 @@ input[type="date"] { min-height: 46px; }
 
 /* ===== Responsive Grid Classes ===== */
 .kpi-grid { display: grid; gap: 16px; grid-template-columns: repeat(4,1fr); }
-/* Admin KPI dashboard's card grid — distinct from .kpi-grid above (the main
-   Dashboard's 4-tile summary, an unrelated pre-existing feature with the
-   same-sounding name) so responsive rules for one never affect the other. */
-.kpi-dash-grid { display: grid; gap: 14px; grid-template-columns: repeat(3,1fr); margin-bottom: 14px; }
 
 /* ===== KPI Dashboard visual redesign ===== */
-@keyframes kpiCardIn { 0% { opacity: 0; transform: translateY(14px) scale(.96); } 100% { opacity: 1; transform: translateY(0) scale(1); } }
-@keyframes kpiRingIn { from { stroke-dashoffset: 100.5; } }
-@keyframes kpiBadgePop { 0% { transform: scale(.85); opacity: 0; } 60% { transform: scale(1.06); opacity: 1; } 100% { transform: scale(1); } }
-@keyframes kpiPulseDot { 0%,100% { opacity: 1; transform: scale(1); } 50% { opacity: .35; transform: scale(.72); } }
-.kpi-card { animation: kpiCardIn .5s cubic-bezier(.22,1,.36,1) both; will-change: transform; }
-.kpi-card:hover .kpi-card-icon { transform: scale(1.08) rotate(-4deg); }
-.kpi-card-icon { transition: transform .25s cubic-bezier(.34,1.56,.64,1); }
-/* Soft color-matched glow blob tucked in the corner — a subtle "aurora"
-   accent behind the content, not a decorative stripe. z-index:-1 keeps it
-   under the card's real (non-positioned, normal-flow) content per standard
-   stacking order, while sitting above the card's own white background. */
-.kpi-card::before { content: ''; position: absolute; z-index: -1; top: -38px; right: -38px; width: 120px; height: 120px; border-radius: 50%; background: var(--kpi-c, #1A6FA3); opacity: .07; }
 .kpi-seg { display: inline-flex; gap: 3px; background: #EEF3F7; border-radius: 11px; padding: 3px; }
 .kpi-seg-btn { border: none; background: transparent; cursor: pointer; font-family: inherit; height: 32px; padding: 0 13px; border-radius: 8px; font-size: 12.5px; font-weight: 600; color: #5A6B79; transition: background .2s ease, color .2s ease, box-shadow .2s ease; white-space: nowrap; }
 .kpi-seg-btn.on { background: #fff; color: #1A6FA3; box-shadow: 0 2px 8px rgba(26,111,163,.18); }
 .kpi-seg-btn:not(.on):hover { color: #1A6FA3; }
 .kpi-toolbar { background: #fff; border: 1.5px solid #E7EEF3; border-radius: 14px; padding: 12px 16px; box-shadow: 0 2px 10px rgba(21,36,46,.03); }
-.kpi-detail-in { animation: kpiCardIn .32s cubic-bezier(.22,1,.36,1) both; }
 .kpi-btn-ghost { height: 36px; padding: 0 14px; border: 1.5px solid #DBE4EB; background: #fff; color: #4A5C6A; border-radius: 9px; font-size: 12.5px; font-weight: 600; cursor: pointer; font-family: inherit; transition: border-color .18s ease, color .18s ease, box-shadow .18s ease, transform .12s ease; }
 .kpi-btn-ghost:hover { border-color: #1A6FA3; color: #1A6FA3; box-shadow: 0 3px 10px rgba(26,111,163,.12); }
 .kpi-btn-ghost:active { transform: scale(.96); }
 .kpi-btn-solid { height: 36px; padding: 0 14px; border: none; background: linear-gradient(135deg,#1A6FA3,#1259A0); color: #fff; border-radius: 9px; font-size: 12.5px; font-weight: 700; cursor: pointer; font-family: inherit; box-shadow: 0 3px 12px rgba(26,111,163,.28); transition: transform .18s cubic-bezier(.34,1.56,.64,1), box-shadow .18s ease; }
 .kpi-btn-solid:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(26,111,163,.35); }
 .kpi-btn-solid:active { transform: scale(.96); }
-.kpi-row-hover { transition: background .15s ease; border-radius: 8px; }
-.kpi-row-hover:hover { background: #F5F9FB; }
 .dash-mid-grid { display: grid; gap: 16px; grid-template-columns: 1.55fr 1fr; }
 .dash-bot-grid { display: grid; gap: 16px; grid-template-columns: 1fr 1.4fr; }
 .form-grid-2 { display: grid; gap: 18px; grid-template-columns: 1fr 1fr; }
@@ -557,7 +538,7 @@ input[type="date"] { min-height: 46px; }
 /* ===== Login screen: shared glass-card shell for all 3 columns =====
    One shared class (not per-element inline repetition) since the exact
    same translucent-dark-card look is reused 3 times on this one screen —
-   same reasoning this file already applies to .kpi-card/.ds-notice. */
+   same reasoning this file already applies to .ds-notice. */
 .login-glass-card {
   background: rgba(255,255,255,.055);
   border: 1px solid rgba(255,255,255,.14);
@@ -589,7 +570,6 @@ input[type="date"] { min-height: 46px; }
 /* ===== Tablet (max 1080px) ===== */
 @media (max-width: 1080px) {
   .kpi-grid { grid-template-columns: repeat(2,1fr); gap: 12px; }
-  .kpi-dash-grid { grid-template-columns: repeat(2,1fr); }
   .dash-mid-grid { grid-template-columns: 1fr; }
   .dash-bot-grid { grid-template-columns: 1fr; }
   .detail-grid { grid-template-columns: 1fr; }
@@ -656,7 +636,6 @@ input[type="date"] { min-height: 46px; }
 
   /* KPI 2 columns */
   .kpi-grid { grid-template-columns: repeat(2,1fr) !important; gap: 10px !important; }
-  .kpi-dash-grid { grid-template-columns: repeat(2,1fr) !important; gap: 10px !important; }
 
   /* Grids: single column */
   .dash-mid-grid, .dash-bot-grid { grid-template-columns: 1fr !important; gap: 12px !important; }
@@ -692,7 +671,6 @@ input[type="date"] { min-height: 46px; }
   /* single column at this width — the admin KPI cards carry a label, a
      sparkline and (for cards with a real target) a status badge, which
      reads cramped squeezed into a half-width column on a small phone */
-  .kpi-dash-grid { grid-template-columns: 1fr !important; gap: 8px !important; }
   .page-content { padding: 10px 10px 72px !important; }
   .app-header h1 { font-size: 15px !important; }
   .form-grid-3 { grid-template-columns: 1fr !important; }
@@ -1106,8 +1084,6 @@ h1, h2, h3, h4 { letter-spacing: -.018em; }
 .kpi-num { letter-spacing: -.035em !important; font-variant-numeric: tabular-nums; line-height: 1.02 !important; }
 
 /* ===== Admin KPI dashboard =========================================== */
-.kpi-card { border-radius: var(--ds-r-lg) !important; }
-.kpi-card::before { opacity: .06 !important; }
 .kpi-toolbar { border-radius: var(--ds-r-lg) !important; border-color: var(--ds-line) !important; box-shadow: var(--ds-e1) !important; }
 .kpi-seg { background: var(--ds-surface-2); box-shadow: inset 0 0 0 1px var(--ds-line); }
 .kpi-seg-btn.on { box-shadow: var(--ds-e2) !important; }
@@ -1158,7 +1134,6 @@ button:active { transform: scale(.985) !important; }
 /* ===== Rows / tables ================================================= */
 .drug-row:hover { background: rgba(43,127,224,.045) !important; transform: none; box-shadow: inset 2px 0 0 var(--ds-brand-500); }
 .audit-row:hover { background: rgba(43,127,224,.04) !important; transform: none; box-shadow: inset 2px 0 0 var(--ds-brand-300); }
-.kpi-row-hover:hover { background: var(--ds-brand-50); }
 
 /* ===== Toasts ======================================================== */
 .app-toast {
@@ -1241,7 +1216,7 @@ select:focus-visible, textarea:focus-visible, [role="button"]:focus-visible {
     border: 1px solid #C7D4E0 !important; box-shadow: none !important;
   }
   .kpi-card-blue *, .kpi-card-teal *, .kpi-card-rose *, .kpi-card-amber * { color: var(--ds-ink) !important; }
-  .page-enter, .kpi-card { animation: none !important; }
+  .page-enter, .kc, .ks, .ks-bar i { animation: none !important; }
   a[href]::after { content: ''; }
 }
 
@@ -1605,9 +1580,7 @@ a.pb-drug:hover, a.pb-drug:active { background: #F1F7FB; } .pb-go { margin-left:
 .pb-opt b { display: block; font-size: 17px; } .pb-opt small { font-size: 13px; color: #52636F; }
 .pb-opt.good.on { border-color: #0E7D66; background: #E1F3EC; box-shadow: inset 0 0 0 1px #0E7D66; } .pb-opt.bad.on { border-color: #B42121; background: #FDEAEA; box-shadow: inset 0 0 0 1px #B42121; }
 .pb-why { display: flex; flex-wrap: wrap; gap: 8px; } .pb-why button { min-height: 44px; padding: 0 14px; border: 1.5px solid #BFCDD6; border-radius: 11px; background: #fff; color: #33454F; font-family: inherit; font-size: 14.5px; font-weight: 600; cursor: pointer; transition: background .16s, border-color .16s; } .pb-why button.on { border-color: #B42121; background: #FDEAEA; color: #A01B1B; }
-.kpi-dash-grid { grid-auto-flow: row dense; }
 .bb-chk { font-size: 12px; font-weight: 600; color: #0E7D66; }
-.kpi-card { display: flex; flex-direction: column; align-items: stretch; } .kpi-card > div { flex-shrink: 0; } .kpi-foot { margin-top: auto; } .kpi-card > :nth-last-child(2) { margin-bottom: 12px; }
 /* ===== v2.67: ward problem acknowledgement ============================ */
 .ck { display: flex; align-items: center; flex-wrap: wrap; gap: 12px 18px; margin-bottom: 14px; padding: 14px 18px; border-radius: 16px; background: #FDEAEA; color: #8E1818; animation: ckIn .32s cubic-bezier(.2,.8,.3,1) both; } .ck.seen { background: #FBF1E0; color: #7A4A06; }
 .ck > div:first-child { flex: 1 1 260px; min-width: 0; } .ck b { display: block; font-size: 15px; line-height: 1.45; overflow-wrap: anywhere; } .ck span { font-size: 13px; line-height: 1.5; }
@@ -1724,6 +1697,36 @@ html.tx1 .rf, html.tx1 .cf-card { zoom: 1.08; max-height: calc((100dvh - 32px) /
   .bxi { grid-template-columns: 1fr 1fr !important; } .bxi > :last-child:nth-child(odd) { grid-column: 1 / -1; }
   .ut-d { display: block; padding: 11px 14px; } .ut-n { margin-bottom: 3px; } .ut-l { display: grid; grid-template-columns: minmax(0, 1fr) auto; min-height: 48px; gap: 0 10px; } .ut-x { align-self: end; } .ut-l:not(.on) .ut-x { grid-row: 1 / 3; align-self: center; } .ut-st { grid-column: 2; grid-row: 1 / 3; } .ut-r { width: auto; text-align: left; align-self: start; } .ut-l:not(.on) .ut-st + .ut-r { display: none; } .ut-st button, .ut-st input { height: 42px !important; } .ut-st button { width: 42px; } .ut-st input { width: 38px !important; font-size: 16px; } .ut-x > span { white-space: nowrap; } .ut-d { padding: 11px 12px; }
   .sw-btn { min-height: 44px; } .nt-btn { min-height: 40px; } .rv-note textarea { font-size: 16px; }
+}
+/* ===== v2.72: KPI screen ===== */
+.kpi-fy { height: 38px; padding: 0 12px; border: 1.5px solid #C9D9E5; border-radius: 10px; background: #fff; color: #165C88; font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+.ks { padding: 20px 22px; margin-bottom: 26px; border-radius: 18px; background: #fff; box-shadow: var(--ds-e1); animation: ckIn .35s cubic-bezier(.2,.8,.2,1) both; }
+.ks-n { display: flex; align-items: baseline; gap: 10px; color: #33485A; font-size: 15px; font-weight: 600; } .ks-n b { font-size: 40px; font-weight: 700; line-height: 1; letter-spacing: -.03em; color: #0E7D66; } .ks.bad .ks-n b { color: #15242E; }
+.ks-bar { display: flex; gap: 4px; margin: 14px 0; } .ks-bar i { flex: 1; height: 8px; border-radius: 4px; background: #16A085; transform-origin: left; animation: ksIn .5s cubic-bezier(.2,.8,.2,1) both; } .ks-bar i.alert { background: #D23B3B; }
+@keyframes ksIn { from { transform: scaleX(0); } }
+.ks-f { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 13.5px; color: #52636F; } .ks-f button { min-height: 36px; padding: 5px 13px; border: 0; border-radius: 10px; background: #FDEEEE; color: #A01B1B; font-family: inherit; font-size: 13px; font-weight: 600; text-align: left; cursor: pointer; transition: background .15s ease; } .ks-f button:hover { background: #FADDDD; }
+.ks-r { margin-top: 12px; font-size: 12.5px; color: #5F7180; }
+.kg { margin-bottom: 28px; } .kg h2 { margin: 0 0 12px; font-size: 16px; font-weight: 700; color: #15242E; }
+.kg-g { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-flow: row dense; gap: 14px; }
+.kc { display: flex; flex-direction: column; min-width: 0; padding: 16px 18px 12px; border: 1.5px solid transparent; border-radius: 16px; background: #fff; box-shadow: var(--ds-e1); color: #22333F; font-family: inherit; text-align: left; cursor: pointer; scroll-margin-top: 90px; transition: border-color .16s ease, box-shadow .16s ease; animation: ckIn .35s cubic-bezier(.2,.8,.2,1) both; }
+.kc:hover { border-color: #B9D2E2; box-shadow: var(--ds-e2); } .kc.on { border-color: #1A6FA3; } .kc.alert { background: #FFFAFA; }
+.kc-l { display: flex; justify-content: space-between; gap: 12px; font-size: 14px; font-weight: 600; line-height: 1.45; } .kc-l small { flex: none; font-size: 12px; font-weight: 600; color: #667886; line-height: 1.7; }
+.kc-m { display: flex; align-items: flex-end; gap: 16px; margin: 8px 0 6px; } .kc-v { flex: none; font-size: 34px; font-weight: 700; line-height: 1.1; letter-spacing: -.03em; color: #15242E; font-variant-numeric: tabular-nums; } .kc-v small { margin-left: 5px; font-size: 13.5px; font-weight: 600; letter-spacing: 0; color: #5F7180; } .kc-v.nil { color: #9FB0BC; } .kc.alert .kc-v { color: #B42121; }
+.kc-s { flex: 1; min-width: 0; } .kc-s > div { margin-top: 0 !important; }
+.kc-t { display: flex; flex-wrap: wrap; align-items: center; gap: 3px 9px; font-size: 12.5px; color: #5F7180; } .kc-t em { font-style: normal; font-weight: 700; color: #0E7D66; } .kc.alert .kc-t em { color: #B42121; }
+.kc-x, .kc-p { margin-top: 4px; font-size: 12.5px; line-height: 1.5; color: #52636F; } .kc-p b { font-weight: 700; color: #33485A; } .kc-p.good b { color: #0E7D66; } .kc-p.bad b { color: #B42121; }
+.kc-f { margin-top: auto; padding-top: 10px; font-size: 12.5px; font-weight: 600; color: #165C88; }
+.kd { grid-column: 1 / -1; padding: 16px 20px; border-radius: 16px; background: #fff; box-shadow: inset 0 0 0 1.5px #1A6FA3; animation: ckIn .25s cubic-bezier(.2,.8,.2,1) both; }
+.kd-h { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; } .kd-h b { flex: 1; font-size: 14.5px; color: #15242E; } .kd-h button { min-height: 36px; padding: 0 14px; border: 1.5px solid #D5E0E8; border-radius: 10px; background: #fff; color: #33485A; font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+.kd ul { max-height: 340px; margin: 0; padding: 0; overflow-y: auto; list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 0 26px; } .kd li { padding: 9px 0; border-bottom: 1px solid #EDF2F5; font-size: 13px; } .kd li b { display: block; font-weight: 600; color: #22333F; } .kd li span { font-size: 12.5px; color: #5F7180; } .kd p { margin: 6px 0; font-size: 13px; color: #52636F; }
+.kd-split { display: flex; align-items: center; gap: 3px; margin-bottom: 8px; } .kd-split i { height: 8px; border-radius: 4px; background: #16A085; } .kd-split i.no { min-width: 6px; background: #D23B3B; } .kd-split span { margin-left: 10px; font-size: 12.5px; color: #52636F; white-space: nowrap; }
+.ki { display: grid; grid-template-columns: 160px 1.4fr 1fr auto; gap: 12px; align-items: end; } .ki label span { display: block; margin-bottom: 5px; font-size: 12.5px; font-weight: 600; color: #4A5C6A; } .ki input { width: 100%; height: 44px !important; min-height: 0 !important; box-sizing: border-box; padding: 0 12px; border: 1.5px solid #DBE4EB; border-radius: 10px; font-family: inherit; font-size: 13.5px; } .ki button { height: 44px; padding: 0 22px; }
+@media (max-width: 1080px) { .kg-g { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 768px) {
+  .ks { padding: 16px; margin-bottom: 20px; } .ks-f button { width: 100%; }
+  .kg-g { grid-template-columns: 1fr; gap: 10px; } .kc { padding: 13px 15px 10px; } .kc-v { font-size: 30px; } .kc-f { padding-top: 7px; }
+  .ki { grid-template-columns: 1fr; } .ki input { font-size: 16px; }
+  .kpi-toolbar .kpi-seg { display: flex; width: 100%; } .kpi-toolbar .kpi-seg-btn { flex: 1; padding: 0 4px; height: 38px; } .kpi-fy { width: 100%; height: 42px; } .kpi-re { display: none; } .kpi-toolbar > div:last-child { width: 100%; margin-left: 0 !important; } .kpi-toolbar > div:last-child button { flex: 1; height: 42px; }
 }
 </style>
 </helmet>
@@ -3144,12 +3147,13 @@ html.tx1 .rf, html.tx1 .cf-card { zoom: 1.08; max-height: calc((100dvh - 32px) /
         <div class="kpi-toolbar" style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 18px;">
           <div style="font-size: 12.5px; font-weight: 700; color: #667886; text-transform: uppercase; letter-spacing: .4px;">ช่วงเวลา</div>
           {{ kpiPresetEl }}
+          {{ kpiFyEl }}
           <sc-if value="{{ kpiShowCustomDate }}" hint-placeholder-val="{{ false }}">
           <input type="date" value="{{ kpiDateFrom }}" onInput="{{ setKpiDateFrom }}" style="height: 34px; border: 1.5px solid #DBE4EB; border-radius: 9px; padding: 0 10px; font-size: 12.5px; font-family: inherit;">
           <span style="color: #667886;">–</span>
           <input type="date" value="{{ kpiDateTo }}" onInput="{{ setKpiDateTo }}" style="height: 34px; border: 1.5px solid #DBE4EB; border-radius: 9px; padding: 0 10px; font-size: 12.5px; font-family: inherit;">
           </sc-if>
-          <button onclick="{{ refreshKpiData }}" class="kpi-btn-ghost"><span class="i i-sync" style="margin-right: .4em;"></span>รีเฟรช</button>
+          <button onclick="{{ refreshKpiData }}" class="kpi-btn-ghost kpi-re"><span class="i i-sync" style="margin-right: .4em;"></span>รีเฟรช</button>
           <div style="margin-left: auto; display: flex; gap: 10px;">
             <button onclick="{{ exportKpiCSV }}" class="kpi-btn-ghost"><span class="i i-down" style="margin-right: .4em;"></span>ส่งออก CSV</button>
             <button onclick="{{ exportKpiPDF }}" class="kpi-btn-solid"><span class="i i-file" style="margin-right: .4em;"></span>รายงาน PDF</button>
@@ -3179,23 +3183,19 @@ html.tx1 .rf, html.tx1 .cf-card { zoom: 1.08; max-height: calc((100dvh - 32px) /
         </sc-if>
 
         <sc-if value="{{ !kpiCustomRangeIncomplete }}" hint-placeholder-val="{{ true }}">
-        <div class="kpi-dash-grid">
-          {{ kpiCardsEl }}
-        </div>
+        <div>{{ kpiCardsEl }}</div>
         </sc-if>
 
         <div style="background: #fff; border: 1.5px solid #E7EEF3; border-radius: 16px; padding: 20px 22px;">
           <div style="font-size: 15px; font-weight: 700; color: #15242E; margin-bottom: 4px;">บันทึกการสืบสวนด้วย Audit Trail (ตัวชี้วัด 4.2)</div>
           <div style="font-size: 12px; color: #667886; margin-bottom: 14px;">บันทึกด้วยมือทุกครั้งที่ใช้ audit trail ตรวจสอบย้อนหลังกรณีเกิดเหตุการณ์ไม่พึงประสงค์สำเร็จ — ระบบตรวจจับอัตโนมัติไม่ได้ว่าการสืบสวนสำเร็จหรือไม่</div>
-          <div style="display: grid; grid-template-columns: 140px 1fr 1fr; gap: 10px; margin-bottom: 10px;">
-            <input type="date" value="{{ kpiInvDate }}" onInput="{{ setKpiInvDate }}" style="height: 42px; border: 1.5px solid #DBE4EB; border-radius: 10px; padding: 0 12px; font-size: 13px; font-family: inherit;">
-            <input type="text" value="{{ kpiInvDesc }}" onInput="{{ setKpiInvDesc }}" placeholder="รายละเอียดเหตุการณ์ที่สืบสวน" style="height: 42px; border: 1.5px solid #DBE4EB; border-radius: 10px; padding: 0 12px; font-size: 13px; font-family: inherit;">
-            <input type="text" value="{{ kpiInvOutcome }}" onInput="{{ setKpiInvOutcome }}" placeholder="ผลลัพธ์ (ถ้ามี)" style="height: 42px; border: 1.5px solid #DBE4EB; border-radius: 10px; padding: 0 12px; font-size: 13px; font-family: inherit;">
+          <div class="ki">
+            <label><span>วันที่</span><input type="date" value="{{ kpiInvDate }}" max="{{ todayISO }}" onInput="{{ setKpiInvDate }}"></label>
+            <label><span>เหตุการณ์ที่สืบสวน</span><input type="text" value="{{ kpiInvDesc }}" onInput="{{ setKpiInvDesc }}" placeholder="เช่น ยาในกล่องไม่ครบ"></label>
+            <label><span>ผลลัพธ์ (ถ้ามี)</span><input type="text" value="{{ kpiInvOutcome }}" onInput="{{ setKpiInvOutcome }}"></label>
+            <button onclick="{{ addKpiInvestigation }}" class="kpi-btn-solid">บันทึก</button>
           </div>
-          <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 14px;">
-            <button onclick="{{ addKpiInvestigation }}" style="height: 40px; padding: 0 20px; background: linear-gradient(135deg, #7C5CD6, #5B3FC4); color: #fff; border: none; border-radius: 11px; font-size: 13px; font-weight: 700; cursor: pointer; font-family: inherit;">+ บันทึก</button>
-            <span style="font-size: 12.5px; color: #5A6B79;">{{ kpiInvMsg }}</span>
-          </div>
+          <div role="status" style="min-height: 20px; margin: 6px 0; font-size: 13px; color: #52636F;">{{ kpiInvMsg }}</div>
           {{ kpiInvListEl }}
         </div>
 
@@ -3508,7 +3508,7 @@ class Component extends DCLogic {
   // and daysLeft shown in the alert banner could differ by ±1 from what
   // register/detail screens compute for the very same lot.
   // Must equal sw.js's CACHE_NAME suffix — .github/scripts/check-syntax.js fails the deploy if they differ.
-  get APP_VERSION() { return '2.71.0'; }
+  get APP_VERSION() { return '2.72.0'; }
   get TODAY() { const d = new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Bangkok' })); d.setHours(0,0,0,0); return d; }
 
   DRUGS = [
@@ -5098,11 +5098,11 @@ class Component extends DCLogic {
     // never silently show wrong/incomplete data with no indication"
     // standard this file's other KPI-completeness fixes hold to.
     if (preset === 'custom' && (!from || !to)) {
-      this.setState({ kpiEvents: [], kpiInvestigations: [], _kpiAuditComplete: null, _kpiAuditPending: false, kpiLoading: false, kpiLoaded: true, kpiLoadError: false });
+      this.setState({ kpiEvents: [], kpiInvestigations: [], _kpiAuditComplete: null, _kpiAuditPending: false, _kpiPrev: null, kpiLoading: false, kpiLoaded: true, kpiLoadError: false });
       return;
     }
     const needAudit = !this._auditCovers(from) && !!window.EB_Sync.fetchAuditRange;
-    this.setState({ kpiLoading: true, kpiLoadError: false, _kpiAuditComplete: null, _kpiAuditPending: needAudit });
+    this.setState({ kpiLoading: true, kpiLoadError: false, _kpiAuditComplete: null, _kpiAuditPending: needAudit, _kpiPrev: null });
     let gotEvents = false, gotInv = false;
     const maybeLoaded = () => { if (gotEvents && gotInv) this.setState({ kpiLoading: false, kpiLoaded: true }); };
     this._kpiEventsUnsub = window.EB_Sync.listenKpiEvents(from, to, (rows, err) => {
@@ -5118,6 +5118,11 @@ class Component extends DCLogic {
       maybeLoaded();
     });
     const run = this._kpiRun = (this._kpiRun || 0) + 1; // a slow answer for an earlier range must not land in this one
+    // The comparison is an extra: if it cannot be loaded the cards just show no comparison.
+    const pr = this._kpiPrevRange();
+    if (pr && window.EB_Sync.fetchKpiEvents) window.EB_Sync.fetchKpiEvents(pr.from, pr.to).then(events => {
+      if (run === this._kpiRun) this.setState({ _kpiPrev: { ...pr, events: events || [] } });
+    }).catch(() => {});
     if (needAudit) {
       window.EB_Sync.fetchAuditRange(from, to).then(rows => {
         if (run === this._kpiRun) this.setState({ _kpiAuditComplete: rows, _kpiAuditPending: false });
@@ -5143,6 +5148,7 @@ class Component extends DCLogic {
     const date = (st.kpiInvDate || '').trim() || this.isoOf(this.TODAY);
     const description = (st.kpiInvDesc || '').trim();
     if (!description) { this.setState({ kpiInvMsg: 'กรุณากรอกรายละเอียดเหตุการณ์' }); return; }
+    if (date > this.isoOf(this.TODAY)) { this.setState({ kpiInvMsg: 'วันที่ต้องไม่เกินวันนี้' }); return; }
     const entry = { date, description, outcome: (st.kpiInvOutcome || '').trim(), createdBy: st.currentUser.name };
     if (!window.EB_Sync || !window.EB_Sync.logKpiInvestigation) return;
     this._savingAct = true;
@@ -5317,78 +5323,78 @@ class Component extends DCLogic {
     const st = this.state;
     if (!(st.currentUser && st.currentUser.role === 'admin')) return; // defense in depth — button is already hidden for non-admin
     if (this._kpiNotReady()) return;
-    const incidents = this._kpiIncidents(st.kpiEvents);
-    const timings = (st.kpiEvents || []).filter(e => e.type === 'reg_timing');
-    const failures = (st.kpiEvents || []).filter(e => e.type === 'audit_write_failure');
-    const avgMin = this._kpiRegDuration(timings).medianMin || 0;
-    const stage2Waits = (st.kpiEvents || []).filter(e => e.type === 'stage2_wait');
-    const avgWaitDays = stage2Waits.length ? (stage2Waits.reduce((s, w) => s + (w.waitDays || 0), 0) / stage2Waits.length) : 0;
-    const stuckPrepared = this.BOXES.filter(b => b.preparedAt && !b.registeredAt && this.daysBetween(this.parse(b.preparedAt)) <= -1);
-    const lateReturns = (st.kpiEvents || []).filter(e => e.type === 'return_lateness');
-    const lateCount = lateReturns.filter(e => e.wasLate).length;
-    const csvExports = (st.kpiEvents || []).filter(e => e.type === 'csv_export');
-    const qrViews = (st.kpiEvents || []).filter(e => e.type === 'qr_pageview');
-    const hadChecks = (st.kpiEvents || []).filter(e => e.type === 'had_check');
-    const hadPct = hadChecks.length ? (hadChecks.filter(e => e.hadConfirmed).length / hadChecks.length * 100) : null;
-    const readinessSnaps = (st.kpiEvents || []).filter(e => e.type === 'readiness_snapshot');
-    const avgReadyPct = readinessSnaps.length ? (readinessSnaps.reduce((s, r) => s + (r.readyPct || 0), 0) / readinessSnaps.length) : null;
-    const kpiRejects = this._kpiAuditRows(st).filter(r => r.action === 'ตีกลับให้แก้ไข');
-    const { from: _resFrom, to: _resTo } = this._kpiDateRange();
-    const resDur = this._kpiResolutionDuration(st.expiryActions, st.boxOpenActions, _resFrom, _resTo);
-    const esc = (v) => { let s = String(v == null ? '' : v); if (s.length > 0 && '=+-@\t\r'.includes(s[0])) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; };
+    const esc = (v) => { let t = String(v == null ? '' : v); if (t.length > 0 && '=+-@\t\r'.includes(t[0])) t = "'" + t; return '"' + t.replace(/"/g, '""') + '"'; };
+    const row = (...c) => c.map(esc).join('\t');
     const lines = [
-      ['ช่วงเวลา', this._kpiRangeLabel(st)].map(esc).join('\t'),
-      ['ตัวชี้วัด', 'ค่า'].map(esc).join('\t'),
-      ['1.1 อุบัติการณ์ยาใกล้หมดอายุ/หมดอายุแล้ว (ครั้ง)', incidents.length].map(esc).join('\t'),
-      ['1.1ก เวลาเฉลี่ยรอตรวจสอบ Stage 2 (วัน)', avgWaitDays.toFixed(1)].map(esc).join('\t'),
-      ['1.1ข กล่องค้างสถานะจัดเตรียมเกิน 1 วัน (ขณะนี้)', stuckPrepared.length].map(esc).join('\t'),
-      ['HA-1 % ยา HAD ผ่านการตรวจสอบสองครั้งก่อนจ่ายออก', hadPct === null ? 'N/A' : hadPct.toFixed(1)].map(esc).join('\t'),
-      ['HA-2 % ความพร้อมใช้งานของกล่องยาฉุกเฉิน (เฉลี่ยรายวัน)', avgReadyPct === null ? 'N/A' : avgReadyPct.toFixed(1)].map(esc).join('\t'),
-      ['1.2 จำนวนครั้งกล่องถูกตีกลับ Stage 2', kpiRejects.length].map(esc).join('\t'),
-      ['1.3 กล่องส่งคืนช้ากว่ากำหนด', `${lateCount}/${lateReturns.length}`].map(esc).join('\t'),
-      ['1.4 เวลาตั้งแต่พบความเสี่ยงจนดำเนินการเสร็จ (ค่ากลาง, วัน)', resDur.medianDays === null ? 'N/A' : resDur.medianDays.toFixed(1)].map(esc).join('\t'),
-      ['2.1 % กล่องมี QR Code ใช้งานได้ (10/10)', '100'].map(esc).join('\t'),
-      ['2.2 จำนวนครั้งสแกน/เปิดดูหน้า QR', qrViews.length].map(esc).join('\t'),
-      ['3.1 เวลาลงทะเบียน/ตรวจนับ 1 กล่อง (ค่ากลาง, นาที)', avgMin.toFixed(1)].map(esc).join('\t'),
-      ['4.1 จำนวนครั้งบันทึก audit_log ไม่สำเร็จ', failures.length].map(esc).join('\t'),
-      ['4.2 จำนวนครั้งใช้ audit trail สืบสวน', (st.kpiInvestigations || []).length].map(esc).join('\t'),
-      ['4.2ก จำนวนครั้ง export CSV/PDF', csvExports.length].map(esc).join('\t'),
+      row('ช่วงเวลา', this._kpiRangeLabel(st)),
+      row('รหัส', 'ตัวชี้วัด', 'ค่า', 'หน่วย', 'เป้าหมาย', 'สถานะ', 'ช่วงก่อนหน้า', 'ที่มาของตัวเลข'),
+      ...this._kpiCards(st).map(c => row(c.n, c.label, c.value, c.unit, c.target, c.status === 'ok' ? 'ผ่านเป้า' : c.status === 'alert' ? 'ไม่ผ่านเป้า' : '', c.prev == null ? '' : c.prev, c.sub || '')),
     ];
     this._downloadExcelText(lines.join('\r\n'), `EB_KPI_${this.isoOf(this.TODAY)}.csv`);
     this._logKpiCsvExport('kpi_dashboard');
   }
-  // Recomputes the same aggregates as exportKpiCSV/renderVals's KPI section
-  // (a 3rd independent copy — this method runs from a button click, not
-  // render, so it has no access to renderVals' local closure variables; this
-  // mirrors the same "recompute independently" pattern exportKpiCSV already
-  // uses for the same reason) plus a per-indicator `series` (daily trend,
-  // same bucketing as the in-app sparklines) used to draw a small vector
-  // trend line directly into the PDF table — jsPDF draws real vector lines
-  // (doc.line), so no image/canvas rasterization is needed.
-  _kpiIndicatorsForExport(st) {
-    const incidents = this._kpiIncidents(st.kpiEvents);
-    const timings = (st.kpiEvents || []).filter(e => e.type === 'reg_timing');
-    const failures = (st.kpiEvents || []).filter(e => e.type === 'audit_write_failure');
-    const regDur = this._kpiRegDuration(timings);
-    const avgMin = regDur.medianMin;
-    const kpiRejects = this._kpiAuditRows(st).filter(r => r.action === 'ตีกลับให้แก้ไข');
-    const auditTotal = this._kpiAuditRows(st).length;
-    const auditPct = (auditTotal + failures.length) > 0 ? (auditTotal / (auditTotal + failures.length) * 100) : 100;
-    const stage2Waits = (st.kpiEvents || []).filter(e => e.type === 'stage2_wait');
-    const avgWaitDays = stage2Waits.length ? (stage2Waits.reduce((s, w) => s + (w.waitDays || 0), 0) / stage2Waits.length) : null;
-    const stuckPrepared = this.BOXES.filter(b => b.preparedAt && !b.registeredAt && this.daysBetween(this.parse(b.preparedAt)) <= -1);
-    const lateReturns = (st.kpiEvents || []).filter(e => e.type === 'return_lateness');
-    const lateCount = lateReturns.filter(e => e.wasLate).length;
-    const csvExports = (st.kpiEvents || []).filter(e => e.type === 'csv_export');
-    const qrViews = (st.kpiEvents || []).filter(e => e.type === 'qr_pageview');
-    const hadChecks = (st.kpiEvents || []).filter(e => e.type === 'had_check');
-    const hadConfirmedCount = hadChecks.filter(e => e.hadConfirmed).length;
-    const hadPct = hadChecks.length ? (hadConfirmedCount / hadChecks.length * 100) : null;
-    const readinessSnaps = (st.kpiEvents || []).filter(e => e.type === 'readiness_snapshot');
-    const avgReadyPct = readinessSnaps.length ? (readinessSnaps.reduce((s, r) => s + (r.readyPct || 0), 0) / readinessSnaps.length) : null;
-    const { from: resFrom, to: resTo } = this._kpiDateRange();
-    const resDur = this._kpiResolutionDuration(st.expiryActions, st.boxOpenActions, resFrom, resTo);
-    const series = (items, mode, valueFn, predFn) => {
+  // The ONE definition of every KPI card: the screen, the CSV and the PDF all use
+  // it, so they cannot show different numbers for the same indicator.
+  _kpiCards(st) {
+    const range = this._kpiDateRange();
+    const _new = (a) => a.slice().sort((x, y) => (x.date || '') + (x.time || '') < (y.date || '') + (y.time || '') ? 1 : -1);
+    const _incidents = this._kpiIncidents(st.kpiEvents);
+    const _timings = (st.kpiEvents || []).filter(e => e.type === 'reg_timing');
+    const _failures = (st.kpiEvents || []).filter(e => e.type === 'audit_write_failure');
+    const _regDur = this._kpiRegDuration(_timings);
+    const _avgMin = _regDur.medianMin;
+    const _kpiAuditRows = this._kpiAuditRows(st);
+    const _auditTotal = _kpiAuditRows.length;
+    const _kpiRejects = _kpiAuditRows.filter(r => r.action === 'ตีกลับให้แก้ไข');
+    const _auditPct = (_auditTotal + _failures.length) > 0 ? (_auditTotal / (_auditTotal + _failures.length) * 100) : 100;
+    const _stage2Waits = (st.kpiEvents || []).filter(e => e.type === 'stage2_wait');
+    const _avgWaitDays = _stage2Waits.length ? (_stage2Waits.reduce((s, w) => s + (w.waitDays || 0), 0) / _stage2Waits.length) : null;
+    // real-time snapshot (not filtered by the date-range picker — this asks
+    // "right now", not "during the selected period") of boxes stuck at
+    // Stage 1, using the same date-only preparedAt the rest of the app
+    // already stores — so "ค้าง" is measured in whole days, not exact hours
+    const _stuckPrepared = this.BOXES.filter(b => b.preparedAt && !b.registeredAt && this.daysBetween(this.parse(b.preparedAt)) <= -1);
+    const _lateReturns = (st.kpiEvents || []).filter(e => e.type === 'return_lateness');
+    const _lateCount = _lateReturns.filter(e => e.wasLate).length;
+    const _csvExports = (st.kpiEvents || []).filter(e => e.type === 'csv_export');
+    const _qrViews = (st.kpiEvents || []).filter(e => e.type === 'qr_pageview');
+    const _hadChecks = (st.kpiEvents || []).filter(e => e.type === 'had_check');
+    const _hadConfirmedCount = _hadChecks.filter(e => e.hadConfirmed).length;
+    const _hadPct = _hadChecks.length ? (_hadConfirmedCount / _hadChecks.length * 100) : null;
+    const _readinessSnaps = (st.kpiEvents || []).filter(e => e.type === 'readiness_snapshot');
+    const _avgReadyPct = _readinessSnaps.length ? (_readinessSnaps.reduce((s, r) => s + (r.readyPct || 0), 0) / _readinessSnaps.length) : null;
+    // KPI 1.4 — reads state.expiryActions/state.boxOpenActions directly
+    // (already kept live by firebase-sync.js's listeners since login, not
+    // gated to this screen) rather than kpiEvents, so it needs no new
+    // Firestore read of its own; see _kpiResolutionDuration's own comment.
+    const _resDur = this._kpiResolutionDuration(st.expiryActions, st.boxOpenActions, range.from, range.to);
+    // rows: the actual underlying records behind each card's number, shown
+    // when the card is clicked — an aggregate count with no way to see
+    // what it's actually counting isn't independently verifiable by anyone
+    // reading the dashboard.
+    const _fmtIncident = (e) => ({ primary: `${e.boxId || '—'} · ${e.drugName || '—'}`, secondary: `${this.fmtISO(e.date)} · ${e.status === 'expired' ? 'หมดอายุแล้ว' : `หมดอายุใน ${e.daysLeft ?? '—'} วัน`} · ${e.dept || ''}` });
+    const _fmtWait = (e) => ({ primary: `${e.boxId || '—'}`, secondary: `${this.fmtISO(e.date)} · รอ ${e.waitDays ?? '—'} วัน` });
+    const _fmtStuck = (b) => ({ primary: b.id, secondary: `จัดเตรียมเมื่อ ${this.fmtISO(b.preparedAt)} · ผู้จัดเตรียม ${b.preparer || '—'}` });
+    const _fmtReject = (r) => ({ primary: `${r.eb || '—'} · ${r.person || '—'}`, secondary: `${this.fmtISO(r.date)} ${r.time || ''}` });
+    const _fmtLate = (e) => ({ primary: `${e.boxId || '—'}`, secondary: `${this.fmtISO(e.date)} · ${e.wasLate ? `เกินกำหนด ${e.daysLate} วัน` : 'ตรงกำหนด'}` });
+    const _fmtBoxId = (id) => ({ primary: id, secondary: '' });
+    const _fmtQr = (e) => ({ primary: `${e.boxId || '—'}`, secondary: this.fmtISO(e.date) });
+    const _fmtTiming = (e) => ({ primary: `${e.boxId || '—'} · ${e.stage === 'verified' ? 'Stage 2 ยืนยัน' : 'Stage 1 จัดเตรียม'}`, secondary: `${this.fmtISO(e.date)} · ${((e.durationSec || 0) / 60).toFixed(1)} นาที` });
+    const _fmtFailure = (e) => ({ primary: `${e.context || '—'} · ${e.eb || e.action || ''}`, secondary: this.fmtISO(e.date) });
+    const _fmtInv = (inv) => ({ primary: `${this.fmtISO(inv.date)} — ${inv.description || ''}`, secondary: `${inv.outcome ? 'ผลลัพธ์: ' + inv.outcome + ' · ' : ''}${inv.createdBy || ''}` });
+    const _fmtCsv = (e) => ({ primary: `${e.source || '—'}`, secondary: `${this.fmtISO(e.date)} · โดย ${e.by || '—'}` });
+    const _fmtHad = (e) => ({ primary: `${e.boxId || '—'} · ${e.hadDrugCount} รายการ HAD`, secondary: `${this.fmtISO(e.date)} · ${e.hadConfirmed ? '✅ ยืนยันแล้ว' : '⚠️ ไม่ได้ยืนยัน'}` });
+    const _fmtReadiness = (e) => ({ primary: `${e.readyCount}/${e.totalCount} กล่องพร้อมใช้ (${e.readyPct}%)`, secondary: this.fmtISO(e.date) });
+    const _fmtResolution = (r) => ({ primary: `${r.boxId || '—'} · ${r.kind === 'expiry' ? 'ยาใกล้หมดอายุ' : 'กล่องเปิดใช้งาน'}`, secondary: `ดำเนินการเสร็จ ${this.fmtISO(String(r.resolvedAt || '').slice(0, 10))}${String(r.resolvedAt || '').slice(10)} · ใช้เวลา ${r.days.toFixed(1)} วัน` });
+    // Daily trend series feeding each card's sparkline — buckets raw events
+    // by their `date` field and reduces each day to a single number via
+    // `mode` ('count' = how many that day, 'avg' = mean of valueFn that
+    // day, 'pct' = % where predFn is true that day). Skipped for cards
+    // where a day-by-day trend wouldn't mean anything (1.1ข is a live
+    // snapshot with no history; 2.1 is a fixed 100% by design; 4.2 is a
+    // short hand-entered list better read as-is; 4.1 mixes two different
+    // collections' dates and isn't a clean daily series without more work).
+    const _series = (items, mode, valueFn, predFn) => {
       const byDate = {};
       items.forEach(it => { const d = it.date; if (!d) return; (byDate[d] = byDate[d] || []).push(it); });
       return Object.keys(byDate).sort().map(d => {
@@ -5401,22 +5407,78 @@ class Component extends DCLogic {
         return { date: d, value: v };
       });
     };
-    return [
-      { n: '1.1', label: 'อุบัติการณ์ยาใกล้หมดอายุ/หมดอายุแล้ว', value: String(incidents.length), unit: 'ครั้ง', target: 'เป้า 0 ครั้ง', color: incidents.length > 0 ? '#B42121' : '#169C7F', status: incidents.length > 0 ? 'alert' : 'ok', series: series(incidents, 'count') },
-      { n: 'HA-1', label: '% ยา HAD ผ่านการตรวจสอบสองครั้งก่อนจ่ายออก', value: hadPct === null ? '—' : hadPct.toFixed(1), unit: hadPct === null ? '' : '%', target: hadPct === null ? 'ยังไม่มีกล่องที่มียา HAD ในช่วงนี้' : 'เป้า 100%', color: hadPct === null ? '#667886' : (hadPct >= 99.9 ? '#169C7F' : '#B42121'), status: hadPct === null ? null : (hadPct >= 99.9 ? 'ok' : 'alert'), series: series(hadChecks, 'pct', null, e => e.hadConfirmed) },
-      { n: 'HA-2', label: '% ความพร้อมใช้งานของกล่องยาฉุกเฉิน (เฉลี่ยรายวัน)', value: avgReadyPct === null ? '—' : avgReadyPct.toFixed(1), unit: avgReadyPct === null ? '' : '%', target: avgReadyPct === null ? 'ยังไม่มีข้อมูลในช่วงนี้' : 'เป้า 100% ทุกวัน', color: avgReadyPct === null ? '#667886' : (avgReadyPct >= 99.9 ? '#169C7F' : '#B5740F'), status: avgReadyPct === null ? null : (avgReadyPct >= 99.9 ? 'ok' : 'alert'), series: readinessSnaps.map(r => ({ date: r.date, value: r.readyPct || 0 })) },
-      { n: '1.1ก', label: 'เวลาเฉลี่ยรอตรวจสอบ Stage 2 (จัดเตรียม→ยืนยัน)', value: avgWaitDays === null ? '—' : avgWaitDays.toFixed(1), unit: avgWaitDays === null ? '' : 'วัน', target: avgWaitDays === null ? 'ยังไม่มีข้อมูลในช่วงนี้' : 'ยิ่งน้อยยิ่งดี', color: '#1A6FA3', status: null, series: series(stage2Waits, 'avg', w => w.waitDays) },
-      { n: '1.1ข', label: 'กล่องค้างสถานะจัดเตรียมเกิน 1 วัน (ขณะนี้)', value: String(stuckPrepared.length), unit: 'กล่อง', target: 'เป้า 0 กล่อง', color: stuckPrepared.length > 0 ? '#B5740F' : '#169C7F', status: stuckPrepared.length > 0 ? 'alert' : 'ok', series: null },
-      { n: '1.2', label: 'กล่องถูกตีกลับ Stage 2', value: String(kpiRejects.length), unit: 'ครั้ง', target: 'ตัวเลขติดตาม (ไม่มีเป้าทิศทาง)', color: '#95600C', status: null, series: series(kpiRejects, 'count') },
-      { n: '1.3', label: 'กล่องส่งคืนช้ากว่ากำหนด', value: `${lateCount}/${lateReturns.length}`, unit: 'ครั้ง', target: 'เป้า 0 ครั้ง', color: lateCount > 0 ? '#B42121' : '#169C7F', status: lateCount > 0 ? 'alert' : 'ok', series: series(lateReturns, 'pct', null, e => e.wasLate) },
-      { n: '1.4', label: 'เวลาตั้งแต่พบความเสี่ยงจนดำเนินการเสร็จ (ค่ากลาง)', value: resDur.medianDays === null ? '—' : resDur.medianDays.toFixed(1), unit: resDur.medianDays === null ? '' : 'วัน', target: resDur.medianDays === null ? 'ยังไม่มีรายการที่ดำเนินการเสร็จในช่วงนี้' : 'ยิ่งน้อยยิ่งดี', color: '#0A8C79', status: null, series: series(resDur.rows.map(r => ({ date: String(r.resolvedAt).slice(0, 10), val: r.days })), 'avg', it => it.val) },
-      { n: '2.1', label: 'กล่องมี QR Code ใช้งานได้จริง', value: '100', unit: '%', target: `เป้า 100% (${this.BOXES.length}/${this.BOXES.length} กล่อง)`, color: '#0E7D66', status: 'ok', series: null },
-      { n: '2.2', label: 'จำนวนครั้งสแกน/เปิดดูหน้า QR', value: String(qrViews.length), unit: 'ครั้ง', target: 'ตัวชี้วัดการยอมรับของผู้ใช้', color: '#1A6FA3', status: null, series: series(qrViews, 'count') },
-      { n: '3.1', label: 'เวลาลงทะเบียน/ตรวจนับ 1 กล่อง (ค่ากลาง)', value: avgMin === null ? '—' : avgMin.toFixed(1), unit: avgMin === null ? '' : 'นาที', target: avgMin === null ? 'ยังไม่มีข้อมูลในช่วงนี้' : 'เทียบ baseline ก่อนใช้ระบบ', color: '#1A6FA3', status: null, series: series(timings, 'avg', t => (t.durationSec || 0) / 60) },
-      { n: '4.1', label: 'บันทึก audit_log สำเร็จ', value: auditPct.toFixed(1), unit: '%', target: 'เป้า 100%', color: auditPct >= 99.9 ? '#169C7F' : '#B42121', status: auditPct >= 99.9 ? 'ok' : 'alert', series: null },
-      { n: '4.2', label: 'ใช้ audit trail สืบสวนสำเร็จ', value: String((st.kpiInvestigations || []).length), unit: 'ครั้ง', target: 'บันทึกเชิงคุณภาพ (มือแอดมิน)', color: '#7C5CD6', status: null, series: series(st.kpiInvestigations || [], 'count') },
-      { n: '4.2ก', label: 'จำนวนครั้ง export CSV/PDF (หลักฐานว่ามีการตรวจสอบ)', value: String(csvExports.length), unit: 'ครั้ง', target: 'ตัวชี้วัดการใช้งาน audit trail จริง', color: '#7C5CD6', status: null, series: series(csvExports, 'count') },
+    // `sub` — a short "N จาก M" breakdown rendered directly on the card
+    // face, right under the headline value/target. Added specifically
+    // because a bare percentage or average (HA-1, HA-2, 1.1ก, 3.1, 4.1)
+    // gives the reader zero way to judge how much real data backs it —
+    // "100%" reads identically whether it's 1-for-1 or 500-for-500, and
+    // an admin reported exactly this ("ไม่รู้ว่ามาจากตัวเลขเท่าไร... เหมือน
+    // เดาเลข") for 4.1 specifically. Cards whose value is already a plain
+    // count, or whose target text already spells out the denominator
+    // (2.1's "10/10 กล่อง"), don't need one. `emptyNote` overrides the
+    // detail panel's generic "ไม่มีรายการในช่วงเวลานี้" for cards where an
+    // empty rows list is itself a meaningful, good-news answer (e.g. 4.1's
+    // rows are FAILURES only — zero rows there means "everything
+    // succeeded", not "no data exists", and the generic empty message
+    // reads exactly like the silent-fetch-failure bug this dashboard
+    // already had to fix once, which is precisely the confusion this is
+    // trying to eliminate).
+    const cards = [
+      { n: '1.1', icon: '🔔', label: 'อุบัติการณ์ยาใกล้หมดอายุ/หมดอายุแล้ว', value: String(_incidents.length), unit: 'ครั้ง', target: 'เป้า 0 ครั้ง', color: _incidents.length > 0 ? '#B42121' : '#169C7F', status: _incidents.length > 0 ? 'alert' : 'ok', rows: _new(_incidents).map(_fmtIncident), series: _series(_incidents, 'count'), emptyNote: '✅ ไม่พบยาหมดอายุ/ใกล้หมดอายุตกค้างในช่วงเวลานี้ (0 ครั้ง)' },
+      { n: 'HA-1', icon: '⚠️', label: '% ยา HAD ผ่านการตรวจสอบสองครั้งก่อนจ่ายออก', value: _hadPct === null ? '—' : _hadPct.toFixed(1), unit: _hadPct === null ? '' : '%', target: _hadPct === null ? 'ยังไม่มีกล่องที่มียา HAD ในช่วงนี้' : 'เป้า 100%', sub: _hadChecks.length ? `${_hadConfirmedCount} จาก ${_hadChecks.length} กล่องที่มียา HAD` : '', color: _hadPct === null ? '#667886' : (_hadPct >= 99.9 ? '#169C7F' : '#B42121'), status: _hadPct === null ? null : (_hadPct >= 99.9 ? 'ok' : 'alert'), rows: _new(_hadChecks).map(_fmtHad), series: _series(_hadChecks, 'pct', null, e => e.hadConfirmed), split: _hadChecks.length ? { pass: _hadConfirmedCount, fail: _hadChecks.length - _hadConfirmedCount } : null },
+      { n: 'HA-2', icon: '📦', label: '% ความพร้อมใช้งานของกล่องยาฉุกเฉิน (เฉลี่ยรายวัน)', value: _avgReadyPct === null ? '—' : _avgReadyPct.toFixed(1), unit: _avgReadyPct === null ? '' : '%', target: _avgReadyPct === null ? 'ยังไม่มีข้อมูลในช่วงนี้' : 'เป้า 100% ทุกวัน', sub: _readinessSnaps.length ? `เฉลี่ยจากข้อมูล ${_readinessSnaps.length} วัน` : '', color: _avgReadyPct === null ? '#667886' : (_avgReadyPct >= 99.9 ? '#169C7F' : '#B5740F'), status: _avgReadyPct === null ? null : (_avgReadyPct >= 99.9 ? 'ok' : 'alert'), rows: _new(_readinessSnaps).map(_fmtReadiness), series: _series(_readinessSnaps, 'avg', r => r.readyPct) },
+      { n: '1.1ก', icon: '⏱️', label: 'เวลาเฉลี่ยรอตรวจสอบ Stage 2 (จัดเตรียมถึงยืนยัน)', value: _avgWaitDays === null ? '—' : _avgWaitDays.toFixed(1), unit: _avgWaitDays === null ? '' : 'วัน', target: _avgWaitDays === null ? 'ยังไม่มีข้อมูลในช่วงนี้' : 'ยิ่งน้อยยิ่งดี', sub: _stage2Waits.length ? `เฉลี่ยจาก ${_stage2Waits.length} ครั้ง` : '', color: '#1A6FA3', rows: _new(_stage2Waits).map(_fmtWait), series: _series(_stage2Waits, 'avg', w => w.waitDays) },
+      { n: '1.1ข', icon: '📋', label: 'กล่องค้างสถานะจัดเตรียมเกิน 1 วัน (ขณะนี้)', value: String(_stuckPrepared.length), unit: 'กล่อง', target: 'เป้า 0 กล่อง', color: _stuckPrepared.length > 0 ? '#B5740F' : '#169C7F', status: _stuckPrepared.length > 0 ? 'alert' : 'ok', rows: _stuckPrepared.map(_fmtStuck), emptyNote: '✅ ไม่มีกล่องค้างสถานะจัดเตรียมขณะนี้' },
+      { n: '1.2', icon: '↩️', label: 'กล่องถูกตีกลับ Stage 2', value: String(_kpiRejects.length), unit: 'ครั้ง', target: 'ตัวเลขติดตาม (ไม่มีเป้าทิศทาง)', color: '#95600C', rows: _new(_kpiRejects).map(_fmtReject), series: _series(_kpiRejects, 'count'), emptyNote: 'ไม่มีกล่องถูกตีกลับในช่วงเวลานี้' },
+      { n: '1.3', icon: '📅', label: 'กล่องส่งคืนช้ากว่ากำหนด', value: String(_lateCount), unit: 'ครั้ง', target: 'เป้า 0 ครั้ง', sub: _lateReturns.length ? `จากการรับคืน ${_lateReturns.length} ครั้ง` : '', color: _lateCount > 0 ? '#B42121' : '#169C7F', status: _lateCount > 0 ? 'alert' : 'ok', rows: _new(_lateReturns).map(_fmtLate), series: _series(_lateReturns, 'pct', null, e => e.wasLate), emptyNote: 'ยังไม่มีการรับคืนในช่วงเวลานี้' },
+      { n: '1.4', icon: '✅', label: 'เวลาตั้งแต่พบความเสี่ยงจนดำเนินการเสร็จ (ค่ากลาง)', value: _resDur.medianDays === null ? '—' : _resDur.medianDays.toFixed(1), unit: _resDur.medianDays === null ? '' : 'วัน', target: _resDur.medianDays === null ? 'ยังไม่มีรายการที่ดำเนินการเสร็จในช่วงนี้' : 'ยิ่งน้อยยิ่งดี', sub: this._kpiResolutionSub(_resDur), color: '#0A8C79', rows: _resDur.rows.slice().sort((a, b) => a.resolvedAt < b.resolvedAt ? 1 : -1).map(_fmtResolution), series: _series(_resDur.rows.map(r => ({ date: String(r.resolvedAt).slice(0, 10), val: r.days })), 'avg', it => it.val), emptyNote: 'ยังไม่มีรายการยาใกล้หมดอายุ/กล่องเปิดใช้งานที่ดำเนินการ "เสร็จ" (resolved) ในช่วงเวลานี้' },
+      { n: '2.1', icon: '📱', label: 'กล่องมี QR Code ใช้งานได้จริง', value: '100', unit: '%', target: `เป้า 100% (${this.BOXES.length}/${this.BOXES.length} กล่อง)`, color: '#0E7D66', status: 'ok', rows: this.BOXES.map(b => _fmtBoxId(b.id)) },
+      { n: '2.2', icon: '👁️', label: 'จำนวนครั้งสแกน/เปิดดูหน้า QR', value: String(_qrViews.length), unit: 'ครั้ง', target: 'ตัวชี้วัดการยอมรับของผู้ใช้', color: '#1A6FA3', rows: _new(_qrViews).map(_fmtQr), series: _series(_qrViews, 'count'), emptyNote: 'ยังไม่มีการสแกน/เปิดดูหน้า QR ในช่วงเวลานี้' },
+      { n: '3.1', icon: '⏳', label: 'เวลาลงทะเบียน/ตรวจนับ 1 กล่อง (ค่ากลาง)', value: _avgMin === null ? '—' : _avgMin.toFixed(1), unit: _avgMin === null ? '' : 'นาที', target: _avgMin === null ? 'ยังไม่มีข้อมูลในช่วงนี้' : 'เทียบ baseline ก่อนใช้ระบบ', sub: this._kpiRegDurationSub(_regDur), color: '#1A6FA3', rows: _new(_timings).map(_fmtTiming), series: _series(_timings, 'avg', t => (t.durationSec || 0) / 60) },
+      { n: '4.1', icon: '🛡️', label: 'บันทึก audit_log สำเร็จ', value: _auditPct.toFixed(1), unit: '%', target: 'เป้า 100%', sub: `${_auditTotal} จาก ${_auditTotal + _failures.length} ธุรกรรมในช่วงนี้`, color: _auditPct >= 99.9 ? '#169C7F' : '#B42121', status: _auditPct >= 99.9 ? 'ok' : 'alert', rows: _new(_failures).map(_fmtFailure), emptyNote: `✅ ธุรกรรมทั้งหมด ${_auditTotal} รายการในช่วงนี้บันทึกลง audit_log สำเร็จครบทุกรายการ ไม่มีรายการที่ล้มเหลว (รายการด้านล่างจะแสดงเฉพาะรายการที่บันทึกไม่สำเร็จ)`, split: (_auditTotal + _failures.length) > 0 ? { pass: _auditTotal, fail: _failures.length } : null },
+      { n: '4.2', icon: '🔍', label: 'ใช้ audit trail สืบสวนสำเร็จ', value: String((st.kpiInvestigations || []).length), unit: 'ครั้ง', target: 'บันทึกเชิงคุณภาพ (มือแอดมิน)', color: '#7C5CD6', rows: (st.kpiInvestigations || []).map(_fmtInv), series: _series(st.kpiInvestigations || [], 'count'), emptyNote: 'ยังไม่มีการบันทึกการสืบสวนในช่วงเวลานี้ — เพิ่มได้จากแบบฟอร์มด้านล่างของหน้านี้' },
+      { n: '4.2ก', icon: '⬇️', label: 'จำนวนครั้ง export CSV/PDF (หลักฐานว่ามีการตรวจสอบ)', value: String(_csvExports.length), unit: 'ครั้ง', target: 'ตัวชี้วัดการใช้งาน audit trail จริง', color: '#7C5CD6', rows: _new(_csvExports).map(_fmtCsv), series: _series(_csvExports, 'count'), emptyNote: 'ยังไม่มีการ export CSV/PDF ในช่วงเวลานี้' },
     ];
+    // Previous period, same length. Only indicators built from events that existed
+    // back then; "better" is only said where the indicator has a direction.
+    const prev = st._kpiPrev && st._kpiPrev.events.length ? this._kpiNums(st._kpiPrev.events, st._kpiPrev.from, st._kpiPrev.to) : null;
+    const now = prev && this._kpiNums(st.kpiEvents, range.from, range.to);
+    return cards.map(c => {
+      if (!prev || prev[c.n] == null || now[c.n] == null) return c;
+      const a = Math.round(prev[c.n] * 10) / 10, b = Math.round(now[c.n] * 10) / 10, dir = this.KPI_DIR[c.n];
+      const d = b - a;
+      return { ...c, prev: a,  trend: !d ? 'same' : dir ? (d * dir > 0 ? 'good' : 'bad') : d > 0 ? 'up' : 'down' };
+    });
+  }
+  KPI_DIR = { '1.1': -1, 'HA-1': 1, 'HA-2': 1, '1.1ก': -1, '1.3': -1, '1.4': -1, '3.1': -1 };
+  _kpiNums(events, from, to) {
+    const of = (t) => (events || []).filter(e => e.type === t);
+    const avg = (a, f) => a.length ? a.reduce((s, x) => s + (f(x) || 0), 0) / a.length : null;
+    const had = of('had_check'), late = of('return_lateness');
+    return {
+      '1.1': this._kpiIncidents(events).length,
+      'HA-1': avg(had, e => e.hadConfirmed ? 100 : 0),
+      'HA-2': avg(of('readiness_snapshot'), e => e.readyPct),
+      '1.1ก': avg(of('stage2_wait'), e => e.waitDays),
+      '1.3': late.length ? late.filter(e => e.wasLate).length : null,
+      '1.4': this._kpiResolutionDuration(this.state.expiryActions, this.state.boxOpenActions, from, to).medianDays,
+      '2.2': of('qr_pageview').length,
+      '3.1': this._kpiRegDuration(of('reg_timing')).medianMin,
+      '4.2ก': of('csv_export').length,
+    };
+  }
+  // The same stretch one period earlier: 1–24 Dec compares with 1–24 Nov.
+  _kpiPrevRange() {
+    const { from, to } = this._kpiDateRange();
+    if (!from || !to) return null;
+    const p = this.state.kpiDatePreset, today = this.isoOf(this.TODAY);
+    const a = this.parse(from), b = this.parse(to > today ? today : to);
+    if (b < a) return null;
+    const back = (d, m) => { const last = new Date(d.getFullYear(), d.getMonth() - m + 1, 0).getDate(); return new Date(d.getFullYear(), d.getMonth() - m, Math.min(d.getDate(), last)); };
+    const m = p === 'month' ? 1 : p === 'fiscal' ? 12 : 0;
+    if (m) return { from: this.isoOf(back(a, m)), to: this.isoOf(back(b, m)) };
+    const len = Math.round((b - a) / 86400000) + 1;
+    return { from: this.isoOf(this.addDays(from, -len)), to: this.isoOf(this.addDays(from, -1)) };
   }
   // Human-readable label for whichever date-range preset is currently
   // selected — shown in the PDF header so a printed report is self-
@@ -5424,10 +5486,10 @@ class Component extends DCLogic {
   // preset switch.
   _kpiRangeLabel(st) {
     const { from, to } = this._kpiDateRange();
-    const presetLabels = { today: 'วันนี้', '7days': '7 วันล่าสุด', month: 'เดือนนี้', fiscal: `ปีงบประมาณ ${st.kpiFiscalYear || ''}`.trim(), custom: 'กำหนดเอง' };
-    const label = presetLabels[st.kpiDatePreset] || st.kpiDatePreset;
-    return from && to ? `${label} (${from} ถึง ${to})` : label;
+    const label = { today: 'วันนี้', '7days': '7 วันล่าสุด', month: 'เดือนนี้', fiscal: `ปีงบประมาณ ${st.kpiFiscalYear || this._fiscalYear()}`, custom: 'กำหนดเอง' }[st.kpiDatePreset] || '';
+    return from && to ? `${label} (${this.fmtISO(from)}${from === to ? '' : ' ถึง ' + this.fmtISO(to)})` : label;
   }
+  _fiscalYear() { const d = this.TODAY; return d.getFullYear() + (d.getMonth() >= 9 ? 544 : 543); }
   async exportKpiPDF() {
     const st = this.state;
     if (!(st.currentUser && st.currentUser.role === 'admin')) return; // defense in depth — button is already hidden for non-admin
@@ -5435,7 +5497,7 @@ class Component extends DCLogic {
     this.flash('⏳ กำลังสร้าง PDF...');
     try {
       await this._ensurePdfLibs();
-      const indicators = this._kpiIndicatorsForExport(st);
+      const indicators = this._kpiCards(st);
       const doc = await this._buildKpiPDF(indicators, st);
       const url = doc.output('bloburl');
       const win = window.open(url, '_blank');
@@ -5468,7 +5530,7 @@ class Component extends DCLogic {
     y += 5.5;
     doc.text(`ช่วงเวลา: ${this._kpiRangeLabel(st)}`, ML, y);
     y += 5;
-    doc.text(`พิมพ์เมื่อ: ${this.isoOf(this.TODAY)} ${this.nowTime()} โดย ${st.currentUser ? st.currentUser.name : '—'}`, ML, y);
+    doc.text(`พิมพ์เมื่อ: ${this.fmtISO(this.isoOf(this.TODAY))} ${this.nowTime()} น. โดย ${st.currentUser ? st.currentUser.name : '—'}`, ML, y);
     doc.setTextColor(0, 0, 0);
 
     const targeted = indicators.filter(c => c.status);
@@ -5493,20 +5555,21 @@ class Component extends DCLogic {
       styles: { font: 'Sarabun', fontSize: 9, cellPadding: 2.2, lineColor: [180, 180, 180], lineWidth: 0.15, valign: 'middle' },
       headStyles: { fillColor: [26, 111, 163], textColor: 255, fontStyle: 'bold', fontSize: 9, halign: 'center' },
       alternateRowStyles: { fillColor: [248, 250, 252] },
-      head: [['รหัส', 'ตัวชี้วัด', 'ค่า', 'เป้าหมาย', 'สถานะ', 'แนวโน้ม']],
-      body: indicators.map(c => [c.n, c.label, `${c.value}${c.unit ? ' ' + c.unit : ''}`, c.target, c.status === 'ok' ? 'ผ่านเป้า' : c.status === 'alert' ? 'ไม่ผ่านเป้า' : '—', '']),
+      head: [['รหัส', 'ตัวชี้วัด', 'ค่า', 'ช่วงก่อน', 'เป้าหมาย', 'สถานะ', 'แนวโน้ม']],
+      body: indicators.map(c => [c.n, c.label, `${c.value}${c.unit ? ' ' + c.unit : ''}`, c.prev == null ? '—' : String(c.prev), c.target, c.status === 'ok' ? 'ผ่านเป้า' : c.status === 'alert' ? 'ไม่ผ่านเป้า' : '—', '']),
       columnStyles: {
-        0: { cellWidth: 14, halign: 'center', fontStyle: 'bold' },
-        1: { cellWidth: 62, halign: 'left' },
-        2: { cellWidth: 20, halign: 'center', fontStyle: 'bold' },
-        3: { cellWidth: 44, halign: 'left', fontSize: 8 },
-        4: { cellWidth: 20, halign: 'center', fontStyle: 'bold' },
-        5: { cellWidth: 22, halign: 'center' },
+        0: { cellWidth: 13, halign: 'center', fontStyle: 'bold' },
+        1: { cellWidth: 53, halign: 'left' },
+        2: { cellWidth: 21, halign: 'center', fontStyle: 'bold' },
+        3: { cellWidth: 18, halign: 'center' },
+        4: { cellWidth: 38, halign: 'left', fontSize: 8 },
+        5: { cellWidth: 19, halign: 'center', fontStyle: 'bold' },
+        6: { cellWidth: 20, halign: 'center' },
       },
       didParseCell: (data) => {
         if (data.section !== 'body') return;
         const c = indicators[data.row.index];
-        if (data.column.index === 4 && c.status) {
+        if (data.column.index === 5 && c.status) {
           data.cell.styles.textColor = c.status === 'ok' ? [22, 156, 127] : [180, 33, 33];
         }
         if (data.column.index === 2) {
@@ -5519,10 +5582,10 @@ class Component extends DCLogic {
       // series with fewer than 2 points, same rule the in-app sparkline
       // uses (a trend needs ≥2 points to mean anything).
       didDrawCell: (data) => {
-        if (data.section !== 'body' || data.column.index !== 5) return;
+        if (data.section !== 'body' || data.column.index !== 6) return;
         const c = indicators[data.row.index];
-        const s = c.series;
-        if (!s || s.length < 2) return;
+        const s = (c.series || []).filter(p => Number.isFinite(p.value));
+        if (s.length < 2) return;
         const pad = 1.2;
         const x = data.cell.x + pad, y0 = data.cell.y + pad;
         const w = data.cell.width - pad * 2, h = data.cell.height - pad * 2;
@@ -5543,9 +5606,26 @@ class Component extends DCLogic {
       },
     });
 
+    // What is behind each missed target, so the report explains itself on paper.
+    const missed = indicators.filter(c => c.status === 'alert' && c.rows.length);
+    if (missed.length) doc.autoTable({
+      startY: doc.lastAutoTable.finalY + 7,
+      margin: { left: ML, right: 210 - MR }, tableWidth: MR - ML,
+      styles: { font: 'Sarabun', fontSize: 8.5, cellPadding: 1.8, lineColor: [200, 200, 200], lineWidth: 0.15, valign: 'middle', textColor: [21, 36, 46] },
+      headStyles: { fillColor: [253, 238, 238], textColor: [160, 27, 27], fontStyle: 'bold', fontSize: 9.5 },
+      head: [[{ content: 'รายการของตัวชี้วัดที่ไม่ผ่านเป้า', colSpan: 3 }]],
+      body: missed.flatMap(c => {
+        const bad = c.n === 'HA-1' ? c.rows.filter(r => /ไม่ได้ยืนยัน/.test(r.secondary)) : c.n === '1.3' ? c.rows.filter(r => /เกินกำหนด/.test(r.secondary)) : c.n === 'HA-2' ? c.rows.filter(r => !/\(100%\)/.test(r.primary)) : c.rows;
+        const t = (v) => String(v || '').replace(/[^\u0000-\u024F\u0E00-\u0E7F–—…]/g, '').trim();
+        return bad.slice(0, 10).map(r => [c.n, t(r.primary), t(r.secondary)]).concat(bad.length > 10 ? [[c.n, `และอีก ${bad.length - 10} รายการ`, '']] : []);
+      }),
+      columnStyles: { 0: { cellWidth: 14, halign: 'center', fontStyle: 'bold' }, 1: { cellWidth: 76 } },
+    });
+
     y = doc.lastAutoTable.finalY + 8;
+    if (y > 285) { doc.addPage(); y = 18; }
     doc.setFont('Sarabun', 'normal'); doc.setFontSize(8.5);
-    doc.setTextColor(154, 170, 184);
+    doc.setTextColor(95, 113, 128);
     doc.text('รายงานนี้สร้างจากข้อมูลที่บันทึกอัตโนมัติในระบบ Emergency Box Notify — ดูรายละเอียดรายการย่อยได้ในหน้า "ตัวชี้วัด KPI" ของแอปพลิเคชัน', ML, y, { maxWidth: MR - ML });
     doc.setTextColor(0, 0, 0);
     return doc;
@@ -10701,162 +10781,26 @@ td.l{text-align:left;padding-left:4px}
         this._kpiListenSig = _kpiSig;
         this._startKpiListeners(_kpiRange.from, _kpiRange.to, st.kpiDatePreset);
       }
-      const _incidents = this._kpiIncidents(st.kpiEvents);
-      const _timings = (st.kpiEvents || []).filter(e => e.type === 'reg_timing');
-      const _failures = (st.kpiEvents || []).filter(e => e.type === 'audit_write_failure');
-      const _regDur = this._kpiRegDuration(_timings);
-      const _avgMin = _regDur.medianMin;
-      const _kpiAuditRows = this._kpiAuditRows(st);
-      const _auditTotal = _kpiAuditRows.length;
-      const _kpiRejects = _kpiAuditRows.filter(r => r.action === 'ตีกลับให้แก้ไข');
-      const _auditPct = (_auditTotal + _failures.length) > 0 ? (_auditTotal / (_auditTotal + _failures.length) * 100) : 100;
-      const _stage2Waits = (st.kpiEvents || []).filter(e => e.type === 'stage2_wait');
-      const _avgWaitDays = _stage2Waits.length ? (_stage2Waits.reduce((s, w) => s + (w.waitDays || 0), 0) / _stage2Waits.length) : null;
-      // real-time snapshot (not filtered by the date-range picker — this asks
-      // "right now", not "during the selected period") of boxes stuck at
-      // Stage 1, using the same date-only preparedAt the rest of the app
-      // already stores — so "ค้าง" is measured in whole days, not exact hours
-      const _stuckPrepared = this.BOXES.filter(b => b.preparedAt && !b.registeredAt && this.daysBetween(this.parse(b.preparedAt)) <= -1);
-      const _lateReturns = (st.kpiEvents || []).filter(e => e.type === 'return_lateness');
-      const _lateCount = _lateReturns.filter(e => e.wasLate).length;
-      const _csvExports = (st.kpiEvents || []).filter(e => e.type === 'csv_export');
-      const _qrViews = (st.kpiEvents || []).filter(e => e.type === 'qr_pageview');
-      const _hadChecks = (st.kpiEvents || []).filter(e => e.type === 'had_check');
-      const _hadConfirmedCount = _hadChecks.filter(e => e.hadConfirmed).length;
-      const _hadPct = _hadChecks.length ? (_hadConfirmedCount / _hadChecks.length * 100) : null;
-      const _readinessSnaps = (st.kpiEvents || []).filter(e => e.type === 'readiness_snapshot');
-      const _avgReadyPct = _readinessSnaps.length ? (_readinessSnaps.reduce((s, r) => s + (r.readyPct || 0), 0) / _readinessSnaps.length) : null;
-      // KPI 1.4 — reads state.expiryActions/state.boxOpenActions directly
-      // (already kept live by firebase-sync.js's listeners since login, not
-      // gated to this screen) rather than kpiEvents, so it needs no new
-      // Firestore read of its own; see _kpiResolutionDuration's own comment.
-      const _resDur = this._kpiResolutionDuration(st.expiryActions, st.boxOpenActions, _kpiRange.from, _kpiRange.to);
-      // rows: the actual underlying records behind each card's number, shown
-      // when the card is clicked — an aggregate count with no way to see
-      // what it's actually counting isn't independently verifiable by anyone
-      // reading the dashboard.
-      const _fmtIncident = (e) => ({ primary: `${e.boxId || '—'} · ${e.drugName || '—'}`, secondary: `${this.fmtISO(e.date)} · ${e.status === 'expired' ? 'หมดอายุแล้ว' : `หมดอายุใน ${e.daysLeft ?? '—'} วัน`} · ${e.dept || ''}` });
-      const _fmtWait = (e) => ({ primary: `${e.boxId || '—'}`, secondary: `${this.fmtISO(e.date)} · รอ ${e.waitDays ?? '—'} วัน` });
-      const _fmtStuck = (b) => ({ primary: b.id, secondary: `จัดเตรียมเมื่อ ${this.fmtISO(b.preparedAt)} · ผู้จัดเตรียม ${b.preparer || '—'}` });
-      const _fmtReject = (r) => ({ primary: `${r.eb || '—'} · ${r.person || '—'}`, secondary: `${this.fmtISO(r.date)} ${r.time || ''}` });
-      const _fmtLate = (e) => ({ primary: `${e.boxId || '—'}`, secondary: `${this.fmtISO(e.date)} · ${e.wasLate ? `เกินกำหนด ${e.daysLate} วัน` : 'ตรงกำหนด'}` });
-      const _fmtBoxId = (id) => ({ primary: id, secondary: '' });
-      const _fmtQr = (e) => ({ primary: `${e.boxId || '—'}`, secondary: this.fmtISO(e.date) });
-      const _fmtTiming = (e) => ({ primary: `${e.boxId || '—'} · ${e.stage === 'verified' ? 'Stage 2 ยืนยัน' : 'Stage 1 จัดเตรียม'}`, secondary: `${this.fmtISO(e.date)} · ${((e.durationSec || 0) / 60).toFixed(1)} นาที` });
-      const _fmtFailure = (e) => ({ primary: `${e.context || '—'} · ${e.eb || e.action || ''}`, secondary: this.fmtISO(e.date) });
-      const _fmtInv = (inv) => ({ primary: `${this.fmtISO(inv.date)} — ${inv.description || ''}`, secondary: `${inv.outcome ? 'ผลลัพธ์: ' + inv.outcome + ' · ' : ''}${inv.createdBy || ''}` });
-      const _fmtCsv = (e) => ({ primary: `${e.source || '—'}`, secondary: `${this.fmtISO(e.date)} · โดย ${e.by || '—'}` });
-      const _fmtHad = (e) => ({ primary: `${e.boxId || '—'} · ${e.hadDrugCount} รายการ HAD`, secondary: `${this.fmtISO(e.date)} · ${e.hadConfirmed ? '✅ ยืนยันแล้ว' : '⚠️ ไม่ได้ยืนยัน'}` });
-      const _fmtReadiness = (e) => ({ primary: `${e.readyCount}/${e.totalCount} กล่องพร้อมใช้ (${e.readyPct}%)`, secondary: this.fmtISO(e.date) });
-      const _fmtResolution = (r) => ({ primary: `${r.boxId || '—'} · ${r.kind === 'expiry' ? 'ยาใกล้หมดอายุ' : 'กล่องเปิดใช้งาน'}`, secondary: `ดำเนินการเสร็จ ${this.fmtISO(String(r.resolvedAt || '').slice(0, 10))}${String(r.resolvedAt || '').slice(10)} · ใช้เวลา ${r.days.toFixed(1)} วัน` });
-      // Daily trend series feeding each card's sparkline — buckets raw events
-      // by their `date` field and reduces each day to a single number via
-      // `mode` ('count' = how many that day, 'avg' = mean of valueFn that
-      // day, 'pct' = % where predFn is true that day). Skipped for cards
-      // where a day-by-day trend wouldn't mean anything (1.1ข is a live
-      // snapshot with no history; 2.1 is a fixed 100% by design; 4.2 is a
-      // short hand-entered list better read as-is; 4.1 mixes two different
-      // collections' dates and isn't a clean daily series without more work).
-      const _series = (items, mode, valueFn, predFn) => {
-        const byDate = {};
-        items.forEach(it => { const d = it.date; if (!d) return; (byDate[d] = byDate[d] || []).push(it); });
-        return Object.keys(byDate).sort().map(d => {
-          const bucket = byDate[d];
-          let v;
-          if (mode === 'count') v = bucket.length;
-          else if (mode === 'avg') v = bucket.reduce((s, it) => s + (valueFn(it) || 0), 0) / bucket.length;
-          else if (mode === 'pct') v = bucket.filter(predFn).length / bucket.length * 100;
-          else v = 0;
-          return { date: d, value: v };
-        });
-      };
-      // `sub` — a short "N จาก M" breakdown rendered directly on the card
-      // face, right under the headline value/target. Added specifically
-      // because a bare percentage or average (HA-1, HA-2, 1.1ก, 3.1, 4.1)
-      // gives the reader zero way to judge how much real data backs it —
-      // "100%" reads identically whether it's 1-for-1 or 500-for-500, and
-      // an admin reported exactly this ("ไม่รู้ว่ามาจากตัวเลขเท่าไร... เหมือน
-      // เดาเลข") for 4.1 specifically. Cards whose value is already a plain
-      // count, or whose target text already spells out the denominator
-      // (2.1's "10/10 กล่อง"), don't need one. `emptyNote` overrides the
-      // detail panel's generic "ไม่มีรายการในช่วงเวลานี้" for cards where an
-      // empty rows list is itself a meaningful, good-news answer (e.g. 4.1's
-      // rows are FAILURES only — zero rows there means "everything
-      // succeeded", not "no data exists", and the generic empty message
-      // reads exactly like the silent-fetch-failure bug this dashboard
-      // already had to fix once, which is precisely the confusion this is
-      // trying to eliminate).
-      // small helper local to sharpen a hex color into a translucent rgba —
-      // mirrors the same hexToRgba trick the landing-card hover tint uses
-      // elsewhere in this app, kept local here rather than shared since it's
-      // a one-line pure function with no state. Defined here (before
-      // vals.kpiCards) since the summary-strip ring badge below also needs it.
-      const _hexToRgba = (hex, a) => { const h2 = hex.replace('#', ''); const r = parseInt(h2.slice(0,2),16), g = parseInt(h2.slice(2,4),16), b = parseInt(h2.slice(4,6),16); return `rgba(${r},${g},${b},${a})`; };
-      vals.kpiCards = [
-        { n: '1.1', icon: '🔔', label: 'อุบัติการณ์ยาใกล้หมดอายุ/หมดอายุแล้ว', value: String(_incidents.length), unit: 'ครั้ง', target: 'เป้า 0 ครั้ง', color: _incidents.length > 0 ? '#B42121' : '#169C7F', status: _incidents.length > 0 ? 'alert' : 'ok', rows: _incidents.map(_fmtIncident), series: _series(_incidents, 'count'), emptyNote: '✅ ไม่พบยาหมดอายุ/ใกล้หมดอายุตกค้างในช่วงเวลานี้ (0 ครั้ง)' },
-        { n: 'HA-1', icon: '⚠️', label: '% ยา HAD ผ่านการตรวจสอบสองครั้งก่อนจ่ายออก', value: _hadPct === null ? '—' : _hadPct.toFixed(1), unit: _hadPct === null ? '' : '%', target: _hadPct === null ? 'ยังไม่มีกล่องที่มียา HAD ในช่วงนี้' : 'เป้า 100%', sub: _hadChecks.length ? `${_hadConfirmedCount} จาก ${_hadChecks.length} กล่องที่มียา HAD` : '', color: _hadPct === null ? '#667886' : (_hadPct >= 99.9 ? '#169C7F' : '#B42121'), status: _hadPct === null ? null : (_hadPct >= 99.9 ? 'ok' : 'alert'), rows: _hadChecks.map(_fmtHad), series: _series(_hadChecks, 'pct', null, e => e.hadConfirmed), split: _hadChecks.length ? { pass: _hadConfirmedCount, fail: _hadChecks.length - _hadConfirmedCount } : null },
-        { n: 'HA-2', icon: '📦', label: '% ความพร้อมใช้งานของกล่องยาฉุกเฉิน (เฉลี่ยรายวัน)', value: _avgReadyPct === null ? '—' : _avgReadyPct.toFixed(1), unit: _avgReadyPct === null ? '' : '%', target: _avgReadyPct === null ? 'ยังไม่มีข้อมูลในช่วงนี้' : 'เป้า 100% ทุกวัน', sub: _readinessSnaps.length ? `เฉลี่ยจากข้อมูล ${_readinessSnaps.length} วัน` : '', color: _avgReadyPct === null ? '#667886' : (_avgReadyPct >= 99.9 ? '#169C7F' : '#B5740F'), status: _avgReadyPct === null ? null : (_avgReadyPct >= 99.9 ? 'ok' : 'alert'), rows: _readinessSnaps.map(_fmtReadiness), series: _readinessSnaps.map(r => ({ date: r.date, value: r.readyPct || 0 })) },
-        { n: '1.1ก', icon: '⏱️', label: 'เวลาเฉลี่ยรอตรวจสอบ Stage 2 (จัดเตรียม→ยืนยัน)', value: _avgWaitDays === null ? '—' : _avgWaitDays.toFixed(1), unit: _avgWaitDays === null ? '' : 'วัน', target: _avgWaitDays === null ? 'ยังไม่มีข้อมูลในช่วงนี้' : 'ยิ่งน้อยยิ่งดี', sub: _stage2Waits.length ? `เฉลี่ยจาก ${_stage2Waits.length} ครั้ง` : '', color: '#1A6FA3', rows: _stage2Waits.map(_fmtWait), series: _series(_stage2Waits, 'avg', w => w.waitDays) },
-        { n: '1.1ข', icon: '📋', label: 'กล่องค้างสถานะจัดเตรียมเกิน 1 วัน (ขณะนี้)', value: String(_stuckPrepared.length), unit: 'กล่อง', target: 'เป้า 0 กล่อง', color: _stuckPrepared.length > 0 ? '#B5740F' : '#169C7F', status: _stuckPrepared.length > 0 ? 'alert' : 'ok', rows: _stuckPrepared.map(_fmtStuck), emptyNote: '✅ ไม่มีกล่องค้างสถานะจัดเตรียมขณะนี้' },
-        { n: '1.2', icon: '↩️', label: 'กล่องถูกตีกลับ Stage 2', value: String(_kpiRejects.length), unit: 'ครั้ง', target: 'ตัวเลขติดตาม (ไม่มีเป้าทิศทาง)', color: '#95600C', rows: _kpiRejects.map(_fmtReject), series: _series(_kpiRejects, 'count'), emptyNote: 'ไม่มีกล่องถูกตีกลับในช่วงเวลานี้' },
-        { n: '1.3', icon: '📅', label: 'กล่องส่งคืนช้ากว่ากำหนด', value: String(_lateCount), unit: `/${_lateReturns.length} ครั้ง`, target: 'เป้า 0 ครั้ง', color: _lateCount > 0 ? '#B42121' : '#169C7F', status: _lateCount > 0 ? 'alert' : 'ok', rows: _lateReturns.map(_fmtLate), series: _series(_lateReturns, 'pct', null, e => e.wasLate), emptyNote: 'ยังไม่มีการรับคืนในช่วงเวลานี้' },
-        { n: '1.4', icon: '✅', label: 'เวลาตั้งแต่พบความเสี่ยงจนดำเนินการเสร็จ (ค่ากลาง)', value: _resDur.medianDays === null ? '—' : _resDur.medianDays.toFixed(1), unit: _resDur.medianDays === null ? '' : 'วัน', target: _resDur.medianDays === null ? 'ยังไม่มีรายการที่ดำเนินการเสร็จในช่วงนี้' : 'ยิ่งน้อยยิ่งดี', sub: this._kpiResolutionSub(_resDur), color: '#0A8C79', rows: _resDur.rows.map(_fmtResolution), series: _series(_resDur.rows.map(r => ({ date: String(r.resolvedAt).slice(0, 10), val: r.days })), 'avg', it => it.val), emptyNote: 'ยังไม่มีรายการยาใกล้หมดอายุ/กล่องเปิดใช้งานที่ดำเนินการ "เสร็จ" (resolved) ในช่วงเวลานี้' },
-        { n: '2.1', icon: '📱', label: 'กล่องมี QR Code ใช้งานได้จริง', value: '100', unit: '%', target: `เป้า 100% (${this.BOXES.length}/${this.BOXES.length} กล่อง)`, color: '#0E7D66', status: 'ok', rows: this.BOXES.map(b => _fmtBoxId(b.id)) },
-        { n: '2.2', icon: '👁️', label: 'จำนวนครั้งสแกน/เปิดดูหน้า QR', value: String(_qrViews.length), unit: 'ครั้ง', target: 'ตัวชี้วัดการยอมรับของผู้ใช้', color: '#1A6FA3', rows: _qrViews.map(_fmtQr), series: _series(_qrViews, 'count'), emptyNote: 'ยังไม่มีการสแกน/เปิดดูหน้า QR ในช่วงเวลานี้' },
-        { n: '3.1', icon: '⏳', label: 'เวลาลงทะเบียน/ตรวจนับ 1 กล่อง (ค่ากลาง)', value: _avgMin === null ? '—' : _avgMin.toFixed(1), unit: _avgMin === null ? '' : 'นาที', target: _avgMin === null ? 'ยังไม่มีข้อมูลในช่วงนี้' : 'เทียบ baseline ก่อนใช้ระบบ', sub: this._kpiRegDurationSub(_regDur), color: '#1A6FA3', rows: _timings.map(_fmtTiming), series: _series(_timings, 'avg', t => (t.durationSec || 0) / 60) },
-        { n: '4.1', icon: '🛡️', label: 'บันทึก audit_log สำเร็จ', value: _auditPct.toFixed(1), unit: '%', target: 'เป้า 100%', sub: `${_auditTotal} จาก ${_auditTotal + _failures.length} ธุรกรรมในช่วงนี้`, color: _auditPct >= 99.9 ? '#169C7F' : '#B42121', status: _auditPct >= 99.9 ? 'ok' : 'alert', rows: _failures.map(_fmtFailure), emptyNote: `✅ ธุรกรรมทั้งหมด ${_auditTotal} รายการในช่วงนี้บันทึกลง audit_log สำเร็จครบทุกรายการ ไม่มีรายการที่ล้มเหลว (รายการด้านล่างจะแสดงเฉพาะรายการที่บันทึกไม่สำเร็จ)`, split: (_auditTotal + _failures.length) > 0 ? { pass: _auditTotal, fail: _failures.length } : null },
-        { n: '4.2', icon: '🔍', label: 'ใช้ audit trail สืบสวนสำเร็จ', value: String((st.kpiInvestigations || []).length), unit: 'ครั้ง', target: 'บันทึกเชิงคุณภาพ (มือแอดมิน)', color: '#7C5CD6', rows: (st.kpiInvestigations || []).map(_fmtInv), series: _series(st.kpiInvestigations || [], 'count'), emptyNote: 'ยังไม่มีการบันทึกการสืบสวนในช่วงเวลานี้ — เพิ่มได้จากแบบฟอร์มด้านล่างของหน้านี้' },
-        { n: '4.2ก', icon: '⬇️', label: 'จำนวนครั้ง export CSV/PDF (หลักฐานว่ามีการตรวจสอบ)', value: String(_csvExports.length), unit: 'ครั้ง', target: 'ตัวชี้วัดการใช้งาน audit trail จริง', color: '#7C5CD6', rows: _csvExports.map(_fmtCsv), series: _series(_csvExports, 'count'), emptyNote: 'ยังไม่มีการ export CSV/PDF ในช่วงเวลานี้' },
-      ];
-      // Summary strip — "X/Y ตัวชี้วัดผ่านเป้าหมาย" at a glance, computed
-      // straight off the already-built vals.kpiCards (zero duplicate
-      // aggregation — every card's `status` is already resolved above).
-      // Cards with no directional target (status left unset) are excluded
-      // from both the numerator and denominator, same as their own
-      // per-card badge logic.
-      const _kpiTargeted = vals.kpiCards.filter(c => c.status);
-      const _kpiOkCount = _kpiTargeted.filter(c => c.status === 'ok').length;
-      const _kpiAllOk = _kpiTargeted.length > 0 && _kpiOkCount === _kpiTargeted.length;
-      const _kpiOkPct = _kpiTargeted.length ? (_kpiOkCount / _kpiTargeted.length) * 100 : 0;
-      const _kpiAccent = _kpiAllOk ? '#169C7F' : '#D9810F';
-      // Ring badge reuses the dashboard's own conic-gradient donut technique
-      // (see vals.donutGradient above) instead of a fresh SVG approach — same
-      // "how much of the whole" visual language already established elsewhere
-      // in this app, just at summary-strip scale.
-      // vals.kpiCustomRangeIncomplete isn't set yet at this point in
-      // renderVals (computed further below) — inline the same condition
-      // here so the summary strip can't show a misleading "N/M ผ่านเป้าหมาย"
-      // (every card with no real data defaults to its 'ok'/green status,
-      // e.g. "0 incidents" reads as passing) while "กำหนดเอง" is selected
-      // but no date range has actually been queried yet.
-      const _kpiCustomIncomplete = st.kpiDatePreset === 'custom' && (!st.kpiDateFrom || !st.kpiDateTo);
-      vals.kpiSummaryEl = (_kpiTargeted.length && !_kpiCustomIncomplete) ? h('div', {
-        style: { display: 'flex', alignItems: 'center', gap: 18, background: _kpiAllOk ? 'linear-gradient(135deg,#E4F4EF,#EFFAF6)' : 'linear-gradient(135deg,#FFF8ED,#FFF3E0)', border: `1.5px solid ${_kpiAllOk ? '#B9E4D6' : '#F0D2A0'}`, borderRadius: 18, padding: '16px 22px', marginBottom: 16, boxShadow: `0 6px 20px ${_hexToRgba(_kpiAccent, .12)}`, animation: 'kpiCardIn .45s cubic-bezier(.22,1,.36,1) both' }
-      },
-        h('div', { style: { position: 'relative', width: 56, height: 56, flexShrink: 0 } },
-          h('div', {
-            style: { position: 'relative', width: 56, height: 56, borderRadius: '50%', background: `conic-gradient(${_kpiAccent} 0 ${_kpiOkPct * 3.6}deg, #FFFFFF ${_kpiOkPct * 3.6}deg 360deg)`, display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: `inset 0 0 0 1.5px ${_hexToRgba(_kpiAccent, .25)}` }
-          },
-            h('div', { style: { width: 43, height: 43, borderRadius: '50%', background: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 19, color: _kpiAccent } }, _kpiAllOk ? '✅' : '⚠️')
-          )
-        ),
-        h('div', { style: { flex: 1, minWidth: 0 } },
-          h('div', { style: { fontSize: 15, fontWeight: 700, color: _kpiAllOk ? '#0F6E4F' : '#9A5B0A' } }, `ผ่านเป้าหมาย ${_kpiOkCount}/${_kpiTargeted.length} ตัวชี้วัด`),
-          h('div', { style: { fontSize: 11.5, color: _kpiAllOk ? '#3FA787' : '#B5740F', marginTop: 2 } }, _kpiAllOk ? 'ทุกตัวชี้วัดที่มีเป้าหมายอยู่ในเกณฑ์' : `เหลืออีก ${_kpiTargeted.length - _kpiOkCount} ตัวชี้วัดที่ยังไม่ถึงเป้า — คลิกการ์ดสีแดง/ส้มด้านล่างเพื่อดูรายละเอียด`)
-        ),
-        // the raw pass-rate as a big number — restates the same fact as the
-        // ring visually, in the "here's the headline number" language the
-        // rest of the dashboard uses (large tabular-nums figure).
-        h('div', { style: { fontSize: 30, fontWeight: 800, color: _kpiAccent, fontVariantNumeric: 'tabular-nums', flexShrink: 0 } }, `${Math.round(_kpiOkPct)}%`)
-      ) : null;
+      vals.kpiCards = this._kpiCards(st);
+      const _targeted = vals.kpiCards.filter(c => c.status), _fails = _targeted.filter(c => c.status === 'alert'), _okN = _targeted.length - _fails.length;
+      const _customOpen = st.kpiDatePreset === 'custom' && (!st.kpiDateFrom || !st.kpiDateTo);
+      const _openKpi = (n) => { this.setState({ kpiExpanded: n }); setTimeout(() => { const el = document.getElementById('kpi-' + n); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 60); };
+      // While loading, zero events would read as "every target met".
+      vals.kpiSummaryEl = _customOpen || st.kpiLoading ? null : h('section', { className: 'ks' + (_fails.length ? ' bad' : ''), 'aria-label': 'สรุปผลตามเป้าหมาย' },
+        h('div', { className: 'ks-n' }, h('b', null, _okN), h('span', null, `จาก ${_targeted.length} ตัวชี้วัดผ่านเป้าหมาย`)),
+        h('div', { className: 'ks-bar', 'aria-hidden': true }, ..._fails.concat(_targeted.filter(c => c.status === 'ok')).map(c => h('i', { key: c.n, className: c.status }))),
+        _fails.length ? h('div', { className: 'ks-f' }, h('span', null, 'ยังไม่ถึงเป้า'), ..._fails.map(c => h('button', { key: c.n, type: 'button', onClick: () => _openKpi(c.n) }, `${c.label}: ${c.value} ${c.unit}`)))
+          : h('div', { className: 'ks-f' }, h('span', null, 'ทุกตัวชี้วัดที่มีเป้าหมายอยู่ในเกณฑ์')),
+        h('div', { className: 'ks-r' }, this._kpiRangeLabel(st) + (st._kpiPrev && st._kpiPrev.events.length ? ` · เทียบกับ ${this.fmtISO(st._kpiPrev.from)} ถึง ${this.fmtISO(st._kpiPrev.to)}` : '')));
       vals.exportKpiPDF = () => this.exportKpiPDF();
+      vals.todayISO = this.isoOf(this.TODAY);
       vals.kpiInvDate = st.kpiInvDate;
       vals.kpiInvDesc = st.kpiInvDesc;
       vals.kpiInvOutcome = st.kpiInvOutcome;
       vals.kpiInvMsg = st.kpiInvMsg;
-      vals.setKpiInvDate = (e) => this.setState({ kpiInvDate: e.target.value });
-      vals.setKpiInvDesc = (e) => this.setState({ kpiInvDesc: e.target.value });
-      vals.setKpiInvOutcome = (e) => this.setState({ kpiInvOutcome: e.target.value });
+      vals.setKpiInvDate = (e) => this.setState({ kpiInvDate: e.target.value, kpiInvMsg: '' });
+      vals.setKpiInvDesc = (e) => this.setState({ kpiInvDesc: e.target.value, kpiInvMsg: '' });
+      vals.setKpiInvOutcome = (e) => this.setState({ kpiInvOutcome: e.target.value, kpiInvMsg: '' });
       vals.addKpiInvestigation = () => this.addKpiInvestigation();
       vals.exportKpiCSV = () => this.exportKpiCSV();
       // "รีเฟรช" now mainly re-runs the fiscal/custom one-time complete
@@ -10979,144 +10923,32 @@ td.l{text-align:left;padding-left:4px}
           h('span', { className: 'spark-dot spark-hover-dot', style: { left: `${last.x}%`, top: last.y, background: '#fff', borderColor: color, opacity: 0 } })
         );
       };
-      // Small ring gauge for %-valued cards — a compact visual "how full"
-      // read next to the big number, using the same conic-gradient trick as
-      // the summary badge/dashboard donut. Kept deliberately undecorated
-      // (no text inside) since the actual number is already shown large
-      // right next to it — this is a glance-able shape, not a duplicate label.
-      const _miniRing = (pct, color) => {
-        const clamped = Math.max(0, Math.min(100, pct));
-        return h('div', { style: { width: 46, height: 46, borderRadius: '50%', flexShrink: 0, background: `conic-gradient(${color} 0 ${clamped * 3.6}deg, #EEF2F5 ${clamped * 3.6}deg 360deg)`, display: 'flex', alignItems: 'center', justifyContent: 'center' } },
-          h('div', { style: { width: 34, height: 34, borderRadius: '50%', background: '#fff' } })
-        );
+      const TREND = { good: 'ดีขึ้น', bad: 'แย่ลง', same: 'เท่าเดิม', up: 'เพิ่มขึ้น', down: 'ลดลง' };
+      const _kpiDetail = (c) => h('div', { key: c.n + '-d', id: 'kd-' + c.n, className: 'kd', role: 'region', 'aria-label': 'รายละเอียด ' + c.label },
+        h('div', { className: 'kd-h' }, h('b', null, `${c.n} ${c.label}`), h('button', { type: 'button', onClick: () => vals.toggleKpiExpand(c.n) }, 'ปิด')),
+        c.split && c.split.fail ? h('div', { className: 'kd-split' }, h('i', { style: { flex: c.split.pass } }), h('i', { className: 'no', style: { flex: c.split.fail } }), h('span', null, `ผ่าน ${c.split.pass} · ไม่ผ่าน ${c.split.fail}`)) : null,
+        c.rows.length ? h('ul', { tabIndex: 0 }, ...c.rows.slice(0, 200).map((r, i) => h('li', { key: i }, h('b', null, r.primary), r.secondary ? h('span', null, r.secondary) : null)))
+          : h('p', null, c.emptyNote || 'ไม่มีรายการในช่วงเวลานี้'),
+        c.rows.length > 200 ? h('p', null, `แสดง 200 รายการล่าสุด จาก ${c.rows.length} รายการ`) : null);
+      const _kpiCard = (c) => {
+        const on = st.kpiExpanded === c.n, tog = () => vals.toggleKpiExpand(c.n);
+        return [h('button', { key: c.n, id: 'kpi-' + c.n, type: 'button', className: `kc${on ? ' on' : ''}${c.status ? ' ' + c.status : ''}`, 'aria-expanded': on, onClick: tog },
+          h('span', { className: 'kc-l' }, c.label, h('small', null, c.n)),
+          h('span', { className: 'kc-m' },
+            h('span', { className: 'kc-v' + (c.value === '—' ? ' nil' : '') }, c.value, c.unit ? h('small', null, c.unit) : null),
+            h('span', { className: 'kc-s' }, _sparkline(c.series, c.status === 'alert' ? '#B42121' : '#1A6FA3', c.unit))),
+          h('span', { className: 'kc-t' }, c.status ? h('em', null, c.status === 'ok' ? '✅ ตามเป้า' : '⚠️ ไม่ถึงเป้า') : null, h('span', null, c.target)),
+          c.sub ? h('span', { className: 'kc-x' }, c.sub) : null,
+          c.prev != null ? h('span', { className: 'kc-p ' + c.trend }, h('b', null, TREND[c.trend]), ` ช่วงก่อน ${c.prev} ${c.unit}`) : null,
+          h('span', { className: 'kc-f' }, on ? 'ซ่อนรายการ' : `ดูรายการ (${c.rows.length})`))].concat(on ? [_kpiDetail(c)] : []);
       };
-      // Split bar — for a binary pass/fail COUNT (HA-1's HAD-confirmed vs
-      // not, 4.1's successful vs failed audit_log writes), a segmented bar
-      // showing the actual composition is a better fit than a trend line:
-      // the sparkline above already answers "how has the % moved over
-      // time", this answers "of everything counted, what's the split right
-      // now" — a different question, so both are kept side by side rather
-      // than one replacing the other.
-      const _splitBar = (pass, fail, passColor, failColor) => {
-        const total = pass + fail;
-        if (!total) return null;
-        const passPct = (pass / total) * 100;
-        return h('div', { style: { marginTop: 10 } },
-          h('div', { style: { display: 'flex', height: 7, borderRadius: 5, overflow: 'hidden', background: '#EEF2F5' } },
-            pass ? h('div', { style: { width: `${passPct}%`, background: passColor } }) : null,
-            fail ? h('div', { style: { width: `${100 - passPct}%`, background: failColor } }) : null
-          ),
-          h('div', { style: { display: 'flex', justifyContent: 'space-between', fontSize: 10.5, color: '#667886', marginTop: 4, fontWeight: 600 } },
-            h('span', { style: { color: passColor } }, `✅ ผ่าน ${pass}`),
-            fail ? h('span', { style: { color: failColor } }, `⚠️ ไม่ผ่าน ${fail}`) : null
-          )
-        );
-      };
-      // Detail panel — now rendered as a full-width grid item inserted
-      // directly after whichever card is expanded (see vals.kpiCardsEl's
-      // flatMap below), not appended once after the entire grid. It used to
-      // always render at the very bottom of the page regardless of which
-      // card (possibly the very first one) was clicked, forcing the admin
-      // to scroll away from the card they just clicked to find its own
-      // detail — reported directly ("ทำให้เห็นข้อมูลยาก"). CSS Grid's
-      // auto-flow naturally pushes every card after this point onto a new
-      // row once a `gridColumn: '1 / -1'` (full-width) item is inserted
-      // mid-sequence, at any current column count (3/2/1 across the
-      // existing responsive breakpoints) — no extra layout code needed.
-      const _renderKpiDetail = (c) => h('div', { key: `${c.n}-detail`, className: 'kpi-detail-in', style: { gridColumn: '1 / -1', background: '#fff', border: `1.5px solid ${c.color}`, borderRadius: 16, overflow: 'hidden', boxShadow: `0 10px 28px ${_hexToRgba(c.color, .16)}` } },
-        // colored top accent bar that draws itself in left-to-right on open —
-        // a small, deliberate cue that this panel just appeared as a direct
-        // result of the click, tying it visually back to the card above it.
-        h('div', { style: { height: 3, background: c.color, transformOrigin: 'left', animation: 'barIn .45s cubic-bezier(.34,1.56,.64,1) .05s both' } }),
-        h('div', { style: { padding: '18px 22px 20px' } },
-          h('div', { style: { display: 'flex', alignItems: 'center', gap: 12, marginBottom: 14 } },
-            h('div', { style: { width: 34, height: 34, borderRadius: 10, background: _hexToRgba(c.color, .13), display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 16, color: c.color, flexShrink: 0 } }, c.icon || '📊'),
-            h('div', { style: { flex: 1, minWidth: 0 } },
-              h('div', { style: { fontSize: 11, fontWeight: 700, color: c.color } }, c.n),
-              h('div', { style: { fontSize: 14, fontWeight: 700, color: '#15242E' } }, c.label)),
-            h('button', { onClick: () => vals.toggleKpiExpand(c.n), style: { border: 'none', background: '#F5F8FA', width: 28, height: 28, borderRadius: '50%', cursor: 'pointer', fontSize: 16, color: '#78909C', lineHeight: 1, transition: 'background .15s ease' }, onMouseEnter: (e) => e.currentTarget.style.background = '#E7EEF3', onMouseLeave: (e) => e.currentTarget.style.background = '#F5F8FA' }, '×')),
-          // repeats the card's own "N จาก M" breakdown at the top of the
-          // detail panel too — someone can open this panel directly (e.g. from
-          // a re-render after navigating back) without having re-read the
-          // card face a moment ago, and the math should never live in only
-          // one of the two places that claim to explain the same number.
-          c.sub ? h('div', { style: { fontSize: 12.5, fontWeight: 600, color: c.color, background: _hexToRgba(c.color, .08), borderRadius: 9, padding: '7px 12px', marginBottom: 12, display: 'inline-block' } }, c.sub) : null,
-          c.rows.length
-            ? h('div', { style: { maxHeight: 320, overflowY: 'auto' } }, ...c.rows.map((r, i) => h('div', { key: i, className: 'kpi-row-hover', style: { padding: '9px 8px', borderBottom: i < c.rows.length - 1 ? '1px solid #F0F4F7' : 'none' } },
-                h('div', { style: { fontSize: 12.5, fontWeight: 600, color: '#15242E' } }, r.primary),
-                r.secondary ? h('div', { style: { fontSize: 11.5, color: '#667886', marginTop: 2 } }, r.secondary) : null
-              )))
-            : h('div', { style: { fontSize: 12.5, color: '#5F7180', padding: '16px 14px', background: '#F5F9FB', borderRadius: 10, textAlign: 'center' } }, c.emptyNote || 'ไม่มีรายการในช่วงเวลานี้')
-        )
-      );
-      vals.kpiCardsEl = h(React.Fragment, null, ...vals.kpiCards.flatMap((c, ci) => {
-        const on = st.kpiExpanded === c.n;
-        const isEmpty = c.value === '—';
-        const isPct = c.unit === '%' && !isEmpty;
-        const cardEl = h('div', {
-          key: c.n, onClick: () => vals.toggleKpiExpand(c.n), className: 'kpi-card', role: 'button', tabIndex: 0, 'aria-expanded': on, onKeyDown: onKeyActivate(() => vals.toggleKpiExpand(c.n)),
-          onMouseEnter: (e) => { if (!on) { e.currentTarget.style.boxShadow = `0 12px 28px ${_hexToRgba(c.color, .2)}`; e.currentTarget.style.transform = 'translateY(-4px)'; } },
-          onMouseLeave: (e) => { if (!on) { e.currentTarget.style.boxShadow = 'none'; e.currentTarget.style.transform = 'none'; } },
-          // staggered entrance — each card starts its kpiCardIn animation a
-          // little later than the one before it, so the grid visibly builds
-          // itself in reading order (left-to-right, top-to-bottom) instead of
-          // every card popping in at once. Inline animationDelay wins over
-          // the class's own shorthand animation-delay (0s) per normal CSS
-          // cascade rules for a longhand vs. shorthand on the same element.
-          // '--kpi-c' feeds the card's own ::before decorative glow blob
-          // (see the .kpi-card::before rule) — a CSS custom property set via
-          // inline style IS visible to that pseudo-element's stylesheet rule,
-          // unlike a plain camelCase style prop, which pseudo-elements can't
-          // read at all.
-          style: { '--kpi-c': c.color, position: 'relative', background: '#fff', border: on ? `1.5px solid ${c.color}` : '1.5px solid #E7EEF3', borderRadius: 18, padding: '19px 20px', cursor: 'pointer', boxShadow: on ? `0 8px 24px ${_hexToRgba(c.color, .16)}` : 'none', transform: 'none', transition: 'transform .2s cubic-bezier(.34,1.56,.64,1), box-shadow .2s ease, border-color .15s ease', minWidth: 0, boxSizing: 'border-box', overflow: 'hidden', animationDelay: `${Math.min(ci, 11) * 45}ms` },
-        },
-          // header: descriptive label leads (bold, dark) — this is what a
-          // reader actually needs to identify at a glance; the "1.1"/"HA-1"
-          // code is now a small secondary tag, not the first thing read.
-          h('div', { style: { display: 'flex', alignItems: 'flex-start', gap: 10, minWidth: 0 } },
-            h('div', { className: 'kpi-card-icon', style: { width: 36, height: 36, borderRadius: 11, background: _hexToRgba(c.color, .13), display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 16, color: c.color, flexShrink: 0 } }, c.icon || '📊'),
-            h('div', { style: { flex: 1, minWidth: 0 } },
-              h('div', { style: { fontSize: 13.5, fontWeight: 700, color: '#1D2B36', lineHeight: 1.35 } }, c.label),
-            ),
-            h('div', { style: { fontSize: 10, fontWeight: 800, color: c.color, background: _hexToRgba(c.color, .1), borderRadius: 7, padding: '3px 7px', flexShrink: 0, whiteSpace: 'nowrap', letterSpacing: '.2px' } }, c.n)),
-          // hero value row — the actual result, made unmistakably the focal
-          // point of the card: bigger number, and (for %-valued cards) a
-          // small ring gauge giving an instant "how full" read beside it.
-          h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, margin: '14px 0 4px' } },
-            h('div', { style: { display: 'flex', alignItems: 'baseline', gap: 6, minWidth: 0 } },
-              h('div', { style: { fontSize: 38, fontWeight: 800, color: isEmpty ? '#C3CFD8' : c.color, fontVariantNumeric: 'tabular-nums', letterSpacing: '-1px', lineHeight: 1 } }, c.value),
-              c.unit ? h('div', { style: { fontSize: 13.5, color: '#667886', fontWeight: 700 } }, c.unit) : null),
-            isPct ? _miniRing(parseFloat(c.value) || 0, c.color) : null),
-          h('div', { style: { fontSize: 11.5, color: '#667886', marginTop: 4 } }, c.target),
-          // the "N จาก M" breakdown behind a %/average value — see the
-          // vals.kpiCards comment above for why this exists. Rendered as its
-          // own line (distinct styling from `target`) so it reads as "here's
-          // the math" rather than blending into the target/goal text.
-          c.sub ? h('div', { style: { fontSize: 11, color: c.color, fontWeight: 600, marginTop: 4 } }, c.sub) : null,
-          // on-target status badge — only rendered for cards with a real
-          // pass/fail target (status !== null/undefined); cards that are
-          // pure tracking metrics with no directional target (1.1ก, 1.2,
-          // 2.2, 3.1, 4.2, 4.2ก) intentionally show no badge, matching their
-          // own target text ("ไม่มีเป้าทิศทาง" / "ตัวเลขติดตาม" / etc.) — a
-          // badge there would imply a pass/fail verdict that doesn't exist.
-          // An 'alert' badge also carries a small pulsing dot — a soft,
-          // color-matched breathing pulse (not the urgent pulseRed used
-          // elsewhere for a physical box overdue for return), just enough to
-          // draw the eye toward cards that need attention across a grid of 12.
-          c.status ? h('div', { style: { alignSelf: 'flex-start', display: 'inline-flex', alignItems: 'center', gap: 6, marginTop: 10, padding: '4px 10px', borderRadius: 20, fontSize: 11, fontWeight: 700, background: c.status === 'ok' ? '#E4F4EF' : '#FBE7E7', color: c.status === 'ok' ? '#169C7F' : '#B42121', animation: 'kpiBadgePop .3s cubic-bezier(.34,1.56,.64,1) both' } },
-            h('span', null, c.status === 'ok' ? '✅ ตามเป้า' : '⚠️ ไม่ตามเป้า')) : null,
-          _sparkline(c.series, c.color, c.unit),
-          c.split ? _splitBar(c.split.pass, c.split.fail, '#169C7F', '#B42121') : null,
-          // footer link — moved out of the cramped header row into its own
-          // full-width line so it reads as a clear call-to-action ("see
-          // more") rather than a truncated label competing with the code tag.
-          h('div', { className: 'kpi-foot', style: { fontSize: 11.5, color: c.color, fontWeight: 700, paddingTop: 10, borderTop: '1px solid #F0F4F7', display: 'flex', alignItems: 'center', gap: 4 } },
-            on ? '▲  ซ่อนรายละเอียด' : `▾  ดูรายละเอียด (${c.rows.length})`)
-        );
-        // insert the detail panel as its own full-width grid item directly
-        // after the card that owns it — see _renderKpiDetail's comment above.
-        return on ? [cardEl, _renderKpiDetail(c)] : [cardEl];
-      }));
+      const _kpiGroup = (title, list) => h('section', { key: title, className: 'kg' }, h('h2', null, title), h('div', { className: 'kg-g' }, ...list.flatMap(_kpiCard)));
+      vals.kpiCardsEl = st.kpiLoading ? null : [
+        _kpiGroup('ตัวชี้วัดที่มีเป้าหมาย', [..._fails, ..._targeted.filter(c => c.status === 'ok')]),
+        _kpiGroup('ตัวชี้วัดติดตามแนวโน้ม', vals.kpiCards.filter(c => !c.status))];
+      const _fy = this._fiscalYear();
+      vals.kpiFyEl = st.kpiDatePreset === 'fiscal' ? h('select', { className: 'kpi-fy', 'aria-label': 'ปีงบประมาณ', value: String(st.kpiFiscalYear || _fy), onChange: (e) => this.setState({ kpiFiscalYear: Number(e.target.value) }) },
+        ...[0, 1, 2, 3].map(k => h('option', { key: k, value: String(_fy - k) }, `ปีงบประมาณ ${_fy - k}`))) : null;
       vals.kpiInvListEl = (st.kpiInvestigations || []).length
         ? h(React.Fragment, null, ...(st.kpiInvestigations || []).slice(0, 20).map((inv, i) => h('div', { key: i, style: { padding: '10px 0', borderBottom: '1px solid #F0F4F7' } },
             h('div', { style: { fontSize: 12.5, fontWeight: 600, color: '#15242E' } }, `${this.fmtISO(inv.date)} — ${inv.description || ''}`),

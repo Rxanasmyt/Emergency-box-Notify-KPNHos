@@ -74,6 +74,15 @@
   .dilu-tbl tr>:first-child{position:sticky;left:0;z-index:1;text-align:left;font-weight:700;border-right:1px solid var(--line);}
   .dilu-tbl td:first-child{background:var(--tint);}
   .d-low{background:var(--grnbg);color:var(--grn);font-weight:600;}.d-med{background:var(--ambbg);color:var(--amb);font-weight:600;}.d-hi{background:var(--redbg);color:var(--red);font-weight:600;}
+  .rate{margin-bottom:14px;}.section .rate h3{margin:0 0 8px;color:var(--ink);}
+  .rate-c{display:flex;flex-wrap:wrap;gap:7px;}
+  .rate-c button{min-width:50px;min-height:44px;padding:0 10px;border:1.5px solid var(--line);border-radius:11px;background:var(--card);color:var(--ink);font-family:inherit;font-size:15px;font-weight:600;cursor:pointer;transition:background .16s,border-color .16s;}
+  .rate-c button:hover{border-color:var(--link);}.rate-c button[aria-pressed=true]{background:var(--hi);border-color:var(--hi);color:#fff;}
+  .rate ul{margin-top:12px;border-radius:13px;background:var(--tint);padding:4px 16px;animation:in .22s ease both;}
+  .rate li{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:8px 0;font-size:15px;}.rate li+li{border-top:1px solid var(--line);}
+  .rate li b{font-size:22px;font-variant-numeric:tabular-nums;}.rate li small{font-size:13.5px;font-weight:600;color:var(--sub);}
+  .rate p{margin-top:7px;font-size:13.5px;color:var(--sub);}
+  .dilu-tbl .on{box-shadow:inset 2px 0 var(--link),inset -2px 0 var(--link);font-weight:700;}
   @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important;}}
   @media print{.header,.jump{display:none;}.section,.hero{box-shadow:none;border:1px solid #bbb;break-inside:avoid;}}
 </style>
@@ -530,6 +539,7 @@ function render() {
   document.getElementById('backBtn').style.display = id ? 'flex' : 'none';
   // hasOwnProperty: a bare DRUGS[id] would find inherited names ("constructor")
   const drug = Object.prototype.hasOwnProperty.call(DRUGS, id) ? DRUGS[id] : undefined;
+  pick = {};
   app.innerHTML = !id ? renderDrugList() : drug ? renderDrugDetail(drug) : renderComingSoon(id);
   document.title = (drug ? drug.name + ' — ' : '') + 'ข้อมูลยา Emergency Box — โรงพยาบาลกรงปินัง';
   window.scrollTo(0, 0);
@@ -541,6 +551,16 @@ document.addEventListener('click', e => {
   if (a && !e.ctrlKey && !e.metaKey && !e.shiftKey) { e.preventDefault(); history.pushState({}, '', a.getAttribute('href')); render(); return; }
   const j = e.target.closest && e.target.closest('[data-jump]');
   if (j) document.getElementById(j.dataset.jump).scrollIntoView();
+  const k = e.target.closest && e.target.closest('[data-pick]');
+  if (k) {
+    const v = Number(k.dataset.v), t = k.dataset.pick; pick = { [t]: pick[t] === v ? null : v };
+    // every table of this drug shares the weight; only the finders and column marks change
+    const drug = DRUGS[getParam('id')], left = [...document.querySelectorAll('.rate-c')].map(x => x.scrollLeft), n = [...document.querySelectorAll('[data-pick]')].indexOf(k);
+    document.querySelectorAll('.rate').forEach((x, i) => { x.outerHTML = rateFinder(drug.dilutionTables[i]); });
+    document.querySelectorAll('.rate-c').forEach((x, i) => { x.scrollLeft = left[i]; });
+    document.querySelectorAll('[data-pick]')[n].focus({ preventScroll: true });
+    markCol(drug);
+  }
 });
 document.addEventListener('input', e => {
   if (e.target.id !== 'find') return;
@@ -568,6 +588,22 @@ function renderComingSoon(id) {
   return `<div class="wrap"><div class="section"><h2>${esc(stub ? stub.name : 'ไม่พบยานี้')}</h2><p class="plain">${stub ? 'ข้อมูลยานี้กำลังรวบรวม สอบถามห้องยาได้โดยตรง' : 'ตรวจสอบ QR Code หรือเลือกจากรายการยา'}</p></div></div>`;
 }
 
+// Pick a weight (or, for noradrenaline, a dose) and read the rate in large type.
+// Only repeats numbers printed in the table below it; nothing is calculated here.
+let pick = {};
+function markCol(drug) {
+  document.querySelectorAll('.dilu-tbl').forEach((tb, i) => {
+    const t = drug.dilutionTables[i], c = (t.type === 'norad' ? t.doses : t.bws).indexOf(pick[t.type]) + 1;
+    tb.querySelectorAll('tr').forEach(r => [...r.children].forEach((x, k) => x.classList.toggle('on', c > 0 && k === c)));
+  });
+}
+function rateFinder(tbl) {
+  const norad = tbl.type === 'norad', list = norad ? tbl.doses : tbl.bws, i = list.indexOf(pick[tbl.type]);
+  const chips = list.map((v, k) => `<button type="button" data-pick="${esc(tbl.type)}" data-v="${esc(v)}" aria-pressed="${k === i}">${esc(v)}</button>`).join('');
+  const line = (l, r) => `<li><span>${l}</span><b>${esc(r)} <small>mL/hr</small></b></li>`;
+  const out = i < 0 ? '' : `<ul aria-live="polite">${norad ? line(`${esc(list[i])} mcg/min`, tbl.rates[i]) : tbl.rows.map(r => line(`${esc(r.d)} mcg/kg/min`, r.r[i])).join('')}</ul><p>เฉพาะความเข้มข้น ${esc(tbl.title)}${norad ? '' : ` น้ำหนัก ${esc(list[i])} kg`}</p>`;
+  return `<div class="rate"><h3>${norad ? 'เลือกขนาดยา (mcg/min)' : 'เลือกน้ำหนักผู้ป่วย (kg)'}</h3><div class="rate-c">${chips}</div>${out}</div>`;
+}
 function renderDilutionTables(d) {
   const catLabel = { low: 'Low', med: 'Med', hi: 'High' };
   return (d.dilutionTables || []).map(tbl => {
@@ -581,7 +617,7 @@ function renderDilutionTables(d) {
       prep = `${tbl.preps.map(esc).join('<br>')}<br><b>สารละลาย: ${esc(tbl.solvents)}</b><small>Rate = mL/hr, BW = น้ำหนักตัว (kg)</small>`;
       rows = `<tr><th>Dose / BW (kg)</th>${tbl.bws.map(w => `<th>${esc(w)}</th>`).join('')}</tr>${tbl.rows.map(r => `<tr><td>${esc(r.d)} mcg/kg/min</td>${r.r.map(v => `<td>${esc(v)}</td>`).join('')}</tr>`).join('')}`;
     }
-    return `<div class="section"><h2>อัตราการหยดยา ${esc(tbl.title)}</h2><div class="dilu-prep">${prep}</div><div class="dilu-wrap" tabindex="0" role="region" aria-label="ตารางอัตราการหยดยา ${esc(tbl.title)}"><table class="dilu-tbl">${rows}</table></div></div>`;
+    return `<div class="section"><h2>อัตราการหยดยา ${esc(tbl.title)}</h2><div class="dilu-prep">${prep}</div>${rateFinder(tbl)}<div class="dilu-wrap" tabindex="0" role="region" aria-label="ตารางอัตราการหยดยา ${esc(tbl.title)}"><table class="dilu-tbl">${rows}</table></div></div>`;
   }).join('');
 }
 
