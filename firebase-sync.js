@@ -366,6 +366,16 @@ function syncBoxDrugs(boxId,drugs){
   if(!db)return Promise.reject(new Error('no-db'));
   return db.collection(C.boxDrugs).doc(boxId).set({boxId,drugs,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true}).catch(err=>{console.error('[Sync] BoxDrugs write failed:',err.message);throw err;});
 }
+// All boxes and their drugs in one batch: either every box is reset or none is.
+function resetBoxesBatch(boxes,drugs){
+  if(!db)return Promise.reject(new Error('no-db'));
+  const b=db.batch(),updatedAt=firebase.firestore.FieldValue.serverTimestamp();
+  boxes.forEach(({id,...f})=>{
+    b.set(db.collection(C.boxes).doc(id),{...f,updatedAt},{merge:true});
+    b.set(db.collection(C.boxDrugs).doc(id),{boxId:id,drugs:drugs[id],updatedAt},{merge:true});
+  });
+  return b.commit().catch(err=>{console.error('[Sync] Reset failed:',err.message);throw err;});
+}
 function deleteUser(user){
   if(!db)return Promise.reject(new Error('no-db'));
   const docId=user.uid||user.username;
@@ -915,5 +925,5 @@ function syncDeptPins(pins){
   return db.collection(C.appSettings).doc('dept_pins').set(pins,{merge:true})
     .catch(err=>{console.error('[Sync] syncDeptPins failed:',err.message);throw err;});
 }
-window.EB_Sync={startLoginBoxes,stopLoginBoxes,whenAuthReady,initUsersOnly,initFirebaseSync,startPublicSync,stopSync,stopAll,logAudit,syncBoxes,syncUsers,patchUser,deleteUser,guardedAdminChangeTx,boxTx,syncBoxDrugs,returnBoxAndDrugsTx,saveEditDrugsTx,logUsageListTx,voidUsageTx,logBoxCheckTx,ackBoxCheckTx,listenUsageLog,listenAllUsageLog,getDeptPins,syncDeptPins,fetchAuditRange,fetchUsageLogRange,fetchBoxHistory,logKpiEvent,fetchKpiEvents,listenKpiEvents,logKpiInvestigation,fetchKpiInvestigations,listenKpiInvestigations,syncExpiryAction,listenExpiryActions,syncBoxOpenAction,listenBoxOpenActions};
+window.EB_Sync={startLoginBoxes,stopLoginBoxes,whenAuthReady,initUsersOnly,initFirebaseSync,startPublicSync,stopSync,stopAll,logAudit,syncBoxes,syncUsers,patchUser,deleteUser,guardedAdminChangeTx,boxTx,syncBoxDrugs,resetBoxesBatch,returnBoxAndDrugsTx,saveEditDrugsTx,logUsageListTx,voidUsageTx,logBoxCheckTx,ackBoxCheckTx,listenUsageLog,listenAllUsageLog,getDeptPins,syncDeptPins,fetchAuditRange,fetchUsageLogRange,fetchBoxHistory,logKpiEvent,fetchKpiEvents,listenKpiEvents,logKpiInvestigation,fetchKpiInvestigations,listenKpiInvestigations,syncExpiryAction,listenExpiryActions,syncBoxOpenAction,listenBoxOpenActions};
 })();

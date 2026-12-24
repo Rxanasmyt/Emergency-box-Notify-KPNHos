@@ -504,7 +504,7 @@ input[type="date"] { min-height: 46px; }
 }
 
 /* ===== Responsive Grid Classes ===== */
-.kpi-grid { display: grid; gap: 16px; grid-template-columns: repeat(4,1fr); }
+
 
 /* ===== KPI Dashboard visual redesign ===== */
 .kpi-seg { display: inline-flex; gap: 3px; background: #EEF3F7; border-radius: 11px; padding: 3px; }
@@ -524,8 +524,8 @@ input[type="date"] { min-height: 46px; }
 .form-grid-3 { display: grid; gap: 14px; grid-template-columns: 1fr 1fr 1fr; }
 .detail-grid { display: grid; gap: 18px; grid-template-columns: 286px 1fr; }
 .audit-summary-grid { display: grid; gap: 14px; grid-template-columns: repeat(3,1fr); }
-.role-summary-grid { display: grid; gap: 14px; grid-template-columns: repeat(4,1fr); }
-.perm-matrix { display: grid; gap: 14px; grid-template-columns: repeat(4,1fr); }
+
+
 
 /* ===== Page Layout ===== */
 .page-content {
@@ -569,11 +569,11 @@ input[type="date"] { min-height: 46px; }
 
 /* ===== Tablet (max 1080px) ===== */
 @media (max-width: 1080px) {
-  .kpi-grid { grid-template-columns: repeat(2,1fr); gap: 12px; }
+  
   .dash-mid-grid { grid-template-columns: 1fr; }
   .dash-bot-grid { grid-template-columns: 1fr; }
   .detail-grid { grid-template-columns: 1fr; }
-  .perm-matrix { grid-template-columns: repeat(2,1fr); }
+  
   /* Login: a tablet isn't reliably wide enough for 3 side-by-side columns,
      but the side panels' content ("how to use this app" / "what the system
      does") is exactly what a first-time viewer needs to understand the app
@@ -635,7 +635,7 @@ input[type="date"] { min-height: 46px; }
   .flash-toast { bottom: 138px !important; }
 
   /* KPI 2 columns */
-  .kpi-grid { grid-template-columns: repeat(2,1fr) !important; gap: 10px !important; }
+  
 
   /* Grids: single column */
   .dash-mid-grid, .dash-bot-grid { grid-template-columns: 1fr !important; gap: 12px !important; }
@@ -643,8 +643,8 @@ input[type="date"] { min-height: 46px; }
   .form-grid-3 { grid-template-columns: 1fr 1fr !important; gap: 10px !important; }
   .detail-grid { grid-template-columns: 1fr !important; gap: 12px !important; }
   .audit-summary-grid { grid-template-columns: 1fr !important; gap: 10px !important; }
-  .role-summary-grid { grid-template-columns: repeat(2,1fr) !important; gap: 10px !important; }
-  .perm-matrix { grid-template-columns: repeat(2,1fr) !important; gap: 10px !important; }
+  
+  
 
   /* Login: the login card stays first/full-width so the actual task (the
      one thing that matters on a small screen) is still immediately visible
@@ -667,7 +667,7 @@ input[type="date"] { min-height: 46px; }
 
 /* ===== Small mobile (max 480px) ===== */
 @media (max-width: 480px) {
-  .kpi-grid { grid-template-columns: 1fr 1fr !important; gap: 8px !important; }
+  
   /* single column at this width — the admin KPI cards carry a label, a
      sparkline and (for cards with a real target) a status badge, which
      reads cramped squeezed into a half-width column on a small phone */
@@ -750,13 +750,13 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 }
 
 /* ----- KPI cards vibrant gradients ----- */
-.kpi-card-blue { background: linear-gradient(135deg, #1E4FD8 0%, #2B7FE0 50%, #0DB9A0 100%) !important; color: #fff !important; border: none !important; box-shadow: var(--shadow-glow-blue) !important; }
-.kpi-card-teal { background: linear-gradient(135deg, #0A7560 0%, #0DB9A0 50%, #34D399 100%) !important; color: #fff !important; border: none !important; box-shadow: var(--shadow-glow-teal) !important; }
-.kpi-card-rose { background: linear-gradient(135deg, #BE123C 0%, #F43F5E 50%, #FB7185 100%) !important; color: #fff !important; border: none !important; box-shadow: 0 8px 32px rgba(244,63,94,.25) !important; }
-.kpi-card-amber { background: linear-gradient(135deg, #B45309 0%, #D97706 50%, #F59E0B 100%) !important; color: #fff !important; border: none !important; box-shadow: 0 8px 32px rgba(245,158,11,.25) !important; }
-.kpi-card-blue *, .kpi-card-teal *, .kpi-card-rose *, .kpi-card-amber * { color: rgba(255,255,255,.9) !important; }
-.kpi-card-blue span[style*="border-radius: 10px"], .kpi-card-teal span[style*="border-radius: 10px"], .kpi-card-rose span[style*="border-radius: 10px"], .kpi-card-amber span[style*="border-radius: 10px"] { background: rgba(255,255,255,.18) !important; }
-.kpi-card-blue .kpi-num, .kpi-card-teal .kpi-num, .kpi-card-rose .kpi-num, .kpi-card-amber .kpi-num { color: #fff !important; font-size: 38px !important; }
+
+
+
+
+
+
+
 
 /* ----- Glass cards: upgrade all standard white cards ----- */
 .card-glass,
@@ -888,14 +888,8 @@ input:focus, select:focus, textarea:focus {
 .ripple { position:absolute; border-radius:50%; background:rgba(255,255,255,.32); transform:scale(0); animation:ripple .65s ease-out; pointer-events:none; }
 
 /* 8. KPI card hover lift */
-.kpi-card-blue, .kpi-card-teal, .kpi-card-rose, .kpi-card-amber {
-  transition: transform .3s cubic-bezier(.34,1.56,.64,1), filter .25s ease, box-shadow .3s ease !important;
-  cursor: default;
-}
-.kpi-card-blue:hover, .kpi-card-teal:hover, .kpi-card-rose:hover, .kpi-card-amber:hover {
-  transform: translateY(-5px) scale(1.02) !important;
-  filter: brightness(1.07) !important;
-}
+
+
 
 /* 9. Quick action btn focus/active */
 .quick-act-btn:hover { filter: brightness(1.14); }
@@ -1061,27 +1055,17 @@ h1, h2, h3, h4 { letter-spacing: -.018em; }
 /* but pulled back from full-saturation candy gradients to deeper,        */
 /* two-stop ramps with a light sheen and a defined edge — the difference  */
 /* between a consumer widget and an instrument panel.                     */
-.kpi-card-blue, .kpi-card-teal, .kpi-card-rose, .kpi-card-amber {
-  position: relative;
-  border-radius: var(--ds-r-lg) !important;
-  overflow: hidden;
-  isolation: isolate;
-  transition: transform var(--ds-t-base) var(--ds-ease-out), box-shadow var(--ds-t-base) var(--ds-ease) !important;
-}
+
 /* The top-left sheen is layered into `background` rather than drawn as a
    pseudo-element: an ::after at z-index:-1 would sit BEHIND the tile's own
    opaque gradient (invisible), and above it would cover the tile's text,
    since that content is not itself positioned. */
-.kpi-card-blue  { background: radial-gradient(125% 95% at 4% -14%, rgba(255,255,255,.30), transparent 56%), linear-gradient(152deg, #14507F 0%, #1E6FC2 58%, #2E8BDD 100%) !important; box-shadow: 0 12px 30px -12px rgba(20,80,127,.55), inset 0 1px 0 rgba(255,255,255,.24) !important; }
-.kpi-card-teal  { background: radial-gradient(125% 95% at 4% -14%, rgba(255,255,255,.30), transparent 56%), linear-gradient(152deg, #076253 0%, #0AA089 58%, #16C4A8 100%) !important; box-shadow: 0 12px 30px -12px rgba(7,98,83,.5),  inset 0 1px 0 rgba(255,255,255,.24) !important; }
-.kpi-card-rose  { background: radial-gradient(125% 95% at 4% -14%, rgba(255,255,255,.30), transparent 56%), linear-gradient(152deg, #96122F 0%, #C82945 58%, #E8455C 100%) !important; box-shadow: 0 12px 30px -12px rgba(150,18,47,.5),  inset 0 1px 0 rgba(255,255,255,.24) !important; }
-.kpi-card-amber { background: radial-gradient(125% 95% at 4% -14%, rgba(255,255,255,.30), transparent 56%), linear-gradient(152deg, #9A5006 0%, #D07C09 58%, #F2A310 100%) !important; box-shadow: 0 12px 30px -12px rgba(154,80,6,.5),   inset 0 1px 0 rgba(255,255,255,.24) !important; }
-.kpi-card-blue:hover, .kpi-card-teal:hover, .kpi-card-rose:hover, .kpi-card-amber:hover {
-  transform: translateY(-3px) !important;
-  filter: none !important;
-  box-shadow: 0 22px 44px -16px rgba(15,30,43,.42), inset 0 1px 0 rgba(255,255,255,.26) !important;
-}
-.kpi-num { letter-spacing: -.035em !important; font-variant-numeric: tabular-nums; line-height: 1.02 !important; }
+
+
+
+
+
+
 
 /* ===== Admin KPI dashboard =========================================== */
 .kpi-toolbar { border-radius: var(--ds-r-lg) !important; border-color: var(--ds-line) !important; box-shadow: var(--ds-e1) !important; }
@@ -1211,11 +1195,8 @@ select:focus-visible, textarea:focus-visible, [role="button"]:focus-visible {
     border: 1px solid #C7D4E0 !important; backdrop-filter: none !important;
     break-inside: avoid;
   }
-  .kpi-card-blue, .kpi-card-teal, .kpi-card-rose, .kpi-card-amber {
-    background: #fff !important; color: var(--ds-ink) !important;
-    border: 1px solid #C7D4E0 !important; box-shadow: none !important;
-  }
-  .kpi-card-blue *, .kpi-card-teal *, .kpi-card-rose *, .kpi-card-amber * { color: var(--ds-ink) !important; }
+  
+  
   .page-enter, .kc, .ks, .ks-bar i { animation: none !important; }
   a[href]::after { content: ''; }
 }
@@ -1376,8 +1357,8 @@ select:focus-visible, textarea:focus-visible, [role="button"]:focus-visible {
   .eb-chips > button { padding: 0 2px !important; justify-content: center; font-size: 12px !important; gap: 4px !important; }
   .dt-head { display: none !important; }
   /* tables become cards: nothing to scroll sideways for */
-  .ds-log-head, .ul-head, .us-head { display: none !important; }
-  .us-wrap { min-width: 0 !important; }
+  .ds-log-head, .ul-head { display: none !important; }
+  
   .ds-log-row { grid-template-columns: auto auto 1fr !important; min-width: 0 !important; gap: 6px 8px !important; padding: 12px 14px !important; }
   .ds-log-row > span:nth-child(1) { display: none; }
   .ds-log-row > span:nth-child(4) { order: 1; font-size: 14px !important; }
@@ -1396,14 +1377,14 @@ select:focus-visible, textarea:focus-visible, [role="button"]:focus-visible {
   .ul-row > span:nth-child(7) { order: 4; grid-column: 1 / -1; white-space: normal !important; }
   .ul-row > span:nth-child(2) { order: 5; grid-column: 1 / 3; }
   .ul-row > span:nth-child(6) { order: 6; }
-  .us-row { grid-template-columns: 1fr auto !important; gap: 10px !important; padding: 14px !important; }
-  .us-row > *:nth-child(1) { grid-column: 1 / -1; }
-  .us-row > *:nth-child(4) { text-align: right; }
-  .us-row > *:nth-child(2) { order: 0; align-self: center; }
-  .us-row > *:nth-child(3) { justify-self: end; }
-  .us-row > *:nth-child(4) { text-align: left; }
-  .us-row > *:nth-child(5) { justify-self: end; }
-  .us-row > *:nth-child(6) { grid-column: 1 / -1; justify-content: flex-end !important; }
+  
+  
+  
+  
+  
+  
+  
+  
 }
 /* ===== v2.62 ========================================================== */
 /* box board: every box at a glance */
@@ -1667,9 +1648,9 @@ a.pb-drug:hover, a.pb-drug:active { background: #F1F7FB; } .pb-go { margin-left:
 html.tx1 .page-enter { zoom: 1.12; } html.tx2 .page-enter { zoom: 1.25; }
 html.tx1 .rf, html.tx1 .cf-card { zoom: 1.08; max-height: calc((100dvh - 32px) / 1.08); } html.tx2 .rf, html.tx2 .cf-card { zoom: 1.16; max-height: calc((100dvh - 32px) / 1.16); }
 @media (max-width: 768px) {
-  .kpi-grid > div { padding: 13px 15px !important; } .kpi-grid > div > div:first-child > span:first-child { white-space: nowrap; font-size: 12.5px !important; letter-spacing: -.1px; }
-  .kpi-grid .kpi-num { margin-top: 2px !important; font-size: 30px !important; }
-  .kpi-grid > div > div:first-child > span:last-child { flex: none; } html.tx1 .kpi-grid > div > div:first-child > span:first-child, html.tx2 .kpi-grid > div > div:first-child > span:first-child { white-space: normal; }
+   
+  
+   
   .bb-hand, .bb-refill { flex: 1 1 38%; width: auto; min-width: max-content; padding: 0 8px; white-space: nowrap; } .ul-x { min-height: 40px; } .vu-in { font-size: 16px; }
   html.tx1 .bb-hand, html.tx1 .bb-refill, html.tx2 .bb-hand, html.tx2 .bb-refill { flex-basis: 100%; }
   html.tx1 .page-enter { zoom: 1.08; } html.tx2 .page-enter { zoom: 1.16; } html.tx1 .rf, html.tx2 .rf { zoom: 1.06; max-height: calc(92dvh / 1.06); }
@@ -1727,6 +1708,65 @@ html.tx1 .rf, html.tx1 .cf-card { zoom: 1.08; max-height: calc((100dvh - 32px) /
   .kg-g { grid-template-columns: 1fr; gap: 10px; } .kc { padding: 13px 15px 10px; } .kc-v { font-size: 30px; } .kc-f { padding-top: 7px; }
   .ki { grid-template-columns: 1fr; } .ki input { font-size: 16px; }
   .kpi-toolbar .kpi-seg { display: flex; width: 100%; } .kpi-toolbar .kpi-seg-btn { flex: 1; padding: 0 4px; height: 38px; } .kpi-fy { width: 100%; height: 42px; } .kpi-re { display: none; } .kpi-toolbar > div:last-child { width: 100%; margin-left: 0 !important; } .kpi-toolbar > div:last-child button { flex: 1; height: 42px; }
+}
+
+/* ===== v2.73: dashboard figures, users, settings ===== */
+.kx { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin-bottom: 22px; background: #fff; border: 1px solid #E1EAF0; border-radius: 18px; box-shadow: 0 1px 2px rgba(20,40,55,.04), 0 10px 26px -18px rgba(20,60,90,.28); overflow: hidden; animation: fadeUp .4s ease both; }
+.kx-c { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 2px 10px; padding: 18px 20px 16px; position: relative; color: #165C88; }
+.kx-c + .kx-c { border-left: 1px solid #EAF0F4; }
+.kx-l { grid-area: 1 / 1; font-size: 13.5px; font-weight: 600; color: #3F5462; }
+.kx-i { grid-area: 1 / 2; width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; border-radius: 11px; background: #EDF4F9; }
+.kx-n { grid-column: 1 / -1; font-size: 40px; line-height: 1.12; font-weight: 700; letter-spacing: -1px; color: #15242E; font-variant-numeric: tabular-nums; }
+.kx-s { grid-column: 1 / -1; font-size: 12.5px; color: #52636F; }
+.kx-c.out { color: #0B6E59; } .kx-c.out .kx-i { background: #E6F4F0; }
+.kx-c.bad { background: #FDF2F2; color: #B42121; } .kx-c.bad .kx-i { background: #F9DCDC; } .kx-c.bad .kx-n { color: #B42121; }
+.kx-c.near { color: #95600C; } .kx-c.near .kx-i { background: #FBEFD9; } .kx-c.near .kx-n { color: #95600C; }
+.kx-c.go { cursor: pointer; transition: background .16s ease; } .kx-c.go:hover { background: #F4F9FC; } .kx-c.go.bad:hover { background: #FBE7E7; } .kx-c.go:active { background: #E8F2F8; }
+.kx-c.go:focus-visible { outline: 3px solid #1A6FA3; outline-offset: -3px; box-shadow: none; }
+.ds-notice { padding: 18px 20px !important; background: #fff !important; } .ds-notice::before, .ds-notice::after { content: none; }
+.alert-banner-critical { background: #FDF2F2 !important; border-color: #F0CFCF !important; } .alert-banner-critical::before, .alert-banner-critical::after { content: none !important; }
+.ob { flex: 1 1 320px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; padding: 12px 14px; background: #fff; border: 1px solid #F0DDB8; border-radius: 12px; }
+.ob.hl { border: 2px solid #2B7FE0; animation: highlightPulse 1.6s ease-in-out 4; } .ob > div { margin-top: 0 !important; } .ob > div:first-child { flex: 1 1 200px; }
+.ob .sw-btn { width: auto; margin: 0; flex: 0 1 auto; }
+.us-tabs { display: inline-flex; gap: 4px; padding: 4px; margin-bottom: 20px; background: #E3ECF2; border-radius: 13px; }
+.us-tabs button { min-height: 40px; padding: 0 18px; border: 0; border-radius: 10px; background: none; color: #3F5462; font-family: inherit; font-size: 14px; font-weight: 600; cursor: pointer; transition: background .16s ease, color .16s ease; } .us-tabs button:hover { color: #165C88; } .us-tabs .on { background: #fff; color: #165C88; box-shadow: 0 1px 4px rgba(20,60,90,.16); }
+.us-hd { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 14px; } .us-hd h2 { margin: 0; font-size: 18px; color: #15242E; } .us-hd p { margin: 2px 0 0; font-size: 13px; color: #52636F; }
+.st-main { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 44px; padding: 0 20px; border: 0; border-radius: 12px; background: #165C88; color: #fff; font-family: inherit; font-size: 14px; font-weight: 700; white-space: nowrap; cursor: pointer; transition: background .16s ease; } .st-main:hover { background: #0F4A70; } .st-main:disabled { background: #C9D5DD; color: #3F5462; cursor: default; }
+.us-roles { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; } .us-roles button { display: inline-flex; align-items: center; gap: 8px; min-height: 38px; padding: 0 14px; border: 1.5px solid #D5E1E9; border-radius: 20px; background: #fff; color: #3F5462; font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer; transition: border-color .16s ease, background .16s ease; } .us-roles button:hover { border-color: #7FB0CE; } .us-roles .on { background: #165C88; border-color: #165C88; color: #fff; } .us-roles b { font-variant-numeric: tabular-nums; }
+.us-card { background: #fff; border: 1px solid #E1EAF0; border-radius: 18px; margin-bottom: 18px; overflow: hidden; } .us-card h3 { margin: 0; font-size: 15.5px; color: #15242E; }
+.us-r { display: grid; grid-template-columns: minmax(0, 1.7fr) 176px minmax(0, 1fr) 150px 122px; align-items: center; gap: 16px; padding: 13px 20px; border-top: 1px solid #EFF3F6; font-size: 13.5px; color: #3F5462; transition: background .16s ease; } .us-r:not(.us-h):hover { background: #F8FBFD; }
+.us-h { border-top: 0; padding: 11px 20px; background: #F4F8FA; font-size: 12.5px; font-weight: 600; color: #52636F; }
+.us-n { display: flex; align-items: center; gap: 12px; min-width: 0; } .us-n > i { flex: none; width: 38px; height: 38px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-style: normal; font-weight: 700; font-size: 13px; } .us-n > div { min-width: 0; } .us-n strong { display: block; font-size: 14.5px; color: #15242E; }
+.us-n small { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; font-size: 12.5px; color: #52636F; } .us-n em { font-style: normal; font-size: 11.5px; font-weight: 600; padding: 1px 7px; border-radius: 6px; background: #E8F0F6; color: #165C88; } .us-n strong em { margin-left: 7px; } .us-n em.bad { background: #FCEDED; color: #B42121; } .us-n em.warn { background: #FBEFD9; color: #7A4B05; }
+.us-r select { width: 100%; height: 40px; padding: 0 34px 0 12px; border: 1.5px solid #D5E1E9; border-radius: 10px; font-family: inherit; font-size: 13.5px; font-weight: 600; appearance: none; -webkit-appearance: none; cursor: pointer; background: #fff url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 12 12' fill='none'><path d='M3 4.5l3 3 3-3' stroke='%2352636F' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/></svg>") no-repeat right 11px center !important; } .us-r select:disabled { background-image: none !important; background-color: #F4F8FA !important; opacity: 1; cursor: default; }
+.us-t { font-variant-numeric: tabular-nums; } .us-a { display: flex; gap: 6px; justify-content: flex-end; } .us-a button { width: 36px !important; height: 36px !important; } .us-a button:hover { filter: brightness(.95); }
+.us-r.off .us-n > i, .us-r.off strong, .us-r.off .us-d, .us-r.off .us-t { opacity: .62; }
+.us-perm h3 { padding: 18px 20px 12px; } .pm-w { overflow-x: auto; } .pm { width: 100%; min-width: 620px; border-collapse: collapse; font-size: 13.5px; } .pm th, .pm td { padding: 11px 12px; text-align: center; border-top: 1px solid #EFF3F6; } .pm thead th { background: #F4F8FA; font-size: 12.5px; color: #52636F; } .pm th:first-child { padding-left: 20px; text-align: left; font-weight: 500; color: #22333F; } .pm thead th:first-child { font-weight: 600; color: #52636F; }
+.pm .y, .pm .n { display: inline-block; width: 18px; height: 18px; background: #0B7F67; -webkit-mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none'><path d='M5 13l4.5 4.5L19 7.5' stroke='black' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'/></svg>") center / contain no-repeat; mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none'><path d='M5 13l4.5 4.5L19 7.5' stroke='black' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'/></svg>") center / contain no-repeat; } .pm .n { width: 12px; height: 2px; vertical-align: middle; background: #B9C7D1; -webkit-mask: none; mask: none; }
+.us-risk { display: flex; align-items: center; gap: 20px; padding: 18px 20px; border-color: #F0CFCF; } .us-risk > div { flex: 1; } .us-risk p { margin: 4px 0 0; font-size: 13px; line-height: 1.6; color: #52636F; max-width: 68ch; } .us-risk button { min-height: 44px; padding: 0 18px; border: 1.5px solid #D98C8C; border-radius: 12px; background: #fff; color: #B42121; font-family: inherit; font-size: 14px; font-weight: 700; white-space: nowrap; cursor: pointer; transition: background .16s ease; } .us-risk button:hover { background: #FDF2F2; }
+.st-g { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 18px; align-items: start; margin-bottom: 18px; }
+.st-c { background: #fff; border: 1px solid #E1EAF0; border-radius: 18px; padding: 22px 24px; color: #3F5462; } .st-c header { display: flex; align-items: center; gap: 12px; } .st-c h2 { margin: 0; font-size: 17px; color: #15242E; }
+.st-c .run-chip, .run-chip { background: #E3F3EE; color: #0B5F4D; } .st-c .run-chip.late { background: #FBE6C2; color: #6B4300; } .st-c .run-chip.idle { background: #EAF0F4; color: #3F5462; }
+.st-time { display: flex; align-items: center; gap: 18px; margin: 14px 0 6px; } .st-time b { font-size: 36px; line-height: 1.1; letter-spacing: -1px; color: #165C88; white-space: nowrap; font-variant-numeric: tabular-nums; } .st-time span { font-size: 13.5px; line-height: 1.6; }
+.st-dl { margin: 10px 0 0; } .st-dl > div { display: grid; grid-template-columns: 82px 1fr; gap: 12px; padding: 10px 0; border-top: 1px solid #EFF3F6; font-size: 13.5px; } .st-dl dt { font-weight: 600; color: #15242E; } .st-dl dd { margin: 0; }
+.st-thr { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 2px 14px; padding: 14px 0 0; border-top: 1px solid #EFF3F6; font-size: 13.5px; } .st-thr label { font-weight: 600; color: #15242E; } .st-thr input { width: 84px; height: 42px; margin-right: 6px; text-align: center; font-size: 16px; font-weight: 700; } .st-thr p { grid-column: 1 / -1; margin: 4px 0 0; font-size: 12.5px; color: #52636F; } .st-thr p b { color: #0B6E59; margin-left: 4px; }
+.st-c input[type="text"], .st-c input[type="password"], .st-c input[type="number"], .pw-f input { border: 1.5px solid #CBD9E2; border-radius: 11px; background: #fff; color: #15242E; font-family: inherit; box-sizing: border-box; }
+.st-c footer { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-top: 18px; font-size: 13px; font-weight: 600; } .st-p { margin: 6px 0 16px; font-size: 13.5px; line-height: 1.65; }
+.st-pins { display: grid; gap: 14px; } .st-pins span { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; font-size: 13.5px; font-weight: 600; color: #15242E; } .st-pins em { font-style: normal; font-size: 12px; padding: 2px 9px; border-radius: 20px; background: #FBEFD9; color: #7A4B05; } .st-pins em.ok { background: #E3F3EE; color: #0B5F4D; } .st-pins input { width: 100%; height: 46px; padding: 0 14px; font-size: 16px; letter-spacing: 1px; } .st-pins input::placeholder { letter-spacing: 0; font-size: 14px; }
+.st-tk { padding: 0; margin-bottom: 18px; overflow: hidden; } .st-tkh { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 68px; padding: 14px 24px; border: 0; background: none; font-family: inherit; text-align: left; color: #3F5462; cursor: pointer; transition: background .16s ease; } .st-tkh:hover { background: #F8FBFD; } .st-tkh b { display: block; font-size: 15px; color: #15242E; } .st-tkh small { font-size: 13px; line-height: 1.5; }
+.st-ch { flex: none; width: 9px; height: 9px; margin: -4px 4px 0; border: solid #52636F; border-width: 0 2px 2px 0; transform: rotate(45deg); transition: transform .2s ease; } .open > .st-tkh .st-ch { transform: rotate(225deg); margin-top: 5px; }
+.st-tkb { padding: 0 24px 20px; animation: fadeUp .25s ease both; } .st-tkb label { display: block; margin-bottom: 6px; font-size: 13.5px; font-weight: 600; color: #15242E; } .st-tkb input { width: 100%; height: 46px; padding: 0 14px; font-size: 15px; } .st-tkb p { margin: 10px 0 0; font-size: 13px; line-height: 1.65; max-width: 78ch; } .st-tkb p.w { padding: 10px 14px; border-radius: 11px; background: #FFF8E8; color: #6B4300; }
+.pw-f { display: block; margin-bottom: 14px; font-size: 13.5px; font-weight: 600; color: #22333F; } .pw-f input { display: block; width: 100%; height: 46px; margin-top: 6px; padding: 0 14px; font-size: 16px; } .pw-show { display: inline-flex; align-items: center; gap: 9px; min-height: 36px; font-size: 13.5px; cursor: pointer; } .pw-show input { width: 18px; height: 18px; margin: 0; accent-color: #165C88; }
+@media (max-width: 1100px) { .us-r { grid-template-columns: minmax(0, 1.5fr) 160px minmax(0, .8fr) 122px; } .us-t { display: none; } .us-h span:nth-child(4) { display: none; } }
+@media (max-width: 900px) { .st-g { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 768px) {
+  .kx { grid-template-columns: 1fr 1fr; margin-bottom: 16px; } .kx-c { padding: 13px 14px 12px; } .kx-c:nth-child(3) { border-left: 0; } .kx-c:nth-child(n+3) { border-top: 1px solid #EAF0F4; } .kx-n { font-size: 32px; } .kx-l { font-size: 13px; letter-spacing: -.1px; } .kx-i { width: 30px; height: 30px; border-radius: 9px; }
+  .ob .sw-btn { flex: 1 1 100%; } .ob > div:last-child:not(:first-child) { flex: 1 1 100%; } .ob .nt-btn { flex: 1; }
+  .us-tabs { display: flex; margin-bottom: 16px; } .us-tabs button { flex: 1; min-height: 44px; padding: 0 4px; font-size: 13.5px; }
+  .us-roles { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0 -14px 14px; padding: 0 14px; } .us-roles button { flex: none; min-height: 42px; }
+  .us-h { display: none; } .us-r { grid-template-columns: minmax(0, 1fr) auto; gap: 10px; padding: 14px; } .us-r + .us-r { border-top: 1px solid #E6EDF2; } .us-h + .us-r { border-top: 0; } .us-n { grid-column: 1 / -1; } .us-r select { height: 44px; } .us-a button { width: 44px !important; height: 44px !important; } .us-a { grid-area: 2 / 2; } .us-d { font-size: 12.5px; } .us-t { display: block; font-size: 12.5px; text-align: right; } .us-d::before { content: 'หน่วยงาน '; } .us-t::before { content: 'เข้าล่าสุด '; }
+  .us-risk { display: block; } .us-risk button { width: 100%; margin-top: 14px; }
+  .st-c { padding: 18px 16px; } .st-tk { padding: 0; } .st-tkh, .st-tkb { padding-left: 16px; padding-right: 16px; } .st-c footer .st-main { width: 100%; height: 48px; } .st-time b { font-size: 32px; }
 }
 </style>
 </helmet>
@@ -2056,10 +2096,13 @@ html.tx1 .rf, html.tx1 .cf-card { zoom: 1.08; max-height: calc((100dvh - 32px) /
       <div style="display: flex; align-items: center; gap: 11px; padding: 8px 8px; border-radius: 12px; background: #F7FAFC; border: 1px solid #EAF0F5;">
         <div class="user-ava" style="--ava: {{ userAvatarColor }}; width: 38px; height: 38px; flex-shrink: 0; border-radius: 50%; background: {{ userAvatarBg }}; color: {{ userAvatarColor }}; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 14px;">{{ userInitials }}</div>
         <div style="line-height: 1.25; min-width: 0; flex: 1;">
-          <div style="font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{{ userName }}</div>
+          <div style="font-size: 13px; font-weight: 600; line-height: 1.35; overflow-wrap: anywhere;">{{ userName }}</div>
           <div style="font-size: 11px; color: #5F7180;">{{ userRoleLabel }}</div>
         </div>
-        <button onClick="{{ doLogout }}" title="ออกจากระบบ" style="width: 32px; height: 32px; flex-shrink: 0; border-radius: 9px; border: 1px solid #E2E9F0; background: #fff; color: #5F7180; cursor: pointer; display: flex; align-items: center; justify-content: center;">
+        <button type="button" onClick="{{ changeMyPw }}" title="เปลี่ยนรหัสผ่านของฉัน" aria-label="เปลี่ยนรหัสผ่านของฉัน" style="width: 32px; height: 32px; flex-shrink: 0; border-radius: 9px; border: 1px solid #E2E9F0; background: #fff; color: #5F7180; cursor: pointer; display: flex; align-items: center; justify-content: center;">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><circle cx="8" cy="15.5" r="4" stroke="currentColor" stroke-width="1.8"/><path d="M11 12.7L20 4m-4.2 4l2.7 2.7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <button onClick="{{ doLogout }}" title="ออกจากระบบ" aria-label="ออกจากระบบ" style="width: 32px; height: 32px; flex-shrink: 0; border-radius: 9px; border: 1px solid #E2E9F0; background: #fff; color: #5F7180; cursor: pointer; display: flex; align-items: center; justify-content: center;">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M14 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2v-2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M10 12h10m0 0l-3-3m3 3l-3 3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </button>
       </div>
@@ -2160,39 +2203,30 @@ html.tx1 .rf, html.tx1 .cf-card { zoom: 1.08; max-height: calc((100dvh - 32px) /
         </sc-if>
 
         <!-- KPI cards -->
-        <div class="kpi-grid" style="margin-bottom: 22px;">
-          <div class="kpi-card-blue" style="animation: fadeUp .5s cubic-bezier(.34,1.56,.64,1) .04s both; background: #fff; border: 1px solid #E7EEF3; border-radius: 16px; padding: 18px 20px; transition: transform .28s cubic-bezier(.34,1.56,.64,1), box-shadow .28s cubic-bezier(.4,0,.2,1); cursor: default;" style-hover="transform: translateY(-3px); box-shadow: 0 12px 32px rgba(43,127,224,.32);">
-            <div style="display: flex; align-items: center; justify-content: space-between;">
-              <span style="font-size: 13px; color: #5F7180; font-weight: 500;">กล่อง EB ทั้งหมด</span>
-              <span style="width: 34px; height: 34px; border-radius: 10px; background: #E8F0F6; color: #1A6FA3; display: flex; align-items: center; justify-content: center;"><svg width="17" height="17" viewBox="0 0 24 24" fill="none"><path d="M3.5 7.5L12 3l8.5 4.5v9L12 21l-8.5-4.5v-9z" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><path d="M3.5 7.5L12 12m0 9V12m8.5-4.5L12 12" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></svg></span>
-            </div>
-            <div class="kpi-num" style="font-family: 'IBM Plex Mono', monospace; font-size: 34px; font-weight: 600; margin-top: 10px; letter-spacing: -1px; animation: countUp .4s ease .1s both;">{{ kpiTotal }}</div>
-            <div style="font-size: 12px; color: #667886; margin-top: 2px;">EB-1 ถึง EB-{{ kpiTotal }}</div>
+        <div class="kx">
+          <div class="kx-c ">
+            <span class="kx-i"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 7.5L12 3l8.5 4.5v9L12 21l-8.5-4.5v-9z"/><path d="M3.5 7.5L12 12m0 9V12m8.5-4.5L12 12"/></svg></span>
+            <span class="kx-l">กล่อง EB ทั้งหมด</span>
+            <b class="kx-n">{{ kpiTotal }}</b>
+            <span class="kx-s">EB-1 ถึง EB-{{ kpiTotal }}</span>
           </div>
-          <div class="kpi-card-teal" onClick="{{ goActiveBoxes }}" onKeyDown="{{ goActiveBoxesOnKey }}" tabindex="0" role="button" style="animation: fadeUp .5s cubic-bezier(.34,1.56,.64,1) .09s both; background: #fff; border: 1px solid #E7EEF3; border-radius: 16px; padding: 18px 20px; transition: transform .28s cubic-bezier(.34,1.56,.64,1), box-shadow .28s cubic-bezier(.4,0,.2,1); cursor: pointer;" style-hover="transform: translateY(-3px); box-shadow: 0 12px 32px rgba(13,185,160,.28);">
-            <div style="display: flex; align-items: center; justify-content: space-between;">
-              <span style="font-size: 13px; color: #5F7180; font-weight: 500;">ถูกเบิกออก (ใช้งาน) →</span>
-              <span style="width: 34px; height: 34px; border-radius: 10px; background: #E4F4EF; color: #0E7D66; display: flex; align-items: center; justify-content: center;"><svg width="17" height="17" viewBox="0 0 24 24" fill="none"><path d="M3 13l4 4L21 5" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-            </div>
-            <div class="kpi-num" style="font-family: 'IBM Plex Mono', monospace; font-size: 34px; font-weight: 600; margin-top: 10px; letter-spacing: -1px; animation: countUp .4s ease .2s both;">{{ kpiDispensed }}</div>
-            <div style="font-size: 12px; color: #667886; margin-top: 2px;">{{ kpiDeptText }}</div>
+          <div class="kx-c go out" onClick="{{ goActiveBoxes }}" onKeyDown="{{ goActiveBoxesOnKey }}" tabindex="0" role="button">
+            <span class="kx-i"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M9 7h8v8"/></svg></span>
+            <span class="kx-l">ถูกเบิกออก →</span>
+            <b class="kx-n">{{ kpiDispensed }}</b>
+            <span class="kx-s">{{ kpiDeptText }}</span>
           </div>
-          <div class="kpi-card-rose" onClick="{{ goEntryReturn }}" onKeyDown="{{ goEntryReturnOnKey }}" tabindex="0" role="button" style="animation: fadeUp .5s cubic-bezier(.34,1.56,.64,1) .14s both; background: #fff; border: 1px solid #F4C9C9; border-radius: 16px; padding: 18px 20px; position: relative; overflow: hidden; transition: transform .28s cubic-bezier(.34,1.56,.64,1), box-shadow .28s cubic-bezier(.4,0,.2,1); cursor: pointer;" style-hover="transform: translateY(-3px); box-shadow: 0 12px 32px rgba(244,63,94,.32);">
-            <div style="position: absolute; inset: 0; background: linear-gradient(180deg, rgba(255,255,255,.12), transparent 60%);"></div>
-            <div style="display: flex; align-items: center; justify-content: space-between; position: relative;">
-              <span style="font-size: 13px; color: #B42121; font-weight: 600;">ต้องส่งคืนด่วน →</span>
-              <span style="width: 34px; height: 34px; border-radius: 10px; background: #FCE3E3; color: #E03E3E; display: flex; align-items: center; justify-content: center; animation: pulseRed 1.8s infinite;"><svg width="17" height="17" viewBox="0 0 24 24" fill="none"><path d="M12 3.5l9 16H3l9-16z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 10v4.5M12 17.3v.2" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/></svg></span>
-            </div>
-            <div class="kpi-num" style="font-family: 'IBM Plex Mono', monospace; font-size: 34px; font-weight: 600; margin-top: 10px; letter-spacing: -1px; color: #E03E3E; position: relative; animation: countUp .4s ease .3s both;">{{ kpiUrgent }}</div>
-            <div style="font-size: 12px; color: #C77; margin-top: 2px; position: relative;">เกินกำหนด / ครบวันนี้</div>
+          <div class="kx-c go {{ kxUrgentCls }}" onClick="{{ goEntryReturn }}" onKeyDown="{{ goEntryReturnOnKey }}" tabindex="0" role="button">
+            <span class="kx-i"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5l9 16H3l9-16z"/><path d="M12 10v4.5M12 17.3v.2"/></svg></span>
+            <span class="kx-l">ต้องส่งคืนด่วน →</span>
+            <b class="kx-n">{{ kpiUrgent }}</b>
+            <span class="kx-s">เกินกำหนด / ครบวันนี้</span>
           </div>
-          <div class="kpi-card-amber" style="animation: fadeUp .5s cubic-bezier(.34,1.56,.64,1) .19s both; background: #fff; border: 1px solid #F4DEC2; border-radius: 16px; padding: 18px 20px; transition: transform .28s cubic-bezier(.34,1.56,.64,1), box-shadow .28s cubic-bezier(.4,0,.2,1); cursor: default;" style-hover="transform: translateY(-3px); box-shadow: 0 12px 32px rgba(245,158,11,.32);">
-            <div style="display: flex; align-items: center; justify-content: space-between;">
-              <span style="font-size: 13px; color: #95600C; font-weight: 600;">ใกล้หมดอายุ ≤15 วัน</span>
-              <span style="width: 34px; height: 34px; border-radius: 10px; background: #FBEDD7; color: #EE8A2B; display: flex; align-items: center; justify-content: center;"><svg width="17" height="17" viewBox="0 0 24 24" fill="none"><path d="M12 7v5l3 2" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="1.8"/></svg></span>
-            </div>
-            <div class="kpi-num" style="font-family: 'IBM Plex Mono', monospace; font-size: 34px; font-weight: 600; margin-top: 10px; letter-spacing: -1px; color: #AD6408; animation: countUp .4s ease .4s both;">{{ kpiNearExpiry }}</div>
-            <div style="font-size: 12px; color: #C99; margin-top: 2px;">รวมที่เกินกำหนดแล้ว</div>
+          <div class="kx-c {{ kxNearCls }}">
+            <span class="kx-i"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7v5l3 2"/><circle cx="12" cy="12" r="8.5"/></svg></span>
+            <span class="kx-l">ใกล้กำหนดส่งคืน</span>
+            <b class="kx-n">{{ kpiNearExpiry }}</b>
+            <span class="kx-s">ภายใน 15 วัน รวมที่เกินแล้ว</span>
           </div>
         </div>
 
@@ -2200,6 +2234,12 @@ html.tx1 .rf, html.tx1 .cf-card { zoom: 1.08; max-height: calc((100dvh - 32px) /
 
         <sc-if value="{{ dailyRunLateDash }}" hint-placeholder-val="{{ false }}">
         <button type="button" class="run-late" onclick="{{ goNotifyScreen }}">วันนี้ระบบยังไม่ได้ส่งแจ้งเตือนประจำวัน (ปกติ 09:00 น.) แตะเพื่อดูและส่งเอง</button>
+        </sc-if>
+        <sc-if value="{{ tokenBadDash }}" hint-placeholder-val="{{ false }}">
+        <button type="button" class="run-late" onclick="{{ goToken }}">Token สำหรับส่ง LINE ใช้ไม่ได้แล้ว: แจ้งเตือนทันที (เปิดกล่อง รับคืน พบปัญหา) จะไม่ถูกส่ง แตะเพื่อใส่ Token ใหม่</button>
+        </sc-if>
+        <sc-if value="{{ weakPw }}" hint-placeholder-val="{{ false }}">
+        <button type="button" class="run-late" onclick="{{ changeMyPw }}">บัญชีของคุณยังใช้รหัสผ่านเริ่มต้น 1234 ใครก็เข้าระบบในชื่อคุณได้ แตะเพื่อตั้งรหัสใหม่</button>
         </sc-if>
         <div class="notice-grid">
         <!-- Overdue boxes warning -->
@@ -2811,68 +2851,34 @@ html.tx1 .rf, html.tx1 .cf-card { zoom: 1.08; max-height: calc((100dvh - 32px) /
       <sc-if value="{{ isUsers }}" hint-placeholder-val="{{ false }}">
       <div class="page-enter" style="max-width: 1240px; margin: 0 auto; animation: fadeUp .45s ease both;">
 
-        <!-- Role summary cards -->
-        <div class="role-summary-grid" style="margin-bottom: 20px;">{{ roleSummaryEl }}</div>
+        {{ usTabsEl }}
 
-        <!-- Toolbar -->
-        <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 16px; flex-wrap: wrap;">
-          <div style="display: flex; align-items: center; gap: 10px;">
-            <span style="width: 36px; height: 36px; border-radius: 10px; background: #FCEDED; color: #B42121; display: flex; align-items: center; justify-content: center;">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6l7-3z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9 12l2 2 4-4" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            </span>
-            <div>
-              <div style="font-size: 14px; font-weight: 700;">บัญชีผู้ใช้งานทั้งหมด</div>
-              <div style="font-size: 12px; color: #667886;">เฉพาะผู้ดูแลระบบ (Admin) เท่านั้นที่จัดการได้</div>
-            </div>
-          </div>
-          <button onClick="{{ openAddUser }}" style="margin-left: auto; display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 18px; border: none; border-radius: 11px; background: linear-gradient(135deg, #1A6FA3, #168C84); color: #fff; font-family: inherit; font-size: 13.5px; font-weight: 600; cursor: pointer; box-shadow: 0 8px 22px rgba(26,111,163,.26); transition: all .22s cubic-bezier(.34,1.56,.64,1);" style-hover="transform: translateY(-2px); box-shadow: 0 12px 32px rgba(26,111,163,.35);" style-active="transform: scale(.96);">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg>
-            เพิ่มผู้ใช้งาน
-          </button>
+        <sc-if value="{{ usAcc }}" hint-placeholder-val="{{ true }}">
+        <div class="us-hd">
+          <div><h2>บัญชีผู้ใช้งานทั้งหมด</h2><p>{{ usSummary }}</p></div>
+          <button type="button" onClick="{{ openAddUser }}" class="st-main"><svg width="17" height="17" viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>เพิ่มผู้ใช้งาน</button>
+        </div>
+        {{ roleSummaryEl }}
+        <div class="us-card">
+          <div class="us-r us-h"><span>ผู้ใช้</span><span>บทบาท</span><span>หน่วยงาน</span><span>เข้าระบบล่าสุด</span><span></span></div>
+          {{ usersTableEl }}
         </div>
 
-        <!-- Users table -->
-        <div style="background: #fff; border: 1px solid #E7EEF3; border-radius: 18px; overflow: hidden;">
-          <div style="overflow-x: auto;">
-            <div class="us-wrap" style="min-width: 920px;">
-              <div class="us-head" style="display: grid; grid-template-columns: 1.4fr 1fr 1.3fr 1fr 1.4fr 150px; gap: 0; background: #F6F9FB; border-bottom: 1px solid #E7EEF3; padding: 13px 22px; font-size: 11.5px; font-weight: 600; color: #5F7180;">
-                <span>ชื่อ-สกุล</span><span>Username</span><span>บทบาท (สิทธิ์)</span><span>หน่วยงาน</span><span>เข้าระบบล่าสุด</span><span style="text-align: right;">จัดการ</span>
-              </div>
-              {{ usersTableEl }}
-            </div>
-          </div>
-        </div>
-
-        <!-- Permissions legend -->
-        <div style="margin-top: 18px; background: #fff; border: 1px solid #E7EEF3; border-radius: 16px; padding: 18px 20px;">
-          <div style="font-size: 13px; font-weight: 700; margin-bottom: 12px;">สิทธิ์การใช้งานตามบทบาท (RBAC)</div>
-          <div class="perm-matrix">{{ permMatrixEl }}</div>
+        <div class="us-card us-perm">
+          <h3>สิทธิ์การใช้งานตามบทบาท</h3>
+          {{ permMatrixEl }}
         </div>
 
         <!-- Danger zone -->
-        <div style="margin-top: 18px; background: #FFF8F5; border: 1.5px solid #F3D0C2; border-radius: 16px; padding: 18px 20px;">
-          <div style="display: flex; align-items: center; gap: 11px; margin-bottom: 14px;">
-            <span style="width: 38px; height: 38px; border-radius: 11px; background: #FCEDED; color: #B42121; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M12 3.5l9 16H3l9-16z" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><path d="M12 10v4.5M12 17.3v.2" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/></svg>
-            </span>
-            <div>
-              <div style="font-size: 14px; font-weight: 700; color: #B42121;">โซนอันตราย · Danger Zone</div>
-              <div style="font-size: 12px; color: #667886;">การกระทำในส่วนนี้ย้อนกลับไม่ได้ — ใช้ความระมัดระวังเป็นพิเศษ</div>
-            </div>
-          </div>
-          <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; background: #fff; border: 1px solid #F3D0C2; border-radius: 12px; padding: 14px 16px;">
-            <div>
-              <div style="font-size: 13.5px; font-weight: 600; color: #15242E;">รีเซ็ตกล่องทั้งหมดกลับเป็นค่าเริ่มต้น</div>
-              <div style="font-size: 12px; color: #5F7180; margin-top: 2px;">ล้างวันผลิต/วันหมดอายุ/ผู้จ่าย/ผู้รับคืนของทุกกล่อง — ใช้ก่อนเริ่มลงทะเบียนจริงครั้งแรก (ไม่กระทบ Audit Log และบัญชีผู้ใช้)</div>
-            </div>
-            <button onClick="{{ openResetBoxes }}" style="height: 44px; padding: 0 18px; border: 1.5px solid #E03E3E; background: #fff; color: #E03E3E; border-radius: 11px; font-family: inherit; font-size: 13.5px; font-weight: 600; cursor: pointer; white-space: nowrap; transition: all .2s;" style-hover="background: #FCEDED;" style-active="transform: scale(.96);">
-              รีเซ็ตกล่องทั้งหมด
-            </button>
-          </div>
+        <div class="us-card us-risk">
+          <div><h3>รีเซ็ตกล่องทั้งหมดกลับเป็นค่าเริ่มต้น</h3><p>ล้างวันผลิต วันหมดอายุ ผู้จ่ายและผู้รับคืนของทุกกล่อง ใช้ก่อนเริ่มลงทะเบียนจริงครั้งแรกเท่านั้น ย้อนกลับไม่ได้ (ไม่กระทบ Audit Log และบัญชีผู้ใช้)</p></div>
+          <button type="button" onClick="{{ openResetBoxes }}">รีเซ็ตกล่องทั้งหมด</button>
         </div>
+        </sc-if>
 
+        <sc-if value="{{ usAud }}" hint-placeholder-val="{{ false }}">
         <!-- Admin Full Audit Log -->
-        <div style="margin-top: 28px;">
+        <div>
           <!-- Section header -->
           <div style="display: flex; align-items: center; gap: 11px; margin-bottom: 16px;">
             <span style="width: 38px; height: 38px; border-radius: 11px; background: #15242E; color: #fff; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
@@ -2944,8 +2950,11 @@ html.tx1 .rf, html.tx1 .cf-card { zoom: 1.08; max-height: calc((100dvh - 32px) /
           </div>
         </div>
 
+        </sc-if>
+
         <!-- Usage Log Report (Paperless) -->
-        <div style="margin-top: 28px;">
+        <sc-if value="{{ usUse }}" hint-placeholder-val="{{ false }}">
+        <div>
           <div style="display: flex; align-items: center; gap: 11px; margin-bottom: 16px;">
             <span style="width: 38px; height: 38px; border-radius: 11px; background: linear-gradient(135deg,#1E4FD8,#2B7FE0); color: #fff; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
               <svg width="17" height="17" viewBox="0 0 24 24" fill="none"><rect x="4" y="10" width="16" height="10" rx="2" stroke="currentColor" stroke-width="1.9"/><path d="M8 10V7a4 4 0 0 1 8 0v3" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
@@ -2996,12 +3005,13 @@ html.tx1 .rf, html.tx1 .cf-card { zoom: 1.08; max-height: calc((100dvh - 32px) /
             </div>
           </div>
         </div>
+        </sc-if>
       </div>
       </sc-if>
 
       <!-- ===== NOTIFY SETTINGS ===== -->
       <sc-if value="{{ isNotify }}" hint-placeholder-val="{{ false }}">
-      <div class="page-enter" style="max-width: 860px; margin: 0 auto; animation: fadeUp .45s ease both;">
+      <div class="page-enter" style="max-width: 1040px; margin: 0 auto; animation: fadeUp .45s ease both;">
 
         <!-- Expiry Alert Banner -->
         <sc-if value="{{ showExpiryBanner }}" hint-placeholder-val="{{ false }}">
@@ -3016,126 +3026,43 @@ html.tx1 .rf, html.tx1 .cf-card { zoom: 1.08; max-height: calc((100dvh - 32px) /
         </div>
         </sc-if>
 
-        <!-- Notification Status Card -->
-        <div style="background: linear-gradient(135deg, #0B1E3D 0%, #0D2B52 100%); border-radius: 16px; padding: 22px 26px; margin-bottom: 16px; color: #fff;">
-          <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 16px;">
-            <span style="width: 36px; height: 36px; border-radius: 10px; background: rgba(255,255,255,.12); display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
-              <svg width="19" height="19" viewBox="0 0 24 24" fill="none"><path d="M6 9a6 6 0 0 1 12 0c0 5 2 6 2 6H4s2-1 2-6z" stroke="#90CAF9" stroke-width="1.8" stroke-linejoin="round"/><path d="M10 20a2 2 0 0 0 4 0" stroke="#90CAF9" stroke-width="1.8" stroke-linecap="round"/></svg>
-            </span>
-            <div>
-              <div style="font-size: 15px; font-weight: 700;">สถานะการแจ้งเตือนอัตโนมัติ</div>
-              <div style="font-size: 12px; color: #90CAF9; margin-top: 2px;">ทำงานผ่าน GitHub Actions ทุกวัน</div>
-            </div>
-            {{ dailyRunChipEl }}
-          </div>
-          <div class="notify-email-grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px;">
-            <div style="background: rgba(255,255,255,.08); border-radius: 12px; padding: 12px 14px;">
-              <div style="font-size: 11px; color: #90CAF9; margin-bottom: 4px;"><span class="i i-clock" style="margin-right: .4em;"></span>กำหนดการส่ง</div>
-              <div style="font-size: 13.5px; font-weight: 700;">ทุกวัน 09:00 น.</div>
-              <div style="font-size: 11px; color: #B0BEC5; margin-top: 2px;">วันจันทร์ = รายงานครบทุกระดับ</div>
-            </div>
-            <div style="background: rgba(255,255,255,.08); border-radius: 12px; padding: 12px 14px;">
-              <div style="font-size: 11px; color: #90CAF9; margin-bottom: 4px;"><span class="i i-clip" style="margin-right: .4em;"></span>ระยะเตือนล่วงหน้า</div>
-              <div style="font-size: 13.5px; font-weight: 700;">{{ thresholdDaysText }} วัน</div>
-              <div style="font-size: 11px; color: #B0BEC5; margin-top: 2px;"><span class="i-d i-red" style="margin-right: .35em;"></span>หมด · <span class="i-d i-orange" style="margin-right: .35em;"></span>≤15 · <span class="i-d i-yellow" style="margin-right: .35em;"></span>≤30 · <span class="i-d i-blue" style="margin-right: .35em;"></span>เกิน 30</div>
-            </div>
-          </div>
-          <div style="border-top: 1px solid rgba(255,255,255,.1); padding-top: 12px; display: flex; gap: 16px; flex-wrap: wrap;">
-            <div style="display: flex; align-items: center; gap: 7px;">
-              <span style="width: 28px; height: 28px; border-radius: 8px; background: #E4F4EF; display: flex; align-items: center; justify-content: center;">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M12 2C6.48 2 2 5.82 2 10.5c0 2.34 1.1 4.47 2.88 6.06L4 22l4.35-2.38c1.14.35 2.38.54 3.65.54 5.52 0 10-3.82 10-8.5S17.52 2 12 2z" stroke="#06C755" stroke-width="1.7" stroke-linejoin="round"/></svg>
-              </span>
-              <div>
-                <div style="font-size: 12px; font-weight: 600;">LINE กลุ่ม</div>
-                <div style="font-size: 10.5px; color: #90CAF9;">ผ่าน MOPH Notify</div>
-              </div>
-            </div>
-            <div style="display: flex; align-items: center; gap: 7px;">
-              <span style="width: 28px; height: 28px; border-radius: 8px; background: #FEF3E2; display: flex; align-items: center; justify-content: center;">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><rect x="3" y="5" width="18" height="14" rx="2" stroke="#E65100" stroke-width="1.7"/><path d="M3 8l9 6 9-6" stroke="#E65100" stroke-width="1.7" stroke-linecap="round"/></svg>
-              </span>
-              <div>
-                <div style="font-size: 12px; font-weight: 600;">Email</div>
-                <div style="font-size: 10.5px; color: #90CAF9;">Gmail SMTP</div>
-              </div>
-            </div>
-            <div style="margin-left: auto; font-size: 11.5px; color: #90CAF9; align-self: center;">{{ notifyLastSentText }}</div>
-          </div>
-        </div>
-
         <sc-if value="{{ dailyRunLate }}" hint-placeholder-val="{{ false }}">
         <div class="run-late" role="status">{{ dailyRunLateText }}</div>
         </sc-if>
 
-        <!-- Manual Trigger Card -->
-        <div style="background: #fff; border: 1.5px solid #E0E8EF; border-radius: 16px; padding: 24px 28px; margin-bottom: 16px;">
-          <div style="display: flex; align-items: flex-start; gap: 12px; margin-bottom: 20px;">
-            <span style="width: 40px; height: 40px; border-radius: 12px; background: linear-gradient(135deg, #1A6FA3, #168C84); color: #fff; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 2px;">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M22 2L11 13" stroke="#fff" stroke-width="1.9" stroke-linecap="round"/><path d="M22 2l-7 20-4-9-9-4 20-7z" stroke="#fff" stroke-width="1.9" stroke-linejoin="round"/></svg>
-            </span>
-            <div>
-              <div style="font-size: 15px; font-weight: 700; color: #15242E;">ส่งแจ้งเตือนทันที</div>
-              <div style="font-size: 12.5px; color: #5A6B79; margin-top: 3px; line-height: 1.6;">กดเพื่อส่ง <strong>LINE กลุ่ม + Email</strong> พร้อมกันทันที<br>โดยไม่ต้องรอกำหนดการ 09:00 น.</div>
-            </div>
+        <div class="st-g">
+        <section class="st-c">
+          <header><h2>แจ้งเตือนประจำวัน</h2>{{ dailyRunChipEl }}</header>
+          <div class="st-time"><b>09:00 น.</b><span>ทุกวัน เข้ากลุ่ม LINE และอีเมล<br>{{ notifyLastSentText }}</span></div>
+          <dl class="st-dl">
+            <div><dt>วันจันทร์</dt><dd>รายงานครบทุกระดับ พร้อมสถานะทุกกล่อง</dd></div>
+            <div><dt>วันอื่น</dt><dd>ส่งเมื่อมียาวิกฤตหรือหมดอายุ</dd></div>
+            <div><dt>งานค้าง</dt><dd>เตือนซ้ำทุกวันจนกว่าจะบันทึกการดำเนินการ</dd></div>
+          </dl>
+          <div class="st-thr">
+            <label for="st-thr">เตือนล่วงหน้าก่อนยาหมดอายุ</label>
+            <span><input id="st-thr" type="number" min="1" max="365" value="{{ notifyThresholdDays }}" oninput="{{ setNotifyThresholdDays }}" placeholder="60"> วัน</span>
+            <p>ใช้ทั้งในรายงาน LINE/อีเมล และหน้าภาพรวมของแอป <b role="status">{{ thrMsg }}</b></p>
           </div>
-
-          <!-- PAT field -->
-          <div style="background: #F6F9FC; border-radius: 12px; padding: 16px 18px; margin-bottom: 16px;">
-            <label style="font-size: 12px; font-weight: 700; color: #5A6B79; display: block; margin-bottom: 6px;">
-              <span class="i i-key" style="margin-right: .4em;"></span>GitHub Personal Access Token
-              <span style="font-weight: 400; color: #667886; font-size: 11px;"> · Fine-grained · scope: Actions Read &amp; Write</span>
-            </label>
-            <input type="password" value="{{ githubPAT }}" oninput="{{ setGithubPAT }}" placeholder="github_pat_…" style="width: 100%; height: 42px; border: 1.5px solid #DBE4EB; border-radius: 10px; padding: 0 14px; font-size: 13px; color: #15242E; background: #fff; box-sizing: border-box; font-family: 'IBM Plex Mono', monospace;">
-            <div style="margin-top: 6px; font-size: 11px; color: #667886; display: flex; align-items: center; gap: 5px;">
-              <svg width="12" height="12" viewBox="0 0 24 24" fill="none"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" stroke="#667886" stroke-width="1.8" stroke-linejoin="round"/></svg>
-              เก็บใน Firestore เท่านั้น — ไม่บันทึกใน browser · สร้างที่ github.com/settings/tokens
-            </div>
-            <div style="margin-top: 8px; font-size: 11px; color: #B8622E; display: flex; align-items: flex-start; gap: 5px; line-height: 1.6;">
-              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" style="flex-shrink:0; margin-top:2px;"><path d="M12 9v4m0 4h.01M10.29 3.86l-8.18 14.18A2 2 0 0 0 3.82 21h16.36a2 2 0 0 0 1.71-2.96L13.71 3.86a2 2 0 0 0-3.42 0z" stroke="#B8622E" stroke-width="1.8" stroke-linejoin="round"/></svg>
-              <span style="min-width: 0;">ค่านี้อ่านได้โดยทุกคนที่เปิดเว็บนี้ (แม้ไม่ได้ล็อกอิน) เนื่องจากระบบใช้ anonymous auth — <strong>ห้ามใช้ PAT แบบ Classic ที่มีสิทธิ์เต็ม repo</strong> ให้สร้างแบบ Fine-grained จำกัดสิทธิ์เฉพาะ repo นี้ + scope "Actions: Read and write" เท่านั้น เพื่อจำกัดความเสียหายหากรั่วไหล</span>
-            </div>
-          </div>
-
-          <!-- Near-expiry alert threshold -->
-          <div style="background: #F6F9FC; border-radius: 12px; padding: 16px 18px; margin-bottom: 16px;">
-            <label style="font-size: 12px; font-weight: 700; color: #5A6B79; display: block; margin-bottom: 6px;">
-              <span class="i i-cal" style="margin-right: .4em;"></span>เกณฑ์แจ้งเตือนยาใกล้หมดอายุ (วัน)
-            </label>
-            <input type="number" min="1" max="365" value="{{ notifyThresholdDays }}" oninput="{{ setNotifyThresholdDays }}" placeholder="60" style="width: 140px; height: 42px; border: 1.5px solid #DBE4EB; border-radius: 10px; padding: 0 14px; font-size: 13px; color: #15242E; background: #fff; box-sizing: border-box; font-family: 'IBM Plex Mono', monospace;">
-            <div style="margin-top: 6px; font-size: 11px; color: #667886; line-height: 1.6;">
-              ยาที่เหลืออายุไม่เกินจำนวนวันนี้จะถูกนับเป็น "ใกล้หมดอายุ" ทั้งในรายงาน LINE/Email ประจำวัน และในหน้า Dashboard ของแอปนี้เอง (ค่าเริ่มต้น 60 วัน หากไม่ตั้งค่า)
-            </div>
-          </div>
-
-          <!-- Send button + status -->
-          <div style="display: flex; align-items: center; gap: 14px; flex-wrap: wrap;">
-            <button onclick="{{ triggerGHActions }}" style="height: 46px; padding: 0 28px; background: linear-gradient(135deg, #1A6FA3, #168C84); color: #fff; border: none; border-radius: 12px; font-size: 14.5px; font-weight: 700; cursor: pointer; font-family: inherit; display: flex; align-items: center; gap: 9px; transition: all .22s cubic-bezier(.34,1.56,.64,1); white-space: nowrap; box-shadow: 0 4px 16px rgba(26,111,163,.25);" style-hover="transform: translateY(-2px); box-shadow: 0 10px 28px rgba(26,111,163,.35);" style-active="transform: scale(.96);">
-              <svg width="17" height="17" viewBox="0 0 24 24" fill="none"><path d="M22 2L11 13" stroke="#fff" stroke-width="1.9" stroke-linecap="round"/><path d="M22 2l-7 20-4-9-9-4 20-7z" stroke="#fff" stroke-width="1.9" stroke-linejoin="round"/></svg>
-              ส่ง LINE + Email ตอนนี้
-            </button>
-            <span style="font-size: 13px; font-weight: 600; color: {{ ghTriggerColor }};">{{ ghTriggerMsg }}</span>
-          </div>
-        </div>
+          <footer>
+            {{ sendNowEl }}
+            <span role="status" style="color: {{ ghTriggerColor }};">{{ ghTriggerMsg }}</span>
+          </footer>
+        </section>
 
         <!-- Department PIN Management (paperless usage logging) -->
-        <div style="background: #fff; border: 1.5px solid #E0E8EF; border-radius: 16px; padding: 24px 28px; margin-bottom: 16px;">
-          <div style="display: flex; align-items: flex-start; gap: 12px; margin-bottom: 20px;">
-            <span style="width: 40px; height: 40px; border-radius: 12px; background: linear-gradient(135deg, #7C5CD6, #5B3FC4); color: #fff; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 2px;">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><rect x="4" y="10" width="16" height="10" rx="2" stroke="#fff" stroke-width="1.9"/><path d="M8 10V7a4 4 0 0 1 8 0v3" stroke="#fff" stroke-width="1.9" stroke-linecap="round"/></svg>
-            </span>
-            <div>
-              <div style="font-size: 15px; font-weight: 700; color: #15242E;">รหัสหน่วยงาน (Dept PIN)</div>
-              <div style="font-size: 12.5px; color: #5A6B79; margin-top: 3px; line-height: 1.6;">ใช้ยืนยันตัวตนเมื่อหน่วยงานสแกน QR Code เพื่อบันทึกการใช้ยาแบบไม่ต้อง login (paperless) — เว้นว่างไว้ = ยังไม่ตั้งรหัส</div>
-            </div>
-          </div>
-          <div class="form-grid-3">
-            {{ deptPinInputsEl }}
-          </div>
-          <div style="margin-top: 16px; display: flex; align-items: center; gap: 14px; flex-wrap: wrap;">
-            <button onclick="{{ saveDeptPins }}" style="height: 44px; padding: 0 24px; background: linear-gradient(135deg, #7C5CD6, #5B3FC4); color: #fff; border: none; border-radius: 12px; font-size: 13.5px; font-weight: 700; cursor: pointer; font-family: inherit; transition: all .22s cubic-bezier(.34,1.56,.64,1); box-shadow: 0 4px 16px rgba(124,92,214,.25);" style-hover="transform: translateY(-2px); box-shadow: 0 10px 28px rgba(124,92,214,.35);" style-active="transform: scale(.96);">บันทึกรหัส PIN</button>
-            <span style="font-size: 13px; font-weight: 600; color: {{ deptPinMsgColor }};">{{ deptPinMsg }}</span>
-          </div>
+        <section class="st-c">
+          <header><h2>รหัสหน่วยงาน (Dept PIN)</h2></header>
+          <p class="st-p">ใช้ยืนยันตัวตนเมื่อหน่วยงานสแกน QR Code เพื่อบันทึกการใช้ยาหรือผลตรวจกล่อง โดยไม่ต้องเข้าสู่ระบบ</p>
+          <div class="st-pins">{{ deptPinInputsEl }}</div>
+          <footer>
+            <button type="button" class="st-main" onclick="{{ saveDeptPins }}">บันทึกรหัส PIN</button>
+            <span role="status" style="color: {{ deptPinMsgColor }};">{{ deptPinMsg }}</span>
+          </footer>
+        </section>
         </div>
+
+        {{ tokenEl }}
 
       </div>
       </sc-if>
@@ -3298,6 +3225,7 @@ html.tx1 .rf, html.tx1 .cf-card { zoom: 1.08; max-height: calc((100dvh - 32px) /
             <div style="font-size: 13px; color: #6B7C8A; margin-top: 5px; line-height: 1.55;">Emergency Box ทั้ง {{ resetBoxesCount }} กล่องจะถูกล้างกลับเป็นค่าเริ่มต้นก่อนลงทะเบียน (วันผลิต วันหมดอายุ ผู้จ่าย ผู้รับคืน) และตั้งจำนวนยาเต็ม โดยไม่มีวันหมดอายุ — การกระทำนี้ย้อนกลับไม่ได้</div>
           </div>
         </div>
+        <sc-if value="{{ resetOutText }}" hint-placeholder-val="{{ false }}"><div class="run-late" role="alert">{{ resetOutText }}</div></sc-if>
         <label style="display: block; font-size: 12px; font-weight: 600; color: #4A5C6A; margin-bottom: 6px;">พิมพ์ "รีเซ็ต" เพื่อยืนยัน</label>
         <input type="text" value="{{ resetBoxesConfirmText }}" onInput="{{ setResetBoxesConfirmText }}" placeholder="รีเซ็ต" style="width: 100%; height: 46px; border: 1.5px solid #DBE4EB; border-radius: 11px; padding: 0 14px; font-size: 14px; color: #15242E; margin-bottom: 18px; box-sizing: border-box;">
         <div style="display: flex; gap: 10px;">
@@ -3508,7 +3436,7 @@ class Component extends DCLogic {
   // and daysLeft shown in the alert banner could differ by ±1 from what
   // register/detail screens compute for the very same lot.
   // Must equal sw.js's CACHE_NAME suffix — .github/scripts/check-syntax.js fails the deploy if they differ.
-  get APP_VERSION() { return '2.72.0'; }
+  get APP_VERSION() { return '2.73.0'; }
   get TODAY() { const d = new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Bangkok' })); d.setHours(0,0,0,0); return d; }
 
   DRUGS = [
@@ -4401,7 +4329,7 @@ class Component extends DCLogic {
       else if (s.showRefill) this.setState({ showRefill: false });
       else if (s.expiryActionModal) this.closeExpiryActionModal();
       else if (s.boxOpenActionModal) this.closeBoxOpenActionModal();
-      else if (s.showChangePw) this.setState({ showChangePw: false });
+      else if (s.showChangePw) this.setState({ showChangePw: false, changePwOld: '', changePwNew: '', changePwConfirm: '', changePwError: '', changePwShow: false });
       else if (s.showAddUser) this.setState({ showAddUser: false, nu_name: '', nu_username: '', nu_role: 'technician', nu_dept: 'ห้องยา', nu_pass: '' });
       else if (s.tasksOpen && s.tasksViaBell && !s.tasksBusy) this.finishTasks();
       else if (s.sidebarOpen) this.setState({ sidebarOpen: false });
@@ -6022,10 +5950,11 @@ class Component extends DCLogic {
       reset: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M4 4v5h5M20 20v-5h-5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><path d="M19 9a7.5 7.5 0 0 0-13-2.5L4 9M5 15a7.5 7.5 0 0 0 13 2.5L20 15" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>',
       lock: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none"><rect x="4.5" y="10.5" width="15" height="9.5" rx="2.5" stroke="currentColor" stroke-width="1.9"/><path d="M8 10.5V7a4 4 0 0 1 8 0v3.5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>',
       unlock: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none"><rect x="4.5" y="10.5" width="15" height="9.5" rx="2.5" stroke="currentColor" stroke-width="1.9"/><path d="M8 10.5V7a4 4 0 0 1 7.5-2" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>',
+      key: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none"><circle cx="8" cy="15.5" r="4" stroke="currentColor" stroke-width="1.9"/><path d="M11 12.7L20 4m-4.2 4l2.7 2.7" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>',
       trash: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M5 7h14M10 7V5a1.5 1.5 0 0 1 1.5-1.5h1A1.5 1.5 0 0 1 14 5v2M6.5 7l.7 12a2 2 0 0 0 2 1.9h5.6a2 2 0 0 0 2-1.9l.7-12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
     };
     return React.createElement('button', {
-      key: kind, onClick, title,
+      key: kind, type: 'button', onClick, title, 'aria-label': title,
       style: { width: 34, height: 34, borderRadius: 9, border: 'none', background: soft, color, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', transition: 'all .15s' },
       dangerouslySetInnerHTML: { __html: SVG[kind] },
     });
@@ -6216,7 +6145,7 @@ class Component extends DCLogic {
     // screen field does not flash blank right after login
     if (window.EB_Notify) {
       window.EB_Notify.loadGithubPAT().then(pat => {
-        if (pat && this.state.authed && !this.state.ghPAT) this.setState({ ghPAT: pat });
+        if (pat && this.state.authed && !this.state.ghPAT) { this.setState({ ghPAT: pat }); this._checkToken(); }
       }).catch(() => {});
     }
     if (updatedU.role === 'admin') this.loadDeptPinStatus();
@@ -6608,6 +6537,10 @@ footer{margin-top:26px;display:flex;gap:40px;font-size:14px}@media print{button{
       if (window.EB_Sync.startLoginBoxes) window.EB_Sync.startLoginBoxes(this);
     }
     this._stopKpiListeners();
+    // stop the usage listeners now, not at the next render: a late snapshot
+    // would put patient data back into memory after it was cleared below
+    ['_allUsageLogUnsub', '_detailUsageLogUnsub'].forEach(k => { if (this[k]) this[k](); this[k] = null; });
+    this._detailUsageLogBoxId = null; this._detailBoxHistId = null;
     this.BOXES = [];
     this.BOX_DRUGS = {};
     this.AUDIT = [];
@@ -6639,6 +6572,11 @@ footer{margin-top:26px;display:flex;gap:40px;font-size:14px}@media print{button{
       expiryAlerts: [], showExpiryBanner: false, _dismissedAlertKeys: [],
       expiryActions: {}, expiryActionModal: null,
       boxOpenActions: {}, boxOpenActionModal: null,
+      detailUsageLog: [], allUsageLog: [], ulFilterDept: 'all', ulQuery: '', ulDateFrom: '', ulDateTo: '',
+      detailBoxHistFull: null, detailBoxHistBoxId: null,
+      kpiEvents: [], kpiInvestigations: [], kpiExpanded: null, _kpiPrev: null, _kpiAuditComplete: null,
+      kpiInvDate: '', kpiInvDesc: '', kpiInvOutcome: '', kpiInvMsg: '',
+      usTab: 'acc', usRole: '', patOpen: null, tokenState: '', ghErr: '', thrMsg: '', changePwShow: false, changePwBusy: false,
       auditLog: null,
     });
     this._syncChipStates();
@@ -6703,7 +6641,7 @@ footer{margin-top:26px;display:flex;gap:40px;font-size:14px}@media print{button{
       title: 'เปลี่ยนบทบาทผู้ใช้?',
       body: `เปลี่ยนบทบาทของ ${u.name} จาก "${(this.ROLES[u.role]||{label:u.role}).label}" → "${(this.ROLES[role]||{label:role}).label}"`,
       yesLabel: 'เปลี่ยนบทบาท', noLabel: 'ยกเลิก',
-      onYes: async () => {
+      onYes: () => this._once(async () => {
         if (!window.EB_Sync) { this.flash('⚠️ ระบบซิงค์ยังไม่พร้อม — กรุณารีเฟรชหน้าแล้วลองใหม่'); return; }
         // re-fetch the user record fresh HERE, not the `u` captured before the
         // dialog opened — an admin can leave this confirm open for an
@@ -6727,7 +6665,7 @@ footer{margin-top:26px;display:flex;gap:40px;font-size:14px}@media print{button{
         this.setState(s => ({ users: s.users.map(x => x.username === username ? { ...x, role } : x) }));
         this.flash('อัปเดตบทบาทผู้ใช้แล้ว');
         this.logAction({ cat: 'user', action: 'แก้สิทธิ์', eb: '—', dept: freshU.dept, drug: `เปลี่ยนบทบาท ${freshU.name} → ${(this.ROLES[role]||{label:role}).label}` });
-      },
+      }),
     });
   }
   async toggleUserStatus(username, expectedStatus) {
@@ -6764,13 +6702,43 @@ footer{margin-top:26px;display:flex;gap:40px;font-size:14px}@media print{button{
     this.flash(label);
     this.logAction({ cat: 'user', action: 'จัดการผู้ใช้', eb: '—', dept: changed.dept, drug: `${newStatus === 'active' ? 'เปิดใช้งาน' : 'ระงับ'}บัญชี ${changed.name}` });
   }
+  // The password every new account starts with (see addUser). Also true for the
+  // very old plain-text form.
+  _isDefaultPw(u) { return !!u && (u.password === '1234' || u.password === '03ac674216f3e15c761ee1a5e255f067953623c8b388b4459e13f978d7c846f4'); }
+  // Runs an account action once at a time: a second click while the first is
+  // still saving would write (and log) it twice.
+  async _once(fn) {
+    if (this._acting) return;
+    this._acting = true;
+    try { return await fn(); } finally { this._acting = false; }
+  }
+  // Is the stored token still accepted by GitHub? A fine-grained token expires,
+  // and then every real-time LINE message is dropped without a trace.
+  async _checkToken() {
+    const pat = (this.state.ghPAT || '').trim();
+    if (!pat || !this.state.currentUser || this.state.currentUser.role !== 'admin') return;
+    try {
+      const r = await fetch('https://api.github.com/repos/Rxanasmyt/Emergency-box-Notify-KPNHos/actions/workflows/daily-notify.yml', { cache: 'no-store', headers: { Authorization: `Bearer ${pat}`, Accept: 'application/vnd.github+json' } });
+      if ((this.state.ghPAT || '').trim() !== pat || !this.state.authed) return;
+      this.setState({ tokenState: r.ok ? 'ok' : [401, 404].includes(r.status) ? 'bad' : '' });
+    } catch (_) { /* offline or blocked: unknown, so no warning */ }
+  }
   openChangePw(username) {
     if (!this.state.currentUser) return;
     const isSelf = this.state.currentUser.username === username;
     if (!isSelf && this.state.currentUser.role !== 'admin') return;
-    this.setState({ showChangePw: true, changePwUsername: username, changePwOld: '', changePwNew: '', changePwConfirm: '', changePwError: '' });
+    this.setState({ showChangePw: true, changePwUsername: username, changePwOld: '', changePwNew: '', changePwConfirm: '', changePwError: '', changePwShow: false, changePwBusy: false });
   }
   async saveChangePw() {
+    return this._once(async () => {
+      this.setState({ changePwBusy: true });
+      try { await this._saveChangePw(); }
+      // hashPw needs https; without this the button just did nothing
+      catch (_) { this.setState({ changePwError: 'บันทึกไม่สำเร็จ — เปิดแอปผ่านลิงก์ https แล้วลองใหม่' }); }
+      finally { this.setState({ changePwBusy: false }); }
+    });
+  }
+  async _saveChangePw() {
     if (this._isOffline()) return;
     const { changePwUsername, changePwOld, changePwNew, changePwConfirm, currentUser } = this.state;
     if (!currentUser) return;
@@ -6779,8 +6747,9 @@ footer{margin-top:26px;display:flex;gap:40px;font-size:14px}@media print{button{
     if (!changePwNew.trim()) { this.setState({ changePwError: 'กรุณากรอกรหัสผ่านใหม่' }); return; }
     if (changePwNew.trim().length < 4) { this.setState({ changePwError: 'รหัสผ่านต้องมีอย่างน้อย 4 ตัวอักษร' }); return; }
     if (changePwNew.trim() !== changePwConfirm.trim()) { this.setState({ changePwError: 'รหัสผ่านทั้งสองช่องไม่ตรงกัน' }); return; }
+    if (changePwNew.trim() === '1234') { this.setState({ changePwError: 'ใช้ 1234 ไม่ได้ เพราะเป็นรหัสเริ่มต้นที่ทุกคนรู้' }); return; }
     let u = this.state.users.find(x => x.username === changePwUsername);
-    if (!u) return;
+    if (!u) { this.setState({ changePwError: 'ไม่พบบัญชีนี้แล้ว อาจถูกลบไปจากเครื่องอื่น' }); return; }
     if (isSelf) {
       const oldHash = await this.hashPw(changePwOld.trim());
       u = this.state.users.find(x => x.username === changePwUsername) || u; // re-fetch after async gap
@@ -6936,29 +6905,22 @@ footer{margin-top:26px;display:flex;gap:40px;font-size:14px}@media print{button{
     const resetBoxes = this.BOXES.map(b => ({
       id: b.id, dept: b.dept,
       mfg: '', expiry: '', nearDrug: '', preparer: '', checker: '', preparedAt: '', registeredAt: '', rejectedReason: '', rejectedAt: '',
-      dispense: '', dispenser: '', receiver: '', retDate: '', openedAt: '', check: null, prepStartedAt: '', verifyStartedAt: '',
+      dispense: '', dispenser: '', receiver: '', retDate: '', openedAt: '', cycle: '', check: null, prepStartedAt: '', verifyStartedAt: '',
     }));
     const resetDrugs = {};
     resetBoxes.forEach(box => {
       resetDrugs[box.id] = this.DRUGS.map(d => ({ name: d.name, had: d.had, par: d.par, lots: [{ qty: d.par, expiry: '' }], verified: false }));
     });
-    this.BOXES = resetBoxes;
-    this.BOX_DRUGS = resetDrugs;
-    this.setState({ showResetBoxes: false, resetBoxesConfirmText: '', boxDrugs: null, boxMeta: {} });
-    this._syncChipStates();
-    // wait for every write and report the true outcome — a partial failure must
-    // never be reported as a blanket "reset complete" for a hospital-wide action
-    const results = await Promise.allSettled([
-      ...resetBoxes.map(box => window.EB_Sync.syncBoxes(box)),
-      ...Object.entries(resetDrugs).map(([boxId, drugs]) => window.EB_Sync.syncBoxDrugs(boxId, drugs)),
-    ]);
-    const failed = results.filter(r => r.status === 'rejected').length;
-    if (failed > 0) {
-      this.flash(`⚠️ รีเซ็ตไม่สมบูรณ์ — ${failed} รายการบันทึกไม่สำเร็จ กรุณาตรวจสอบการเชื่อมต่อแล้วลองใหม่`);
-    } else {
+    return this._once(async () => {
+      try { await window.EB_Sync.resetBoxesBatch(resetBoxes, resetDrugs); }
+      catch (_) { this.flash('⚠️ รีเซ็ตไม่สำเร็จ ข้อมูลกล่องยังเหมือนเดิม — ตรวจสอบการเชื่อมต่อแล้วลองใหม่'); return; }
+      this.BOXES = resetBoxes;
+      this.BOX_DRUGS = resetDrugs;
+      this.setState({ showResetBoxes: false, resetBoxesConfirmText: '', boxDrugs: null, boxMeta: {} });
+      this._syncChipStates();
       this.flash(`รีเซ็ตกล่องทั้งหมด ${resetBoxes.length} กล่องกลับเป็นค่าเริ่มต้นเรียบร้อย`);
-    }
-    this.logAction({ cat: 'user', action: 'จัดการผู้ใช้', eb: '—', dept: '—', drug: `รีเซ็ต Emergency Box ทั้งหมด (${resetBoxes.length} กล่อง) กลับเป็นค่าเริ่มต้นก่อนลงทะเบียน${failed ? ` — ${failed} รายการล้มเหลว` : ''}` });
+      this.logAction({ cat: 'user', action: 'จัดการผู้ใช้', eb: '—', dept: '—', drug: `รีเซ็ต Emergency Box ทั้งหมด (${resetBoxes.length} กล่อง) กลับเป็นค่าเริ่มต้นก่อนลงทะเบียน` });
+    });
   }
 
   // ---------- entry form ----------
@@ -8667,7 +8629,7 @@ td.l{text-align:left;padding-left:4px}
         return h('div', {
           key: _actId,
           ref: _isHighlightedB ? (el) => { if (el && !this._scrolledToHighlight) { this._scrolledToHighlight = true; el.scrollIntoView({ behavior: 'smooth', block: 'center' }); } } : undefined,
-          style: { background: '#fff', border: _isHighlightedB ? '2px solid #2B7FE0' : '1px solid #F0DDB8', borderRadius: 12, padding: '10px 14px', minWidth: 240, animation: _isHighlightedB ? 'highlightPulse 1.6s ease-in-out 4' : 'none' },
+          className: 'ob' + (_isHighlightedB ? ' hl' : ''),
         },
           h('div', { style: { display: 'flex', alignItems: 'center', gap: 10 } },
             h('div', { style: { fontFamily: "'IBM Plex Mono', monospace", fontWeight: 700, fontSize: 14, color: '#95600C', background: '#FBF1E0', border: '1px solid #F0DDB8', borderRadius: 8, padding: '5px 10px', whiteSpace: 'nowrap', flexShrink: 0 } }, b.id),
@@ -8719,13 +8681,15 @@ td.l{text-align:left;padding-left:4px}
       // ghPAT into state for every role regardless, so this method-level
       // check must exist too, matching every other admin action's pattern.
       if (!this.state.currentUser || this.state.currentUser.role !== 'admin') return;
-      const v = e.target.value;
-      this.setState({ ghPAT: v });
+      const v = e.target.value.trim();
+      this.setState({ ghPAT: v, patOpen: true, tokenState: '' });
       clearTimeout(this._patT);
       this._patT = setTimeout(() => {
         if (!window.EB_Notify) return;
+        if (this._isOffline()) return;
         window.EB_Notify.saveToFirestore({ githubPAT: v }).then(ok => {
           if (ok === false) this.flash('⚠️ บันทึก GitHub PAT ไม่สำเร็จ — ตรวจสอบการเชื่อมต่ออินเทอร์เน็ตแล้วลองใหม่');
+          else this._checkToken();
         });
       }, 800);
     };
@@ -8738,19 +8702,21 @@ td.l{text-align:left;padding-left:4px}
     vals.setNotifyThresholdDays = (e) => {
       if (!this.state.currentUser || this.state.currentUser.role !== 'admin') return;
       const v = e.target.value;
-      this.setState({ notifyThresholdDays: v });
+      this.setState({ notifyThresholdDays: v, thrMsg: '' });
       clearTimeout(this._threshT);
       this._threshT = setTimeout(() => {
         const n = Number(v);
-        if (!v || isNaN(n) || n <= 0) return;
-        if (!window.EB_Notify) return;
+        if (!v || isNaN(n) || n <= 0) { this.setState({ thrMsg: 'กรอกตัวเลข 1–365 (ยังใช้ค่าเดิมอยู่)' }); return; }
+        if (!window.EB_Notify || this._isOffline()) return;
         window.EB_Notify.saveToFirestore({ thresholdDays: Math.min(Math.round(n), 365) }).then(ok => {
           if (ok === false) this.flash('⚠️ บันทึกเกณฑ์แจ้งเตือนไม่สำเร็จ — ตรวจสอบการเชื่อมต่ออินเทอร์เน็ตแล้วลองใหม่');
+          else this.setState({ thrMsg: n > 365 ? 'บันทึกแล้ว (สูงสุด 365 วัน)' : 'บันทึกแล้ว' });
         });
       }, 800);
     };
+    vals.thrMsg = st.thrMsg || '';
     const _ghState = st.ghTrigger || 'idle';
-    const _ghMsgs = { idle: '', loading: '⏳ กำลังส่งคำสั่ง…', success: '✓ ส่งแล้ว — LINE + Email จะถึงภายใน 1-2 นาที', error: '✗ เกิดข้อผิดพลาด · ตรวจสอบว่ากรอก PAT และมีสิทธิ์ Actions' };
+    const _ghMsgs = { idle: '', loading: '⏳ กำลังส่งคำสั่ง…', success: '✓ ส่งแล้ว — LINE + Email จะถึงภายใน 1-2 นาที', error: st.ghErr || '✗ ส่งไม่สำเร็จ ลองใหม่อีกครั้ง' };
     const _ghColors = { idle: '#5F7180', loading: '#D9810F', success: '#169C7F', error: '#B42121' };
     vals.ghTriggerMsg   = _ghMsgs[_ghState];
     vals.ghTriggerColor = _ghColors[_ghState];
@@ -8760,8 +8726,9 @@ td.l{text-align:left;padding-left:4px}
       if (!this.state.currentUser || this.state.currentUser.role !== 'admin') return;
       if (this.state.ghTrigger === 'loading') return;
       const pat = (st.ghPAT || '').trim();
-      if (!pat) { this.setState({ ghTrigger: 'error' }); clearTimeout(this._ghT); this._ghT = setTimeout(() => this.setState({ ghTrigger: 'idle' }), 4000); return; }
-      this.setState({ ghTrigger: 'loading' });
+      if (!pat) { this.setState({ ghTrigger: 'error', patOpen: true, ghErr: '✗ ยังไม่ได้ใส่ Token ใส่ในช่องด้านล่างก่อน' }); clearTimeout(this._ghT); this._ghT = setTimeout(() => this.setState({ ghTrigger: 'idle' }), 4000); return; }
+      if (this._isOffline()) return;
+      this.setState({ ghTrigger: 'loading', ghErr: '' });
       try {
         const res = await fetch('https://api.github.com/repos/Rxanasmyt/Emergency-box-Notify-KPNHos/actions/workflows/daily-notify.yml/dispatches', {
           method: 'POST',
@@ -8774,15 +8741,34 @@ td.l{text-align:left;padding-left:4px}
           clearTimeout(this._ghT); this._ghT = setTimeout(() => this.setState({ ghTrigger: 'idle' }), 10000);
         } else {
           console.warn('[GH Trigger] status:', res.status, await res.text().catch(()=>''));
-          this.setState({ ghTrigger: 'error' });
+          const dead = [401, 403, 404].includes(res.status);
+          this.setState({ ghTrigger: 'error', ghErr: dead ? '✗ Token หมดอายุหรือไม่มีสิทธิ์ Actions ใส่ Token ใหม่ด้านล่าง' : '', ...(dead ? { tokenState: 'bad', patOpen: true } : {}) });
           clearTimeout(this._ghT); this._ghT = setTimeout(() => this.setState({ ghTrigger: 'idle' }), 6000);
         }
       } catch (err) {
         console.error('[GH Trigger]', err.message);
-        this.setState({ ghTrigger: 'error' });
+        this.setState({ ghTrigger: 'error', ghErr: '✗ เชื่อมต่อไม่ได้ ตรวจสอบอินเทอร์เน็ตแล้วลองใหม่' });
         clearTimeout(this._ghT); this._ghT = setTimeout(() => this.setState({ ghTrigger: 'idle' }), 6000);
       }
     };
+
+    vals.sendNowEl = h('button', { type: 'button', className: 'st-main', disabled: _ghState === 'loading', onClick: vals.triggerGHActions }, 'ส่ง LINE + Email ตอนนี้');
+    const _tk = !st.ghPAT ? 'none' : st.tokenState, _patOpen = st.patOpen == null ? _tk === 'none' || _tk === 'bad' : st.patOpen;
+    vals.tokenEl = h('section', { className: 'st-c st-tk' + (_patOpen ? ' open' : '') },
+      h('button', { type: 'button', className: 'st-tkh', 'aria-expanded': _patOpen, onClick: () => this.setState({ patOpen: !_patOpen }) },
+        h('span', null, h('b', null, 'Token สำหรับสั่งส่ง LINE'), h('small', null, 'ใช้กับปุ่มส่งตอนนี้ และแจ้งเตือนทันทีเมื่อเปิดกล่อง รับคืน หรือพบปัญหา')),
+        h('span', { className: 'run-chip' + (_tk === 'ok' ? '' : _tk ? ' late' : ' idle') }, _tk === 'ok' ? 'เชื่อมต่อได้' : _tk === 'none' ? 'ยังไม่ตั้ง' : _tk === 'bad' ? 'ใช้ไม่ได้แล้ว' : 'ตั้งไว้แล้ว'), h('i', { className: 'st-ch' })),
+      _patOpen ? h('div', { className: 'st-tkb' },
+        h('label', { htmlFor: 'st-pat' }, 'GitHub Personal Access Token'),
+        h('input', { id: 'st-pat', type: 'password', autoComplete: 'off', value: st.ghPAT, onInput: vals.setGithubPAT, onChange: () => {}, placeholder: 'github_pat_…' }),
+        h('p', null, 'สร้างที่ github.com/settings/tokens แบบ Fine-grained จำกัดเฉพาะ repo นี้ และให้สิทธิ์ "Actions: Read and write" เท่านั้น'),
+        h('p', { className: 'w' }, h('b', null, 'ห้ามใช้ PAT แบบ Classic ที่มีสิทธิ์เต็ม repo'), ' เพราะค่านี้เก็บใน Firestore ซึ่งทุกคนที่เปิดเว็บนี้อ่านได้ แม้ไม่ได้ล็อกอิน (ระบบใช้ anonymous auth)')) : null);
+    vals.tokenBadDash = _tk === 'bad' && !!st.currentUser && st.currentUser.role === 'admin';
+    vals.goToken = () => this.go('notify', () => this.setState({ patOpen: true }));
+    vals.weakPw = !!st.currentUser && this._isDefaultPw(st.currentUser);
+    vals.changeMyPw = () => { this.setState({ sidebarOpen: false }); if (this.state.currentUser) this.openChangePw(this.state.currentUser.username); };
+    const _outN = (this.BOXES || []).filter(b => b.dispense && !b.receiver).map(b => b.id);
+    vals.resetOutText = st.showResetBoxes && _outN.length ? `ยังมี ${_outN.length} กล่องอยู่ที่หน่วยงาน (${_outN.join(', ')}) ถ้ารีเซ็ต ระบบจะไม่รู้ว่ากล่องเหล่านี้อยู่ที่ไหน` : '';
 
     vals.doLogout = () => this.askConfirm({ tone: 'plain', icon: 'logout', title: 'ออกจากระบบ?', body: 'คุณจะถูกนำกลับไปหน้าเข้าสู่ระบบ', yesLabel: 'ออกจากระบบ', noLabel: 'อยู่ต่อ', onYes: () => { this.logAction({ cat: 'auth', action: 'ออกระบบ', eb: '—', dept: '—', drug: 'ออกจากระบบโดยผู้ใช้' }); this.logout(); } });
     vals.hasSyncError = !!st._syncError;
@@ -8794,21 +8780,12 @@ td.l{text-align:left;padding-left:4px}
 
     // ===== Department PIN management (paperless usage logging) =====
     const DEPT_LABELS = { ER: 'ER · ห้องฉุกเฉิน', WARD: 'WARD · หอผู้ป่วย', LR: 'LR · ห้องคลอด' };
-    vals.deptPinInputsEl = h(React.Fragment, null, ...['ER', 'WARD', 'LR'].map(dept => h('div', { key: dept },
-      h('label', { style: { display: 'flex', alignItems: 'center', gap: 6, fontSize: 12, fontWeight: 600, color: '#4A5C6A', marginBottom: 6 } },
-        DEPT_LABELS[dept],
-        h('span', { style: { fontSize: 10.5, fontWeight: 700, padding: '2px 8px', borderRadius: 20, background: st.deptPinsSet[dept] ? '#E4F4EF' : '#FBF1E0', color: st.deptPinsSet[dept] ? '#169C7F' : '#B5740F' } }, st.deptPinsSet[dept] ? 'ตั้งไว้แล้ว' : 'ยังไม่ตั้ง')
-      ),
-      h('input', {
-        type: 'text', inputMode: 'numeric', maxLength: 8, value: st.deptPinInputs[dept],
-        placeholder: st.deptPinsSet[dept] ? '•••• (กรอกใหม่เพื่อเปลี่ยน)' : 'ตั้งรหัส 4-8 หลัก',
-        onChange: (e) => this.setDeptPinInput(dept, e.target.value.replace(/\D/g, '')),
-        style: { width: '100%', height: 44, border: '1.5px solid #DBE4EB', borderRadius: 10, padding: '0 12px', fontSize: 13.5, fontFamily: "'IBM Plex Mono', monospace", boxSizing: 'border-box' },
-      })
-    )));
+    vals.deptPinInputsEl = h(React.Fragment, null, ...['ER', 'WARD', 'LR'].map(dept => h('label', { key: dept },
+      h('span', null, DEPT_LABELS[dept], h('em', { className: st.deptPinsSet[dept] ? 'ok' : '' }, st.deptPinsSet[dept] ? 'ตั้งไว้แล้ว' : 'ยังไม่ตั้ง')),
+      h('input', { type: 'text', inputMode: 'numeric', autoComplete: 'off', maxLength: 8, value: st.deptPinInputs[dept], placeholder: st.deptPinsSet[dept] ? 'กรอกใหม่เพื่อเปลี่ยน' : 'ตัวเลข 4-8 หลัก', onChange: (e) => this.setDeptPinInput(dept, e.target.value.replace(/\D/g, '')) }))));
     vals.saveDeptPins = () => this.saveDeptPins();
     vals.deptPinMsg = st.deptPinMsg;
-    vals.deptPinMsgColor = st.deptPinMsgOk ? '#169C7F' : '#B42121';
+    vals.deptPinMsgColor = st.deptPinMsgOk ? '#0B6E59' : '#B42121';
 
     // ===== Mobile sidebar / hamburger / bottom nav =====
     vals.sidebarClass = 'sidebar' + (st.sidebarOpen ? ' sidebar-open' : '');
@@ -9055,6 +9032,7 @@ td.l{text-align:left;padding-left:4px}
     vals.kpiDispensed  = active.length;
     vals.kpiDeptText   = Object.entries(deptCount).filter(([,v])=>v>0).map(([k,v])=>`${k} ${v}`).join(' · ') || '—';
     vals.kpiUrgent     = urgentBoxes.length;
+    vals.kxUrgentCls   = urgentBoxes.length ? 'bad' : '';
     // template {{ }} has no `>` operator, so the comparisons live here
     vals.hasUrgentBoxes = urgentBoxes.length > 0;
     vals.noUrgentBoxes = !vals.hasUrgentBoxes;
@@ -9064,6 +9042,7 @@ td.l{text-align:left;padding-left:4px}
     vals.openTasks = () => this.openTasks();
     vals.urgentBtnLabel = st.currentUser && st.currentUser.role === 'nurse' ? 'ดูกล่อง →' : 'บันทึกรับคืน →';
     vals.kpiNearExpiry = criticalList.length;
+    vals.kxNearCls     = vals.kpiNearExpiry ? 'near' : '';
     vals.urgentTitle   = `ต้องส่งคืนด่วน · ${urgentBoxes.length} กล่อง เกินกำหนดหรือถึงกำหนดวันนี้`;
     vals.urgentDetail  = urgentBoxes.length ? urgentBoxes.map(x => x.id).join(', ') + ' — ต้องรับคืนเข้าห้องยาและเปลี่ยนกล่องใหม่' : '';
 
@@ -10306,20 +10285,17 @@ td.l{text-align:left;padding-left:4px}
     vals.confirmResetBoxes = () => this.confirmResetBoxes();
     vals.resetBoxesCount = this.BOXES.length;
 
-    // role summary cards
     const roleOrder = ['admin', 'pharmacist', 'technician', 'nurse'];
-    vals.roleSummaryEl = h(React.Fragment, null, ...roleOrder.map(rk => {
-      const r = this.ROLES[rk];
-      const count = (st.users || []).filter(u => u.role === rk).length;
-      return h('div', { key: rk, style: { background: '#fff', border: `1px solid ${r.border}`, borderRadius: 14, padding: '15px 16px' } },
-        h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between' } },
-          h('span', { style: { fontSize: 12.5, fontWeight: 600, color: r.color } }, r.label),
-          h('span', { style: { width: 9, height: 9, borderRadius: '50%', background: r.color } }),
-        ),
-        h('div', { style: { fontFamily: "'IBM Plex Mono', monospace", fontSize: 28, fontWeight: 600, marginTop: 8, color: '#15242E' } }, String(count)),
-        h('div', { style: { fontSize: 11.5, color: '#667886' } }, 'บัญชี'),
-      );
-    }));
+    const _allUsers = st.users || [], _usOn = _allUsers.filter(u => u.status !== 'suspended').length;
+    vals.usSummary = `ใช้งานอยู่ ${_usOn} บัญชี${_allUsers.length > _usOn ? ` · ถูกระงับ ${_allUsers.length - _usOn}` : ''}`;
+    const _tab = st.usTab || 'acc';
+    vals.usAcc = _tab === 'acc'; vals.usAud = _tab === 'aud'; vals.usUse = _tab === 'use';
+    vals.usTabsEl = h('div', { className: 'us-tabs', role: 'tablist', 'aria-label': 'จัดการผู้ใช้งาน' }, ...[['acc', 'บัญชีผู้ใช้'], ['aud', 'Audit Log'], ['use', 'ประวัติการใช้ยา']].map(([k, t]) =>
+      h('button', { key: k, type: 'button', role: 'tab', 'aria-selected': _tab === k, className: _tab === k ? 'on' : '', onClick: () => this.setState({ usTab: k }) }, t)));
+    const _usRole = roleOrder.includes(st.usRole) ? st.usRole : '';
+    vals.roleSummaryEl = h('div', { className: 'us-roles', role: 'group', 'aria-label': 'กรองตามบทบาท' }, ...['', ...roleOrder].map(rk =>
+      h('button', { key: rk || 'all', type: 'button', 'aria-pressed': _usRole === rk, className: _usRole === rk ? 'on' : '', onClick: () => this.setState({ usRole: rk }) },
+        rk ? this.ROLES[rk].label : 'ทั้งหมด', h('b', null, String(rk ? _allUsers.filter(u => u.role === rk).length : _allUsers.length)))));
 
     // users table rows — sorted by role hierarchy
     const chevron2 = "url(\"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='none'><path d='M3 5l3 3 3-3' stroke='%235F7180' stroke-width='1.8' stroke-linecap='round'/></svg>\")";
@@ -10332,79 +10308,49 @@ td.l{text-align:left;padding-left:4px}
     vals.showChangePw = st.showChangePw;
     vals.changePwUsername = st.changePwUsername;
     const cpwTarget = st.changePwUsername ? (st.users || []).find(u => u.username === st.changePwUsername) : null;
-    vals.changePwModalEl = !st.showChangePw ? null : h('div', { role: 'dialog', 'aria-modal': 'true', 'aria-label': 'เปลี่ยนรหัสผ่าน', onClick: () => this.setState({ showChangePw: false }), style: { position: 'fixed', inset: 0, background: 'rgba(14,42,60,.45)', zIndex: 1200, display: 'flex', alignItems: 'center', justifyContent: 'center' } },
-      h('div', { onClick: (e) => e.stopPropagation(), style: { background: '#fff', borderRadius: 18, padding: '28px 30px', width: 360, maxHeight: '90vh', overflowY: 'auto', boxShadow: '0 12px 48px rgba(0,0,0,.18)' } },
-        h('div', { style: { fontWeight: 700, fontSize: 16, color: '#15242E', marginBottom: 4 } }, 'เปลี่ยนรหัสผ่าน'),
-        h('div', { style: { fontSize: 12.5, color: '#5F7180', marginBottom: 20 } }, cpwTarget ? `${cpwTarget.name} (${cpwTarget.username})` : ''),
-        st.currentUser && st.currentUser.username === st.changePwUsername ? h(React.Fragment, null,
-          h('div', { style: { fontSize: 12.5, fontWeight: 600, color: '#4A5C6A', marginBottom: 6 } }, 'รหัสผ่านเดิม'),
-          h('input', { type: 'password', value: st.changePwOld, onInput: (e) => this.setState({ changePwOld: e.target.value, changePwError: '' }), placeholder: 'รหัสผ่านที่ใช้อยู่ปัจจุบัน', autoFocus: true, style: { width: '100%', height: 44, border: '1.5px solid #DBE4EB', borderRadius: 10, padding: '0 14px', fontSize: 14, color: '#15242E', background: '#fff', boxSizing: 'border-box', marginBottom: 12 } }),
-        ) : null,
-        h('div', { style: { fontSize: 12.5, fontWeight: 600, color: '#4A5C6A', marginBottom: 6 } }, 'รหัสผ่านใหม่'),
-        h('input', { type: 'password', value: st.changePwNew, onInput: (e) => this.setState({ changePwNew: e.target.value, changePwError: '' }), placeholder: 'อย่างน้อย 4 ตัวอักษร', style: { width: '100%', height: 44, border: '1.5px solid #DBE4EB', borderRadius: 10, padding: '0 14px', fontSize: 14, color: '#15242E', background: '#fff', boxSizing: 'border-box', marginBottom: 12 } }),
-        h('div', { style: { fontSize: 12.5, fontWeight: 600, color: '#4A5C6A', marginBottom: 6 } }, 'ยืนยันรหัสผ่านใหม่'),
-        h('input', { type: 'password', value: st.changePwConfirm, onInput: (e) => this.setState({ changePwConfirm: e.target.value, changePwError: '' }), placeholder: 'กรอกซ้ำอีกครั้ง', style: { width: '100%', height: 44, border: '1.5px solid #DBE4EB', borderRadius: 10, padding: '0 14px', fontSize: 14, color: '#15242E', background: '#fff', boxSizing: 'border-box', marginBottom: st.changePwError ? 8 : 20 } }),
-        st.changePwError ? h('div', { style: { fontSize: 12, color: '#C0392B', marginBottom: 14 } }, st.changePwError) : null,
-        h('div', { style: { display: 'flex', gap: 10 } },
-          h('button', { type: 'button', onClick: () => this.setState({ showChangePw: false }), style: { flex: 1, height: 42, border: '1.5px solid #DBE4EB', borderRadius: 10, background: '#F4F8FB', color: '#4A5C6A', fontWeight: 600, fontSize: 13.5, cursor: 'pointer', fontFamily: 'inherit' } }, 'ยกเลิก'),
-          h('button', { type: 'button', onClick: () => this.saveChangePw(), style: { flex: 1, height: 42, border: 'none', borderRadius: 10, background: 'linear-gradient(135deg,#1A6FA3,#168C84)', color: '#fff', fontWeight: 700, fontSize: 13.5, cursor: 'pointer', fontFamily: 'inherit' } }, 'บันทึก'),
-        ),
-      ),
-    );
-    vals.usersTableEl = h(React.Fragment, null, ...sortedUsers.map(u => {
+    const _pwSelf = !!st.currentUser && st.currentUser.username === st.changePwUsername;
+    const _pwField = (key, label, ph, first) => h('label', { className: 'pw-f' }, label,
+      h('input', { type: st.changePwShow ? 'text' : 'password', value: st[key], placeholder: ph, autoFocus: !!first, autoComplete: key === 'changePwOld' ? 'current-password' : 'new-password', onInput: e => this.setState({ [key]: e.target.value, changePwError: '' }) }));
+    const _pwClose = () => this.setState({ showChangePw: false, changePwOld: '', changePwNew: '', changePwConfirm: '', changePwError: '', changePwShow: false });
+    vals.changePwModalEl = !st.showChangePw ? null : h('div', { className: 'rf-ov', style: { zIndex: 1200 }, onClick: _pwClose },
+      h('form', { className: 'rf rv', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'เปลี่ยนรหัสผ่าน', onClick: e => e.stopPropagation(), onSubmit: e => { e.preventDefault(); this.saveChangePw(); } },
+        h('div', { className: 'rf-head' }, h('div', null, h('h2', null, 'เปลี่ยนรหัสผ่าน'), h('p', null, cpwTarget ? `${cpwTarget.name} (${cpwTarget.username})` : '')), h('button', { type: 'button', className: 'rf-x', 'aria-label': 'ปิด', onClick: _pwClose }, '×')),
+        h('div', { className: 'rf-body' },
+          _pwSelf ? _pwField('changePwOld', 'รหัสผ่านเดิม', 'รหัสผ่านที่ใช้อยู่ปัจจุบัน', true) : null,
+          _pwField('changePwNew', 'รหัสผ่านใหม่', 'อย่างน้อย 4 ตัวอักษร', !_pwSelf),
+          _pwField('changePwConfirm', 'ยืนยันรหัสผ่านใหม่', 'กรอกซ้ำอีกครั้ง'),
+          h('label', { className: 'pw-show' }, h('input', { type: 'checkbox', checked: !!st.changePwShow, onChange: e => this.setState({ changePwShow: e.target.checked }) }), 'แสดงรหัสผ่าน'),
+          st.changePwError ? h('div', { className: 'rv-err', role: 'alert' }, st.changePwError) : null),
+        h('div', { className: 'rf-foot' }, h('button', { type: 'submit', className: 'rf-print', disabled: !!st.changePwBusy }, st.changePwBusy ? 'กำลังบันทึก…' : 'บันทึก'))));
+    vals.usersTableEl = h(React.Fragment, null, ...sortedUsers.filter(u => !_usRole || u.role === _usRole).map(u => {
       const r = this.ROLES[u.role] || this.ROLES.technician;
       const suspended = u.status === 'suspended';
       const initials = (u.name || '').replace(/^(ภก\.|พว\.|จพ\.|ภญ\.)\s*/, '').trim().slice(0, 2) || '?';
-      return h('div', { key: u.username, className: 'us-row', style: { display: 'grid', gridTemplateColumns: '1.4fr 1fr 1.3fr 1fr 1.4fr 150px', gap: 0, alignItems: 'center', padding: '13px 22px', borderBottom: '1px solid #F4F7F9', fontSize: 13, opacity: suspended ? 0.62 : 1 } },
-        h('div', { style: { display: 'flex', alignItems: 'center', gap: 11, minWidth: 0 } },
-          h('span', { style: { width: 34, height: 34, flexShrink: 0, borderRadius: '50%', background: r.soft, color: r.color, display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 700, fontSize: 12.5 } }, initials),
-          h('div', { style: { minWidth: 0 } },
-            h('div', { style: { fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' } }, u.name, isSelfRow(u) ? h('span', { style: { fontSize: 10.5, color: '#1A6FA3', background: '#E8F0F6', borderRadius: 5, padding: '1px 6px', marginLeft: 6, fontWeight: 600 } }, 'คุณ') : null),
-            h('div', { style: { fontSize: 11, marginTop: 1, display: 'flex', alignItems: 'center', gap: 5, color: suspended ? '#B42121' : '#169C7F' } },
-              h('span', { style: { width: 6, height: 6, borderRadius: '50%', background: suspended ? '#E03E3E' : '#169C7F' } }),
-              suspended ? 'ถูกระงับ' : 'ใช้งานอยู่'),
-          ),
-        ),
-        h('span', { style: { fontFamily: "'IBM Plex Mono', monospace", fontSize: 12.5, color: '#4A5C6A' } }, u.username),
-        h('div', null, h('select', {
-          value: u.role, onChange: (e) => this.setUserRole(u.username, e.target.value),
-          disabled: isSelfRow(u) && u.role === 'admin',
-          style: { height: 36, border: `1.5px solid ${r.border}`, borderRadius: 9, padding: '0 28px 0 10px', fontSize: 12.5, fontWeight: 600, color: r.color, background: `${r.soft} ${chevron2} no-repeat right 9px center`, cursor: isSelfRow(u) && u.role === 'admin' ? 'default' : 'pointer', appearance: 'none', WebkitAppearance: 'none', fontFamily: 'inherit' },
-        }, roleOrder.map(rk => h('option', { key: rk, value: rk, style: { color: '#15242E', background: '#fff' } }, this.ROLES[rk].label)))),
-        h('span', { style: { fontSize: 12.5, color: '#4A5C6A' } }, u.dept),
-        h('span', { style: { fontSize: 12, color: '#5F7180' } }, u.lastLogin),
-        h('div', { style: { display: 'flex', gap: 6, justifyContent: 'flex-end' } },
-          this.iconBtn('reset', 'เปลี่ยนรหัสผ่าน', '#7C5CD6', '#EFEAFB', () => this.openChangePw(u.username)),
+      return h('div', { key: u.username, className: 'us-r' + (suspended ? ' off' : '') },
+        h('div', { className: 'us-n' }, h('i', { style: { background: r.soft, color: r.color } }, initials),
+          h('div', null, h('strong', null, u.name, isSelfRow(u) ? h('em', null, 'คุณ') : null),
+            h('small', null, h('span', null, u.username), suspended ? h('em', { className: 'bad' }, 'ถูกระงับ') : null, this._isDefaultPw(u) ? h('em', { className: 'warn', title: 'บัญชีนี้ยังไม่ได้เปลี่ยนรหัสผ่านเริ่มต้น 1234' }, 'รหัสเริ่มต้น') : null))),
+        h('select', { 'aria-label': `บทบาทของ ${u.name}`, value: u.role, disabled: isSelfRow(u) && u.role === 'admin', style: { color: r.color }, onChange: e => this.setUserRole(u.username, e.target.value) },
+          roleOrder.map(rk => h('option', { key: rk, value: rk, style: { color: '#15242E' } }, this.ROLES[rk].label))),
+        h('span', { className: 'us-d' }, u.dept || '—'),
+        h('span', { className: 'us-t' }, u.lastLogin || '—'),
+        h('div', { className: 'us-a' },
+          this.iconBtn('key', 'เปลี่ยนรหัสผ่าน', '#165C88', '#EAF3F9', () => this.openChangePw(u.username)),
           isSelfRow(u) ? null : this.iconBtn(suspended ? 'unlock' : 'lock', suspended ? 'เปิดใช้งาน' : 'ระงับบัญชี', suspended ? '#169C7F' : '#D9810F', suspended ? '#E4F4EF' : '#FBF1E0', () => {
-            if (suspended) { this.askConfirm({ tone: 'warn', icon: 'unlock', title: 'เปิดใช้งานบัญชี?', body: `${u.name} (${u.username}) จะสามารถเข้าระบบได้อีกครั้ง`, yesLabel: 'เปิดใช้งาน', noLabel: 'ยกเลิก', onYes: () => this.toggleUserStatus(u.username, 'suspended') }); }
-            else this.askConfirm({ tone: 'warn', icon: 'lock', title: 'ระงับบัญชีผู้ใช้?', body: `${u.name} (${u.username}) จะเข้าระบบไม่ได้จนกว่าจะเปิดใช้งานอีกครั้ง`, yesLabel: 'ระงับบัญชี', noLabel: 'ยกเลิก', onYes: () => this.toggleUserStatus(u.username, 'active') });
+            if (suspended) { this.askConfirm({ tone: 'warn', icon: 'unlock', title: 'เปิดใช้งานบัญชี?', body: `${u.name} (${u.username}) จะสามารถเข้าระบบได้อีกครั้ง`, yesLabel: 'เปิดใช้งาน', noLabel: 'ยกเลิก', onYes: () => this._once(() => this.toggleUserStatus(u.username, 'suspended')) }); }
+            else this.askConfirm({ tone: 'warn', icon: 'lock', title: 'ระงับบัญชีผู้ใช้?', body: `${u.name} (${u.username}) จะเข้าระบบไม่ได้จนกว่าจะเปิดใช้งานอีกครั้ง`, yesLabel: 'ระงับบัญชี', noLabel: 'ยกเลิก', onYes: () => this._once(() => this.toggleUserStatus(u.username, 'active')) });
           }),
-          isSelfRow(u) ? null : this.iconBtn('trash', 'ลบบัญชี', '#E03E3E', '#FCEDED', () => this.askConfirm({ tone: 'danger', icon: 'trash', title: 'ลบบัญชีผู้ใช้ถาวร?', body: `ลบ ${u.name} (${u.username}) ออกจากระบบ การกระทำนี้ย้อนกลับไม่ได้`, yesLabel: 'ลบถาวร', noLabel: 'ยกเลิก', onYes: () => this.deleteUser(u.username) })),
+          isSelfRow(u) ? null : this.iconBtn('trash', 'ลบบัญชี', '#E03E3E', '#FCEDED', () => this.askConfirm({ tone: 'danger', icon: 'trash', title: 'ลบบัญชีผู้ใช้ถาวร?', body: `ลบ ${u.name} (${u.username}) ออกจากระบบ การกระทำนี้ย้อนกลับไม่ได้`, yesLabel: 'ลบถาวร', noLabel: 'ยกเลิก', onYes: () => this._once(() => this.deleteUser(u.username)) })),
         ),
       );
     }));
 
-    // permissions matrix
-    const perms = {
-      admin: ['จัดการผู้ใช้ทั้งหมด', 'ดู/แก้ไขทุกหน้า', 'ตั้งค่าระบบ & แจ้งเตือน', 'ส่งออกข้อมูล'],
-      pharmacist: ['ลงทะเบียน/ตรวจสอบกล่อง', 'แก้ไขยาในกล่องที่ยืนยันแล้ว', 'จ่าย / รับคืน', 'ดู Dashboard & ประวัติ', '— ไม่ส่งออกข้อมูล'],
-      technician: ['ลงทะเบียน/จัดกล่อง', 'จ่าย / รับคืน', 'ดู Dashboard', '— ไม่แก้ไขยาในกล่องที่ยืนยันแล้ว', '— ไม่จัดการผู้ใช้'],
-      nurse: ['ดู Dashboard', 'ดูสถานะกล่อง', '— ไม่บันทึกรายการ', '— ไม่จัดการผู้ใช้'],
-    };
-    vals.permMatrixEl = h(React.Fragment, null, ...roleOrder.map(rk => {
-      const r = this.ROLES[rk];
-      return h('div', { key: rk, style: { border: `1px solid ${r.border}`, borderRadius: 12, padding: '13px 14px', background: '#FBFCFD' } },
-        h('div', { style: { fontSize: 12.5, fontWeight: 700, color: r.color, marginBottom: 9 } }, r.label),
-        ...perms[rk].map((p, i) => {
-          const no = p.startsWith('—');
-          return h('div', { key: i, style: { display: 'flex', alignItems: 'flex-start', gap: 7, fontSize: 11.5, color: no ? '#AEB9C3' : '#4A5C6A', marginBottom: 5 } },
-            h('span', { style: { color: no ? '#C4D0DA' : '#169C7F', flexShrink: 0, marginTop: 1, display: 'flex' }, dangerouslySetInnerHTML: { __html: no
-              ? '<svg width="12" height="12" viewBox="0 0 24 24" fill="none"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>'
-              : '<svg width="12" height="12" viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>' } }),
-            h('span', null, no ? p.replace(/^—\s*/, '') : p));
-        }),
-      );
-    }));
+    // what each role may do; keep in step with the checks in the code
+    const A = 'admin', PH = 'pharmacist', TC = 'technician', NU = 'nurse';
+    const PERM = [['ดูภาพรวม สถานะกล่อง และประวัติ', A, PH, TC, NU], ['จัดเตรียมกล่อง จ่าย และรับคืน', A, PH, TC], ['ตรวจยืนยันกล่องก่อนพร้อมจ่าย', A, PH], ['แก้ไขยาในกล่องที่ยืนยันแล้ว', A, PH], ['บันทึกการดำเนินการยาใกล้หมดอายุ', A, PH], ['ส่งออก CSV / PDF และดูตัวชี้วัด KPI', A], ['จัดการผู้ใช้ รหัส PIN และการแจ้งเตือน', A]];
+    vals.permMatrixEl = h('div', { className: 'pm-w' }, h('table', { className: 'pm' },
+      h('thead', null, h('tr', null, h('th', null, 'ทำอะไรได้บ้าง'), ...roleOrder.map(rk => h('th', { key: rk, style: { color: this.ROLES[rk].color } }, this.ROLES[rk].label)))),
+      h('tbody', null, ...PERM.map(([t, ...who]) => h('tr', { key: t }, h('th', { scope: 'row' }, t), ...roleOrder.map(rk => h('td', { key: rk }, h('span', { className: who.includes(rk) ? 'y' : 'n', role: 'img', 'aria-label': who.includes(rk) ? 'ได้' : 'ไม่ได้' }))))))));
 
     // add-user modal fields
     vals.nu_name = st.nu_name;
