@@ -184,7 +184,7 @@ function startPublicSync(comp, boxId) {
       const u2 = db.collection(C.boxDrugs).doc(boxId).onSnapshot({ includeMetadataChanges: true }, doc => {
         if (!component || (!doc.exists && doc.metadata && doc.metadata.fromCache)) return;
         const d = doc.exists ? doc.data() : null;
-        const bd = (d && d.drugs) ? { [d.boxId || boxId]: d.drugs } : {};
+        const bd = (d && d.drugs) ? { [d.boxId || boxId]: component.withHad(d.drugs) } : {};
         component.BOX_DRUGS = bd;
         component.setState({ boxDrugs: bd });
       }, err => { console.warn('[Sync] Public drugs error:', err.message); if (component) component.setState({ _publicLoadError: true }); });
@@ -279,7 +279,7 @@ function listenAudit(){
 function listenBoxDrugs(){
   const unsub=db.collection(C.boxDrugs).onSnapshot(snap=>{
     if(!component)return;
-    const bd={};snap.forEach(doc=>{const d=doc.data();const boxId=d.boxId||doc.id;if(boxId&&d.drugs)bd[boxId]=d.drugs;});
+    const bd={};snap.forEach(doc=>{const d=doc.data();const boxId=d.boxId||doc.id;if(boxId&&d.drugs)bd[boxId]=component.withHad(d.drugs);});
     // always update BOX_DRUGS — authoritative source for current Firestore data
     component.BOX_DRUGS=bd;
     component.setState({boxDrugsSynced:true}); // first-snapshot marker — gates the post-login "today's tasks" check
@@ -436,9 +436,10 @@ function guardedAdminChangeTx(username,candidateUsernames,action,fields){
 // the other.
 // Order-independent text form of a drugs array. Firestore hands map keys back in
 // its own order, so a plain JSON.stringify can call identical data different.
+// `had` never counts: the app shows it from its own DRUGS list (withHad).
 // `verified` is left out on request: ticking it is not a change to the stock.
 function _canonDrugs(drugs,skipVerified){
-  const c=v=>Array.isArray(v)?v.map(c):v&&typeof v==='object'?Object.keys(v).sort().reduce((o,k)=>{if(v[k]!==undefined&&!(skipVerified&&k==='verified'))o[k]=c(v[k]);return o;},{}):v;
+  const c=v=>Array.isArray(v)?v.map(c):v&&typeof v==='object'?Object.keys(v).sort().reduce((o,k)=>{if(v[k]!==undefined&&k!=='had'&&!(skipVerified&&k==='verified'))o[k]=c(v[k]);return o;},{}):v;
   return JSON.stringify(c(drugs||[]));
 }
 function _txErr(code,msg){const e=new Error(msg);e.code=code;return e;}
@@ -563,6 +564,17 @@ function logUsageListTx(boxId,dept,items,hn,patientName,recordedAt,recordedTime)
     items.forEach((it,i)=>tx.set(usageRefs[i],{boxId,dept:dept||boxData.dept||'',drugName:it.name,qty:it.qty,hn:hn||'',patientName:patientName||'',recordedAt,recordedTime,createdAt:ts}));
     return {drugs,openedNow:!boxData.openedAt};
   })).catch(err=>{if(!err.code)console.error('[Sync] logUsageListTx failed:',err.message);throw err;});
+}
+// The ward's check of a box it is holding. Refused once the box has gone back
+// or moved to another department.
+function logBoxCheckTx(boxId,dept,check){
+  if(!db)return Promise.reject(new Error('no-db'));
+  const ref=db.collection(C.boxes).doc(boxId);
+  return db.runTransaction(tx=>tx.get(ref).then(s=>{
+    const b=s.exists?s.data():{};
+    if(!(b.dispense&&!b.receiver)||(b.dept||'')!==dept)throw _txErr('NOT_OUT','กล่องนี้ไม่ได้อยู่ที่หน่วยงานนี้แล้ว — รีเฟรชหน้าแล้วลองใหม่');
+    tx.update(ref,{check});
+  }));
 }
 function listenUsageLog(boxId,cb){
   if(!db)return ()=>{};
@@ -844,5 +856,5 @@ function syncDeptPins(pins){
   return db.collection(C.appSettings).doc('dept_pins').set(pins,{merge:true})
     .catch(err=>{console.error('[Sync] syncDeptPins failed:',err.message);throw err;});
 }
-window.EB_Sync={startLoginBoxes,stopLoginBoxes,whenAuthReady,initUsersOnly,initFirebaseSync,startPublicSync,stopSync,stopAll,logAudit,syncBoxes,syncUsers,patchUser,deleteUser,guardedAdminChangeTx,boxTx,syncBoxDrugs,returnBoxAndDrugsTx,saveEditDrugsTx,logUsageListTx,listenUsageLog,listenAllUsageLog,getDeptPins,syncDeptPins,fetchAuditRange,fetchUsageLogRange,fetchBoxHistory,logKpiEvent,fetchKpiEvents,listenKpiEvents,logKpiInvestigation,fetchKpiInvestigations,listenKpiInvestigations,syncExpiryAction,listenExpiryActions,syncBoxOpenAction,listenBoxOpenActions};
+window.EB_Sync={startLoginBoxes,stopLoginBoxes,whenAuthReady,initUsersOnly,initFirebaseSync,startPublicSync,stopSync,stopAll,logAudit,syncBoxes,syncUsers,patchUser,deleteUser,guardedAdminChangeTx,boxTx,syncBoxDrugs,returnBoxAndDrugsTx,saveEditDrugsTx,logUsageListTx,logBoxCheckTx,listenUsageLog,listenAllUsageLog,getDeptPins,syncDeptPins,fetchAuditRange,fetchUsageLogRange,fetchBoxHistory,logKpiEvent,fetchKpiEvents,listenKpiEvents,logKpiInvestigation,fetchKpiInvestigations,listenKpiInvestigations,syncExpiryAction,listenExpiryActions,syncBoxOpenAction,listenBoxOpenActions};
 })();

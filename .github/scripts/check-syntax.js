@@ -76,6 +76,19 @@ while ((match = scriptRe.exec(html))) {
   console.log(`✅ app version in sync: ${appV[1]}`);
 }
 
+// The daily alert keeps its own copy of the HAD list; it must match the app's.
+{
+  const cron = fs.readFileSync(path.join(__dirname, 'check-expiry.js'), 'utf8');
+  const block = /\n  DRUGS = \[([\s\S]*?)\n  \];/.exec(html), set = /HAD_DRUGS = new Set\(\[([\s\S]*?)\]\)/.exec(cron);
+  const app = block ? [...block[1].matchAll(/name: '([^']+)', had: true/g)].map(m => m[1]).sort() : [];
+  const job = set ? [...set[1].matchAll(/'([^']+)'/g)].map(m => m[1]).sort() : [];
+  if (!app.length || app.join('|') !== job.join('|')) {
+    console.error('❌ HAD drugs differ between index.html DRUGS and check-expiry.js HAD_DRUGS — update both.');
+    process.exit(1);
+  }
+  console.log(`✅ HAD list in sync: ${app.length} drugs`);
+}
+
 if (!count) {
   console.error('❌ no inline <script> tags found in index.html — the extraction regex may be broken, or index.html was restructured. Fix this check, do not just ignore it.');
   process.exit(1);

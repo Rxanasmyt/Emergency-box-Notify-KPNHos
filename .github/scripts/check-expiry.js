@@ -35,6 +35,13 @@ const db = admin.firestore();
 // via the app's Notify screen, so the daily report and the live in-app
 // dashboard count can no longer silently disagree about the alert window.
 const _rawDays = parseInt(process.env.NOTIFY_DAYS_AHEAD || '60', 10);
+// Same HAD drugs as DRUGS in index.html (check-syntax.js fails the deploy if they
+// differ). Boxes saved before the list changed still carry the old flag.
+const HAD_DRUGS = new Set([
+  'Adrenaline inj. 1mg/ml', 'Adenosine inj. 6mg/2ml', 'Amiodarone inj. 150mg/3ml',
+  '10% Ca gluconate inj. 10ml/amp', 'Dopamine inj. 250mg/10ml', '50% Glucose 50ml 25g/50ml',
+  '7.5% Sodium Bicarb inj. 3.75g/50ml', 'Levophed inj. 4mg/4ml',
+]);
 let THRESHOLD_DAYS = isNaN(_rawDays) || _rawDays <= 0 ? 60 : Math.min(_rawDays, 365);
 // Use Bangkok time (UTC+7) so expiry comparisons match Thai calendar day
 // Use Intl.DateTimeFormat with en-CA (yields ISO YYYY-MM-DD) to avoid unreliable
@@ -156,7 +163,7 @@ async function fetchExpiringDrugs() {
             location: isOut ? (box.dept || 'หน่วยงาน') : 'ห้องยา',
             isOut,
             drugName: drug.name || '—',
-            isHAD: !!drug.had,
+            isHAD: !!drug.had || HAD_DRUGS.has(drug.name),
             expiry: lot.expiry,
             expiryThai: thaiDate(lot.expiry),
             lot: lot.lot || '',

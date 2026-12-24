@@ -1599,6 +1599,16 @@ a.pb-drug:hover, a.pb-drug:active { background: #F1F7FB; } .pb-go { margin-left:
   .bb-hand { flex: 1 1 100%; min-height: 44px; } .pl { padding: 16px 14px; } .pl-head { flex-wrap: wrap; } .pl-later { min-height: 44px; margin-bottom: 10px; } .pl-head p { margin-bottom: 6px; } .pl-bars { overflow-x: auto; scrollbar-width: none; margin: 0 -14px; padding: 0 12px; } .pl-b { flex: 0 0 46px; } .pl-b.now { flex-basis: 60px; } .pl-list { max-height: none; } .pl-lots button { min-height: 44px; } .pl-sel .more-btn { min-height: 44px; }
   .cy { padding: 14px 6px 12px; margin-bottom: 14px; } .cy li { flex-direction: column; align-items: center; gap: 5px; padding: 0 3px; text-align: center; } .cy b { font-size: 12px; line-height: 1.35; } .cy li div span { font-size: 11.5px; line-height: 1.35; } .cy small { display: none; }
 }
+/* ===== v2.66: ward check, KPI footers ================================= */
+.pb-cta > div { display: grid; grid-template-columns: 1fr 1.35fr; gap: 10px; max-width: 588px; margin: 0 auto; } .pb-cta .pb-btn { font-size: 15.5px; } .pb-cta .pb-btn.ghost { box-shadow: inset 0 0 0 1.5px #BFD3E0, 0 8px 22px rgba(20,80,110,.12); }
+.pb-note.good { background: #E1F3EC; color: #0A5C49; }
+.pb-opt { min-height: 76px; padding: 10px 12px; border: 1.5px solid #BFCDD6; border-radius: 14px; background: #fff; color: #15242E; font-family: inherit; text-align: left; cursor: pointer; transition: background .16s, border-color .16s, box-shadow .16s; }
+.pb-opt b { display: block; font-size: 17px; } .pb-opt small { font-size: 13px; color: #52636F; }
+.pb-opt.good.on { border-color: #0E7D66; background: #E1F3EC; box-shadow: inset 0 0 0 1px #0E7D66; } .pb-opt.bad.on { border-color: #B42121; background: #FDEAEA; box-shadow: inset 0 0 0 1px #B42121; }
+.pb-why { display: flex; flex-wrap: wrap; gap: 8px; } .pb-why button { min-height: 44px; padding: 0 14px; border: 1.5px solid #BFCDD6; border-radius: 11px; background: #fff; color: #33454F; font-family: inherit; font-size: 14.5px; font-weight: 600; cursor: pointer; transition: background .16s, border-color .16s; } .pb-why button.on { border-color: #B42121; background: #FDEAEA; color: #A01B1B; }
+.kpi-dash-grid { grid-auto-flow: row dense; }
+.bb-chk { font-size: 12px; font-weight: 600; color: #0E7D66; }
+.kpi-card { display: flex; flex-direction: column; align-items: stretch; } .kpi-card > div { flex-shrink: 0; } .kpi-foot { margin-top: auto; } .kpi-card > :nth-last-child(2) { margin-bottom: 12px; }
 </style>
 </helmet>
 
@@ -3338,6 +3348,7 @@ class Component extends DCLogic {
     pubOpenFlow: false, pubPinInput: '', pubPinVerified: '', pubPinError: '', pubPinLocked: false, pubPinAttempts: 0, pubPinLockCountdown: 0,
     // drugs picked on the QR page: { 'drugIdx_lotIdx': {drugIdx, lotIdx, qty, name, expiry} }
     pubUse: {}, pubUsageHN: '', pubUsagePatient: '', pubUsageDone: null,
+    pubMode: 'use', pubChk: { ok: null, why: [], note: '', by: '' }, pubChkDone: null,
     pubUsageBusy: false, pubUsageConfirmOpen: false, pubUsageMsg: '', pubUsageMsgOk: true, pubUsageLog: [], pubOffline: false,
     // paperless: pharmacist detail-screen usage log for the selected box
     detailUsageLog: [],
@@ -3376,7 +3387,7 @@ class Component extends DCLogic {
   // and daysLeft shown in the alert banner could differ by ±1 from what
   // register/detail screens compute for the very same lot.
   // Must equal sw.js's CACHE_NAME suffix — .github/scripts/check-syntax.js fails the deploy if they differ.
-  get APP_VERSION() { return '2.65.0'; }
+  get APP_VERSION() { return '2.66.0'; }
   get TODAY() { const d = new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Bangkok' })); d.setHours(0,0,0,0); return d; }
 
   DRUGS = [
@@ -3384,10 +3395,10 @@ class Component extends DCLogic {
     { name: 'Adenosine inj. 6mg/2ml', had: true, par: 3 },
     { name: 'Amiodarone inj. 150mg/3ml', had: true, par: 2 },
     { name: 'Atropine inj. 0.6mg/ml', had: false, par: 2 },
-    { name: '10% Ca gluconate inj. 10ml/amp', had: false, par: 2 },
+    { name: '10% Ca gluconate inj. 10ml/amp', had: true, par: 2 },
     { name: 'Dopamine inj. 250mg/10ml', had: true, par: 2 },
-    { name: '50% Glucose 50ml 25g/50ml', had: false, par: 1 },
-    { name: '7.5% Sodium Bicarb inj. 3.75g/50ml', had: false, par: 1 },
+    { name: '50% Glucose 50ml 25g/50ml', had: true, par: 1 },
+    { name: '7.5% Sodium Bicarb inj. 3.75g/50ml', had: true, par: 1 },
     { name: 'Levophed inj. 4mg/4ml', had: true, par: 2 },
     { name: 'Diazepam inj. 10mg/2ml', had: false, par: 5 },
   ];
@@ -3543,10 +3554,40 @@ class Component extends DCLogic {
   // ---------- paperless: public QR "open box / log usage" flow ----------
   // No login required (public view) — identity is a per-department PIN,
   // checked client-side against the hash stored in app_settings/dept_pins.
+  // Ward's own look at a box they are holding (seal, contents), saved on the box
+  // as `check` and cleared on dispense/return, so it never outlives the cycle.
+  CHECK_WHY = ['ซีลขาดหรือหลวม', 'ยาไม่ครบ', 'ยาหมดอายุ', 'กล่องชำรุด', 'อื่นๆ'];
+  boxCheck(b) { const c = b && b.dispense && !b.receiver && b.check; return c && c.date && c.date >= b.dispense ? c : null; }
+  checkWhen(c) { return c.date === this.isoOf(this.TODAY) ? `วันนี้ ${c.time || ''}`.trim() : this.fmtISO(c.date); }
+  openPubCheck() { this.openPubUsageFlow(); this.setState(s => ({ pubMode: 'check', pubChkDone: null, pubChk: { ok: null, why: [], note: '', by: s.pubChk.by } })); }
+  setPubChk(patch) { this.setState(s => ({ pubChk: { ...s.pubChk, ...patch }, pubUsageMsg: '' })); }
+  async submitPubCheck() {
+    if (this.state.pubUsageBusy) return;
+    const c = this.state.pubChk, by = c.by.trim(), note = c.note.trim(), no = m => this.setState({ pubUsageMsg: m, pubUsageMsgOk: false });
+    if (c.ok === null) return no('กรุณาเลือกผลการตรวจ');
+    if (!c.ok && !c.why.length) return no('กรุณาเลือกปัญหาที่พบ');
+    if (!c.ok && c.why.includes('อื่นๆ') && !note) return no('กรุณาเขียนรายละเอียดของปัญหา');
+    if (!by) return no('กรุณากรอกชื่อผู้ตรวจ');
+    if (navigator.onLine === false) return no('ไม่มีสัญญาณอินเทอร์เน็ต — ยังไม่ได้บันทึก ลองใหม่เมื่อสัญญาณกลับมา');
+    if (!window.EB_Sync) return no('ระบบซิงค์ยังไม่พร้อม');
+    const boxId = this.state.publicBoxId, dept = this.state.pubPinVerified;
+    const check = { date: this.isoOf(this.TODAY), time: this.nowTime(), ok: c.ok, why: c.ok ? [] : c.why, note, by };
+    this.setState({ pubUsageBusy: true, pubUsageMsg: '' });
+    try {
+      await window.EB_Sync.logBoxCheckTx(boxId, dept, check);
+      this.setState({ pubUsageBusy: false, pubChkDone: check });
+      const text = c.ok ? 'ปกติ' : `พบปัญหา: ${this.checkText(check)}`;
+      this.logAction({ cat: 'check', action: c.ok ? 'ตรวจเช็กกล่อง (QR)' : 'ตรวจพบปัญหา (QR)', eb: boxId, dept, drug: text, person: `${by} · หน่วยงาน ${dept}` });
+      if (!c.ok) this.logBoxHist(boxId, `หน่วยงานตรวจ${text}`, by);
+    } catch (err) {
+      this.setState({ pubUsageBusy: false, pubUsageMsgOk: false, pubUsageMsg: err && err.code === 'NOT_OUT' ? err.message : 'บันทึกไม่สำเร็จ — ตรวจสอบการเชื่อมต่ออินเทอร์เน็ตแล้วลองใหม่' });
+    }
+  }
+  checkText(c) { return [(c.why || []).filter(x => x !== 'อื่นๆ' || !c.note).join(', '), c.note].filter(Boolean).join(' · '); }
   openPubUsageFlow() {
     const box = this.BOXES.find(b => b.id === this.state.publicBoxId);
     const dept = box ? box.dept : '';
-    this.setState({ pubOpenFlow: true, pubPinInput: '', pubPinError: '', pubUsageMsg: '', ...this._loadPubPinLockStateFor(dept) });
+    this.setState({ pubOpenFlow: true, pubMode: 'use', pubPinInput: '', pubPinError: '', pubUsageMsg: '', ...this._loadPubPinLockStateFor(dept) });
   }
   closePubUsageFlow() {
     if (this.state.pubUsageBusy) return;
@@ -3681,9 +3722,9 @@ class Component extends DCLogic {
     const today = this.isoOf(this.TODAY), nowT = this.nowTime();
     try {
       const result = await window.EB_Sync.logUsageListTx(boxId, dept, items, hn, patient, today, nowT);
-      this.BOX_DRUGS = { ...(this.BOX_DRUGS || {}), [boxId]: result.drugs };
+      this.BOX_DRUGS = { ...(this.BOX_DRUGS || {}), [boxId]: this.withHad(result.drugs) };
       this.setState(s => ({
-        boxDrugs: { ...(s.boxDrugs || {}), [boxId]: result.drugs },
+        boxDrugs: { ...(s.boxDrugs || {}), [boxId]: this.BOX_DRUGS[boxId] },
         pubUsageBusy: false, pubUsageConfirmOpen: false, pubUse: {}, pubUsageDone: { items, hn, patient, time: nowT },
       }));
       // The admin's audit trail must show drug administration too, not only
@@ -3810,6 +3851,11 @@ class Component extends DCLogic {
   }
 
   // par quantities now live in DRUGS[].par
+  // HAD follows the DRUGS list, not the copy saved inside each box: boxes saved
+  // before the list changed still carry the old flag.
+  withHad(drugs) {
+    return (drugs || []).map(d => { const m = d && this.DRUGS.find(x => x.name === d.name); return m && !!d.had !== m.had ? { ...d, had: m.had } : d; });
+  }
   buildBoxDrugs() {
     const bd = {};
     this.BOXES.forEach(box => {
@@ -4277,6 +4323,11 @@ class Component extends DCLogic {
           color: '#C2410C', real: s === 'none' ? 'boxopen' : null, goto: 'boxopen', openedAt: b.openedAt,
         });
       }
+      const ck = this.boxCheck(b);
+      if (ck && !ck.ok && (!nurse || deptMatch(b.dept))) tasks.push({
+        key: `chk|${b.id}|${ck.date}|${ck.time}`, group: 'problem', boxId: b.id, sort: 0,
+        title: `${b.dept || 'หน่วยงาน'} ตรวจพบปัญหา`, detail: this.checkText(ck), sub: `แจ้งโดย ${ck.by} · ${this.checkWhen(ck)}`, color: '#B42121', real: null, goto: nurse ? null : 'return',
+      });
       if (out && (verifier || (nurse && deptMatch(b.dept)))) {
         const d = this.parse(b.dispense);
         const daysOut = d ? -this.daysBetween(d) : 0;
@@ -4294,7 +4345,7 @@ class Component extends DCLogic {
         title: 'จพ. จัดเตรียมเสร็จ — รอตรวจสอบ', detail: `เตรียมโดย ${b.preparer || '—'}`, sub: '', color: '#95600C', real: null, goto: 'verify',
       });
     });
-    const order = { expiry: 0, open: 1, long: 2, rejected: 3, pending: 4 };
+    const order = { expiry: 0, problem: 0.5, open: 1, long: 2, rejected: 3, pending: 4 };
     tasks.sort((x, y) => (order[x.group] - order[y.group]) || (x.sort - y.sort) || String(x.boxId).localeCompare(String(y.boxId), undefined, { numeric: true }));
     return tasks;
   }
@@ -5911,7 +5962,7 @@ footer{margin-top:26px;display:flex;gap:40px;font-size:14px}@media print{button{
       else at[s === 'verified' ? 'ready' : s === 'prepared' ? 'check' : b.rejectedAt ? 'back' : 'none'].push(b.id);
     });
     const line = (t, a) => a.length ? `${t} ${a.length} กล่อง: ${a.join(', ')}` : '';
-    const tasks = this._collectTodayTasks().filter(t => t.group === 'expiry' || t.group === 'open' || t.group === 'long');
+    const tasks = this._collectTodayTasks().filter(t => t.group === 'expiry' || t.group === 'problem' || t.group === 'open' || t.group === 'long');
     const refill = this._refillList();
     return [
       `สรุปกล่องยาฉุกเฉิน รพ.กรงปินัง`, `${this.fmtISO(this.isoOf(this.TODAY))} เวลา ${this.nowTime()} น.`, '',
@@ -6349,7 +6400,7 @@ footer{margin-top:26px;display:flex;gap:40px;font-size:14px}@media print{button{
     const resetBoxes = this.BOXES.map(b => ({
       id: b.id, dept: b.dept,
       mfg: '', expiry: '', nearDrug: '', preparer: '', checker: '', preparedAt: '', registeredAt: '', rejectedReason: '', rejectedAt: '',
-      dispense: '', dispenser: '', receiver: '', retDate: '', openedAt: '', prepStartedAt: '', verifyStartedAt: '',
+      dispense: '', dispenser: '', receiver: '', retDate: '', openedAt: '', check: null, prepStartedAt: '', verifyStartedAt: '',
     }));
     const resetDrugs = {};
     resetBoxes.forEach(box => {
@@ -6741,7 +6792,7 @@ footer{margin-top:26px;display:flex;gap:40px;font-size:14px}@media print{button{
       // append-only audit_log before confirming it actually landed would leave
       // a permanent false record if the write failed (network drop, etc.)
       const dispenser = (this.state.dispenser || '').trim();
-      const dispenseOk = await this._boxTx(box, { dept: formDept, dispense: this.state.dispDate, dispenser, receiver: '', retDate: '', openedAt: '' });
+      const dispenseOk = await this._boxTx(box, { dept: formDept, dispense: this.state.dispDate, dispenser, receiver: '', retDate: '', openedAt: '', check: null });
       if (!dispenseOk) { this.setState({ submitting: false }); return; }
       // Log the dispense here, immediately after ITS OWN write is confirmed —
       // not after the swap-return half below. When swapReturn is true this is
@@ -6764,7 +6815,7 @@ footer{margin-top:26px;display:flex;gap:40px;font-size:14px}@media print{button{
           // just out and used is no longer guaranteed full/verified, so it must go
           // through จพ. restock (Stage 1) + pharmacist re-verify (Stage 2) again
           // before _resolveDispEB()/the dispense list will allow it out a second time
-          _swResult = await window.EB_Sync.returnBoxAndDrugsTx(resolvedSwapEB, { receiver: swapReceiver, retDate: this.state.swapReturnDate, openedAt: '', preparedAt: '', registeredAt: '', checker: '', prepStartedAt: '', verifyStartedAt: '' }, _swUsageCheck, _swPrevDrugsCheck);
+          _swResult = await window.EB_Sync.returnBoxAndDrugsTx(resolvedSwapEB, { receiver: swapReceiver, retDate: this.state.swapReturnDate, check: null, openedAt: '', preparedAt: '', registeredAt: '', checker: '', prepStartedAt: '', verifyStartedAt: '' }, _swUsageCheck, _swPrevDrugsCheck);
         } catch (err) {
           this.setState({ submitting: false });
           // the dispense above is already logged and real — tell the user
@@ -6776,8 +6827,8 @@ footer{margin-top:26px;display:flex;gap:40px;font-size:14px}@media print{button{
             : '⚠️ บันทึกรับคืนไม่สำเร็จ — ตรวจสอบการเชื่อมต่ออินเทอร์เน็ต') + ` (จ่าย ${dispEB} → ${formDept} บันทึกสำเร็จแล้ว)`);
           return;
         }
-        this.BOXES = this.BOXES.map(b => b.id === resolvedSwapEB ? { ...b, receiver: swapReceiver, retDate: this.state.swapReturnDate, openedAt: '', preparedAt: '', registeredAt: '', checker: '', prepStartedAt: '', verifyStartedAt: '' } : b);
-        if (_swResult.drugs) this.BOX_DRUGS = { ...(this.BOX_DRUGS || {}), [resolvedSwapEB]: _swResult.drugs };
+        this.BOXES = this.BOXES.map(b => b.id === resolvedSwapEB ? { ...b, receiver: swapReceiver, retDate: this.state.swapReturnDate, check: null, openedAt: '', preparedAt: '', registeredAt: '', checker: '', prepStartedAt: '', verifyStartedAt: '' } : b);
+        if (_swResult.drugs) this.BOX_DRUGS = { ...(this.BOX_DRUGS || {}), [resolvedSwapEB]: this.withHad(_swResult.drugs) };
         const _swSummary = _swPrevDrugsCheck.map((drug, di) => {
           const _used = Object.values((_swUsageCheck[di] || {})).reduce((s, q) => s + q, 0);
           return _used > 0 ? `${drug.name} ใช้ ${_used}` : null;
@@ -6827,7 +6878,7 @@ footer{margin-top:26px;display:flex;gap:40px;font-size:14px}@media print{button{
       // dispensed a second time (see _resolveDispEB()'s registeredAt requirement).
       let _retResult;
       try {
-        _retResult = await window.EB_Sync.returnBoxAndDrugsTx(retEB, { receiver: retReceiver, retDate, openedAt: '', preparedAt: '', registeredAt: '', checker: '', prepStartedAt: '', verifyStartedAt: '' }, retDrugUsage, _prevDrugsCheck);
+        _retResult = await window.EB_Sync.returnBoxAndDrugsTx(retEB, { receiver: retReceiver, retDate, check: null, openedAt: '', preparedAt: '', registeredAt: '', checker: '', prepStartedAt: '', verifyStartedAt: '' }, retDrugUsage, _prevDrugsCheck);
       } catch (err) {
         this.setState({ submitting: false });
         this.flash(err.code === 'NOT_OUT'
@@ -6836,8 +6887,8 @@ footer{margin-top:26px;display:flex;gap:40px;font-size:14px}@media print{button{
           : '⚠️ บันทึกไม่สำเร็จ — ตรวจสอบการเชื่อมต่ออินเทอร์เน็ต');
         return;
       }
-      this.BOXES = this.BOXES.map(b => b.id === retEB ? { ...b, receiver: retReceiver, retDate, openedAt: '', preparedAt: '', registeredAt: '', checker: '', prepStartedAt: '', verifyStartedAt: '' } : b);
-      if (_retResult.drugs) this.BOX_DRUGS = { ...(this.BOX_DRUGS || {}), [retEB]: _retResult.drugs };
+      this.BOXES = this.BOXES.map(b => b.id === retEB ? { ...b, receiver: retReceiver, retDate, check: null, openedAt: '', preparedAt: '', registeredAt: '', checker: '', prepStartedAt: '', verifyStartedAt: '' } : b);
+      if (_retResult.drugs) this.BOX_DRUGS = { ...(this.BOX_DRUGS || {}), [retEB]: this.withHad(_retResult.drugs) };
       // log drug usage summary
       const _usageSummary = _prevDrugsCheck.map((drug, di) => {
         const _totalUsed = Object.values(retDrugUsage[di] || {}).reduce((s, q) => s + q, 0);
@@ -7495,7 +7546,7 @@ td.l{text-align:left;padding-left:4px}
     // that form has no `formMode`/`_isFormDirty` concept of its own, so a
     // closed tab mid-entry lost whatever was typed with no prompt, unlike
     // every authenticated-app form which already had this protection.
-    const _pubUsageDirty = !!st.publicView && !st.pubUsageDone && (Object.keys(st.pubUse || {}).length > 0 || !!(st.pubUsageHN || '').trim() || !!(st.pubUsagePatient || '').trim());
+    const _pubUsageDirty = !!st.publicView && !st.pubUsageDone && ((st.pubOpenFlow && st.pubMode === 'check' && !st.pubChkDone && st.pubChk.ok !== null) || Object.keys(st.pubUse || {}).length > 0 || !!(st.pubUsageHN || '').trim() || !!(st.pubUsagePatient || '').trim());
     window.__ebHasUnsavedWork = !!st.editDrugs || (screen === 'entry' && !!st.formMode && this._isFormDirty(st.formMode)) || _pubUsageDirty;
     const h = React.createElement;
     const ic = (svg, sz) => h('span', { style: { display: 'flex', alignItems: 'center', width: sz || 19, height: sz || 19, flexShrink: 0 }, dangerouslySetInnerHTML: { __html: svg } });
@@ -7598,7 +7649,7 @@ td.l{text-align:left;padding-left:4px}
             ...g.boxes.map(x => h('div', { key: x.id, className: 'rf-box' }, h('b', null, x.id), ` ${x.at} · ${this._refillWhy(x)}`))))) : h('p', { className: 'rf-none' }, 'ทุกกล่องมียาครบแล้ว')),
         h('div', { className: 'rf-foot' }, h('button', { type: 'button', className: 'rf-print', onClick: () => this.printRefill() }, 'พิมพ์ใบเตรียมยา'))));
     vals.boxBoardEl = st.screen !== 'dashboard' ? null : (() => {
-      const n = { ready: 0, out: 0, wait: 0 };
+      const n = { ready: 0, out: 0, wait: 0, chk: 0, today: 0 }, today = this.isoOf(this.TODAY);
       const tiles = this.BOXES.map((b, i) => {
         const out = !!(b.dispense && !b.receiver), stage = this._regStage(b);
         const list = (this.BOX_DRUGS || {})[b.id] || [];
@@ -7609,6 +7660,8 @@ td.l{text-align:left;padding-left:4px}
         const label = { out: 'อยู่ที่ ' + (b.dept || '—'), ready: 'พร้อมจ่าย', check: 'รอตรวจสอบ', back: 'ถูกตีกลับ', none: 'รอจัดเตรียม' }[k];
         const miss = stage === 'none' && !out ? 0 : this._shortDrugs(list).length;
         const days = es ? this.daysText(exp) : '';
+        const ck = this.boxCheck(b);
+        if (ck) { n.chk++; if (ck.date === today) n.today++; }
         return h('button', {
           key: b.id, type: 'button', className: `bb-tile bb-${k}`, style: { animationDelay: `${Math.min(i, 12) * 28}ms` },
           title: es ? `ยาใกล้หมดอายุสุด: ${this.nearDrugOf(b.id, this.BOX_DRUGS)} (${this.fmtISO(exp)})` : '',
@@ -7617,11 +7670,13 @@ td.l{text-align:left;padding-left:4px}
           h('span', { className: 'bb-top' }, h('b', null, b.id), out && b.openedAt ? h('i', null, 'เปิดใช้แล้ว') : null),
           h('span', { className: 'bb-st' }, label),
           h('span', { className: 'bb-exp' + (es && es.key !== 'ok' ? ' is-' + es.key : '') }, es ? (es.key === 'critical' && days !== 'วันนี้' ? `ส่งคืน${days}` : `ส่งคืน ${days}`) : 'ยังไม่มีวันหมดอายุ'),
-          miss ? h('span', { className: 'bb-miss' }, `ยาไม่ครบ ${miss} รายการ`) : null);
+          miss ? h('span', { className: 'bb-miss' }, `ยาไม่ครบ ${miss} รายการ`) : null,
+          ck ? h('span', { className: ck.ok ? 'bb-chk' : 'bb-miss' }, ck.ok ? `ตรวจเช็ก ${this.checkWhen(ck)}` : `พบปัญหา: ${this.checkText(ck)}`) : null);
       });
       return h('section', { className: 'bb', 'aria-label': 'สถานะกล่องทุกใบ' },
         h('div', { className: 'bb-head' }, h('h2', null, `พร้อมจ่าย ${n.ready} จาก ${this.BOXES.length} กล่อง`),
           h('span', { className: 'bb-key bb-out' }, `อยู่หน่วยงาน ${n.out}`), h('span', { className: 'bb-key bb-check' }, `รอดำเนินการ ${n.wait}`),
+          n.chk ? h('span', { className: 'bb-key bb-ready' }, `ตรวจเช็กวันนี้ ${n.today} จาก ${n.out}`) : null,
           canRefill && this.BOXES.length ? h('button', { type: 'button', className: 'bb-hand', onClick: () => this.setState({ showHandover: true }) }, 'สรุปส่งเวร') : null,
           canRefill && refill.length ? h('button', { type: 'button', className: 'bb-refill', onClick: () => this.setState({ showRefill: true }) }, `ยาที่ต้องเตรียม ${refill.length} รายการ`) : null),
         h('div', { className: 'bb-grid' }, ...tiles));
@@ -7678,12 +7733,13 @@ td.l{text-align:left;padding-left:4px}
       const b = this.BOXES.find(x => x.id === st.selectedEB);
       if (!b) return null;
       const out = !!(b.dispense && !b.receiver), stage = this._regStage(b);
+      const ck = this.boxCheck(b);
       const now = out ? 3 : stage === 'verified' ? 2 : stage === 'prepared' ? 1 : 0;
       const steps = [
         ['จัดเตรียมยา', now > 0 ? this.fmtISO(b.preparedAt) : b.rejectedAt ? 'ถูกตีกลับ รอแก้ไข' : 'รอ จพ. จัดยา', now > 0 ? b.preparer : ''],
         ['เภสัชกรตรวจสอบ', now > 1 ? this.fmtISO(b.registeredAt) : now === 1 ? 'รอตรวจสอบ' : '', now > 1 ? b.checker : ''],
         ['จ่ายออก', now > 2 ? `${b.dept || '—'} · ${this.fmtISO(b.dispense)}` : now === 2 ? 'พร้อมจ่าย' : '', now > 2 ? b.dispenser : ''],
-        ['รับคืน', now === 3 ? (b.openedAt ? 'เปิดใช้แล้ว รอรับคืน' : 'อยู่ที่หน่วยงาน') : '', ''],
+        ['รับคืน', now === 3 ? (b.openedAt ? 'เปิดใช้แล้ว รอรับคืน' : 'อยู่ที่หน่วยงาน') : '', ck ? `${ck.ok ? 'ตรวจเช็กปกติ' : 'พบปัญหา: ' + this.checkText(ck)} · ${ck.by} · ${this.checkWhen(ck)}` : ''],
       ];
       return h('ol', { className: 'cy', 'aria-label': `ขั้นตอนของ ${b.id}` }, ...steps.map(([t, d, who], i) => h('li', { key: t, className: i < now ? 'done' : i === now ? 'now' : '', 'aria-current': i === now ? 'step' : undefined },
         h('span', { className: 'cy-d' }, i < now ? '✓' : String(i + 1)), h('div', null, h('b', null, t), d ? h('span', null, d) : null, who ? h('small', null, who) : null))));
@@ -7720,6 +7776,7 @@ td.l{text-align:left;padding-left:4px}
       const _groups = [
         ['expiry', '⏰', 'ยาถึงกำหนดส่งคืน / ใกล้หมดอายุ'],
         ['open', '📦', 'กล่องถูกเปิดใช้งาน — รอเรียกคืน/เปลี่ยน'],
+        ['problem', '🔧', 'หน่วยงานตรวจพบปัญหาที่กล่อง'],
         ['long', '📤', 'กล่องค้างที่หน่วยงานนานเกิน 30 วัน'],
         ['rejected', '🔴', 'กล่องที่ถูกตีกลับให้แก้ไข'],
         ['pending', '🟡', 'รอเภสัชกร/แอดมินตรวจสอบ'],
@@ -8312,19 +8369,33 @@ td.l{text-align:left;padding-left:4px}
         const who = (hn, patient) => h('div', { className: 'pb-who' }, h('span', null, 'HN ', h('b', null, hn)), patient ? h('span', null, patient) : null);
         // only this dispense cycle: earlier entries are other wards' patients
         const log = pubBox.openedAt ? (st.pubUsageLog || []).filter(u => (u.recordedAt || '') >= pubBox.openedAt && u.dept === pubBox.dept) : [];
-        const step = !verified ? 'pin' : st.pubUsageDone ? 'done' : !isOut ? 'back' : st.pubUsageConfirmOpen ? 'review' : 'pick';
+        const chk = this.boxCheck(pubBox), cf = st.pubChk;
+        const step = !verified ? 'pin' : st.pubMode === 'check' ? (st.pubChkDone ? 'chkdone' : !isOut ? 'back' : 'check') : st.pubUsageDone ? 'done' : !isOut ? 'back' : st.pubUsageConfirmOpen ? 'review' : 'pick';
         const lots = pubBD.flatMap((d, di) => (d.lots || []).map((l, li) => ({ d, di, li, l, n: d.lots.length })).filter(x => x.l.qty > 0));
         const sheet = !st.pubOpenFlow ? null : h('div', { className: 'pb-ov', onClick: () => this.closePubUsageFlow() },
-          h('div', { className: 'pb-sheet', role: 'dialog', 'aria-modal': 'true', 'aria-label': `บันทึกการใช้ยา ${pubBox.id}`, onClick: e => e.stopPropagation() },
+          h('div', { className: 'pb-sheet', role: 'dialog', 'aria-modal': 'true', 'aria-label': `${st.pubMode === 'check' ? 'ตรวจเช็กกล่อง' : 'บันทึกการใช้ยา'} ${pubBox.id}`, onClick: e => e.stopPropagation() },
             h('div', { className: 'pb-sh' },
-              h('div', null, h('h2', null, { pin: 'ยืนยันหน่วยงาน', done: 'บันทึกแล้ว', review: 'ตรวจสอบก่อนบันทึก' }[step] || 'บันทึกการใช้ยา'), h('p', null, `กล่อง ${pubBox.id} · ${pubBox.dept || ''}`)),
+              h('div', null, h('h2', null, { pin: 'ยืนยันหน่วยงาน', done: 'บันทึกแล้ว', review: 'ตรวจสอบก่อนบันทึก', check: 'ตรวจเช็กกล่อง', chkdone: 'บันทึกแล้ว' }[step] || 'บันทึกการใช้ยา'), h('p', null, `กล่อง ${pubBox.id} · ${pubBox.dept || ''}`)),
               h('button', { className: 'rf-x', 'aria-label': 'ปิด', disabled: st.pubUsageBusy, onClick: () => this.closePubUsageFlow() }, '×')),
             step === 'pin' ? h('form', { key: 'pin', className: 'pb-body', onSubmit: e => { e.preventDefault(); this.verifyPubPin(); } },
               h('label', { htmlFor: 'pbPin' }, `รหัส PIN ของหน่วยงาน ${pubBox.dept || ''}`),
               h('input', { id: 'pbPin', className: 'pb-pin', type: 'password', inputMode: 'numeric', autoComplete: 'off', autoFocus: true, maxLength: 8, value: st.pubPinInput, disabled: st.pubPinLocked, onChange: e => this.setPubPinInput(e.target.value) }),
               st.pubPinError ? h('div', { className: 'pb-msg', role: 'alert' }, st.pubPinLocked ? `${st.pubPinError} (${Math.floor(st.pubPinLockCountdown / 60)}:${String(st.pubPinLockCountdown % 60).padStart(2, '0')})` : st.pubPinError) : null,
               h('button', { type: 'submit', className: 'pb-btn', disabled: st.pubPinLocked }, 'ยืนยัน'))
-            : step === 'back' ? h('div', { key: 'back', className: 'pb-body' }, h('p', { className: 'pb-hint' }, 'กล่องนี้ถูกรับคืนเข้าห้องยาแล้ว จึงบันทึกการใช้ยาไม่ได้'), h('button', { className: 'pb-btn', onClick: () => this.closePubUsageFlow() }, 'ปิด'))
+            : step === 'back' ? h('div', { key: 'back', className: 'pb-body' }, h('p', { className: 'pb-hint' }, 'กล่องนี้ถูกรับคืนเข้าห้องยาแล้ว จึงบันทึกไม่ได้'), h('button', { className: 'pb-btn', onClick: () => this.closePubUsageFlow() }, 'ปิด'))
+            : step === 'chkdone' ? h('div', { key: 'cd', className: 'pb-body' },
+              h('div', { className: 'pb-ok', role: 'status' }, h('svg', { viewBox: '0 0 52 52', 'aria-hidden': 'true' }, h('circle', { cx: 26, cy: 26, r: 24 }), h('path', { d: 'M15 27l8 8 15-17' })), `บันทึกเวลา ${st.pubChkDone.time} น.`),
+              st.pubChkDone.ok ? null : h('p', { className: 'pb-hint' }, `ห้องยาเห็นปัญหานี้ในระบบแล้ว: ${this.checkText(st.pubChkDone)} ถ้าต้องใช้กล่องเร็ว ๆ นี้ กรุณาโทรแจ้งห้องยาด้วย`),
+              h('button', { className: 'pb-btn', onClick: () => this.closePubUsageFlow() }, 'เสร็จสิ้น'))
+            : step === 'check' ? h('form', { key: 'chk', className: 'pb-body', onSubmit: e => { e.preventDefault(); this.submitPubCheck(); } },
+              h('p', { className: 'pb-hint' }, 'ดูซีล สภาพกล่อง จำนวนยา และวันหมดอายุ แล้วเลือกผล'),
+              h('div', { className: 'pb-two', role: 'radiogroup', 'aria-label': 'ผลการตรวจ' }, ...[[true, 'ปกติ', 'ซีลและยาเรียบร้อย'], [false, 'พบปัญหา', 'ต้องแจ้งห้องยา']].map(([v, t, d]) =>
+                h('button', { key: t, type: 'button', role: 'radio', 'aria-checked': cf.ok === v, className: `pb-opt ${v ? 'good' : 'bad'}${cf.ok === v ? ' on' : ''}`, onClick: () => this.setPubChk({ ok: v }) }, h('b', null, t), h('small', null, d)))),
+              cf.ok === false ? h('div', { className: 'pb-why', role: 'group', 'aria-label': 'ปัญหาที่พบ' }, ...this.CHECK_WHY.map(w => { const on = cf.why.includes(w);
+                return h('button', { key: w, type: 'button', 'aria-pressed': on, className: on ? 'on' : '', onClick: () => this.setPubChk({ why: on ? cf.why.filter(x => x !== w) : [...cf.why, w] }) }, w); })) : null,
+              cf.ok === false ? h('div', null, h('label', { htmlFor: 'pbNote' }, 'รายละเอียด (ถ้ามี)'), h('input', { id: 'pbNote', autoComplete: 'off', maxLength: 200, value: cf.note, onChange: e => this.setPubChk({ note: e.target.value }) })) : null,
+              h('div', null, h('label', { htmlFor: 'pbBy' }, 'ชื่อผู้ตรวจ'), h('input', { id: 'pbBy', autoComplete: 'name', maxLength: 80, value: cf.by, onChange: e => this.setPubChk({ by: e.target.value }) })),
+              msg, h('button', { type: 'submit', className: 'pb-btn', disabled: st.pubUsageBusy }, st.pubUsageBusy ? 'กำลังบันทึก…' : 'บันทึกผลการตรวจ'))
             : step === 'done' ? h('div', { key: 'done', className: 'pb-body' },
               h('div', { className: 'pb-ok', role: 'status' }, h('svg', { viewBox: '0 0 52 52', 'aria-hidden': 'true' }, h('circle', { cx: 26, cy: 26, r: 24 }), h('path', { d: 'M15 27l8 8 15-17' })), `บันทึกเวลา ${st.pubUsageDone.time} น.`),
               who(st.pubUsageDone.hn, st.pubUsageDone.patient), itemList(st.pubUsageDone.items),
@@ -8370,6 +8441,7 @@ td.l{text-align:left;padding-left:4px}
               h('div', null, h('p', { className: 'pb-cap' }, 'ส่งคืนห้องยาภายใน'), h('strong', null, pubRetISO ? this.fmtISO(pubRetISO) : 'ยังไม่มีวันหมดอายุ')),
               pubRetISO ? h('span', null, this.daysText(pubExpiry)) : null),
             isOut && pubBox.openedAt ? h('div', { className: 'pb-note' }, `เปิดใช้งานแล้วเมื่อ ${this.fmtISO(pubBox.openedAt)} กรุณาส่งคืนห้องยาเพื่อเติมยา`) : null,
+            chk ? h('div', { className: 'pb-note' + (chk.ok ? ' good' : ' warn') }, h('b', null, chk.ok ? 'ตรวจเช็กล่าสุด: ปกติ' : `พบปัญหา: ${this.checkText(chk)}`), ` · ${this.checkWhen(chk)}`) : null,
             pubShort.length ? h('div', { className: 'pb-note warn' }, h('b', null, `ยาไม่ครบ ${pubShort.length} รายการ`), ' ', pubShort.map(d => `${d.name} (เหลือ ${d.qty}/${d.par})`).join(', ')) : null,
             h('section', { className: 'pb-card' }, h('h2', null, 'ยาในกล่อง', h('small', null, `${pubBD.length} รายการ`)),
               pubBD.length ? h('div', { className: 'pb-drugs' }, ...drugRows) : h('p', { className: 'pb-hint' }, 'ยังไม่มีข้อมูลยา')),
@@ -8382,7 +8454,7 @@ td.l{text-align:left;padding-left:4px}
             h('footer', null, h('p', null, `ข้อมูลปัจจุบัน · ${this.fmt(this.TODAY)}`),
               h('a', { href: window.location.href.split('?')[0] }, 'เปิดระบบเต็ม (ต้องเข้าสู่ระบบ)'),
               h('p', { className: 'pb-by' }, h('b', null, 'จัดทำโดย ภก.อนัส มะยีแต'), h('br'), 'เภสัชกร โรงพยาบาลกรงปินัง'))),
-          isOut ? h('div', { className: 'pb-cta' }, h('button', { type: 'button', className: 'pb-btn', onClick: () => this.openPubUsageFlow() }, 'เปิดใช้งานกล่อง / บันทึกการใช้ยา')) : null,
+          isOut ? h('div', { className: 'pb-cta' }, h('div', null, h('button', { type: 'button', className: 'pb-btn ghost', onClick: () => this.openPubCheck() }, 'ตรวจเช็กกล่อง'), h('button', { type: 'button', className: 'pb-btn', onClick: () => this.openPubUsageFlow() }, 'บันทึกการใช้ยา'))) : null,
         ), sheet);
       }
     } else {
@@ -9615,6 +9687,7 @@ td.l{text-align:left;padding-left:4px}
       if (r.cat === 'edit')     return { icon: '✎', color: '#AD6408', soft: '#FBF1E0' };
       if (r.cat === 'auth')     return { icon: '⎋', color: '#5A6B79', soft: '#EEF2F6' };
       if (r.cat === 'user')     return { icon: '◆', color: '#B42121', soft: '#FCEDED' };
+      if (r.cat === 'check')    return { icon: '🔎', color: '#0E7D66', soft: '#E4F4EF' };
       if (r.cat === 'usage')    return { icon: '💊', color: '#0A7D6C', soft: '#E0F7F2' };
       return { icon: '•', color: '#5A6B79', soft: '#EEF2F6' };
     };
@@ -9937,6 +10010,7 @@ td.l{text-align:left;padding-left:4px}
       { k:'auth',       l:'เข้า/ออกระบบ' },
       { k:'user',       l:'ผู้ใช้/ระบบ' },
       { k:'usage',      l:'ใช้ยา (QR)' },
+      { k:'check',      l:'ตรวจเช็กกล่อง' },
       { k:'boxhist',    l:'ประวัติกล่อง' },
       { k:'other',      l:'อื่นๆ' },
     ];
@@ -10226,20 +10300,20 @@ td.l{text-align:left;padding-left:4px}
       // when the card is clicked — an aggregate count with no way to see
       // what it's actually counting isn't independently verifiable by anyone
       // reading the dashboard.
-      const _fmtIncident = (e) => ({ primary: `${e.boxId || '—'} · ${e.drugName || '—'}`, secondary: `${e.date || ''} · ${e.status === 'expired' ? 'หมดอายุแล้ว' : 'วิกฤต'} (เหลือ ${e.daysLeft ?? '—'} วัน) · ${e.dept || ''}` });
-      const _fmtWait = (e) => ({ primary: `${e.boxId || '—'}`, secondary: `${e.date || ''} · รอ ${e.waitDays ?? '—'} วัน` });
+      const _fmtIncident = (e) => ({ primary: `${e.boxId || '—'} · ${e.drugName || '—'}`, secondary: `${this.fmtISO(e.date)} · ${e.status === 'expired' ? 'หมดอายุแล้ว' : `หมดอายุใน ${e.daysLeft ?? '—'} วัน`} · ${e.dept || ''}` });
+      const _fmtWait = (e) => ({ primary: `${e.boxId || '—'}`, secondary: `${this.fmtISO(e.date)} · รอ ${e.waitDays ?? '—'} วัน` });
       const _fmtStuck = (b) => ({ primary: b.id, secondary: `จัดเตรียมเมื่อ ${this.fmtISO(b.preparedAt)} · ผู้จัดเตรียม ${b.preparer || '—'}` });
-      const _fmtReject = (r) => ({ primary: `${r.eb || '—'} · ${r.person || '—'}`, secondary: `${r.date || ''} ${r.time || ''}` });
-      const _fmtLate = (e) => ({ primary: `${e.boxId || '—'}`, secondary: `${e.date || ''} · ${e.wasLate ? `เกินกำหนด ${e.daysLate} วัน` : 'ตรงกำหนด'}` });
+      const _fmtReject = (r) => ({ primary: `${r.eb || '—'} · ${r.person || '—'}`, secondary: `${this.fmtISO(r.date)} ${r.time || ''}` });
+      const _fmtLate = (e) => ({ primary: `${e.boxId || '—'}`, secondary: `${this.fmtISO(e.date)} · ${e.wasLate ? `เกินกำหนด ${e.daysLate} วัน` : 'ตรงกำหนด'}` });
       const _fmtBoxId = (id) => ({ primary: id, secondary: '' });
-      const _fmtQr = (e) => ({ primary: `${e.boxId || '—'}`, secondary: e.date || '' });
-      const _fmtTiming = (e) => ({ primary: `${e.boxId || '—'} · ${e.stage === 'verified' ? 'Stage 2 ยืนยัน' : 'Stage 1 จัดเตรียม'}`, secondary: `${e.date || ''} · ${((e.durationSec || 0) / 60).toFixed(1)} นาที` });
-      const _fmtFailure = (e) => ({ primary: `${e.context || '—'} · ${e.eb || e.action || ''}`, secondary: e.date || '' });
-      const _fmtInv = (inv) => ({ primary: `${inv.date || ''} — ${inv.description || ''}`, secondary: `${inv.outcome ? 'ผลลัพธ์: ' + inv.outcome + ' · ' : ''}${inv.createdBy || ''}` });
-      const _fmtCsv = (e) => ({ primary: `${e.source || '—'}`, secondary: `${e.date || ''} · โดย ${e.by || '—'}` });
-      const _fmtHad = (e) => ({ primary: `${e.boxId || '—'} · ${e.hadDrugCount} รายการ HAD`, secondary: `${e.date || ''} · ${e.hadConfirmed ? '✅ ยืนยันแล้ว' : '⚠️ ไม่ได้ยืนยัน'}` });
-      const _fmtReadiness = (e) => ({ primary: `${e.readyCount}/${e.totalCount} กล่องพร้อมใช้ (${e.readyPct}%)`, secondary: e.date || '' });
-      const _fmtResolution = (r) => ({ primary: `${r.boxId || '—'} · ${r.kind === 'expiry' ? 'ยาใกล้หมดอายุ' : 'กล่องเปิดใช้งาน'}`, secondary: `ดำเนินการเสร็จ ${r.resolvedAt || ''} · ใช้เวลา ${r.days.toFixed(1)} วัน` });
+      const _fmtQr = (e) => ({ primary: `${e.boxId || '—'}`, secondary: this.fmtISO(e.date) });
+      const _fmtTiming = (e) => ({ primary: `${e.boxId || '—'} · ${e.stage === 'verified' ? 'Stage 2 ยืนยัน' : 'Stage 1 จัดเตรียม'}`, secondary: `${this.fmtISO(e.date)} · ${((e.durationSec || 0) / 60).toFixed(1)} นาที` });
+      const _fmtFailure = (e) => ({ primary: `${e.context || '—'} · ${e.eb || e.action || ''}`, secondary: this.fmtISO(e.date) });
+      const _fmtInv = (inv) => ({ primary: `${this.fmtISO(inv.date)} — ${inv.description || ''}`, secondary: `${inv.outcome ? 'ผลลัพธ์: ' + inv.outcome + ' · ' : ''}${inv.createdBy || ''}` });
+      const _fmtCsv = (e) => ({ primary: `${e.source || '—'}`, secondary: `${this.fmtISO(e.date)} · โดย ${e.by || '—'}` });
+      const _fmtHad = (e) => ({ primary: `${e.boxId || '—'} · ${e.hadDrugCount} รายการ HAD`, secondary: `${this.fmtISO(e.date)} · ${e.hadConfirmed ? '✅ ยืนยันแล้ว' : '⚠️ ไม่ได้ยืนยัน'}` });
+      const _fmtReadiness = (e) => ({ primary: `${e.readyCount}/${e.totalCount} กล่องพร้อมใช้ (${e.readyPct}%)`, secondary: this.fmtISO(e.date) });
+      const _fmtResolution = (r) => ({ primary: `${r.boxId || '—'} · ${r.kind === 'expiry' ? 'ยาใกล้หมดอายุ' : 'กล่องเปิดใช้งาน'}`, secondary: `ดำเนินการเสร็จ ${this.fmtISO(String(r.resolvedAt || '').slice(0, 10))}${String(r.resolvedAt || '').slice(10)} · ใช้เวลา ${r.days.toFixed(1)} วัน` });
       // Daily trend series feeding each card's sparkline — buckets raw events
       // by their `date` field and reduces each day to a single number via
       // `mode` ('count' = how many that day, 'avg' = mean of valueFn that
@@ -10444,7 +10518,7 @@ td.l{text-align:left;padding-left:4px}
           if (dot) { dot.style.left = `${pt.x}%`; dot.style.top = `${pt.y}px`; dot.style.opacity = '1'; }
           if (tip) {
             const v = Math.round(pt.value * 10) / 10;
-            tip.textContent = `${pt.date || ''} · ${v}${unit ? ' ' + unit : ''}`;
+            tip.textContent = `${this.fmtISO(pt.date)} · ${v}${unit ? ' ' + unit : ''}`;
             const leftPct = (pt.x / w) * 100;
             tip.style.left = `${leftPct}%`;
             tip.style.transform = leftPct > 70 ? 'translate(-100%,-135%)' : (leftPct < 15 ? 'translate(0,-135%)' : 'translate(-50%,-135%)');
@@ -10548,7 +10622,7 @@ td.l{text-align:left;padding-left:4px}
         const isEmpty = c.value === '—';
         const isPct = c.unit === '%' && !isEmpty;
         const cardEl = h('div', {
-          key: c.n, onClick: () => vals.toggleKpiExpand(c.n), className: 'kpi-card',
+          key: c.n, onClick: () => vals.toggleKpiExpand(c.n), className: 'kpi-card', role: 'button', tabIndex: 0, 'aria-expanded': on, onKeyDown: onKeyActivate(() => vals.toggleKpiExpand(c.n)),
           onMouseEnter: (e) => { if (!on) { e.currentTarget.style.boxShadow = `0 12px 28px ${_hexToRgba(c.color, .2)}`; e.currentTarget.style.transform = 'translateY(-4px)'; } },
           onMouseLeave: (e) => { if (!on) { e.currentTarget.style.boxShadow = 'none'; e.currentTarget.style.transform = 'none'; } },
           // staggered entrance — each card starts its kpiCardIn animation a
@@ -10597,7 +10671,7 @@ td.l{text-align:left;padding-left:4px}
           // color-matched breathing pulse (not the urgent pulseRed used
           // elsewhere for a physical box overdue for return), just enough to
           // draw the eye toward cards that need attention across a grid of 12.
-          c.status ? h('div', { style: { display: 'inline-flex', alignItems: 'center', gap: 6, marginTop: 10, padding: '4px 10px', borderRadius: 20, fontSize: 11, fontWeight: 700, background: c.status === 'ok' ? '#E4F4EF' : '#FBE7E7', color: c.status === 'ok' ? '#169C7F' : '#B42121', animation: 'kpiBadgePop .3s cubic-bezier(.34,1.56,.64,1) both' } },
+          c.status ? h('div', { style: { alignSelf: 'flex-start', display: 'inline-flex', alignItems: 'center', gap: 6, marginTop: 10, padding: '4px 10px', borderRadius: 20, fontSize: 11, fontWeight: 700, background: c.status === 'ok' ? '#E4F4EF' : '#FBE7E7', color: c.status === 'ok' ? '#169C7F' : '#B42121', animation: 'kpiBadgePop .3s cubic-bezier(.34,1.56,.64,1) both' } },
             c.status === 'alert' ? h('span', { style: { width: 6, height: 6, borderRadius: '50%', background: '#B42121', animation: 'kpiPulseDot 1.6s ease-in-out infinite' } }) : null,
             c.status === 'ok' ? '✅ ตามเป้า' : '⚠️ ไม่ตามเป้า') : null,
           _sparkline(c.series, c.color, c.unit),
@@ -10605,7 +10679,7 @@ td.l{text-align:left;padding-left:4px}
           // footer link — moved out of the cramped header row into its own
           // full-width line so it reads as a clear call-to-action ("see
           // more") rather than a truncated label competing with the code tag.
-          h('div', { style: { fontSize: 11.5, color: c.color, fontWeight: 700, marginTop: 12, paddingTop: 10, borderTop: '1px solid #F0F4F7', display: 'flex', alignItems: 'center', gap: 4 } },
+          h('div', { className: 'kpi-foot', style: { fontSize: 11.5, color: c.color, fontWeight: 700, paddingTop: 10, borderTop: '1px solid #F0F4F7', display: 'flex', alignItems: 'center', gap: 4 } },
             on ? '▲  ซ่อนรายละเอียด' : `▾  ดูรายละเอียด (${c.rows.length})`)
         );
         // insert the detail panel as its own full-width grid item directly
@@ -10614,7 +10688,7 @@ td.l{text-align:left;padding-left:4px}
       }));
       vals.kpiInvListEl = (st.kpiInvestigations || []).length
         ? h(React.Fragment, null, ...(st.kpiInvestigations || []).slice(0, 20).map((inv, i) => h('div', { key: i, style: { padding: '10px 0', borderBottom: '1px solid #F0F4F7' } },
-            h('div', { style: { fontSize: 12.5, fontWeight: 600, color: '#15242E' } }, `${inv.date || ''} — ${inv.description || ''}`),
+            h('div', { style: { fontSize: 12.5, fontWeight: 600, color: '#15242E' } }, `${this.fmtISO(inv.date)} — ${inv.description || ''}`),
             inv.outcome ? h('div', { style: { fontSize: 12, color: '#5A6B79', marginTop: 2 } }, `ผลลัพธ์: ${inv.outcome}`) : null,
             h('div', { style: { fontSize: 11, color: '#667886', marginTop: 2 } }, inv.createdBy || '')
           )))
