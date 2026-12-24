@@ -723,3 +723,12 @@ Direct request, after the admin shared a screenshot of a different hospital app'
   7. A nurse's expiry tasks only count boxes that are OUT to her department; `box.dept` keeps the last department after a return.
   8. **`initFirebaseSync()`** waits at most 2.5 s for the seed check before starting the listeners, and `_syncGen` (raised by `stopSync()`) stops listeners from starting after a logout. `seedIfEmpty()` keeps its own copy of the defaults for that reason.
   9. A LINE deep link is used once (`_deepLinkGoto` cleared at login).
+- **v2.69.0 — line icons, expiry quick picks, downtime sheet, dialog focus.** Where this disagrees with older notes above, this wins:
+  1. **No emoji on screen.** `const h` in `_renderValsInner()` is `this._h`: `React.createElement` that turns emoji in text children into `.i` line icons (`ICON_OF` maps emoji to a class, the drawings are CSS masks in the stylesheet, colour = text colour). Write `'✅ …'` in an `h()` child as before; in the raw template use `<span class="i i-ok"></span>`. A new emoji needs a line in `ICON_OF` and a `.i-…` rule whose SVG has `width`/`height`, or it is cropped at small sizes. LINE, print and CSV text is untouched. Tests must not look for emoji text.
+  2. **`_expPicks(name, cur, set)`**: under a lot without a usable date, up to 3 expiry dates the same drug already has in other boxes (usable lots only). One tap per lot on purpose; do not add "fill all", the date must be compared with the ampoule.
+  3. **`printFallback()`** (handover dialog and quick search; not nurses): A4 landscape, page 1 every box with quantity and expiry, page 2 a blank form for the time the system is down. No patient data.
+  4. **Dialogs**: `_syncDialogFocus()` moves focus to the topmost `[aria-modal="true"]` element itself (never its yes button), Tab stays inside, focus returns to the opener (not into text fields, that opens the phone keyboard). A new dialog needs `role="dialog"`, `aria-modal`, `aria-label` and a line in `_onEsc`.
+  5. The idle-logout warning is z-index 1400: at 320 it was hidden behind the login task list and the password dialog.
+  6. `_logKpiReturnLateness(boxId, expiry, retDate)` compares with the return DATE, not the day it was typed in. Earlier events are unchanged.
+  7. `resetForm(mode)` clears the form of the mode that was saved, not the one the user has moved to meanwhile.
+  8. `manifest.json` shortcuts open `?goto=dispense` / `?goto=return`, handled in `doLogin()`.

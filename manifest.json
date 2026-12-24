@@ -17,6 +17,10 @@
     {"src": "icons/icon-192-maskable.svg", "sizes": "192x192", "type": "image/svg+xml", "purpose": "maskable"},
     {"src": "icons/icon-512-maskable.svg", "sizes": "512x512", "type": "image/svg+xml", "purpose": "maskable"}
   ],
+  "shortcuts": [
+    {"name": "จ่ายกล่อง", "url": "./index.html?goto=dispense", "icons": [{"src": "icons/icon-192.svg", "sizes": "192x192", "type": "image/svg+xml"}]},
+    {"name": "รับคืนกล่อง", "url": "./index.html?goto=return", "icons": [{"src": "icons/icon-192.svg", "sizes": "192x192", "type": "image/svg+xml"}]}
+  ],
   "categories": ["medical", "health", "productivity"],
   "prefer_related_applications": false
 }
