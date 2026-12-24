@@ -81,6 +81,17 @@ async function returnBoxAndDrugsTx(boxId, boxFields, usageMap) {
   });
 }
 
+// Mirrors firebase-sync.js's boxTx (the box-only part, as dispense uses it).
+async function boxTx(boxId, expect, boxFields) {
+  const boxRef = doc(clientDb, 'boxes', boxId);
+  return runTransaction(clientDb, async (tx) => {
+    const snap = await tx.get(boxRef);
+    const live = snap.exists() ? snap.data() : {};
+    if (Object.keys(expect).some((k) => (live[k] || '') !== (expect[k] || ''))) { const e = new Error('BOX_CHANGED'); e.code = 'BOX_CHANGED'; throw e; }
+    tx.set(boxRef, boxFields, { merge: true });
+  });
+}
+
 async function resetTestBoxToOut() {
   await adminDb.collection('boxes').doc(TEST_BOX_ID).set({
     id: TEST_BOX_ID, dept: 'ER', mfg: '2026-01-01', expiry: '2027-01-01', nearDrug: 'Test Drug',
@@ -125,7 +136,7 @@ async function logDrugUsageTx(boxId, dept, drugIdx, lotIdx, qty, hn, patientName
     if (qty > (lot.qty || 0)) { const err = new Error('INSUFFICIENT_QTY'); err.code = 'INSUFFICIENT_QTY'; throw err; }
     const updatedDrugs = drugs.map((d, di) => di !== drugIdx ? d : {
       ...d,
-      lots: (d.lots || []).map((l, li) => li !== lotIdx ? l : { ...l, qty: l.qty - qty }),
+      lots: (d.lots || []).map((l, li) => li !== lotIdx ? l : { ...l, qty: l.qty - qty, ...(l.qty - qty === 0 ? { depleted: true } : {}) }),
     });
     tx.set(drugsRef, { boxId, drugs: updatedDrugs }, { merge: true });
     if (!boxData.openedAt) tx.update(boxRef, { openedAt: recordedAt });
@@ -245,6 +256,14 @@ async function main() {
     record('concurrent usage: drug 0 correctly decremented 10 -> 6 (no index shift)', finalDrugs[0].lots[0].qty === 6, `got ${finalDrugs[0]?.lots?.[0]?.qty}`);
     record('concurrent usage: drug 1 correctly decremented 5 -> 4 (no index shift)', finalDrugs[1].lots[0].qty === 4, `got ${finalDrugs[1]?.lots?.[0]?.qty}`);
   }
+
+  // ---- 4b. Two devices dispensing the same box: only one may win ----
+  await resetTestBoxToOut();
+  const inStock = { dispense: '', receiver: '', registeredAt: '2026-01-01' };
+  await adminDb.collection('boxes').doc(TEST_BOX_ID).set(inStock, { merge: true });
+  const disp = await Promise.allSettled(['ER', 'LR'].map((dept) => boxTx(TEST_BOX_ID, inStock, { dept, dispense: '2026-07-10', receiver: '' })));
+  record('double-dispense race: exactly one succeeds, the other gets BOX_CHANGED',
+    disp.filter((r) => r.status === 'fulfilled').length === 1 && disp.some((r) => r.status === 'rejected' && r.reason.code === 'BOX_CHANGED'), disp.map((r) => r.status).join(','));
 
   // ---- 5. Rules enforcement: delete must be blocked for anonymous clients ----
   const boxDeleteBlocked = await deleteDoc(doc(clientDb, 'boxes', TEST_BOX_ID)).then(() => false, (e) => e.code === 'permission-denied');

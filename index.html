@@ -1431,6 +1431,48 @@ select:focus-visible, textarea:focus-visible, [role="button"]:focus-visible {
   .us-row > *:nth-child(5) { justify-self: end; }
   .us-row > *:nth-child(6) { grid-column: 1 / -1; justify-content: flex-end !important; }
 }
+/* ===== v2.62 ========================================================== */
+/* box board: every box at a glance */
+.bb { background: #fff; border: 1px solid #E3EBF1; border-radius: 18px; padding: 18px 20px 20px; margin-bottom: 22px; box-shadow: 0 1px 2px rgba(20,40,55,.04), 0 6px 20px rgba(20,40,55,.05); }
+.bb-head { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 18px; margin-bottom: 14px; }
+.bb-head h2 { font-size: 17px; font-weight: 700; color: #15242E; margin: 0 auto 0 0; }
+.bb-key { font-size: 13px; color: #4A5C6A; display: inline-flex; align-items: center; gap: 7px; }
+.bb-key::before { content: ''; width: 9px; height: 9px; border-radius: 3px; background: var(--k); }
+.bb-ready { --k: #169C7F; --kt: #0B6E59; --ks: #EDF8F4; } .bb-out { --k: #1A6FA3; --kt: #165C88; --ks: #EDF4F9; }
+.bb-check { --k: #D9901F; --kt: #86540A; --ks: #FDF6E9; } .bb-back { --k: #D43B3B; --kt: #A82323; --ks: #FDF0F0; }
+.bb-none { --k: #8496A4; --kt: #52636F; --ks: #F4F7F9; }
+.bb-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
+.bb-tile { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; min-height: 104px; padding: 12px 14px; text-align: left; font-family: inherit; cursor: pointer; border-radius: 13px; border: 1px solid color-mix(in srgb, var(--k) 26%, #fff); background: var(--ks); animation: bbIn .34s cubic-bezier(.2,.8,.2,1) both; transition: border-color .18s, box-shadow .18s, transform .18s; }
+.bb-tile:hover { border-color: var(--k); box-shadow: 0 8px 20px color-mix(in srgb, var(--k) 20%, transparent); transform: translateY(-2px); }
+@keyframes bbIn { from { opacity: 0; transform: translateY(8px); } }
+.bb-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; width: 100%; }
+.bb-top b { font-size: 18px; font-weight: 700; color: #15242E; letter-spacing: -.2px; }
+.bb-top i { font-style: normal; font-size: 11px; font-weight: 600; color: #fff; background: var(--k); padding: 2px 7px; border-radius: 6px; }
+.bb-st { font-size: 13.5px; font-weight: 700; color: var(--kt); }
+.bb-exp { font-size: 12.5px; color: #52636F; }
+.bb-exp.is-warning { color: #86540A; font-weight: 700; } .bb-exp.is-critical { color: #B42121; font-weight: 700; }
+.bb-miss { font-size: 12px; font-weight: 600; color: #B42121; }
+/* the five notice cards sit side by side instead of one long stack */
+.notice-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 430px), 1fr)); gap: 16px; margin-bottom: 22px; }
+.notice-grid > .ds-notice:last-child:nth-child(odd) { grid-column: 1 / -1; }
+.notice-grid:empty { display: none; }
+.notice-grid .ds-notice { margin-bottom: 0 !important; min-width: 0; }
+.off-bar { display: flex; align-items: center; gap: 11px; padding: 10px 28px; background: #3D2A0B; color: #FFE9C2; font-size: 13.5px; line-height: 1.5; flex-shrink: 0; animation: offIn .28s cubic-bezier(.2,.8,.2,1); }
+.off-bar svg { flex-shrink: 0; } .off-bar b { color: #fff; margin-right: 4px; }
+@keyframes offIn { from { opacity: 0; transform: translateY(-100%); } }
+/* confirm dialog: scrolls when long, never touches the phone's edge */
+.cf-card { max-height: calc(100vh - 32px); max-height: calc(100dvh - 32px); overflow-y: auto; margin: 16px; }
+.sum-warn { margin: 26px 0 0 -62px; padding: 12px 14px; border-radius: 12px; background: #FDF6E9; border: 1px solid #F0DDB8; color: #6B4508; font-size: 13.5px; }
+.sum-warn.is-danger { background: #FDF0F0; border-color: #F4C9C9; color: #8E1F1F; }
+.sum-warn > div + div { margin-top: 8px; }
+.sum-warn ul { margin: 4px 0 0; padding-left: 18px; } .sum-warn li { margin-top: 2px; }
+.sum-warn + .sum-list { margin-top: 12px; }
+@media (max-width: 1000px) { .bb-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 768px) {
+  .bb { padding: 15px 14px 16px; margin-bottom: 16px; } .bb-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .bb-tile { min-height: 96px; padding: 11px 12px; } .notice-grid { gap: 12px; margin-bottom: 16px; } .off-bar { padding: 10px 16px; }
+  .bb-head h2 { flex: 1 0 100%; }
+}
 </style>
 </helmet>
 
@@ -1812,6 +1854,10 @@ select:focus-visible, textarea:focus-visible, [role="button"]:focus-visible {
     </div>
     </sc-if>
 
+    <sc-if value="{{ pubOffline }}" hint-placeholder-val="{{ false }}">
+    <div class="off-bar" role="status"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M3 3l18 18M8.5 15.5a5 5 0 0 1 6-.8M5 12a10 10 0 0 1 4.2-2.5M12 19h.01M13.5 9.1A10 10 0 0 1 19 12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><div><b>ไม่มีสัญญาณอินเทอร์เน็ต</b> ดูข้อมูลล่าสุดที่โหลดไว้ได้ แต่ยังบันทึกไม่ได้จนกว่าสัญญาณจะกลับมา</div></div>
+    </sc-if>
+
     <!-- Right after login, this.BOXES still holds its blank class-property
          default (mfg/expiry/dispense all '' for every EB) until listenBoxes()'s
          first onSnapshot callback arrives — the Dashboard rendered against that
@@ -1891,6 +1937,9 @@ select:focus-visible, textarea:focus-visible, [role="button"]:focus-visible {
           </div>
         </div>
 
+        {{ boxBoardEl }}
+
+        <div class="notice-grid">
         <!-- Overdue boxes warning -->
         <sc-if value="{{ hasOverdueBoxes }}" hint-placeholder-val="{{ false }}">
         <div class="ds-notice ds-notice-amber" style="background: linear-gradient(135deg, #FFF7ED, #FEF3C7); border: 1.5px solid #FCD34D; border-radius: 16px; padding: 18px 22px; margin-bottom: 22px; animation: fadeUp .4s ease both;">
@@ -2007,6 +2056,7 @@ select:focus-visible, textarea:focus-visible, [role="button"]:focus-visible {
           {{ boxOpenListEl }}
         </div>
         </sc-if>
+        </div>
 
         <!-- Mid row: critical list + status donut -->
         <div class="dash-mid-grid" style="margin-bottom: 22px;">
@@ -3203,7 +3253,7 @@ class Component extends DCLogic {
   // and daysLeft shown in the alert banner could differ by ±1 from what
   // register/detail screens compute for the very same lot.
   // Must equal sw.js's CACHE_NAME suffix — .github/scripts/check-syntax.js fails the deploy if they differ.
-  get APP_VERSION() { return '2.61.0'; }
+  get APP_VERSION() { return '2.62.0'; }
   get TODAY() { const d = new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Bangkok' })); d.setHours(0,0,0,0); return d; }
 
   DRUGS = [
@@ -3504,6 +3554,7 @@ class Component extends DCLogic {
     const { publicBoxId, pubUsageDrugIdx, pubUsageLotIdx, pubUsageSelDrugName, pubUsageSelLotExpiry, pubUsageQty, pubUsageHN, pubUsagePatient } = this.state;
     if (!this._pubUsageBasicValid()) { this.setState({ pubUsageConfirmOpen: false }); return; }
     const qty = parseInt(pubUsageQty, 10);
+    if (navigator.onLine === false) { this.setState({ pubUsageMsg: '📡 ไม่มีสัญญาณอินเทอร์เน็ต — ยังไม่ได้บันทึก ลองใหม่เมื่อสัญญาณกลับมา', pubUsageMsgOk: false }); return; }
     if (!window.EB_Sync) { this.setState({ pubUsageMsg: '⚠️ ระบบซิงค์ยังไม่พร้อม', pubUsageMsgOk: false }); return; }
     // re-validate the selected drug/lot against the LIVE box_drugs array right before
     // submitting — logDrugUsageTx addresses a lot purely by array position, and a
@@ -3528,7 +3579,7 @@ class Component extends DCLogic {
     const today = this.isoOf(this.TODAY);
     const nowT = this.nowTime();
     try {
-      const result = await window.EB_Sync.logDrugUsageTx(publicBoxId, dept, pubUsageDrugIdx, pubUsageLotIdx, qty, pubUsageHN.trim(), (pubUsagePatient || '').trim(), today, nowT);
+      const result = await window.EB_Sync.logDrugUsageTx(publicBoxId, dept, pubUsageDrugIdx, pubUsageLotIdx, qty, pubUsageHN.trim(), (pubUsagePatient || '').trim(), today, nowT, { name: pubUsageSelDrugName, expiry: pubUsageSelLotExpiry });
       this.BOX_DRUGS = { ...(this.BOX_DRUGS || {}), [publicBoxId]: result.drugs };
       this.setState(s => ({
         boxDrugs: { ...(s.boxDrugs || {}), [publicBoxId]: result.drugs },
@@ -3557,7 +3608,7 @@ class Component extends DCLogic {
       // roll back the real usage-log write it's reporting on.
       if (result.openedNow) this._triggerUsageAlert(publicBoxId, dept, result.drugName, qty, today, nowT);
     } catch (err) {
-      this.setState({ pubUsageBusy: false, pubUsageMsg: err.message || 'บันทึกไม่สำเร็จ — ตรวจสอบการเชื่อมต่ออินเทอร์เน็ต', pubUsageMsgOk: false });
+      this.setState({ pubUsageBusy: false, pubUsageMsg: ['BAD_QTY', 'NOT_OUT', 'NOT_FOUND', 'INSUFFICIENT_QTY'].includes(err && err.code) ? err.message : 'บันทึกไม่สำเร็จ — ตรวจสอบการเชื่อมต่ออินเทอร์เน็ตแล้วลองใหม่', pubUsageMsgOk: false });
     }
     clearTimeout(this._pubUsageMsgT);
     this._pubUsageMsgT = setTimeout(() => this.setState({ pubUsageMsg: '' }), 4000);
@@ -3684,6 +3735,11 @@ class Component extends DCLogic {
     return bd;
   }
   // total qty across lots
+  // drugs below the standard quantity, worst first: [{name, had, qty, par}]
+  _shortDrugs(list) {
+    return (list || []).map(d => ({ name: d.name, had: !!d.had, qty: this.drugQty(d), par: d.par || 0 }))
+      .filter(d => d.qty === 0 || d.qty < d.par).sort((a, b) => (a.qty > 0) - (b.qty > 0) || b.had - a.had);
+  }
   drugQty(d) { return (d.lots || []).reduce((s, l) => s + (l.qty || 0), 0); }
   // 2-stage registration lifecycle: 'none' (never prepared) -> 'prepared' (จพ. done,
   // awaiting pharmacist verification) -> 'verified' (registeredAt set, dispensable).
@@ -3734,8 +3790,9 @@ class Component extends DCLogic {
     if (n.includes('diazepam')) return 'diazepam';
     return null;
   }
-  // earliest expiry across lots
-  drugMinExp(d) { const exps = (d.lots || []).filter(l => l.expiry).map(l => l.expiry); return exps.length ? exps.sort()[0] : ''; }
+  // earliest expiry across lots; a lot used up through the QR page is skipped
+  // (same rule as notify.js / check-expiry.js), a plain qty 0 is not
+  drugMinExp(d) { const exps = (d.lots || []).filter(l => l.expiry && !(l.depleted && !(l.qty > 0))).map(l => l.expiry); return exps.length ? exps.sort()[0] : ''; }
   boxExpiryISO(id, BD) {
     const list = (BD || this.state.boxDrugs || this.BOX_DRUGS || {})[id];
     if (!list || !list.length) { const b = this.BOXES.find(x => x.id === id); return b ? b.expiry : ''; }
@@ -4649,6 +4706,7 @@ class Component extends DCLogic {
     if (this._kpiInvUnsub) { this._kpiInvUnsub(); this._kpiInvUnsub = null; }
   }
   async addKpiInvestigation() {
+    if (this._isOffline()) return;
     const st = this.state;
     if (!st.currentUser || st.currentUser.role !== 'admin') return; // defense in depth — form is already hidden for non-admin
     const date = (st.kpiInvDate || '').trim() || this.isoOf(this.TODAY);
@@ -4658,9 +4716,10 @@ class Component extends DCLogic {
     if (!window.EB_Sync || !window.EB_Sync.logKpiInvestigation) return;
     try {
       await window.EB_Sync.logKpiInvestigation(entry);
-      this.setState(s => ({ kpiInvestigations: [entry, ...(s.kpiInvestigations || [])], kpiInvDate: '', kpiInvDesc: '', kpiInvOutcome: '', kpiInvMsg: '✅ บันทึกแล้ว' }));
+      // the live listener already delivers the new row; adding it here too showed it twice
+      this.setState(() => ({ kpiInvDate: '', kpiInvDesc: '', kpiInvOutcome: '', kpiInvMsg: '✅ บันทึกแล้ว' }));
     } catch (err) {
-      this.setState({ kpiInvMsg: '⚠️ บันทึกไม่สำเร็จ — ' + ((err && err.message) || '') });
+      this.setState({ kpiInvMsg: '⚠️ บันทึกไม่สำเร็จ — ตรวจสอบการเชื่อมต่ออินเทอร์เน็ต' });
     }
   }
   // Closes the loop on a near-expiry/expired LINE alert: acknowledge it was
@@ -4672,6 +4731,7 @@ class Component extends DCLogic {
   // actionable by them — same "view open, act gated" split as the History
   // screen's own view-vs-export split.
   async ackExpiryAlert(a) {
+    if (this._isOffline()) return false;
     if (!this._canVerifyReg()) return false;
     if (!window.EB_Sync || !window.EB_Sync.syncExpiryAction) return false;
     try {
@@ -4698,8 +4758,10 @@ class Component extends DCLogic {
       if (!(_existing && _existing.firstSeenAt)) patch.firstSeenAt = this.isoOf(this.TODAY);
       await window.EB_Sync.syncExpiryAction(a.boxId, a.drugName, a.expiry, patch);
       this.flash(`รับทราบแจ้งเตือน ${a.boxId} · ${a.drugName} แล้ว`);
+      return true;
     } catch (err) {
-      this.flash('⚠️ บันทึกการรับทราบไม่สำเร็จ — ' + ((err && err.message) || ''));
+      this.flash('⚠️ บันทึกการรับทราบไม่สำเร็จ — ตรวจสอบการเชื่อมต่ออินเทอร์เน็ต');
+      return false; // ackTask() must not tick a row whose write failed
     }
   }
   openResolveExpiryModal(a) {
@@ -4715,6 +4777,7 @@ class Component extends DCLogic {
   // Submit Flow section on why logging/closing before confirming a write
   // landed would leave a false trail on a network drop).
   async saveExpiryResolution() {
+    if (this._isOffline()) return;
     const m = this.state.expiryActionModal;
     if (!m || !this._canVerifyReg()) return;
     const action = (m.action || '').trim();
@@ -4733,7 +4796,7 @@ class Component extends DCLogic {
       // never report a resolution that didn't actually save.
       this._triggerResolutionAlert('expiry', m.boxId, m.drugName, action, (m.note || '').trim(), this.state.currentUser.name);
     } catch (err) {
-      this.setState({ expiryActionModalError: '⚠️ บันทึกไม่สำเร็จ — ' + ((err && err.message) || '') });
+      this.setState({ expiryActionModalError: '⚠️ บันทึกไม่สำเร็จ — ตรวจสอบการเชื่อมต่ออินเทอร์เน็ต' });
     }
   }
   // Closes the loop on the real-time "box opened" LINE alert (usage-alert.yml,
@@ -4744,6 +4807,7 @@ class Component extends DCLogic {
   // this is the pharmacy-side decision of whether/when to send a fresh
   // verified box to the ward, not a routine data-entry task.
   async ackBoxOpen(box) {
+    if (this._isOffline()) return false;
     if (!this._canVerifyReg()) return;
     if (!window.EB_Sync || !window.EB_Sync.syncBoxOpenAction) return;
     try {
@@ -4754,7 +4818,7 @@ class Component extends DCLogic {
       this.flash(`รับทราบการเปิดใช้งาน ${box.id} แล้ว`);
       return true;
     } catch (err) {
-      this.flash('⚠️ บันทึกการรับทราบไม่สำเร็จ — ' + ((err && err.message) || ''));
+      this.flash('⚠️ บันทึกการรับทราบไม่สำเร็จ — ตรวจสอบการเชื่อมต่ออินเทอร์เน็ต');
       return false;
     }
   }
@@ -4767,6 +4831,7 @@ class Component extends DCLogic {
     return (e) => { const v = e.target.value; this.setState(s => ({ boxOpenActionModal: s.boxOpenActionModal ? { ...s.boxOpenActionModal, [field]: v } : null })); };
   }
   async saveBoxOpenResolution() {
+    if (this._isOffline()) return;
     const m = this.state.boxOpenActionModal;
     if (!m || !this._canVerifyReg()) return;
     const action = (m.action || '').trim();
@@ -4784,7 +4849,7 @@ class Component extends DCLogic {
       // "box opened" alert went to — same reasoning as saveExpiryResolution.
       this._triggerResolutionAlert('boxopen', m.boxId, m.dept || '—', action, (m.note || '').trim(), this.state.currentUser.name);
     } catch (err) {
-      this.setState({ boxOpenActionModalError: '⚠️ บันทึกไม่สำเร็จ — ' + ((err && err.message) || '') });
+      this.setState({ boxOpenActionModalError: '⚠️ บันทึกไม่สำเร็จ — ตรวจสอบการเชื่อมต่ออินเทอร์เน็ต' });
     }
   }
   exportKpiCSV() {
@@ -5056,6 +5121,7 @@ class Component extends DCLogic {
     this.setState({ editDrugs: false, boxDrugs: null });
   }
   async saveEditDrugs() {
+    if (this._isOffline()) return;
     if (this._savingDrugs) return; // prevent double-save race
     const id = this.state.selectedEB;
     const drugs = (this.state.boxDrugs || this.BOX_DRUGS || {})[id] || [];
@@ -5213,7 +5279,7 @@ class Component extends DCLogic {
     // return, and admin reset — see those call sites — so a later cycle
     // never inherits a stale start time from an earlier one and reports an
     // absurdly long duration. Written directly via EB_Sync.syncBoxes (NOT
-    // this._syncBox) and silently swallowed on failure — merely opening a
+    // this._boxTx) and silently swallowed on failure — merely opening a
     // box to look at it must never surface a scary "sync failed" toast the
     // way a real, user-initiated field edit legitimately would.
     if (_selBox) {
@@ -5305,9 +5371,9 @@ class Component extends DCLogic {
     // must time itself fresh from จพ.'s NEXT reopen, not from the original
     // (now-invalidated) attempt that got rejected, which would otherwise
     // report an absurdly inflated duration spanning the whole reject wait
-    const ok = await this._syncBox({ ...box, preparedAt: '', registeredAt: '', checker: '', rejectedReason: reason || '', rejectedAt: this.isoOf(this.TODAY), prepStartedAt: '', verifyStartedAt: '' });
-    const drugsOk = await this._syncBoxDrugs(boxId, freshDrugs.map(d => ({ ...d, verified: false })));
-    if (!ok || !drugsOk) { this.flash('⚠️ บันทึกไม่สำเร็จ — ตรวจสอบการเชื่อมต่ออินเทอร์เน็ตแล้วลองใหม่'); return; }
+    const ok = await this._boxTx(box, { preparedAt: '', registeredAt: '', checker: '', rejectedReason: reason || '', rejectedAt: this.isoOf(this.TODAY), prepStartedAt: '', verifyStartedAt: '' },
+      freshDrugs.map(d => ({ ...d, verified: false })), freshDrugs);
+    if (!ok) return;
     // a successful reject IS a save — clear the dirty flag so go()/go2()/
     // regBackToLanding's "unsaved changes" confirm doesn't false-positive on
     // the very next navigation even though nothing is actually unsaved anymore
@@ -5355,7 +5421,7 @@ class Component extends DCLogic {
         // dialog opened — an arbitrarily long human-timescale gap sits
         // between opening this confirm and the admin clicking "yes", during
         // which another device could legitimately dispense/edit this same
-        // box. _syncBox() diffs against whatever is CURRENT in this.BOXES,
+        // box. _boxTx() also re-checks the server copy,
         // so writing from a stale pre-dialog snapshot would silently revert
         // any such concurrent write (e.g. a real dispense) with zero warning
         // or audit trail, since this action's own log only mentions the
@@ -5368,9 +5434,9 @@ class Component extends DCLogic {
         // from its own Stage 1/2 submits, but clear explicitly here too so
         // a re-run of Stage 1 after this reopen can never inherit a stale
         // timestamp from before, same reasoning as rejectReg() above.
-        const ok = await this._syncBox({ ...freshBox, preparedAt: '', registeredAt: '', checker: '', prepStartedAt: '', verifyStartedAt: '' });
-        const drugsOk = await this._syncBoxDrugs(boxId, freshDrugs.map(d => ({ ...d, verified: false })));
-        if (!ok || !drugsOk) { this.flash('⚠️ บันทึกไม่สำเร็จ — ตรวจสอบการเชื่อมต่ออินเทอร์เน็ตแล้วลองใหม่'); return; }
+        const ok = await this._boxTx(freshBox, { preparedAt: '', registeredAt: '', checker: '', prepStartedAt: '', verifyStartedAt: '' },
+          freshDrugs.map(d => ({ ...d, verified: false })), freshDrugs);
+        if (!ok) return;
         this.flash(`เปิดกล่อง ${boxId} กลับไปแก้ไขใหม่แล้ว — รอจพ.จัดเตรียม + เภสัชกรตรวจสอบอีกครั้ง`);
         this.logAction({ cat: 'register', action: 'แก้ไขลงทะเบียนใหม่', eb: boxId, dept: '—', drug: `เปิดกล่องที่ยืนยันแล้วกลับไป Stage 1 (โดย ${actorName})` });
         this.logBoxHist(boxId, `${actorName} เปิดกล่องที่ยืนยันแล้วกลับไปแก้ไขใหม่`);
@@ -5516,7 +5582,7 @@ class Component extends DCLogic {
     if (matchPlain && !matchHash) {
       const upgraded = { ...u, password: inputHash };
       this.setState(s => ({ users: s.users.map(x => x.username === u.username ? upgraded : x) }));
-      if (window.EB_Sync) window.EB_Sync.syncUsers(upgraded).catch(() => console.warn('[Login] password-hash upgrade write failed'));
+      if (window.EB_Sync) window.EB_Sync.patchUser(u, { password: inputHash }).catch(() => console.warn('[Login] password-hash upgrade write failed'));
       u = upgraded;
     }
     const lastLogin = `${this.fmt(this.TODAY)} ${this.nowTime()}`;
@@ -5548,7 +5614,7 @@ class Component extends DCLogic {
       clearTimeout(this._tasksFallbackT);
       this._tasksFallbackT = setTimeout(() => this._maybeOpenTasks(true), 8000);
       window.EB_Sync.initFirebaseSync(this);
-      this._syncT = setTimeout(() => { if (window.EB_Sync) window.EB_Sync.syncUsers(updatedU).catch(() => console.warn('[Login] lastLogin write failed')); }, 1500);
+      this._syncT = setTimeout(() => { if (window.EB_Sync) window.EB_Sync.patchUser(updatedU, { lastLogin }).catch(() => console.warn('[Login] lastLogin write failed')); }, 1500);
     }
     this._loggingIn = false;
     // Arrived via a LINE alert's deep link — land already on the dashboard
@@ -5606,13 +5672,25 @@ class Component extends DCLogic {
       }
     }, 500);
   }
-  printQRCodes() {
+  // QR images are drawn in the browser (vendor/qrcode.js). They used to come
+  // from two outside sites, so a hospital firewall produced a sheet of blank
+  // squares with no error.
+  async _loadQr() { if (!window.qrcode) await this._loadScriptOnce('./vendor/qrcode.js'); }
+  _qrSrc(text) { const q = window.qrcode(0, 'M'); q.addData(text); q.make(); return q.createDataURL(8, 32); }
+  async openDrugQR(id) {
+    try { await this._loadQr(); this.setState({ showDrugQR: id }); }
+    catch (_) { this.flash('⚠️ สร้าง QR Code ไม่สำเร็จ — ตรวจสอบการเชื่อมต่ออินเทอร์เน็ตแล้วลองใหม่'); }
+  }
+  async printQRCodes() {
+    // the window must open inside the click itself or the pop-up is blocked
+    const win = window.open('', '_blank', 'width=1150,height=820');
+    if (!win) { this.flash('กรุณาอนุญาต Pop-up เพื่อพิมพ์ QR Code'); return; }
+    try { await this._loadQr(); }
+    catch (_) { win.close(); this.flash('⚠️ สร้าง QR Code ไม่สำเร็จ — ตรวจสอบการเชื่อมต่ออินเทอร์เน็ตแล้วลองใหม่'); return; }
     const BASE = window.location.href.split('?')[0].split('#')[0];
     const boxes = this.BOXES;
     const _escH = s => s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
-    const html = `<!DOCTYPE html><html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>QR Code — Emergency Box · รพ.กรงปินัง</title><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+Thai:wght@400;600;700&display=swap" rel="stylesheet"><script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"><\/script><style>*{box-sizing:border-box;margin:0;padding:0}body{font-family:'IBM Plex Sans Thai',sans-serif;background:#EDF2F7;color:#15242E}.ui{background:#1A6FA3;color:#fff;padding:14px 22px;display:flex;align-items:center;gap:14px;position:sticky;top:0;z-index:10}.ui h1{font-size:14px;font-weight:700;flex:1}.btn{background:#fff;color:#1A6FA3;border:none;border-radius:9px;padding:8px 20px;font-size:13px;font-weight:700;cursor:pointer}.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;padding:22px}.card{background:#fff;border:1.5px solid #E2EEF5;border-radius:14px;padding:14px 12px;display:flex;flex-direction:column;align-items:center;gap:8px;page-break-inside:avoid}.eb{font-size:17px;font-weight:700;color:#1A6FA3;font-family:'IBM Plex Mono',monospace}.dept{font-size:11px;color:#5F7180;background:#EDF2F7;border-radius:6px;padding:2px 9px;font-weight:600}.qrbox{width:160px;height:160px}.url-text{font-size:8.5px;color:#667886;text-align:center;word-break:break-all;max-width:160px;line-height:1.4}.note{font-size:10px;color:#5A6B79;text-align:center;line-height:1.5}@media print{.ui{display:none}body{background:#fff}.grid{padding:8px;gap:10px}.card{border:1px solid #ccc;padding:10px;border-radius:10px}}</style></head><body><div class="ui"><h1>🏥 QR Code — Emergency Box · โรงพยาบาลกรงปินัง · ${boxes.length} กล่อง</h1><button class="btn" onclick="window.print()">🖨 พิมพ์</button></div><div class="grid">${boxes.map(b=>`<div class="card"><div class="eb">${_escH(b.id)}</div><div class="qrbox" id="qr${b.id.replace(/[^a-z0-9]/gi,'_')}"></div><div class="url-text">${BASE}?view=box&amp;id=${encodeURIComponent(b.id)}</div><div class="note">สแกนเพื่อดูข้อมูลกล่องยาแบบ Real-time</div></div>`).join('')}</div><script>window.onload=function(){${boxes.map(b=>`try{new QRCode(document.getElementById('qr${b.id.replace(/[^a-z0-9]/gi,'_')}'),{text:'${BASE}?view=box&id=${encodeURIComponent(b.id)}',width:160,height:160,colorDark:'#15242E',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M});}catch(e){}`).join('')}};<\/script></body></html>`;
-    const win = window.open('', '_blank', 'width=1150,height=820');
-    if (!win) { this.flash('กรุณาอนุญาต Pop-up เพื่อพิมพ์ QR Code'); return; }
+    const html = `<!DOCTYPE html><html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>QR Code — Emergency Box · รพ.กรงปินัง</title><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+Thai:wght@400;600;700&display=swap" rel="stylesheet"><style>*{box-sizing:border-box;margin:0;padding:0}body{font-family:'IBM Plex Sans Thai',sans-serif;background:#EDF2F7;color:#15242E}.ui{background:#1A6FA3;color:#fff;padding:14px 22px;display:flex;align-items:center;gap:14px;position:sticky;top:0;z-index:10}.ui h1{font-size:14px;font-weight:700;flex:1}.btn{background:#fff;color:#1A6FA3;border:none;border-radius:9px;padding:8px 20px;font-size:13px;font-weight:700;cursor:pointer}.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;padding:22px}.card{background:#fff;border:1.5px solid #E2EEF5;border-radius:14px;padding:14px 12px;display:flex;flex-direction:column;align-items:center;gap:8px;page-break-inside:avoid}.eb{font-size:17px;font-weight:700;color:#1A6FA3;font-family:'IBM Plex Mono',monospace}.dept{font-size:11px;color:#5F7180;background:#EDF2F7;border-radius:6px;padding:2px 9px;font-weight:600}.qrbox{width:160px;height:160px}.url-text{font-size:8.5px;color:#667886;text-align:center;word-break:break-all;max-width:160px;line-height:1.4}.note{font-size:10px;color:#5A6B79;text-align:center;line-height:1.5}@media print{.ui{display:none}body{background:#fff}.grid{padding:8px;gap:10px}.card{border:1px solid #ccc;padding:10px;border-radius:10px}}</style></head><body><div class="ui"><h1>🏥 QR Code — Emergency Box · โรงพยาบาลกรงปินัง · ${boxes.length} กล่อง</h1><button class="btn" onclick="window.print()">🖨 พิมพ์</button></div><div class="grid">${boxes.map(b=>`<div class="card"><div class="eb">${_escH(b.id)}</div><img class="qrbox" alt="QR ${_escH(b.id)}" src="${this._qrSrc(BASE+'?view=box&id='+encodeURIComponent(b.id))}"><div class="url-text">${BASE}?view=box&amp;id=${encodeURIComponent(b.id)}</div><div class="note">สแกนเพื่อดูข้อมูลกล่องยาแบบ Real-time</div></div>`).join('')}</div></body></html>`;
     win.document.write(html);
     win.document.close();
   }
@@ -5715,6 +5793,7 @@ class Component extends DCLogic {
     return this.state.users.filter(u => u.role === 'admin' && (u.status || 'active') === 'active' && u.username !== excludingUsername).length;
   }
   async setUserRole(username, role) {
+    if (this._isOffline()) return;
     if (!this.state.currentUser || this.state.currentUser.role !== 'admin') return;
     if (username === this.state.currentUser.username && role !== 'admin') { this.flash('ไม่สามารถเปลี่ยนบทบาทของตัวเองลงได้'); return; }
     const u = this.state.users.find(x => x.username === username);
@@ -5748,7 +5827,7 @@ class Component extends DCLogic {
         // must never claim success in the UI or the append-only audit_log
         try {
           if (isDemotingAdmin) await window.EB_Sync.guardedAdminChangeTx(username, this.state.users.filter(x => x.role === 'admin').map(x => x.username), 'fields', { role });
-          else await window.EB_Sync.syncUsers({ ...freshU, role });
+          else await window.EB_Sync.patchUser(freshU, { role });
         } catch (err) {
           if (err && err.code === 'LAST_ADMIN') this.flash('⚠️ ไม่สามารถลดบทบาทได้ — ต้องมีแอดมินที่ใช้งานได้อย่างน้อย 1 คนเสมอ');
           else this.flash('⚠️ เปลี่ยนบทบาทไม่สำเร็จ — ตรวจสอบการเชื่อมต่ออินเทอร์เน็ต');
@@ -5761,6 +5840,7 @@ class Component extends DCLogic {
     });
   }
   async toggleUserStatus(username, expectedStatus) {
+    if (this._isOffline()) return;
     if (!this.state.currentUser || this.state.currentUser.role !== 'admin') return;
     if (username === this.state.currentUser.username) { this.flash('ไม่สามารถระงับบัญชีของตัวเองได้'); return; }
     const targetUser = this.state.users.find(u => u.username === username);
@@ -5783,7 +5863,7 @@ class Component extends DCLogic {
     const label = newStatus === 'active' ? 'เปิดใช้งานบัญชีแล้ว' : 'ระงับบัญชีแล้ว';
     try {
       if (isSuspendingAdmin) await window.EB_Sync.guardedAdminChangeTx(username, this.state.users.filter(x => x.role === 'admin').map(x => x.username), 'fields', { status: newStatus });
-      else await window.EB_Sync.syncUsers(changed);
+      else await window.EB_Sync.patchUser(targetUser, { status: newStatus });
     } catch (err) {
       if (err && err.code === 'LAST_ADMIN') this.flash('⚠️ ไม่สามารถระงับบัญชีนี้ได้ — ต้องมีแอดมินที่ใช้งานได้อย่างน้อย 1 คนเสมอ');
       else this.flash('⚠️ บันทึกไม่สำเร็จ — ตรวจสอบการเชื่อมต่ออินเทอร์เน็ต');
@@ -5800,6 +5880,7 @@ class Component extends DCLogic {
     this.setState({ showChangePw: true, changePwUsername: username, changePwOld: '', changePwNew: '', changePwConfirm: '', changePwError: '' });
   }
   async saveChangePw() {
+    if (this._isOffline()) return;
     const { changePwUsername, changePwOld, changePwNew, changePwConfirm, currentUser } = this.state;
     if (!currentUser) return;
     const isSelf = currentUser.username === changePwUsername;
@@ -5819,7 +5900,7 @@ class Component extends DCLogic {
     const uFresh = this.state.users.find(x => x.username === changePwUsername) || u; // re-fetch after async gap
     const updated = { ...uFresh, password: hashed };
     try {
-      await window.EB_Sync.syncUsers(updated);
+      await window.EB_Sync.patchUser(uFresh, { password: hashed });
     } catch (err) {
       this.setState({ changePwError: '⚠️ บันทึกไม่สำเร็จ — ตรวจสอบการเชื่อมต่ออินเทอร์เน็ต' });
       return;
@@ -5829,6 +5910,7 @@ class Component extends DCLogic {
     this.logAction({ cat: 'user', action: 'เปลี่ยนรหัสผ่าน', eb: '—', dept: uFresh.dept, drug: `เปลี่ยนรหัสผ่าน ${uFresh.name} (${uFresh.username})` });
   }
   async deleteUser(username) {
+    if (this._isOffline()) return;
     if (!this.state.currentUser || this.state.currentUser.role !== 'admin') return;
     if (username === this.state.currentUser.username) { this.flash('ไม่สามารถลบบัญชีของตัวเองได้'); return; }
     const u = this.state.users.find(x => x.username === username);
@@ -5854,6 +5936,7 @@ class Component extends DCLogic {
     this.logAction({ cat: 'user', action: 'ลบผู้ใช้', eb: '—', dept: u.dept, drug: `ลบบัญชี ${u.name} (${u.username})` });
   }
   async addUser() {
+    if (this._isOffline()) return;
     if (!this.state.currentUser || this.state.currentUser.role !== 'admin') return;
     // guard against a double-click/double-submit firing this twice before the
     // first call's async hashPw/write settles — without this, both calls can
@@ -5892,7 +5975,7 @@ class Component extends DCLogic {
         this.flash('⚠️ เพิ่มผู้ใช้ไม่สำเร็จ — ตรวจสอบการเชื่อมต่ออินเทอร์เน็ต');
         return;
       }
-      this.setState(s => ({ users: [...s.users, nu], showAddUser: false, nu_name: '', nu_username: '', nu_role: 'technician', nu_dept: 'ห้องยา', nu_pass: '' }));
+      this.setState(s => ({ users: [...s.users.filter(x => x.username !== nu.username), nu], showAddUser: false, nu_name: '', nu_username: '', nu_role: 'technician', nu_dept: 'ห้องยา', nu_pass: '' }));
       this.flash(nu_pass.trim() ? 'เพิ่มผู้ใช้ใหม่เรียบร้อย' : 'เพิ่มผู้ใช้ใหม่เรียบร้อย · รหัสผ่านเริ่มต้น: 1234');
       this.logAction({ cat: 'user', action: 'จัดการผู้ใช้', eb: '—', dept: nu.dept, drug: `เพิ่มผู้ใช้ใหม่ ${nu.name} (${(this.ROLES[nu_role] || {label: nu_role}).label})` });
     } finally {
@@ -5912,6 +5995,7 @@ class Component extends DCLogic {
     this.setState(s => ({ deptPinInputs: { ...s.deptPinInputs, [dept]: value } }));
   }
   async saveDeptPins() {
+    if (this._isOffline()) return;
     if (!this.state.currentUser || this.state.currentUser.role !== 'admin') return;
     if (this._savingDeptPins) return;
     this._savingDeptPins = true;
@@ -5954,6 +6038,7 @@ class Component extends DCLogic {
     this.setState({ showResetBoxes: false, resetBoxesConfirmText: '' });
   }
   async confirmResetBoxes() {
+    if (this._isOffline()) return;
     if (!this.state.currentUser || this.state.currentUser.role !== 'admin') return;
     if (this.state.resetBoxesConfirmText.trim() !== 'รีเซ็ต') { this.flash('กรุณาพิมพ์ "รีเซ็ต" ให้ตรงตัวเพื่อยืนยัน'); return; }
     if (!window.EB_Sync) { this.flash('⚠️ ระบบซิงค์ยังไม่พร้อม — กรุณารีเฟรชหน้าแล้วลองใหม่'); return; }
@@ -6047,6 +6132,7 @@ class Component extends DCLogic {
           // 9999 instead of 2027) silently hide a lot from every near-expiry alert
           // system-wide with no way to detect it later; 10 years is far beyond any
           // real drug shelf life this app tracks.
+          if (near && near < this.isoOf(this.TODAY)) errs.push('มียาหมดอายุแล้ว — เปลี่ยนยาหรือแก้วันหมดอายุก่อนบันทึก');
           const _maxPlausibleExp = this.isoOf(this.addDays(this.isoOf(this.TODAY), 3652));
           const _lotsImplausible = list.reduce((n, d) => n + (d.lots || []).filter(l => l.expiry && l.expiry > _maxPlausibleExp).length, 0);
           if (_lotsImplausible > 0) errs.push(`วันหมดอายุไกลเกินไป (เกิน 10 ปีจากวันนี้) — ตรวจสอบอีกครั้ง ${_lotsImplausible} lot`);
@@ -6087,6 +6173,7 @@ class Component extends DCLogic {
   }
   trySubmit() {
     if (!this.state.currentUser) { this.flash('กรุณาเข้าระบบก่อนดำเนินการ'); return; }
+    if (this._isOffline()) return;
     const errs = this.validateForm();
     if (errs.length) {
       this.flash('กรอกไม่ครบ: ' + errs.join(' · '));
@@ -6112,61 +6199,19 @@ class Component extends DCLogic {
         return;
       }
     }
-    // clinical safety checks (dispense only)
-    if (this.state.formMode === 'dispense') {
-      const _effD = this._resolveDispEB();
-      // 0. warn if all drug qty = 0 in the box
-      const _bd = this.state.boxDrugs || this.BOX_DRUGS || {};
-      const _totalQty = (_bd[_effD] || []).reduce((s, d) => s + (d.lots || []).reduce((q, l) => q + (l.qty || 0), 0), 0);
-      if ((_bd[_effD] || []).length > 0 && _totalQty === 0) {
-        this.askConfirm({
-          tone: 'danger', icon: 'warn',
-          title: `${_effD} ยาในกล่องมีจำนวน 0 ทุกรายการ!`,
-          body: 'กล่องนี้ไม่มียาอยู่เลย (qty = 0 ทุก lot) ยืนยันการจ่ายกล่องที่ว่างเปล่า?',
-          yesLabel: 'จ่ายทั้งที่ว่าง', noLabel: 'ยกเลิก',
-          onYes: () => this.submit(_effD),
-        });
-        return;
-      }
-      // 1. warn if box has never been registered (no expiry data)
-      const _dispBox = this.BOXES.find(b => b.id === _effD);
-      const _hasExpiry = _dispBox && (_dispBox.expiry || (_bd[_effD] || []).some(d => (d.lots || []).some(l => l.expiry)));
-      if (!_hasExpiry) {
-        this.askConfirm({
-          tone: 'warn', icon: 'warn',
-          title: `${_effD} ยังไม่มีข้อมูลวันหมดอายุ!`,
-          body: 'กล่องนี้ยังไม่ผ่านการลงทะเบียน (ไม่มีข้อมูลยา/วันหมดอายุ) ยืนยันการจ่ายโดยไม่มีข้อมูลกล่อง?',
-          yesLabel: 'จ่ายต่อ (ไม่มีข้อมูล)', noLabel: 'ยกเลิก',
-          onYes: () => this.submit(_effD),
-        });
-        return;
-      }
-      // 2. warn if box expiry is critical (≤15 days or overdue)
-      const near = this.regNearISOof(_effD);
-      const status = near ? this.statusOf(near) : null;
-      if (status && status.key === 'critical') {
-        this.askConfirm({
-          tone: 'danger', icon: 'warn',
-          title: 'กล่องนี้ใกล้หมดอายุ — ยืนยันการจ่าย?',
-          body: `${_effD} ถึง/เกินกำหนดส่งคืนแล้ว (หมดอายุ ${this.fmtISO(near)}) ไม่ควรจ่ายออกหน่วยงาน แนะนำให้เปลี่ยนกล่องใหม่ก่อน`,
-          yesLabel: 'ยืนยันจ่ายทั้งที่ใกล้หมดอายุ', noLabel: 'ยกเลิก',
-          onYes: () => this.submit(_effD),
-        });
-        return;
-      }
-    }
     // Last look before stock moves. The department chip starts on ER, so a
     // dispense could otherwise be saved to a department nobody picked.
-    if (this.state.formMode === 'dispense' || this.state.formMode === 'return') {
-      const cfg = this._saveSummary();
-      if (cfg) { this.askConfirm(cfg); return; }
-    }
+    // Registering is asked about only when a drug is missing or below standard:
+    // a returned box whose drug was used up has no lots left for that drug, and
+    // every other check passes over an empty list.
+    const cfg = this._saveSummary();
+    if (cfg) { this.askConfirm(cfg); return; }
     this.submit();
   }
   _saveSummary() {
     const st = this.state, h = React.createElement;
-    const isD = st.formMode === 'dispense';
-    const id = isD ? this._resolveDispEB() : this._resolveRetEB();
+    const mode = st.formMode, isD = mode === 'dispense', isReg = mode === 'register';
+    const id = isReg ? st.regEB : isD ? this._resolveDispEB() : this._resolveRetEB();
     const box = this.BOXES.find(b => b.id === id);
     if (!box) return null;
     const dept = (c) => ({ ER: 'ER · ห้องฉุกเฉิน', WARD: 'WARD · หอผู้ป่วย', LR: 'LR · ห้องคลอด' }[c] || c || '—');
@@ -6178,69 +6223,67 @@ class Component extends DCLogic {
       });
       return out.length ? out.join(', ') : 'ไม่ได้ใช้ยา';
     };
-    const rows = isD
-      ? [['กล่อง', id], ['จ่ายให้', dept(st.formDept)], ['วันที่จ่าย', this.fmtISO(st.dispDate)]]
-      : [['กล่อง', id], ['คืนจาก', dept(box.dept)], ['วันที่รับคืน', this.fmtISO(st.retDate)], ['ยาที่ใช้ไป', used(id, st.retDrugUsage)]];
+    let rows, warns = [], danger = false;
+    if (isReg || isD) {
+      const list = ((isReg ? (st.boxDrugs || this.BOX_DRUGS) : this.BOX_DRUGS) || {})[id] || [];
+      const short = this._shortDrugs(list);
+      if (isReg && !short.length) return null;
+      if (short.length) {
+        danger = short.some(d => d.qty === 0);
+        warns.push(h('div', { key: 's' }, h('b', null, `ยาไม่ครบมาตรฐาน ${short.length} รายการ`),
+          h('ul', null, ...short.map(d => h('li', { key: d.name }, d.name + (d.had ? ' (HAD)' : ''), ' ', h('b', null, d.qty === 0 ? 'ไม่มีในกล่อง' : `มี ${d.qty} จาก ${d.par}`))))));
+      }
+      const near = isD ? this.boxExpiryISO(id, this.BOX_DRUGS) : '';
+      if (isD && near && this.statusOf(near).key === 'critical') { danger = true; warns.unshift(h('div', { key: 'x' }, h('b', null, 'ถึง/เกินกำหนดส่งคืนแล้ว'), ` ยาหมดอายุ ${this.fmtISO(near)} ควรใช้กล่องอื่น`)); }
+      if (isD && !near) { danger = true; warns.unshift(h('div', { key: 'n' }, h('b', null, 'ไม่มีข้อมูลวันหมดอายุของยาในกล่องนี้'))); }
+    }
+    if (isReg) rows = [['กล่อง', id]];
+    else if (isD) rows = [['กล่อง', id], ['จ่ายให้', dept(st.formDept)], ['วันที่จ่าย', this.fmtISO(st.dispDate)]];
+    else rows = [['กล่อง', id], ['คืนจาก', dept(box.dept)], ['วันที่รับคืน', this.fmtISO(st.retDate)], ['ยาที่ใช้ไป', used(id, st.retDrugUsage)]];
     if (isD && st.swapReturn) {
       const outIds = this.BOXES.filter(b => b.dispense && !b.receiver && b.id !== id).map(b => b.id);
       const sw = st.swapEB || outIds[0] || '';
       rows.push(['รับคืนพร้อมกัน', sw ? `${sw} · จาก ${(this.BOXES.find(b => b.id === sw) || {}).dept || '—'}` : '—'], ['ยาที่ใช้ไป', used(sw, st.swapRetDrugUsage)]);
     }
+    const verify = isReg && this._regStage(box) === 'prepared';
     return {
-      tone: 'info', icon: 'check',
-      title: isD ? 'ตรวจสอบก่อนจ่ายกล่อง' : 'ตรวจสอบก่อนรับคืน',
-      body: h('div', { className: 'sum-list' }, ...rows.map(([k, v], i) => h('div', { key: i }, h('span', null, k), h('b', null, v)))),
-      yesLabel: isD ? 'ยืนยันจ่าย' : 'ยืนยันรับคืน', noLabel: 'กลับไปแก้ไข',
+      tone: danger ? 'danger' : warns.length ? 'warn' : 'info', icon: warns.length ? 'warn' : 'check',
+      title: isReg ? 'ยาในกล่องยังไม่ครบ' : isD ? 'ตรวจสอบก่อนจ่ายกล่อง' : 'ตรวจสอบก่อนรับคืน',
+      body: h('div', { className: 'sum-wrap' },
+        warns.length ? h('div', { className: 'sum-warn' + (danger ? ' is-danger' : '') }, ...warns) : null,
+        h('div', { className: 'sum-list' }, ...rows.map(([k, v], i) => h('div', { key: i }, h('span', null, k), h('b', null, v))))),
+      yesLabel: isReg ? (verify ? 'ยืนยันทั้งที่ไม่ครบ' : 'บันทึกทั้งที่ไม่ครบ') : isD ? 'ยืนยันจ่าย' : 'ยืนยันรับคืน', noLabel: 'กลับไปแก้ไข',
       onYes: () => this.submit(id),
     };
   }
-  // Returns a promise resolving true/false (never rejects) so a caller that
-  // needs to know the write actually landed before logging/toasting a success
-  // can `await` it — e.g. dispense, where logging "จ่ายสำเร็จ" to the
-  // append-only audit_log before the write is confirmed would leave a
-  // permanent record of a dispense that never happened. Fire-and-forget
-  // callers are unaffected — they simply don't await the returned promise.
-  _syncBox(updated) {
-    const prevBox = this.BOXES.find(b => b.id === updated.id);
-    this.BOXES = this.BOXES.map(b => b.id === updated.id ? updated : b);
-    if (!window.EB_Sync) {
-      this.flash('⚠️ ระบบซิงค์ยังไม่พร้อม — ข้อมูลบันทึกเฉพาะในเครื่องนี้ กรุณารีเฟรชหน้าแล้วลองใหม่');
-      return Promise.resolve(false);
-    }
-    // write only the fields this action actually changed (diff vs the last-known box) —
-    // sending the full spread would re-assert stale field values and, even under
-    // {merge:true}, silently clobber a fresher concurrent write from another device
-    const diff = { id: updated.id };
-    Object.keys(updated).forEach(k => {
-      if (k !== 'id' && updated[k] !== (prevBox ? prevBox[k] : undefined)) diff[k] = updated[k];
-    });
-    return window.EB_Sync.syncBoxes(diff).then(() => true, () => {
-      if (prevBox) this.BOXES = this.BOXES.map(b => b.id === prevBox.id ? prevBox : b);
-      this.flash('⚠️ บันทึกไม่สำเร็จ — ตรวจสอบการเชื่อมต่ออินเทอร์เน็ต');
-      return false;
-    });
+  // Every save needs the server: a plain Firestore write made offline neither
+  // succeeds nor fails, so the button would hang and the change could land
+  // hours later on its own. Say so up front instead; nothing typed is lost.
+  _isOffline() {
+    if (typeof navigator === 'undefined' || navigator.onLine !== false) return false;
+    this.flash('📡 ไม่มีสัญญาณอินเทอร์เน็ต — ยังไม่ได้บันทึก ข้อมูลที่กรอกยังอยู่ ลองใหม่เมื่อสัญญาณกลับมา');
+    return true;
   }
-  // shared box_drugs write path — every call site used to fire-and-forget this
-  // write with no error handling at all, so a rejected write silently left the
-  // optimistic local quantities out of sync with Firestore's true (unchanged)
-  // state, with no rollback and no warning to the user. Mirrors _syncBox's
-  // rollback-on-failure pattern. Always resolves (never rejects) so callers can
-  // safely .then() to know the attempt settled either way.
-  // Returns a promise resolving true/false (never rejects), mirroring _syncBox —
-  // so a caller that must not exit edit mode/log success on a failed write can
-  // actually detect the failure instead of always getting a resolved promise.
-  _syncBoxDrugs(boxId, drugs) {
-    const prevDrugs = (this.BOX_DRUGS || {})[boxId];
-    this.BOX_DRUGS = { ...(this.BOX_DRUGS || {}), [boxId]: drugs };
-    if (!window.EB_Sync) {
-      this.flash('⚠️ ระบบซิงค์ยังไม่พร้อม — ข้อมูลยาบันทึกเฉพาะในเครื่องนี้ กรุณารีเฟรชหน้าแล้วลองใหม่');
-      return Promise.resolve(false);
-    }
-    return window.EB_Sync.syncBoxDrugs(boxId, drugs).then(() => true, () => {
-      this.BOX_DRUGS = { ...(this.BOX_DRUGS || {}), [boxId]: prevDrugs };
-      this.flash('⚠️ บันทึกข้อมูลยาไม่สำเร็จ — ตรวจสอบการเชื่อมต่ออินเทอร์เน็ต');
+  // Atomic save for register / reject / reopen / dispense (EB_Sync.boxTx).
+  // `box` is what the user was looking at; if the server copy has moved on
+  // (someone else dispensed, verified or edited it) nothing is written.
+  // Resolves true/false, never rejects, and flashes the reason itself.
+  async _boxTx(box, fields, drugs, expectDrugs) {
+    if (this._isOffline()) return false;
+    if (!window.EB_Sync) { this.flash('⚠️ ระบบซิงค์ยังไม่พร้อม — กรุณารีเฟรชหน้าแล้วลองใหม่'); return false; }
+    const expect = {};
+    ['dispense', 'receiver', 'preparedAt', 'registeredAt'].forEach(k => { expect[k] = box[k] || ''; });
+    try { await window.EB_Sync.boxTx(box.id, expect, fields, drugs, expectDrugs); }
+    catch (err) {
+      const c = err && err.code;
+      this.flash(c === 'BOX_CHANGED' ? `⚠️ ${box.id} เพิ่งถูกเปลี่ยนสถานะจากเครื่องอื่น — ยังไม่ได้บันทึก กรุณาตรวจสอบสถานะล่าสุดก่อน`
+        : c === 'DRUGS_CHANGED' ? `⚠️ รายการยาใน ${box.id} เพิ่งถูกแก้ไขจากเครื่องอื่น — ยังไม่ได้บันทึก กรุณาเปิดกล่องใหม่แล้วตรวจสอบอีกครั้ง`
+        : '⚠️ บันทึกไม่สำเร็จ — ตรวจสอบการเชื่อมต่ออินเทอร์เน็ตแล้วลองใหม่');
       return false;
-    });
+    }
+    this.BOXES = this.BOXES.map(b => b.id === box.id ? { ...b, ...fields } : b);
+    if (drugs) this.BOX_DRUGS = { ...(this.BOX_DRUGS || {}), [box.id]: drugs };
+    return true;
   }
   // expectedId: the box a confirm-dialog's safety checks were computed for (undefined
   // when called directly with no dialog in between, e.g. the plain submit button).
@@ -6307,11 +6350,12 @@ class Component extends DCLogic {
         // the write actually landed would leave a permanent false record.
         // capture before the write below clears it on the box object we send
         const verifyStartedAt = box.verifyStartedAt;
-        const [regBoxOk, regDrugsOk] = await Promise.all([
-          this._syncBox({ ...box, expiry: nearISO || '', nearDrug: near || '', checker: regChecker, registeredAt: this.isoOf(this.TODAY), verifyStartedAt: '' }),
-          this._syncBoxDrugs(regEB, freshDrugs.map(d => ({ ...d, verified: true }))),
-        ]);
-        if (!regBoxOk || !regDrugsOk) { this.setState({ submitting: false }); this.flash('⚠️ บันทึกไม่สำเร็จ — ตรวจสอบการเชื่อมต่ออินเทอร์เน็ตแล้วลองใหม่'); return; }
+        // expectDrugs = the lots on THIS screen (minus ticks): if someone edited
+        // the box while the pharmacist was checking it, what was checked is not
+        // what would be saved, so the save is refused.
+        const regOk = await this._boxTx(box, { expiry: nearISO || '', nearDrug: near || '', checker: regChecker, registeredAt: this.isoOf(this.TODAY), verifyStartedAt: '' },
+          freshDrugs.map(d => ({ ...d, verified: true })), BD[regEB] || freshDrugs);
+        if (!regOk) { this.setState({ submitting: false, regHadConfirm: hadConfirmed }); return; }
         msg = `ตรวจสอบและยืนยันลงทะเบียน ${regEB} สำเร็จ · ตรวจพบยาใกล้หมดอายุสุด: ${near || 'ไม่มีข้อมูล'}`;
         regSub = 'ตรวจสอบครบแล้ว · พร้อมจ่าย';
         this.logAction({ cat: 'register', action: 'ตรวจสอบ/ยืนยันลงทะเบียน', eb: regEB, dept: '—', drug: `เภสัชกรตรวจสอบยาครบทุกรายการ · ใกล้หมดอายุสุด: ${near}` });
@@ -6327,11 +6371,9 @@ class Component extends DCLogic {
         this.setState({ boxMeta: meta });
         // capture before the write below clears it on the box object we send
         const prepStartedAt = box.prepStartedAt;
-        const [prepBoxOk, prepDrugsOk] = await Promise.all([
-          this._syncBox({ ...box, mfg: this.state.regMfg, preparer: regPreparer, preparedAt: this.isoOf(this.TODAY), checker: '', registeredAt: '', rejectedReason: '', rejectedAt: '', dispense: '', dispenser: '', receiver: '', retDate: '', openedAt: '', prepStartedAt: '' }),
-          this._syncBoxDrugs(regEB, (BD[regEB] || []).map(d => ({ ...d, verified: false }))),
-        ]);
-        if (!prepBoxOk || !prepDrugsOk) { this.setState({ submitting: false }); this.flash('⚠️ บันทึกไม่สำเร็จ — ตรวจสอบการเชื่อมต่ออินเทอร์เน็ตแล้วลองใหม่'); return; }
+        const prepOk = await this._boxTx(box, { mfg: this.state.regMfg, preparer: regPreparer, preparedAt: this.isoOf(this.TODAY), checker: '', registeredAt: '', rejectedReason: '', rejectedAt: '', dispense: '', dispenser: '', receiver: '', retDate: '', openedAt: '', prepStartedAt: '' },
+          (BD[regEB] || []).map(d => ({ ...d, verified: false, lots: (d.lots || []).map(({ depleted, ...l }) => l) })));
+        if (!prepOk) { this.setState({ submitting: false }); return; }
         msg = `จัดเตรียมกล่อง ${regEB} เรียบร้อย · รอเภสัชกรตรวจสอบก่อนจึงจะพร้อมจ่าย`;
         regSub = 'บันทึกแล้ว · ขั้นต่อไป: เภสัชกรตรวจสอบ';
         this.logAction({ cat: 'register', action: 'จัดเตรียมกล่อง', eb: regEB, dept: '—', drug: `จพ.จัดยาเข้ากล่อง รอเภสัชกรตรวจสอบ` });
@@ -6391,7 +6433,7 @@ class Component extends DCLogic {
       // append-only audit_log before confirming it actually landed would leave
       // a permanent false record if the write failed (network drop, etc.)
       const dispenser = (this.state.dispenser || '').trim();
-      const dispenseOk = await this._syncBox({ ...box, dept: formDept, dispense: this.state.dispDate, dispenser, receiver: '', retDate: '' });
+      const dispenseOk = await this._boxTx(box, { dept: formDept, dispense: this.state.dispDate, dispenser, receiver: '', retDate: '', openedAt: '' });
       if (!dispenseOk) { this.setState({ submitting: false }); return; }
       // Log the dispense here, immediately after ITS OWN write is confirmed —
       // not after the swap-return half below. When swapReturn is true this is
@@ -6414,7 +6456,7 @@ class Component extends DCLogic {
           // just out and used is no longer guaranteed full/verified, so it must go
           // through จพ. restock (Stage 1) + pharmacist re-verify (Stage 2) again
           // before _resolveDispEB()/the dispense list will allow it out a second time
-          _swResult = await window.EB_Sync.returnBoxAndDrugsTx(resolvedSwapEB, { receiver: swapReceiver, retDate: this.state.swapReturnDate, openedAt: '', preparedAt: '', registeredAt: '', checker: '', prepStartedAt: '', verifyStartedAt: '' }, _swUsageCheck);
+          _swResult = await window.EB_Sync.returnBoxAndDrugsTx(resolvedSwapEB, { receiver: swapReceiver, retDate: this.state.swapReturnDate, openedAt: '', preparedAt: '', registeredAt: '', checker: '', prepStartedAt: '', verifyStartedAt: '' }, _swUsageCheck, _swPrevDrugsCheck);
         } catch (err) {
           this.setState({ submitting: false });
           // the dispense above is already logged and real — tell the user
@@ -6422,6 +6464,7 @@ class Component extends DCLogic {
           // an error message that reads as if nothing was saved at all
           this.flash((err.code === 'NOT_OUT'
             ? `⚠️ กล่อง ${resolvedSwapEB} ถูกรับคืนไปแล้ว (อาจโดยผู้อื่น) — กรุณารีเฟรชหน้าแล้วตรวจสอบอีกครั้ง`
+            : err.code === 'DRUGS_CHANGED' ? `⚠️ รายการยาใน ${resolvedSwapEB} เพิ่งเปลี่ยน — ยังไม่ได้รับคืน กรุณาทำที่เมนูรับคืนอีกครั้ง`
             : '⚠️ บันทึกรับคืนไม่สำเร็จ — ตรวจสอบการเชื่อมต่ออินเทอร์เน็ต') + ` (จ่าย ${dispEB} → ${formDept} บันทึกสำเร็จแล้ว)`);
           return;
         }
@@ -6476,11 +6519,12 @@ class Component extends DCLogic {
       // dispensed a second time (see _resolveDispEB()'s registeredAt requirement).
       let _retResult;
       try {
-        _retResult = await window.EB_Sync.returnBoxAndDrugsTx(retEB, { receiver: retReceiver, retDate, openedAt: '', preparedAt: '', registeredAt: '', checker: '', prepStartedAt: '', verifyStartedAt: '' }, retDrugUsage);
+        _retResult = await window.EB_Sync.returnBoxAndDrugsTx(retEB, { receiver: retReceiver, retDate, openedAt: '', preparedAt: '', registeredAt: '', checker: '', prepStartedAt: '', verifyStartedAt: '' }, retDrugUsage, _prevDrugsCheck);
       } catch (err) {
         this.setState({ submitting: false });
         this.flash(err.code === 'NOT_OUT'
           ? `⚠️ กล่อง ${retEB} ถูกรับคืนไปแล้ว (อาจโดยผู้อื่น) — กรุณารีเฟรชหน้าแล้วตรวจสอบอีกครั้ง`
+          : err.code === 'DRUGS_CHANGED' ? `⚠️ รายการยาใน ${retEB} เพิ่งเปลี่ยน — กรุณาตรวจสอบจำนวนที่ใช้อีกครั้ง`
           : '⚠️ บันทึกไม่สำเร็จ — ตรวจสอบการเชื่อมต่ออินเทอร์เน็ต');
         return;
       }
@@ -7077,7 +7121,7 @@ td.l{text-align:left;padding-left:4px}
     const m = this.state.formMode;
     const today = this.isoOf(this.TODAY);
     const uName = this.state.currentUser ? this.state.currentUser.name : '';
-    // _syncBox has already updated this.BOXES before resetForm is called from submit()
+    // _boxTx has already updated this.BOXES before resetForm is called from submit()
     const inStockIds = this.BOXES.filter(b => !(b.dispense && !b.receiver)).map(b => b.id);
     const dispensableIds = this.BOXES.filter(b => !(b.dispense && !b.receiver) && b.registeredAt).map(b => b.id);
     const outIds     = this.BOXES.filter(b =>  b.dispense && !b.receiver).map(b => b.id);
@@ -7222,6 +7266,35 @@ td.l{text-align:left;padding-left:4px}
       printQRCodes: () => this.printQRCodes(),
     };
     vals.goDetailOnKey = onKeyActivate(vals.goDetail);
+    // Dashboard board: where every box is and whether it can be used, in fixed
+    // box order so a box is always found in the same place.
+    vals.boxBoardEl = st.screen !== 'dashboard' ? null : (() => {
+      const n = { ready: 0, out: 0, wait: 0 };
+      const tiles = this.BOXES.map((b, i) => {
+        const out = !!(b.dispense && !b.receiver), stage = this._regStage(b);
+        const list = (this.BOX_DRUGS || {})[b.id] || [];
+        const exp = stage === 'none' ? '' : this.boxExpiryISO(b.id, this.BOX_DRUGS);
+        const es = exp ? this.statusOf(exp) : null;
+        const k = out ? 'out' : stage === 'verified' ? 'ready' : stage === 'prepared' ? 'check' : b.rejectedAt ? 'back' : 'none';
+        n[k === 'out' || k === 'ready' ? k : 'wait']++;
+        const label = { out: 'อยู่ที่ ' + (b.dept || '—'), ready: 'พร้อมจ่าย', check: 'รอตรวจสอบ', back: 'ถูกตีกลับ', none: 'รอจัดเตรียม' }[k];
+        const miss = stage === 'none' && !out ? 0 : this._shortDrugs(list).length;
+        const days = es ? this.daysText(exp) : '';
+        return h('button', {
+          key: b.id, type: 'button', className: `bb-tile bb-${k}`, style: { animationDelay: `${Math.min(i, 12) * 28}ms` },
+          title: es ? `ยาใกล้หมดอายุสุด: ${this.nearDrugOf(b.id, this.BOX_DRUGS)} (${this.fmtISO(exp)})` : '',
+          onClick: () => { if (this.go('detail') !== false) this.setState({ selectedEB: b.id }); },
+        },
+          h('span', { className: 'bb-top' }, h('b', null, b.id), out && b.openedAt ? h('i', null, 'เปิดใช้แล้ว') : null),
+          h('span', { className: 'bb-st' }, label),
+          h('span', { className: 'bb-exp' + (es && es.key !== 'ok' ? ' is-' + es.key : '') }, es ? (es.key === 'critical' && days !== 'วันนี้' ? `ส่งคืน${days}` : `ส่งคืน ${days}`) : 'ยังไม่มีวันหมดอายุ'),
+          miss ? h('span', { className: 'bb-miss' }, `ยาไม่ครบ ${miss} รายการ`) : null);
+      });
+      return h('section', { className: 'bb', 'aria-label': 'สถานะกล่องทุกใบ' },
+        h('div', { className: 'bb-head' }, h('h2', null, `พร้อมจ่าย ${n.ready} จาก ${this.BOXES.length} กล่อง`),
+          h('span', { className: 'bb-key bb-out' }, `อยู่หน่วยงาน ${n.out}`), h('span', { className: 'bb-key bb-check' }, `รอดำเนินการ ${n.wait}`)),
+        h('div', { className: 'bb-grid' }, ...tiles));
+    })();
     vals.goActiveBoxesOnKey = onKeyActivate(vals.goActiveBoxes);
     vals.goEntryReturnOnKey = onKeyActivate(vals.goEntryReturn);
 
@@ -8213,7 +8286,7 @@ td.l{text-align:left;padding-left:4px}
       title: formValid ? (isSubmitting ? 'กำลังบันทึก...' : '') : 'ต้องกรอก: ' + formErrs.join(' · '),
       style: { display: 'flex', alignItems: 'center', gap: 9, height: 50, padding: '0 26px', border: 'none', borderRadius: 13, fontFamily: 'inherit', fontSize: 14.5, fontWeight: 600, cursor: isSubmitting ? 'not-allowed' : 'pointer', color: '#fff', background: isSubmitting ? '#7BA8C8' : (formValid ? theme.accent : '#AEBDC8'), boxShadow: formValid && !isSubmitting ? `0 8px 24px ${theme.shadow}` : 'none', transition: 'all .25s cubic-bezier(.34,1.56,.64,1)', opacity: isSubmitting ? 0.75 : 1 },
     }, ic(isSubmitting ? ICONS.clock : ICONS.check, 18), h('span', null, isSubmitting ? 'กำลังบันทึก...' : submitLabels[mode]),
-       !isSubmitting && !formValid ? h('span', { style: { fontSize: 11.5, fontWeight: 500, opacity: .92, marginLeft: 2 } }, `· ขาด ${formErrs.length} ช่อง`) : null);
+       !isSubmitting && !formValid ? h('span', { style: { fontSize: 12, fontWeight: 600, marginLeft: 2 } }, `· ขาด ${formErrs.length} ช่อง`) : null);
 
     // reusable select builder (kept for swap EB only)
     const chevron = "url(\"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='14' height='14' fill='none'><path d='M3 5l4 4 4-4' stroke='%235F7180' stroke-width='1.8' stroke-linecap='round'/></svg>\")";
@@ -8425,20 +8498,21 @@ td.l{text-align:left;padding-left:4px}
       return { id, b, stage, isOut, rejected, priority: _landingPriority(b, stage, isOut, rejected) };
     }).sort((a, z) => a.priority - z.priority);
     vals.regLandingSummaryEl = (() => {
-      const counts = { rejected: 0, prepared: 0, none: 0, verified: 0 };
-      _landingItems.forEach(it => { if (it.rejected) counts.rejected++; else counts[it.stage]++; });
+      const counts = { rejected: 0, prepared: 0, none: 0, verified: 0, out: 0 };
+      _landingItems.forEach(it => { if (it.isOut) counts.out++; else if (it.rejected) counts.rejected++; else counts[it.stage]++; });
       const chips = [
         counts.rejected  ? { label: `🔴 ถูกตีกลับ ${counts.rejected}`,   bg: '#FCEDED', color: '#B42121' } : null,
         counts.prepared  ? { label: `🟡 รอตรวจสอบ ${counts.prepared}`,  bg: '#FBF1E0', color: '#95600C' } : null,
         counts.none      ? { label: `⚪ ยังไม่จัดเตรียม ${counts.none}`, bg: '#F1F4F7', color: '#5F7180' } : null,
         counts.verified  ? { label: `🟢 ยืนยันแล้ว ${counts.verified}`,  bg: '#E4F4EF', color: '#0E7D66' } : null,
+        counts.out       ? { label: `📤 จ่ายออกอยู่ ${counts.out}`,      bg: '#FBF1E0', color: '#95600C' } : null,
       ].filter(Boolean);
       return chips.length ? h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 14 } },
         ...chips.map((c, i) => h('span', { key: i, style: { display: 'inline-flex', alignItems: 'center', padding: '5px 12px', borderRadius: 20, fontSize: 12, fontWeight: 700, background: c.bg, color: c.color } }, c.label))
       ) : null;
     })();
     vals.regLandingCardsEl = h(React.Fragment, null, ..._landingItems.map(({ id, b, stage, isOut, rejected }, _li) => {
-      const badge = _landingBadgeFor(stage, rejected);
+      const badge = isOut ? { label: '📤 จ่ายออกอยู่', bg: '#FBF1E0', color: '#95600C', border: '#F0DDB8' } : _landingBadgeFor(stage, rejected);
       // verified boxes must show WHO verified them (checker), not just who
       // prepared them (preparer) — previously the verified branch fell
       // through to the same "จัดเตรียมโดย" text as 'prepared', so a
@@ -8566,7 +8640,7 @@ td.l{text-align:left;padding-left:4px}
             h('span', { style: { fontSize: 13.5, fontWeight: 600, color: '#15242E' } }, d.name),
             d.had ? h('span', { style: { fontSize: 9.5, fontWeight: 700, color: '#C2410C', background: '#FCEEE3', borderRadius: 4, padding: '1px 5px' } }, 'HAD') : null),
           h('div', { style: { display: 'flex', alignItems: 'center', gap: 8, flexShrink: 0 } },
-            h('span', { style: { fontSize: 12, fontWeight: 600, color: qtyOk ? '#169C7F' : '#E03E3E', background: qtyOk ? '#E4F4EF' : '#FCEDED', borderRadius: 7, padding: '3px 9px', fontFamily: "'IBM Plex Mono', monospace" } }, `${totalQty}/${d.par}`),
+            h('span', { style: { fontSize: 12, fontWeight: 600, color: qtyOk ? '#0E7D66' : '#B42121', background: qtyOk ? '#E4F4EF' : '#FCEDED', borderRadius: 7, padding: '3px 9px', fontFamily: "'IBM Plex Mono', monospace" } }, `${totalQty}/${d.par}`),
             vals.regIsEditable ? h('button', { onClick: () => this.addLot(st.regEB, i), title: 'เพิ่ม Lot (ยาคนละวันหมดอายุ)', style: { height: 30, padding: '0 10px', border: '1.5px dashed #C3DDEC', borderRadius: 8, background: '#F7FAFC', color: '#1A6FA3', fontSize: 11.5, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit', display: 'flex', alignItems: 'center', gap: 4 } }, '+ Lot') : null),
         ),
         // lot rows
@@ -9150,7 +9224,7 @@ td.l{text-align:left;padding-left:4px}
           h('div', { style: { flex: 1, minWidth: 0, display: 'flex', alignItems: 'baseline', gap: 7, flexWrap: 'wrap' } },
             h('span', { style: { fontSize: 13.5, fontWeight: 500 } }, d.name),
             d.had ? h('span', { style: { fontSize: 9.5, fontWeight: 700, color: '#C2410C', background: '#FCEEE3', borderRadius: 4, padding: '1px 5px' } }, 'HAD') : null),
-          h('span', { style: { fontSize: 12, fontWeight: 600, color: qtyOk ? '#169C7F' : '#E03E3E', background: qtyOk ? '#E4F4EF' : '#FCEDED', borderRadius: 7, padding: '3px 9px', fontFamily: "'IBM Plex Mono', monospace", flexShrink: 0 } }, totalQ+'/'+d.par),
+          h('span', { style: { fontSize: 12, fontWeight: 600, color: qtyOk ? '#0E7D66' : '#B42121', background: qtyOk ? '#E4F4EF' : '#FCEDED', borderRadius: 7, padding: '3px 9px', fontFamily: "'IBM Plex Mono', monospace", flexShrink: 0 } }, totalQ+'/'+d.par),
           editing ? h('button', { onClick: () => this.addLot(box.id, i), style: { height: 28, padding: '0 9px', border: '1.5px dashed #C3DDEC', borderRadius: 7, background: '#F7FAFC', color: '#1A6FA3', fontSize: 11, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit', flexShrink: 0 } }, '+Lot') : null,
         ),
         h('div', { style: { paddingLeft: 32 } }, ...lotEls),
@@ -9168,7 +9242,7 @@ td.l{text-align:left;padding-left:4px}
       lowCount ? h('span', { style: { color: '#E03E3E', fontWeight: 600 } }, '· ยาต่ำกว่า par '+lowCount+' รายการ') : null,
       editing ? h('span', { style: { marginLeft: 'auto', color: '#1A6FA3', fontWeight: 600 } }, 'กำลังแก้ไข — กด "บันทึก" เพื่อยืนยัน') : null,
       !editing ? h('button', {
-        onClick: () => this.setState({ showDrugQR: box.id }),
+        onClick: () => this.openDrugQR(box.id),
         style: { marginLeft: 'auto', display: 'inline-flex', alignItems: 'center', gap: 6, height: 32, padding: '0 12px', borderRadius: 9, border: '1.5px solid #C3DDEC', background: '#EEF5FA', color: '#1A6FA3', fontFamily: 'inherit', fontSize: 12, fontWeight: 600, cursor: 'pointer' }
       }, h('span', { dangerouslySetInnerHTML: { __html: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="2"/><rect x="14" y="3" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="2"/><rect x="3" y="14" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="2"/><rect x="14" y="14" width="4" height="4" rx="1" fill="currentColor"/></svg>' } }), 'QR Code ยา') : null);
 
@@ -9479,7 +9553,7 @@ td.l{text-align:left;padding-left:4px}
         check: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none"><rect x="5" y="4" width="14" height="17" rx="2.5" stroke="currentColor" stroke-width="1.8"/><path d="M9 4.5h6M8.8 13l2.2 2.2 4.2-4.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
         reset: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1M3.5 4.5V9H8" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>' }[cf.icon || 'warn'];
       vals.confirmEl = h('div', { role: 'dialog', 'aria-modal': 'true', 'aria-label': cf.title, onClick: () => this.closeConfirm(), style: { position: 'fixed', inset: 0, background: 'rgba(14,42,60,.5)', backdropFilter: 'blur(3px)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 300, animation: 'overlayIn .2s ease both' } },
-        h('div', { onClick: (e) => e.stopPropagation(), style: { width: '100%', maxWidth: 420, background: '#fff', borderRadius: 20, padding: '26px 26px 22px', boxShadow: '0 24px 60px rgba(14,42,60,.4)', animation: 'modalPop .3s cubic-bezier(.2,.9,.2,1) both' } },
+        h('div', { className: 'cf-card', onClick: (e) => e.stopPropagation(), style: { width: '100%', maxWidth: 420, background: '#fff', borderRadius: 20, padding: '26px 26px 22px', boxShadow: '0 24px 60px rgba(14,42,60,.4)', animation: 'modalPop .3s cubic-bezier(.2,.9,.2,1) both' } },
           h('div', { style: { display: 'flex', gap: 14, marginBottom: 18 } },
             h('span', { style: { width: 48, height: 48, flexShrink: 0, borderRadius: 13, background: tone.soft, color: tone.c, display: 'flex', alignItems: 'center', justifyContent: 'center' }, dangerouslySetInnerHTML: { __html: cIco } }),
             h('div', { style: { flex: 1, minWidth: 0 } },
@@ -9505,7 +9579,7 @@ td.l{text-align:left;padding-left:4px}
       const qrItems = qrDrugs.map(d => {
         const drugId = this.drugNameToId(d.name);
         const url = drugId ? BASE_URL + '?id=' + drugId : null;
-        const qrImg = url ? `https://api.qrserver.com/v1/create-qr-code/?data=${encodeURIComponent(url)}&size=140x140&margin=6&ecc=M` : null;
+        const qrImg = url && window.qrcode ? this._qrSrc(url) : null;
         return { name: d.name, url, qrImg };
       });
       vals.drugQrEl = h('div', {

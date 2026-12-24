@@ -146,6 +146,7 @@ async function fetchExpiringDrugs() {
       const lots = drug.lots || [];
       lots.forEach(lot => {
         if (!lot.expiry || typeof lot.expiry !== 'string' || !isValidISODate(lot.expiry)) return;
+        if (lot.depleted && !(lot.qty > 0)) return; // used up via the QR page (same rule as notify.js)
         const days = daysUntil(lot.expiry);
         if (days <= THRESHOLD_DAYS) {
           const returnDeadline = addDaysISO(lot.expiry, -15);
@@ -270,7 +271,7 @@ async function fetchBoxSummaries() {
     const drugs = bd[doc.id] || [];
     let nearestExpiry = null;
     drugs.forEach(d => (d.lots || []).forEach(lot => {
-      if (lot.expiry && typeof lot.expiry === 'string' && isValidISODate(lot.expiry)) {
+      if (lot.expiry && typeof lot.expiry === 'string' && isValidISODate(lot.expiry) && !(lot.depleted && !(lot.qty > 0))) {
         if (!nearestExpiry || lot.expiry < nearestExpiry) nearestExpiry = lot.expiry;
       }
     }));

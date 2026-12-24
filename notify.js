@@ -99,7 +99,9 @@
       drugs.forEach(drug => {
         const lots = drug.lots || [];
         lots.forEach(lot => {
-          if (!lot.expiry) return;
+          // used up through the QR page: nothing left in the box to expire.
+          // A plain qty 0 still alerts, it may just not have been filled in.
+          if (!lot.expiry || (lot.depleted && !(lot.qty > 0))) return;
           const expDate = new Date(lot.expiry + 'T00:00:00');
           const daysLeft = Math.round((expDate - today) / 86400000);
           if (daysLeft <= thresholdDays) {

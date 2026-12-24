@@ -344,6 +344,15 @@ function syncUsers(user){
   // actually landed before logging it to audit_log or flashing success
   return db.collection(C.users).doc(docId).set(data,{merge:true}).catch(err=>{console.error('[Sync] User write failed:',err.message);throw err;});
 }
+// Change only the named fields of an EXISTING user. update() (not set+merge) so
+// a late write can never bring back an account that was just deleted, and only
+// the given fields so a login cannot restore an old password/role/status.
+function patchUser(user,fields){
+  if(!db)return Promise.reject(new Error('no-db'));
+  const docId=user&&(user.uid||user.username);
+  if(!docId)return Promise.reject(new Error('patchUser: missing uid and username'));
+  return db.collection(C.users).doc(docId).update(fields).catch(err=>{console.error('[Sync] User patch failed:',err.message);throw err;});
+}
 function syncBoxDrugs(boxId,drugs){
   if(!db)return Promise.reject(new Error('no-db'));
   return db.collection(C.boxDrugs).doc(boxId).set({boxId,drugs,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true}).catch(err=>{console.error('[Sync] BoxDrugs write failed:',err.message);throw err;});
@@ -421,7 +430,40 @@ function guardedAdminChangeTx(username,candidateUsernames,action,fields){
 // Also guarantees the box-status write and the drug-decrement write succeed or
 // fail together, so a partial failure can never leave one persisted without
 // the other.
-function returnBoxAndDrugsTx(boxId,boxFields,usageMap){
+// Order-independent text form of a drugs array. Firestore hands map keys back in
+// its own order, so a plain JSON.stringify can call identical data different.
+// `verified` is left out on request: ticking it is not a change to the stock.
+function _canonDrugs(drugs,skipVerified){
+  const c=v=>Array.isArray(v)?v.map(c):v&&typeof v==='object'?Object.keys(v).sort().reduce((o,k)=>{if(v[k]!==undefined&&!(skipVerified&&k==='verified'))o[k]=c(v[k]);return o;},{}):v;
+  return JSON.stringify(c(drugs||[]));
+}
+function _txErr(code,msg){const e=new Error(msg);e.code=code;return e;}
+// One atomic, guarded change to a box (and optionally its drugs). Used by
+// register Stage 1/2, reject, reopen and dispense. Two reasons it is a
+// transaction and not two set() calls: (1) `expect` is checked against the
+// SERVER copy, so two devices can no longer both dispense the same box and
+// overwrite each other; (2) a transaction fails when there is no connection,
+// whereas set() waits forever offline and then lands later with no audit entry.
+// expect: {field: value the user was looking at}; expectDrugs: same for lots.
+function boxTx(boxId,expect,boxFields,drugs,expectDrugs){
+  if(!db)return Promise.reject(new Error('no-db'));
+  const boxRef=db.collection(C.boxes).doc(boxId);
+  const drugsRef=db.collection(C.boxDrugs).doc(boxId);
+  return db.runTransaction(tx=>Promise.all([tx.get(boxRef),drugs?tx.get(drugsRef):null]).then(([boxSnap,drugsSnap])=>{
+    const live=boxSnap.exists?boxSnap.data():{};
+    if(Object.keys(expect||{}).some(k=>(live[k]||'')!==(expect[k]||'')))throw _txErr('BOX_CHANGED','box changed');
+    if(drugs){
+      const liveDrugs=(drugsSnap.exists?drugsSnap.data().drugs:null)||[];
+      if(expectDrugs&&_canonDrugs(liveDrugs,true)!==_canonDrugs(expectDrugs,true))throw _txErr('DRUGS_CHANGED','drugs changed');
+      tx.set(drugsRef,{boxId,drugs,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
+    }
+    tx.set(boxRef,boxFields,{merge:true});
+  })).catch(err=>{if(err.code!=='BOX_CHANGED'&&err.code!=='DRUGS_CHANGED')console.error('[Sync] boxTx failed:',err.message);throw err;});
+}
+// expectDrugs (optional): the lots the user recorded usage against. Usage is
+// addressed by array position, so if someone edited the box meanwhile the same
+// position can be a different lot; that is refused instead of guessed.
+function returnBoxAndDrugsTx(boxId,boxFields,usageMap,expectDrugs){
   if(!db)return Promise.reject(new Error('no-db'));
   const boxRef=db.collection(C.boxes).doc(boxId);
   const drugsRef=db.collection(C.boxDrugs).doc(boxId);
@@ -429,8 +471,14 @@ function returnBoxAndDrugsTx(boxId,boxFields,usageMap){
     const boxData=boxSnap.exists?boxSnap.data():{};
     const isOut=!!(boxData.dispense&&!boxData.receiver);
     if(!isOut){const err=new Error('กล่องนี้ไม่ได้อยู่ในสถานะจ่ายออกแล้ว (อาจถูกรับคืนไปแล้วโดยผู้อื่น)');err.code='NOT_OUT';throw err;}
-    tx.update(boxRef,boxFields);
     const drugs=(drugsSnap.exists?drugsSnap.data().drugs:null)||[];
+    Object.keys(usageMap||{}).forEach(di=>Object.keys(usageMap[di]||{}).forEach(li=>{
+      const used=usageMap[di][li]||0;if(!used)return;
+      const d=drugs[di],l=d&&(d.lots||[])[li];
+      const e=expectDrugs&&expectDrugs[di],el=e&&(e.lots||[])[li];
+      if(!l||used>(l.qty||0)||(expectDrugs&&(!el||e.name!==d.name||(el.expiry||'')!==(l.expiry||''))))throw _txErr('DRUGS_CHANGED','drugs changed');
+    }));
+    tx.update(boxRef,boxFields);
     let updatedDrugs=null;
     if(drugs.length>0){
       // every returned box needs จพ. to restock/re-check and a pharmacist to
@@ -441,12 +489,12 @@ function returnBoxAndDrugsTx(boxId,boxFields,usageMap){
       updatedDrugs=drugs.map((d,di)=>({
         ...d,
         verified:false,
-        lots:(d.lots||[]).map((l,li)=>({...l,qty:Math.max(0,(l.qty||0)-((usageMap[di]||{})[li]||0))})).filter(l=>l.qty>0),
+        lots:(d.lots||[]).map((l,li)=>({...l,qty:Math.max(0,(l.qty||0)-(((usageMap||{})[di]||{})[li]||0))})).filter(l=>l.qty>0),
       }));
       tx.set(drugsRef,{boxId,drugs:updatedDrugs,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
     }
     return {drugs:updatedDrugs};
-  })).catch(err=>{if(err.code!=='NOT_OUT')console.error('[Sync] returnBoxAndDrugsTx failed:',err.message);throw err;});
+  })).catch(err=>{if(err.code!=='NOT_OUT'&&err.code!=='DRUGS_CHANGED')console.error('[Sync] returnBoxAndDrugsTx failed:',err.message);throw err;});
 }
 // Detail screen's drug/lot editor (saveEditDrugs() in index.html) — was
 // previously a plain overwrite of the whole box_drugs.drugs[] array, with a
@@ -467,7 +515,7 @@ function saveEditDrugsTx(boxId,expectedDrugs,newDrugs,boxFields){
   const drugsRef=db.collection(C.boxDrugs).doc(boxId);
   return db.runTransaction(tx=>tx.get(drugsRef).then(drugsSnap=>{
     const liveDrugs=(drugsSnap.exists?drugsSnap.data().drugs:null)||[];
-    if(JSON.stringify(liveDrugs)!==JSON.stringify(expectedDrugs)){
+    if(_canonDrugs(liveDrugs)!==_canonDrugs(expectedDrugs)){
       const err=new Error('ข้อมูลยาของกล่องนี้เปลี่ยนไประหว่างที่คุณแก้ไข');err.code='CONCURRENT_CHANGE';throw err;
     }
     tx.set(drugsRef,{boxId,drugs:newDrugs,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
@@ -486,7 +534,7 @@ function saveEditDrugsTx(boxId,expectedDrugs,newDrugs,boxFields){
 // openedAt the first time a box is used in its current dispense cycle, and
 // appends a permanent usage_log entry (append-only, see firestore.rules) for
 // the box's real-time usage history.
-function logDrugUsageTx(boxId,dept,drugIdx,lotIdx,qty,hn,patientName,recordedAt,recordedTime){
+function logDrugUsageTx(boxId,dept,drugIdx,lotIdx,qty,hn,patientName,recordedAt,recordedTime,expect){
   if(!db)return Promise.reject(new Error('no-db'));
   if(!(qty>0)){const err=new Error('จำนวนต้องมากกว่า 0');err.code='BAD_QTY';return Promise.reject(err);}
   const boxRef=db.collection(C.boxes).doc(boxId);
@@ -500,6 +548,7 @@ function logDrugUsageTx(boxId,dept,drugIdx,lotIdx,qty,hn,patientName,recordedAt,
     const drug=drugs[drugIdx];
     const lot=drug&&(drug.lots||[])[lotIdx];
     if(!drug||!lot){const err=new Error('ไม่พบรายการยานี้ในกล่อง — ข้อมูลอาจเปลี่ยนไปแล้ว รีเฟรชแล้วลองใหม่');err.code='NOT_FOUND';throw err;}
+    if(expect&&(expect.name!==drug.name||(expect.expiry||'')!==(lot.expiry||'')))throw _txErr('NOT_FOUND','ข้อมูลยาในกล่องมีการเปลี่ยนแปลง — กรุณาเลือกยาที่ใช้ใหม่อีกครั้ง');
     if(qty>(lot.qty||0)){const err=new Error(`จำนวนที่กรอก (${qty}) มากกว่าที่มีอยู่จริง (${lot.qty||0}) — ตรวจสอบแล้วลองใหม่`);err.code='INSUFFICIENT_QTY';throw err;}
     // Deliberately does NOT filter out a lot that reaches qty=0 here (unlike
     // returnBoxAndDrugsTx's one-time full-return cleanup) — drugIdx/lotIdx are
@@ -514,7 +563,7 @@ function logDrugUsageTx(boxId,dept,drugIdx,lotIdx,qty,hn,patientName,recordedAt,
     // the normal way on the next register Stage 1 restock/edit.
     const updatedDrugs=drugs.map((d,di)=>di!==drugIdx?d:{
       ...d,
-      lots:(d.lots||[]).map((l,li)=>li!==lotIdx?l:{...l,qty:l.qty-qty}),
+      lots:(d.lots||[]).map((l,li)=>li!==lotIdx?l:{...l,qty:l.qty-qty,...(l.qty-qty===0?{depleted:true}:{})}),
     });
     tx.set(drugsRef,{boxId,drugs:updatedDrugs,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
     if(!boxData.openedAt)tx.update(boxRef,{openedAt:recordedAt});
@@ -526,7 +575,7 @@ function listenUsageLog(boxId,cb){
   if(!db)return ()=>{};
   // filter by boxId only (no orderBy) to avoid requiring a composite index —
   // sort client-side instead, newest first
-  return db.collection(C.usageLog).where('boxId','==',boxId).limit(200)
+  return db.collection(C.usageLog).where('boxId','==',boxId)
     .onSnapshot(snap=>{
       const rows=[];snap.forEach(doc=>rows.push({id:doc.id,...doc.data()}));
       rows.sort((a,b)=>{const ka=(a.recordedAt||'')+' '+(a.recordedTime||''),kb=(b.recordedAt||'')+' '+(b.recordedTime||'');return kb<ka?-1:kb>ka?1:0;});
@@ -538,7 +587,7 @@ function listenUsageLog(boxId,cb){
 // reasoning; capped and sorted client-side, newest first.
 function listenAllUsageLog(cb){
   if(!db)return ()=>{};
-  return db.collection(C.usageLog).limit(1000)
+  return db.collection(C.usageLog).orderBy('recordedAt','desc').limit(1000)
     .onSnapshot(snap=>{
       const rows=[];snap.forEach(doc=>rows.push({id:doc.id,...doc.data()}));
       rows.sort((a,b)=>{const ka=(a.recordedAt||'')+' '+(a.recordedTime||''),kb=(b.recordedAt||'')+' '+(b.recordedTime||'');return kb<ka?-1:kb>ka?1:0;});
@@ -800,5 +849,5 @@ function syncDeptPins(pins){
   return db.collection(C.appSettings).doc('dept_pins').set(pins,{merge:true})
     .catch(err=>{console.error('[Sync] syncDeptPins failed:',err.message);throw err;});
 }
-window.EB_Sync={startLoginBoxes,stopLoginBoxes,whenAuthReady,initUsersOnly,initFirebaseSync,startPublicSync,stopSync,stopAll,logAudit,syncBoxes,syncUsers,deleteUser,guardedAdminChangeTx,syncBoxDrugs,returnBoxAndDrugsTx,saveEditDrugsTx,logDrugUsageTx,listenUsageLog,listenAllUsageLog,getDeptPins,syncDeptPins,fetchAuditRange,fetchUsageLogRange,fetchBoxHistory,logKpiEvent,fetchKpiEvents,listenKpiEvents,logKpiInvestigation,fetchKpiInvestigations,listenKpiInvestigations,syncExpiryAction,listenExpiryActions,syncBoxOpenAction,listenBoxOpenActions};
+window.EB_Sync={startLoginBoxes,stopLoginBoxes,whenAuthReady,initUsersOnly,initFirebaseSync,startPublicSync,stopSync,stopAll,logAudit,syncBoxes,syncUsers,patchUser,deleteUser,guardedAdminChangeTx,boxTx,syncBoxDrugs,returnBoxAndDrugsTx,saveEditDrugsTx,logDrugUsageTx,listenUsageLog,listenAllUsageLog,getDeptPins,syncDeptPins,fetchAuditRange,fetchUsageLogRange,fetchBoxHistory,logKpiEvent,fetchKpiEvents,listenKpiEvents,logKpiInvestigation,fetchKpiInvestigations,listenKpiInvestigations,syncExpiryAction,listenExpiryActions,syncBoxOpenAction,listenBoxOpenActions};
 })();
