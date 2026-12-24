@@ -269,13 +269,22 @@ function listenBoxes(){
   },err=>_onListenerError('Boxes',err));
   unsubscribers.push(unsub);
 }
+// Newest first. Several entries are written within the same minute (a return
+// writes two), so the server time decides the order inside a minute; an entry
+// still on its way to the server has none yet and is the newest.
+function _newestFirst(a,b){
+  const ka=(a.date||'')+' '+(a.time||''),kb=(b.date||'')+' '+(b.time||'');
+  if(ka!==kb)return kb<ka?-1:1;
+  const ms=x=>x.createdAt===null?Infinity:x.createdAt&&x.createdAt.toMillis?x.createdAt.toMillis():0,ma=ms(a),mb=ms(b);
+  return ma===mb?0:mb-ma;
+}
 function listenAudit(){
   const unsub=db.collection(C.audit).orderBy('date','desc').limit(500).onSnapshot(snap=>{
     if(!component)return;
     const logs=[];snap.forEach(doc=>{const d=doc.data();const cat=d.cat||(d.action==='จ่าย'?'dispense':d.action==='รับคืน'?'return':'other');logs.push({...d,cat});});
     // Firestore orderBy('date') only sorts by date string — re-sort by date+time
     // so multiple events on the same day appear in true newest-first order
-    logs.sort((a,b)=>{const ka=(a.date||'')+' '+(a.time||''),kb=(b.date||'')+' '+(b.time||'');return kb<ka?-1:kb>ka?1:0;});
+    logs.sort(_newestFirst);
     // always update audit even when empty
     component.AUDIT=logs;component.setState({auditLog:logs});
   },err=>_onListenerError('Audit',err));
@@ -706,7 +715,7 @@ function fetchAuditRange(fromISO,toISO){
   return q.get({source:'server'}).then(snap=>{
     const logs=[];
     snap.forEach(doc=>{const d=doc.data();const cat=d.cat||(d.action==='จ่าย'?'dispense':d.action==='รับคืน'?'return':'other');logs.push({...d,cat});});
-    logs.sort((a,b)=>{const ka=(a.date||'')+' '+(a.time||''),kb=(b.date||'')+' '+(b.time||'');return kb<ka?-1:kb>ka?1:0;});
+    logs.sort(_newestFirst);
     return logs;
   }).catch(err=>{console.warn('[Sync] fetchAuditRange failed:',err.message);throw err;});
 }
@@ -840,8 +849,8 @@ function fetchBoxHistory(boxId){
   return db.collection(C.audit).where('eb','==',boxId).where('cat','==','boxhist').get({source:'server'})
     .then(snap=>{
       const rows=[];
-      snap.forEach(doc=>{const d=doc.data();rows.push({text:d.action||'',who:d.person||'—',stamp:`${d.date||''} · ${d.time||''}`,date:d.date||'',time:d.time||''});});
-      rows.sort((a,b)=>{const ka=a.date+' '+a.time,kb=b.date+' '+b.time;return kb<ka?-1:kb>ka?1:0;});
+      snap.forEach(doc=>{const d=doc.data();rows.push({text:d.action||'',who:d.person||'—',stamp:`${d.date||''} · ${d.time||''}`,date:d.date||'',time:d.time||'',createdAt:d.createdAt});});
+      rows.sort(_newestFirst);
       return rows;
     }).catch(err=>{console.warn('[Sync] fetchBoxHistory failed:',err.message);return [];});
 }
