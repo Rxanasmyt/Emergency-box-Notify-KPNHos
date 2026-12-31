@@ -133,7 +133,8 @@
       });
     };
 
-    const seenBoxIds = new Set();
+    // boxes taken out of use are not orphans, they are simply not checked
+    const seenBoxIds = new Set((component.RETIRED || []).map(b => b.id));
     component.BOXES.forEach(box => {
       seenBoxIds.add(box.id);
       pushAlertsFor(box.id, box.dept || '—', bd[box.id] || []);

@@ -1,5 +1,7 @@
 (function(){'use strict';
 let db=null,component=null,unsubscribers=[],_usersUnsub=null,_publicListening=false,_loginBoxesUnsub=null,_loginBoxesGen=0;
+// EB-1 … EB-10 first, then any other name ("Trauma 1", "Trauma 2") in natural order
+function _boxOrder(a,b){const e=x=>/^EB-\d+$/i.test(x.id)?0:1;return e(a)-e(b)||a.id.localeCompare(b.id,'th',{numeric:true});}
 const C={boxes:'boxes',audit:'audit_log',users:'users',boxDrugs:'box_drugs',usageLog:'usage_log',appSettings:'app_settings',kpiEvents:'kpi_events',kpiInvestigations:'kpi_investigations',expiryActions:'expiry_actions',boxOpenActions:'box_open_actions'};
 
 // Called from componentDidMount — signs in anonymously and starts users listener
@@ -128,9 +130,10 @@ function startLoginBoxes(comp){
       const boxes=[];
       snap.forEach(doc=>{
         const d=comp.cleanBox(doc.data());
+        if(d.retired)return;
         boxes.push({id:doc.id,dept:d.dept||'',dispense:d.dispense||'',receiver:d.receiver||'',expiry:d.expiry||'',nearDrug:d.nearDrug||'',preparedAt:d.preparedAt||'',registeredAt:d.registeredAt||'',rejectedAt:d.rejectedAt||''});
       });
-      boxes.sort((a,b)=>{const n=(x)=>parseInt(x.replace(/\D/g,''),10)||0;return n(a.id)-n(b.id);});
+      boxes.sort(_boxOrder);
       // fromCache=true means the SDK is serving local data because it can't reach
       // the server right now — the login screen labels that so a stale status
       // is never mistaken for live.
@@ -254,14 +257,17 @@ function listenBoxes(){
   const unsub=db.collection(C.boxes).onSnapshot(snap=>{
     if(!component)return;
     const boxes=[];snap.forEach(doc=>{boxes.push(component.cleanBox({...doc.data(),id:doc.id}));});
-    boxes.sort((a,b)=>{const n=(s)=>parseInt(s.replace(/\D/g,''),10)||0;return n(a.id)-n(b.id);});
+    boxes.sort(_boxOrder);
     // always update BOXES even when empty — prevents stale data after deletion
     // boxesSynced flips true here so the app can gate its very first
     // post-login render behind a loading state instead of briefly showing
     // this.BOXES's blank class-property default (see showInitialBoxesLoading
     // in index.html's renderVals()), which looks identical to a freshly-
     // reset set of boxes.
-    component.BOXES=boxes;component.setState({boxesSynced:true});
+    // a box taken out of use stays in Firestore for its history, but no screen,
+    // count or alert may include it
+    component.RETIRED=boxes.filter(b=>b.retired);
+    component.BOXES=boxes.filter(b=>!b.retired);component.setState({boxesSynced:true});
     if(typeof component._syncChipStates==='function')component._syncChipStates();
     // expiry alerts depend on box fields too (dept/dispense/receiver), not just
     // box_drugs — without this, a plain dispense/return/register write (which
@@ -574,6 +580,52 @@ function saveEditDrugsTx(boxId,expectedDrugs,newDrugs,boxFields,canVerify){
     tx.set(drugsRef,{boxId,drugs:newDrugs,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
     if(boxFields)tx.update(boxRef,boxFields);
   })).catch(err=>{if(err.code!=='CONCURRENT_CHANGE'&&err.code!=='BOX_VERIFIED')console.error('[Sync] saveEditDrugsTx failed:',err.message);throw err;});
+}
+// Admin: a new box, or the standard list (drugs + quantities) of an existing one.
+// The lists are compared with what was on screen, and a box that is out is never
+// touched: ward usage is addressed by position in this list. `had` = {name:bool}
+// to carry over to the same drug in the `others` boxes.
+function saveBoxStdTx(boxId,{create,expect,drugs,fields,had,others}){
+  if(!db)return Promise.reject(new Error('no-db'));
+  const at=firebase.firestore.FieldValue.serverTimestamp(),dr=id=>db.collection(C.boxDrugs).doc(id),boxRef=db.collection(C.boxes).doc(boxId),ids=Object.keys(had||{}).length?others||[]:[];
+  return db.runTransaction(tx=>Promise.all([tx.get(boxRef),tx.get(dr(boxId)),...ids.map(id=>tx.get(dr(id)))]).then(([box,own,...rest])=>{
+    const b=box.exists?box.data():null;
+    if(create){if(b||own.exists)throw _txErr('BOX_EXISTS','box exists');}
+    else{
+      if(!b)throw _txErr('DRUGS_CHANGED','box missing');
+      if(b.dispense&&!b.receiver)throw _txErr('BOX_OUT','box is out');
+      if(_canonDrugs((own.exists&&own.data().drugs)||[],true)!==_canonDrugs(expect,true))throw _txErr('DRUGS_CHANGED','drugs changed');
+    }
+    tx.set(dr(boxId),{boxId,drugs,updatedAt:at},{merge:true});
+    if(fields)tx.set(boxRef,fields,{merge:true});
+    rest.forEach((s,i)=>{const l=s.exists&&s.data().drugs;if(Array.isArray(l))tx.set(dr(ids[i]),{drugs:l.map(d=>d&&Object.prototype.hasOwnProperty.call(had,d.name)?{...d,had:had[d.name]}:d),updatedAt:at},{merge:true});});
+  })).catch(err=>{if(!err.code||!/^(BOX_|DRUGS_)/.test(err.code))console.error('[Sync] saveBoxStdTx failed:',err.message);throw err;});
+}
+// Out of use / back in use. Either way the box has to be prepared and verified again.
+function setBoxRetiredTx(boxId,retired){
+  if(!db)return Promise.reject(new Error('no-db'));
+  const ref=db.collection(C.boxes).doc(boxId);
+  return db.runTransaction(tx=>tx.get(ref).then(s=>{
+    if(!s.exists)throw _txErr('BOX_GONE','box missing');
+    const b=s.data();if(b.dispense&&!b.receiver)throw _txErr('BOX_OUT','box is out');
+    tx.update(ref,{retired:!!retired,preparedAt:'',registeredAt:'',checker:'',prepStartedAt:'',verifyStartedAt:'',rejectedAt:'',rejectedReason:''});
+  }));
+}
+// The name is the record id, so a new name is a new record: box and drugs are
+// copied, the old record stays (history, old QR) and points to the new one. The
+// label in the box still shows the old name, so it has to be verified again.
+function renameBoxTx(oldId,newId){
+  if(!db)return Promise.reject(new Error('no-db'));
+  const at=firebase.firestore.FieldValue.serverTimestamp(),b=id=>db.collection(C.boxes).doc(id),d=id=>db.collection(C.boxDrugs).doc(id);
+  const clear={preparedAt:'',registeredAt:'',checker:'',prepStartedAt:'',verifyStartedAt:''};
+  return db.runTransaction(tx=>Promise.all([tx.get(b(oldId)),tx.get(d(oldId)),tx.get(b(newId)),tx.get(d(newId))]).then(([ob,od,nb,nd])=>{
+    if(nb.exists||nd.exists)throw _txErr('BOX_EXISTS','name in use');
+    if(!ob.exists||ob.data().retired)throw _txErr('BOX_GONE','box missing');
+    const o=ob.data();if(o.dispense&&!o.receiver)throw _txErr('BOX_OUT','box is out');
+    const drugs=((od.exists&&od.data().drugs)||[]).map(x=>x&&typeof x==='object'?{...x,verified:false}:x);
+    tx.set(b(newId),{...o,...clear});tx.set(d(newId),{boxId:newId,drugs,updatedAt:at});
+    tx.update(b(oldId),{...clear,retired:true,renamedTo:newId});
+  }));
 }
 // Paperless usage logging: a ward scans the box QR and records what was used on
 // one patient, one or several drugs at a time. One transaction for the whole
@@ -979,5 +1031,5 @@ function fetchBackup(){
     return [name,rows];
   }))).then(Object.fromEntries);
 }
-window.EB_Sync={fetchBackup,startLoginBoxes,stopLoginBoxes,whenAuthReady,initUsersOnly,initFirebaseSync,startPublicSync,stopSync,stopAll,logAudit,syncBoxes,syncUsers,patchUser,deleteUser,guardedAdminChangeTx,boxTx,syncBoxDrugs,resetBoxesBatch,returnBoxAndDrugsTx,saveEditDrugsTx,openBoxTx,logUsageListTx,voidUsageTx,logBoxCheckTx,ackBoxCheckTx,listenUsageLog,listenAllUsageLog,getDeptPins,syncDeptPins,fetchAuditRange,fetchUsageLogRange,fetchBoxHistory,logKpiEvent,fetchKpiEvents,listenKpiEvents,logKpiInvestigation,fetchKpiInvestigations,listenKpiInvestigations,syncExpiryAction,listenExpiryActions,syncBoxOpenAction,listenBoxOpenActions};
+window.EB_Sync={fetchBackup,startLoginBoxes,stopLoginBoxes,whenAuthReady,initUsersOnly,initFirebaseSync,startPublicSync,stopSync,stopAll,logAudit,syncBoxes,syncUsers,patchUser,deleteUser,guardedAdminChangeTx,boxTx,syncBoxDrugs,resetBoxesBatch,returnBoxAndDrugsTx,saveEditDrugsTx,saveBoxStdTx,setBoxRetiredTx,renameBoxTx,openBoxTx,logUsageListTx,voidUsageTx,logBoxCheckTx,ackBoxCheckTx,listenUsageLog,listenAllUsageLog,getDeptPins,syncDeptPins,fetchAuditRange,fetchUsageLogRange,fetchBoxHistory,logKpiEvent,fetchKpiEvents,listenKpiEvents,logKpiInvestigation,fetchKpiInvestigations,listenKpiInvestigations,syncExpiryAction,listenExpiryActions,syncBoxOpenAction,listenBoxOpenActions};
 })();

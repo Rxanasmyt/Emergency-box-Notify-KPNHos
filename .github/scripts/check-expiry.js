@@ -145,6 +145,7 @@ async function fetchExpiringDrugs() {
     const data = doc.data();
     if (!data) return;
     const boxId = doc.id;
+    if (boxes[boxId] && boxes[boxId].retired) return; // taken out of use
     if (!boxes[boxId]) console.warn(`[checkExpiry] box_drugs doc "${boxId}" has no matching box — dept will show as 'ห้องยา'`);
     const box = boxes[boxId] || {};
     const drugs = data.drugs || [];
@@ -277,6 +278,7 @@ async function fetchBoxSummaries() {
   const summaries = [];
   boxSnap.forEach(doc => {
     const box = doc.data() || {};
+    if (box.retired) return; // taken out of use: not part of any count
     const drugs = bd[doc.id] || [];
     let nearestExpiry = null;
     drugs.forEach(d => (d.lots || []).forEach(lot => {
@@ -298,9 +300,9 @@ async function fetchBoxSummaries() {
   });
 
   summaries.sort((a, b) => {
-    const na = parseInt(a.boxId.replace(/\D/g, ''), 10) || 0;
-    const nb = parseInt(b.boxId.replace(/\D/g, ''), 10) || 0;
-    return na - nb;
+    // same order as the app: EB-1 … EB-10 first, then other names
+    const e = x => /^EB-\d+$/i.test(x.boxId) ? 0 : 1;
+    return e(a) - e(b) || a.boxId.localeCompare(b.boxId, 'th', { numeric: true });
   });
   return summaries;
 }
