@@ -785,3 +785,9 @@ Direct request, after the admin shared a screenshot of a different hospital app'
   5. `logAudit` drops `undefined` fields (`_defined`): Firestore throws on them synchronously, so the entry was lost without the usual warning.
   6. `_loadScriptOnce` forgets a failed load; one network blip used to keep label printing and QR sheets broken until a reload.
   7. Detail's drug table is `.dl-*` (no longer `.drug-row`); the chip says "ส่งคืน อีก N วัน".
+- **v2.76.0 — one colour per place, one box tile.** Where this disagrees with older notes above, this wins:
+  1. **Place and state are two separate signals** (asked for by the pharmacist: every box that was out looked the same). Place = the band on top of the tile: ห้องยา grey, ER blue `#0A74BF`, WARD purple `#5B2FA8`, LR pink `#C92A80` (`.p-rx/.p-er/.p-ward/.p-lr`, unknown department `.p-xx`). Green, amber and red are for STATE only; never give a department one of those.
+  2. **`placeOf(b)`** is where a box is now, `deptPlace(name)` the same for a department name in a record, `_placeChip(name)` the coloured label. Use them instead of printing `box.dept`: it keeps the last department after a return (Detail used to call that "หน่วยงานประจำกล่อง"; it now says "ตอนนี้อยู่ที่").
+  3. **`_boxTile()`** (`.bx`) draws the dashboard board and all three pickers; `mkPickerCard`, `.pk*` styles, `.bb-tile` styles and the picker count chips are gone (`pk`/`bb-tile` remain only as class hooks). The pickers are split by `_pkGroups()` into what can be worked on first and the rest under its own heading, boxes that are out sorted by place.
+  4. The place buttons above the board (`state.placeHi`) dim the other boxes; tap again to clear.
+  5. The class is `.plc`, not `.pl-c`: that one belongs to the 12-month swap plan.

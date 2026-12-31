@@ -1360,16 +1360,7 @@ select:focus-visible, textarea:focus-visible, [role="button"]:focus-visible {
 .bb-check { --k: #D9901F; --kt: #86540A; --ks: #FDF6E9; } .bb-back { --k: #D43B3B; --kt: #A82323; --ks: #FDF0F0; }
 .bb-none { --k: #8496A4; --kt: #52636F; --ks: #F4F7F9; }
 .bb-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
-.bb-tile { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; min-height: 104px; padding: 12px 14px; text-align: left; font-family: inherit; cursor: pointer; border-radius: 13px; border: 1px solid color-mix(in srgb, var(--k) 26%, #fff); background: var(--ks); animation: bbIn .34s cubic-bezier(.2,.8,.2,1) both; transition: border-color .18s, box-shadow .18s, transform .18s; }
-.bb-tile:hover { border-color: var(--k); box-shadow: 0 8px 20px color-mix(in srgb, var(--k) 20%, transparent); transform: translateY(-2px); }
 @keyframes bbIn { from { opacity: 0; transform: translateY(8px); } }
-.bb-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; width: 100%; }
-.bb-top b { font-size: 18px; font-weight: 700; color: #15242E; letter-spacing: -.2px; }
-.bb-top i { font-style: normal; font-size: 11px; font-weight: 600; color: #fff; background: var(--k); padding: 2px 7px; border-radius: 6px; }
-.bb-st { font-size: 13.5px; font-weight: 700; color: var(--kt); }
-.bb-exp { font-size: 12.5px; color: #52636F; }
-.bb-exp.is-warning { color: #86540A; font-weight: 700; } .bb-exp.is-critical { color: #B42121; font-weight: 700; }
-.bb-miss { font-size: 12px; font-weight: 600; color: #B42121; }
 /* the five notice cards sit side by side instead of one long stack */
 .off-bar { display: flex; align-items: center; gap: 11px; padding: 10px 28px; background: #3D2A0B; color: #FFE9C2; font-size: 13.5px; line-height: 1.5; flex-shrink: 0; animation: offIn .28s cubic-bezier(.2,.8,.2,1); }
 .off-bar svg { flex-shrink: 0; } .off-bar b { color: #fff; margin-right: 4px; }
@@ -1384,7 +1375,7 @@ select:focus-visible, textarea:focus-visible, [role="button"]:focus-visible {
 @media (max-width: 1000px) { .bb-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (max-width: 768px) {
   .bb { padding: 15px 14px 16px; margin-bottom: 16px; } .bb-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-  .bb-tile { min-height: 96px; padding: 11px 12px; } .off-bar { padding: 10px 16px; }
+  .off-bar { padding: 10px 16px; }
   .bb-head h2 { flex: 1 0 100%; }
 }
 /* ===== v2.63 ========================================================== */
@@ -1428,7 +1419,7 @@ button.run-late { display: block; width: 100%; font-family: inherit; font-weight
 .pb-top { padding: calc(24px + env(safe-area-inset-top, 0px)) 0 60px; color: #fff; background: radial-gradient(120% 130% at 10% -20%, #1A6FA3 0%, #17688F 42%, #14506E 100%); }
 .pb-top p { margin: 0 0 4px; font-size: 13px; color: #D3E7F3; } .pb-top h1 { margin: 0 0 14px; font-size: 46px; font-weight: 700; line-height: 1.05; letter-spacing: -.5px; }
 .pb-tags { display: flex; flex-wrap: wrap; gap: 8px; } .pb-tags span { padding: 6px 13px; border-radius: 9px; font-size: 14px; font-weight: 600; }
-.pb-tags .place { background: #fff; color: #14506E; } .pb-tags .ok { background: #D7F3E8; color: #0A5C49; } .pb-tags .wait { background: #FDEBC8; color: #6B4300; }
+.pb-tags .place { background: #fff; color: #14506E; } .pb-tags .place[class*=p-] { color: var(--p); } .pb-tags .ok { background: #D7F3E8; color: #0A5C49; } .pb-tags .wait { background: #FDEBC8; color: #6B4300; }
 .pb main { margin-top: -38px; } .pb main > * { animation: pbIn .34s cubic-bezier(.2,.8,.2,1) both; } .pb main > :nth-child(2) { animation-delay: .05s; } .pb main > :nth-child(n+3) { animation-delay: .1s; }
 @keyframes pbIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
 .pb-card { margin-bottom: 14px; padding: 18px; border-radius: 18px; background: #fff; box-shadow: 0 1px 2px rgba(20,55,78,.06), 0 8px 24px rgba(20,55,78,.07); }
@@ -1517,7 +1508,6 @@ a.pb-drug:hover, a.pb-drug:active { background: #F1F7FB; } .pb-go { margin-left:
 .pb-opt b { display: block; font-size: 17px; } .pb-opt small { font-size: 13px; color: #52636F; }
 .pb-opt.good.on { border-color: #0E7D66; background: #E1F3EC; box-shadow: inset 0 0 0 1px #0E7D66; } .pb-opt.bad.on { border-color: #B42121; background: #FDEAEA; box-shadow: inset 0 0 0 1px #B42121; }
 .pb-why { display: flex; flex-wrap: wrap; gap: 8px; } .pb-why button { min-height: 44px; padding: 0 14px; border: 1.5px solid #BFCDD6; border-radius: 11px; background: #fff; color: #33454F; font-family: inherit; font-size: 14.5px; font-weight: 600; cursor: pointer; transition: background .16s, border-color .16s; } .pb-why button.on { border-color: #B42121; background: #FDEAEA; color: #A01B1B; }
-.bb-chk { font-size: 12px; font-weight: 600; color: #0E7D66; }
 /* ===== v2.67: ward problem acknowledgement ============================ */
 .ck { display: flex; align-items: center; flex-wrap: wrap; gap: 12px 18px; margin-bottom: 14px; padding: 14px 18px; border-radius: 16px; background: #FDEAEA; color: #8E1818; animation: ckIn .32s cubic-bezier(.2,.8,.3,1) both; } .ck.seen { background: #FBF1E0; color: #7A4A06; }
 .ck > div:first-child { flex: 1 1 260px; min-width: 0; } .ck b { display: block; font-size: 15px; line-height: 1.45; overflow-wrap: anywhere; } .ck span { font-size: 13px; line-height: 1.5; }
@@ -1739,10 +1729,6 @@ html.tx1 .rf, html.tx1 .cf-card { zoom: 1.08; max-height: calc((100dvh - 32px) /
 .td-st { font-weight: 600; } .td-st.new { color: #A82323; } .td-st.ack { color: #86540A; } .td-st.done { color: #0B6E59; }
 .td-a { flex: none; display: flex; align-items: center; gap: 8px; } .td-a .sw-btn { width: auto; margin: 0; min-height: 34px; } .td .more-btn { margin: 6px auto 8px; }
 .pk-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(178px, 1fr)); gap: 10px; }
-.pk { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; min-height: 112px; padding: 13px 15px; text-align: left; font-family: inherit; cursor: pointer; border-radius: 13px; border: 1px solid var(--kb); background: color-mix(in srgb, var(--ks) 62%, #fff); animation: fadeUp .28s ease both; transition: border-color .16s, box-shadow .16s, transform .16s; }
-.pk:not(.off):hover { border-color: var(--k); box-shadow: 0 8px 20px color-mix(in srgb, var(--k) 18%, transparent); transform: translateY(-2px); } .pk:not(.off):active { transform: scale(.985); } .pk:focus-visible { outline: 3px solid #1A6FA3; outline-offset: 2px; }
-.pk > b { font-size: 18px; font-weight: 700; color: #15242E; } .pk-st { font-size: 13.5px; font-weight: 700; color: var(--k); } .pk-l { font-size: 12.5px; line-height: 1.45; color: #52636F; overflow-wrap: anywhere; } .pk-l.on { color: #2B3F4C; font-weight: 600; }
-.pk.hot { border: 2px solid var(--k); padding: 12px 14px; } .pk.off { cursor: not-allowed; background: #F5F7F9; border-color: #E6ECF1; } .pk.off > b { color: #5C6D79; } .pk.off .pk-st { color: #5C6D79; } .pk.off .pk-l { color: #64757F; }
 .rg-sum { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin-bottom: 18px; background: #fff; border: 1px solid #E1EAF0; border-radius: 18px; overflow: hidden; }
 .rg-c { padding: 15px 20px 14px; display: flex; flex-direction: column; } .rg-c + .rg-c { border-left: 1px solid #EAF0F4; } .rg-c span { font-size: 13px; font-weight: 600; color: #3F5462; } .rg-c b { font-size: 30px; line-height: 1.25; font-weight: 700; color: #15242E; font-variant-numeric: tabular-nums; } .rg-c small { font-size: 14px; font-weight: 600; margin-left: 6px; color: #52636F; } .rg-c em { font-style: normal; font-size: 12.5px; color: #52636F; }
 .rg-seg { display: inline-flex; padding: 3px; border-radius: 11px; background: #E4ECF2; margin-right: 4px; } .rg-seg button { min-height: 34px; padding: 0 15px; border: 0; border-radius: 9px; background: transparent; color: #3F5462; font-family: inherit; font-size: 13px; font-weight: 700; cursor: pointer; transition: background .16s ease, color .16s ease; } .rg-seg button[aria-pressed="true"] { background: #fff; color: #165C88; box-shadow: 0 1px 4px rgba(20,40,55,.14); }
@@ -1758,7 +1744,7 @@ html.tx1 .rf, html.tx1 .cf-card { zoom: 1.08; max-height: calc((100dvh - 32px) /
 @media (max-width: 1100px) { .td-r { flex-wrap: wrap; } .td-m { flex-basis: 60%; } .td-a { flex: 1 1 100%; padding-left: 80px; } }
 @media (max-width: 768px) {
   .td { margin-bottom: 16px; } .td > header { padding: 14px 16px 12px; } .td-g { padding: 12px 16px 8px; } .td-r { align-items: flex-start; gap: 8px 12px; padding: 10px 0; } .td-m { flex-direction: column; align-items: flex-start; } .td-a { flex-wrap: wrap; padding-left: 0; } .td-a > button { flex: 1 1 auto; min-height: 44px !important; } .td-id { min-height: 40px; } .td-x { width: 44px; height: 44px; } .td > header h2 { flex: 1; } .td > header span { order: 2; flex: 1 1 100%; }
-  .pk-grid { grid-template-columns: 1fr 1fr; gap: 8px; } .pk { padding: 11px 12px; min-height: 104px; } .pk.hot { padding: 10px 11px; }
+  .pk-grid { grid-template-columns: 1fr 1fr; gap: 8px; }
   .rg-sum { grid-template-columns: 1fr 1fr; margin-bottom: 14px; } .rg-c { padding: 12px 14px; } .rg-c:nth-child(3) { border-left: 0; } .rg-c:nth-child(n+3) { border-top: 1px solid #EAF0F4; } .rg-c b { font-size: 26px; }
   .rg-seg { flex: 1 1 100%; margin: 0; } .rg-seg button { flex: 1; min-height: 40px; } .rg-dept { height: 40px; flex: 1 1 100%; font-size: 16px; } .rg-btn { padding: 0 10px; }
   .rg-h { display: none; } .rg-r { grid-template-columns: 1fr 1fr; gap: 8px 12px; padding: 14px 16px; } .rg-r > span:nth-child(2) { justify-self: end; } .rg-r > [data-l]::before { content: attr(data-l); display: block; font-size: 12px; color: #52636F; } .rg-u, .rg-n { grid-column: 1 / -1; } .rg-id { min-height: 40px; font-size: 17px; margin-top: -8px; }
@@ -1782,7 +1768,7 @@ html.tx1 .rf, html.tx1 .cf-card { zoom: 1.08; max-height: calc((100dvh - 32px) /
 .sc-hit { display: grid; gap: 10px; padding: 0 20px 20px; animation: fadeUp .22s ease both; } .sc-hit .rf-print { width: 100%; justify-content: center; }
 .sc-why { margin: 0; padding: 12px 14px; border-radius: 12px; background: #FFF3D9; color: #6B4300; font-size: 14px; font-weight: 600; line-height: 1.55; }
 .sc-st { display: grid; gap: 3px; margin-bottom: 4px; padding: 16px 18px; border-radius: 14px; background: #F1F5F8; font-size: 14px; color: #3F5462; } .sc-st b { font-size: 18px; color: #15242E; } .sc-st .bad { color: #B42121; font-weight: 700; }
-.sc-st.ok { background: #E8F6F1; } .sc-st.ok b { color: #0B6B56; } .sc-st.out { background: #E9F2F9; } .sc-st.out b { color: #165C88; } .sc-st.wait { background: #FFF6E5; } .sc-st.wait b { color: #85530A; } .sc-st.bad { background: #FDEEEE; } .sc-st.bad b { color: #B42121; }
+.sc-st.ok { background: #E8F6F1; } .sc-st.ok b { color: #0B6B56; } .sc-st.out { background: var(--ps); } .sc-st.out b { color: var(--p); } .sc-st.wait { background: #FFF6E5; } .sc-st.wait b { color: #85530A; } .sc-st.bad { background: #FDEEEE; } .sc-st.bad b { color: #B42121; }
 .sc-again { height: 44px; border: 0; background: none; color: #165C88; font: 600 14px 'IBM Plex Sans Thai', sans-serif; cursor: pointer; }
 .st-bk { display: flex; align-items: center; justify-content: space-between; gap: 18px 28px; flex-wrap: wrap; margin-bottom: 18px; } .st-bk > div { flex: 1 1 420px; } .st-bk .st-p { margin-bottom: 0; max-width: 70ch; } .st-bk footer { margin: 0; }
 .dl-r { display: flex; gap: 14px; padding: 13px 12px; border-bottom: 1px solid #EFF3F6; border-radius: 10px; transition: background .16s ease; } .dl-r:hover { background: #F7FAFC; } .dl-r.near { background: #FFF7EC; border-bottom-color: transparent; }
@@ -1803,6 +1789,34 @@ html.tx1 .rf, html.tx1 .cf-card { zoom: 1.08; max-height: calc((100dvh - 32px) /
 }
 @media (min-width: 769px) and (pointer: coarse) { .sc-fab { bottom: calc(22px + env(safe-area-inset-bottom, 0px)); } }
 @media print { .sc-fab { display: none !important; } }
+/* ===== v2.76: where a box is = the band on top of its tile, one colour per
+   place, the same on every screen. The body keeps the state colour. ======= */
+.p-er { --p: #0A74BF; --ps: #E8F4FD; } .p-ward { --p: #5B2FA8; --ps: #F0EAFB; } .p-lr { --p: #C92A80; --ps: #FDEBF5; }
+.p-xx { --p: #4A5C6A; --ps: #EFF3F6; } .p-rx { --p: #DCE6EC; --ps: #fff; }
+.t-ok { --k: #169C7F; --kt: #0B6E59; --ks: #EFF9F5; } .t-wait { --k: #D9901F; --kt: #7F4E08; --ks: #FEF6E6; }
+.t-bad { --k: #D43B3B; --kt: #A82323; --ks: #FDEFEF; } .t-none { --k: #8496A4; --kt: #52636F; --ks: #F7F9FA; }
+.bx { position: relative; display: flex; flex-direction: column; padding: 0; min-height: 138px; overflow: hidden; text-align: left; font-family: inherit; cursor: pointer; border-radius: 14px; border: 1.5px solid color-mix(in srgb, var(--k) 34%, #fff); background: var(--ks); animation: bbIn .34s cubic-bezier(.2,.8,.2,1) both; transition: border-color .18s, box-shadow .18s, transform .18s, opacity .2s; }
+.bx:not(.p-rx) { border-color: color-mix(in srgb, var(--p) 50%, #fff); background: var(--ps); }
+.bx-p { display: flex; align-items: center; gap: 7px; min-height: 34px; padding: 5px 13px; background: var(--p); color: #fff; font-size: 15px; font-weight: 700; line-height: 1.3; }
+.bx-p small { font-size: 12.5px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .p-rx > .bx-p { color: #33485A; font-size: 13.5px; font-weight: 600; } .bx-p em { margin-left: auto; flex: none; padding: 2px 8px; border-radius: 7px; background: #fff; color: #33485A; font-style: normal; font-size: 11.5px; font-weight: 700; }
+.bx-b { flex: 1; display: flex; flex-direction: column; align-items: flex-start; gap: 3px; padding: 10px 13px 12px; }
+.bx-b > b { font-size: 20px; line-height: 1.3; font-weight: 700; color: #15242E; letter-spacing: -.2px; }
+.bx-s { display: inline-flex; align-items: center; gap: 7px; font-size: 14px; font-weight: 700; color: var(--kt); } .bx-s::before { content: ''; flex: none; width: 9px; height: 9px; border-radius: 50%; background: var(--k); }
+.bx:not(.p-rx) .bx-s { color: color-mix(in srgb, var(--p) 82%, #000); } .bx:not(.p-rx) .bx-s::before { display: none; }
+.bx-l { font-size: 12.5px; line-height: 1.5; color: #4A5C6A; overflow-wrap: anywhere; } .bx-l.on { color: #2B3F4C; font-weight: 600; } .bx-l.good { color: #0B6E59; font-weight: 600; } .bx-l.warn { color: #7F4E08; font-weight: 700; } .bx-l.bad { color: #A82323; font-weight: 700; }
+.bx:not(.off):hover { border-color: var(--k); box-shadow: 0 8px 20px rgba(20,40,55,.13); transform: translateY(-2px); } .bx:not(.off):not(.p-rx):hover { border-color: var(--p); } .bx:not(.off):active { transform: scale(.985); } .bx:focus-visible { outline: 3px solid #1A6FA3; outline-offset: 2px; }
+.bx.hot { border: 2.5px solid #C22B2B !important; } .bx.off { cursor: not-allowed; min-height: 0; } .bx.off .bx-b > b { color: #3F5462; font-size: 18px; } .bx.dim { opacity: .28; }
+.pk-grid > h3 { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; margin: 0; font-size: 15px; font-weight: 700; color: #15242E; } .pk-grid > h3:not(:first-child) { margin-top: 16px; } .pk-grid > h3 span { font-size: 13px; font-weight: 500; color: #52636F; }
+.dp { flex: 1; min-width: 0; min-height: 56px; padding: 6px 8px; display: flex; flex-direction: column; align-items: center; justify-content: center; border: 2px solid color-mix(in srgb, var(--p) 38%, #fff); border-radius: 13px; background: #fff; color: var(--p); font-family: inherit; cursor: pointer; transition: background .18s, color .18s, border-color .18s; } .dp b { font-size: 16px; line-height: 1.3; } .dp small { font-size: 12.5px; line-height: 1.35; } .dp:hover { background: var(--ps); } .dp[aria-pressed="true"] { background: var(--p); border-color: var(--p); color: #fff; } .dp:focus-visible { outline: 3px solid #15242E; outline-offset: 2px; }
+.plc { display: inline-block; padding: 2px 9px; border-radius: 7px; background: var(--p); color: #fff; font-size: 12.5px; font-weight: 700; white-space: nowrap; } .plc.p-rx { color: #33485A; } .ec .plc { margin: -3px -6px -3px 0; font-family: 'IBM Plex Sans Thai', sans-serif; font-size: 12px; }
+.bb-pl { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+.bb-pl button { display: inline-flex; align-items: center; gap: 9px; min-height: 40px; padding: 0 14px 0 6px; border: 1.5px solid #D5E1E9; border-radius: 11px; background: #fff; color: #33485A; font-family: inherit; font-size: 13.5px; font-weight: 600; cursor: pointer; transition: background .16s, border-color .16s; }
+.bb-pl button > b { min-width: 28px; padding: 3px 8px; border-radius: 7px; background: var(--p); color: #fff; font-size: 14px; text-align: center; font-variant-numeric: tabular-nums; } .bb-pl .p-rx > b { color: #33485A; }
+.bb-pl button:hover { background: #F5F9FB; } .bb-pl button[aria-pressed="true"] { border-color: #15242E; background: #F1F5F8; } .bb-pl button:disabled { cursor: default; background: none; color: #667886; } .bb-pl button:disabled > b { background: #EDF2F5; color: #667886; }
+@media (max-width: 768px) { .bx { min-height: 124px; } .bx-p { padding: 5px 11px; } .bx-b { padding: 9px 11px 11px; } .bb-pl { display: grid; grid-template-columns: 1fr 1fr; } .bb-pl button { min-height: 44px; } }
+@media (max-width: 768px) { .ec { flex-direction: column; min-height: 46px; } .ec .plc { margin: 0; padding: 0 7px; font-size: 11px; } }
+@media (max-width: 480px) { .bx-p small { display: none; } }
+@media print { .bx-p, .plc { print-color-adjust: exact; -webkit-print-color-adjust: exact; } }
 </style>
 </helmet>
 
@@ -2369,7 +2383,6 @@ html.tx1 .rf, html.tx1 .cf-card { zoom: 1.08; max-height: calc((100dvh - 32px) /
             <!-- Landing: overview grid of every EB box + its current stage — pick one to open it -->
             <sc-if value="{{ regShowLanding }}" hint-placeholder-val="{{ true }}">
               <div class="sc-line"><span>เลือกกล่อง EB ที่ต้องการจัดเตรียมหรือตรวจสอบ</span>{{ scanPickEl }}</div>
-              {{ regLandingSummaryEl }}
               <div class="pk-grid">{{ regLandingCardsEl }}</div>
             </sc-if>
 
@@ -2477,7 +2490,6 @@ html.tx1 .rf, html.tx1 .cf-card { zoom: 1.08; max-height: calc((100dvh - 32px) /
             <!-- Landing: overview grid of every EB box — pick one to open the dispense form -->
             <sc-if value="{{ dispShowLanding }}" hint-placeholder-val="{{ true }}">
               <div class="sc-line"><span>เลือกกล่อง EB ที่ต้องการจ่ายออก</span>{{ scanPickEl }}</div>
-              {{ dispLandingSummaryEl }}
               <div class="pk-grid">{{ dispLandingCardsEl }}</div>
             </sc-if>
 
@@ -2550,7 +2562,6 @@ html.tx1 .rf, html.tx1 .cf-card { zoom: 1.08; max-height: calc((100dvh - 32px) /
             <!-- Landing: overview grid of every EB box — pick one to open the return form -->
             <sc-if value="{{ retShowLanding }}" hint-placeholder-val="{{ true }}">
               <div class="sc-line"><span>เลือกกล่อง EB ที่ต้องการรับคืน</span>{{ scanPickEl }}</div>
-              {{ retLandingSummaryEl }}
               <div class="pk-grid">{{ retLandingCardsEl }}</div>
             </sc-if>
 
@@ -2621,7 +2632,7 @@ html.tx1 .rf, html.tx1 .cf-card { zoom: 1.08; max-height: calc((100dvh - 32px) /
                 <span class="status-badge-in" style="font-size: 12px; font-weight: 700; color: {{ box.color }}; background: {{ box.soft }}; border: 1px solid {{ box.border }}; border-radius: 20px; padding: 5px 12px; white-space: nowrap;">{{ box.statusLabel }}</span>
               </div>
               <div style="display: flex; flex-direction: column; gap: 13px;">
-                <div style="display: flex; justify-content: space-between; font-size: 13px;"><span style="color: #5F7180;">{{ box.deptLabel }}</span><b>{{ box.dept }}</b></div>
+                <div style="display: flex; justify-content: space-between; font-size: 13px;"><span style="color: #5F7180;">ตอนนี้อยู่ที่</span>{{ box.placeEl }}</div>
                 <div style="display: flex; justify-content: space-between; font-size: 13px;"><span style="color: #5F7180;">วันที่ผลิต</span><b style="font-family: 'IBM Plex Sans Thai';">{{ box.mfgText }}</b></div>
                 <div style="display: flex; justify-content: space-between; font-size: 13px;"><span style="color: #5F7180;">วันที่ยาหมดอายุ</span><b style="color: {{ box.color }};">{{ box.expiryText }}</b></div>
                 <div style="display: flex; justify-content: space-between; gap: 14px; font-size: 13px;"><span style="color: #5F7180; flex-shrink: 0;">ยาที่ใกล้หมดอายุสุด</span><b style="text-align: right;">{{ box.nearDrug }}</b></div>
@@ -2745,7 +2756,7 @@ html.tx1 .rf, html.tx1 .cf-card { zoom: 1.08; max-height: calc((100dvh - 32px) /
                   <span style="color: #4A5C6A; font-family: 'IBM Plex Mono', monospace; font-size: 12px; white-space: nowrap;">{{ r.dateTime }}</span>
                   <span><span style="display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 700; color: {{ r.color }}; background: {{ r.soft }}; border-radius: 20px; padding: 4px 11px; white-space: nowrap;">{{ r.icon }} {{ r.action }}</span></span>
                   <span style="font-family: 'IBM Plex Mono', monospace; font-weight: 600; font-size: 12.5px;">{{ r.eb }}</span>
-                  <span style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis;"><span style="font-size: 11.5px; font-weight: 600; color: #4A5C6A; background: #F0F4F7; border-radius: 6px; padding: 3px 9px;">{{ r.dept }}</span></span>
+                  <span style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{{ r.deptEl }}</span>
                   <span style="font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-right: 10px; font-size: 12.5px;">{{ r.person }}</span>
                   <span style="color: #4A5C6A; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 12.5px;" title="{{ r.drug }}">{{ r.drug }}</span>
                 </div>
@@ -2858,7 +2869,7 @@ html.tx1 .rf, html.tx1 .cf-card { zoom: 1.08; max-height: calc((100dvh - 32px) /
                     <span style="color: #4A5C6A; font-family: 'IBM Plex Mono', monospace; font-size: 11.5px; white-space: nowrap;">{{ r.dateTime }}</span>
                     <span><span style="display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; font-weight: 700; color: {{ r.color }}; background: {{ r.soft }}; border-radius: 20px; padding: 3px 10px; white-space: nowrap;">{{ r.icon }} {{ r.action }}</span></span>
                     <span style="font-family: 'IBM Plex Mono', monospace; font-weight: 600; font-size: 12px;">{{ r.eb }}</span>
-                    <span style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis;"><span style="font-size: 11px; font-weight: 600; color: #4A5C6A; background: #F0F4F7; border-radius: 6px; padding: 2px 8px;">{{ r.dept }}</span></span>
+                    <span style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{{ r.deptEl }}</span>
                     <span style="font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-right: 8px; font-size: 12px;">{{ r.person }}</span>
                     <span style="color: #4A5C6A; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 12px;" title="{{ r.drug }}">{{ r.drug }}</span>
                   </div>
@@ -2915,7 +2926,7 @@ html.tx1 .rf, html.tx1 .cf-card { zoom: 1.08; max-height: calc((100dvh - 32px) /
                     <span style="font-family: 'IBM Plex Mono', monospace; font-weight: 600; font-size: 12px;">{{ r.boxId }}</span>
                     <span style="font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-right: 8px; font-size: 12px;">{{ r.drugName }}</span>
                     <span style="font-weight: 600; font-family: 'IBM Plex Mono', monospace; font-size: 12px;">{{ r.qty }}</span>
-                    <span><span style="font-size: 11px; font-weight: 600; color: #4A5C6A; background: #F0F4F7; border-radius: 6px; padding: 2px 8px;">{{ r.dept }}</span></span>
+                    <span>{{ r.deptEl }}</span>
                     <span style="color: #4A5C6A; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 12px;">{{ r.patientLine }}</span>
                   </div>
                 </sc-for>
@@ -3213,7 +3224,7 @@ class Component extends DCLogic {
     // history (dispense+return register — all users)
     query: '',
     datePreset: 'all', histShow: 100, histView: 'round', histDept: '', histAll: false, auditFull: null, alertsAll: false, showRefill: false,
-    qsOpen: false, qsQ: '', qsI: 0, showHandover: false, planSel: '', usSum: null, voidUse: null,
+    qsOpen: false, qsQ: '', qsI: 0, showHandover: false, placeHi: '', planSel: '', usSum: null, voidUse: null,
     fiscalYear: 0,
     dateFrom: '',
     dateTo: '',
@@ -3310,7 +3321,7 @@ class Component extends DCLogic {
   // and daysLeft shown in the alert banner could differ by ±1 from what
   // register/detail screens compute for the very same lot.
   // Must equal sw.js's CACHE_NAME suffix — .github/scripts/check-syntax.js fails the deploy if they differ.
-  get APP_VERSION() { return '2.75.0'; }
+  get APP_VERSION() { return '2.76.0'; }
   get TODAY() { const d = new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Bangkok' })); d.setHours(0,0,0,0); return d; }
 
   DRUGS = [
@@ -6244,6 +6255,29 @@ footer{margin-top:26px;display:flex;gap:40px;font-size:14px}@media print{button{
   }
   // React.createElement, except that emoji inside text children become line icons
   // (.i in the stylesheet). Text for LINE, print and CSV never passes through here.
+  // Where a box is right now. One name and one colour (.p-*) per place on every
+  // screen; box.dept keeps the last department after a return, so never show it
+  // for a box that is back.
+  placeOf(b) { return this.deptPlace(b && b.dispense && !b.receiver ? b.dept || 'ไม่ระบุ' : 'ห้องยา'); }
+  deptPlace(d) {
+    const n = String(d || '').trim(), u = n.toUpperCase();
+    return { ER: { k: 'er', name: 'ER', th: 'ห้องฉุกเฉิน' }, WARD: { k: 'ward', name: 'WARD', th: 'หอผู้ป่วย' }, LR: { k: 'lr', name: 'LR', th: 'ห้องคลอด' }, 'ห้องยา': { k: 'rx', name: 'ห้องยา', th: '' } }[u] || { k: 'xx', name: n || '—', th: '' };
+  }
+  _placeChip(d) { return !d || d === '—' ? '—' : React.createElement('span', { className: 'plc p-' + this.deptPlace(d).k }, this.deptPlace(d).name); }
+  // The one box tile (dashboard board and the three pickers): band = place,
+  // body = state. lines: [text, 'on'|'good'|'warn'|'bad'] or null.
+  _boxTile({ b, i, hook, tone, state, tag, lines, off, hot, dim, title, onClick }) {
+    const h = this._h, p = this.placeOf(b);
+    return h('button', {
+      key: `${b.id}_${p.k}`, type: 'button', disabled: !!off, title: title || undefined, onClick: off ? undefined : onClick,
+      className: `bx ${hook} p-${p.k} t-${tone}` + (off ? ' off' : '') + (hot ? ' hot' : '') + (dim ? ' dim' : ''),
+      style: { animationDelay: `${Math.min(i, 12) * 28}ms` },
+    },
+      h('span', { className: 'bx-p' }, p.name, p.th ? h('small', null, p.th) : null, tag ? h('em', null, tag) : null),
+      h('span', { className: 'bx-b' }, h('b', null, b.id), h('span', { className: 'bx-s' }, state),
+        ...lines.filter(Boolean).map((l, n) => h('span', { key: n, className: 'bx-l ' + (l[1] || '') }, l[0]))));
+  }
+
   _h = (type, props, ...kids) => React.createElement(type, props, ...(type === 'option' || type === 'pre' || type === 'textarea' ? kids : kids.map(k => typeof k === 'string' ? this._icons(k) : k)));
   _icons(text) {
     const MAP = this.ICON_OF, RE = this.ICON_RE;
@@ -6627,7 +6661,7 @@ footer{margin-top:26px;display:flex;gap:40px;font-size:14px}@media print{button{
       confirm: null, ghTrigger: 'idle', ghPAT: '', notifyThresholdDays: '', sidebarOpen: false, _fsLastSentDate: '',
       histAll: false, auditFull: null, alertsAll: false, showRefill: false, _kpiAuditPending: false,
       scan: null, bkBusy: false, bkMsg: '',
-      qsOpen: false, qsQ: '', qsI: 0, showHandover: false, planSel: '', usSum: null, voidUse: null,
+      qsOpen: false, qsQ: '', qsI: 0, showHandover: false, placeHi: '', planSel: '', usSum: null, voidUse: null,
       query: '', datePreset: 'all', fiscalYear: 0, dateFrom: '', dateTo: '',
       aFilter: 'all', aQuery: '', aDatePreset: 'all', aFiscalYear: 0, aDateFrom: '', aDateTo: '',
       boxHist: {},
@@ -8249,7 +8283,7 @@ td.l{text-align:left;padding-left:4px}
             ...g.boxes.map(x => h('div', { key: x.id, className: 'rf-box' }, h('b', null, x.id), ` ${x.at} · ${this._refillWhy(x)}`))))) : h('p', { className: 'rf-none' }, 'ทุกกล่องมียาครบแล้ว')),
         h('div', { className: 'rf-foot' }, h('button', { type: 'button', className: 'rf-print', onClick: () => this.printRefill() }, 'พิมพ์ใบเตรียมยา'))));
     vals.boxBoardEl = st.screen !== 'dashboard' ? null : (() => {
-      const n = { ready: 0, out: 0, wait: 0, chk: 0, today: 0 }, today = this.isoOf(this.TODAY);
+      const n = { ready: 0, out: 0, wait: 0, chk: 0, today: 0 }, at = {}, today = this.isoOf(this.TODAY);
       const tiles = this.BOXES.map((b, i) => {
         const out = !!(b.dispense && !b.receiver), stage = this._regStage(b);
         const list = (this.BOX_DRUGS || {})[b.id] || [];
@@ -8257,28 +8291,34 @@ td.l{text-align:left;padding-left:4px}
         const es = exp ? this.statusOf(exp) : null;
         const k = out ? 'out' : stage === 'verified' ? 'ready' : stage === 'prepared' ? 'check' : b.rejectedAt ? 'back' : 'none';
         n[k === 'out' || k === 'ready' ? k : 'wait']++;
-        const label = { out: 'อยู่ที่ ' + (b.dept || '—'), ready: 'พร้อมจ่าย', check: 'รอตรวจสอบ', back: 'ถูกตีกลับ', none: 'รอจัดเตรียม' }[k];
+        const pk = this.placeOf(b).k; at[pk] = (at[pk] || 0) + 1;
+        const since = out && this.parse(b.dispense) ? Math.round((this.TODAY - this.parse(b.dispense)) / 86400000) : 0;
         const miss = stage === 'none' && !out ? 0 : this._shortDrugs(list).length;
         const days = es ? this.daysText(exp) : '';
         const ck = this.boxCheck(b);
         if (ck) { n.chk++; if (ck.date === today) n.today++; }
-        return h('button', {
-          key: b.id, type: 'button', className: `bb-tile bb-${k}`, style: { animationDelay: `${Math.min(i, 12) * 28}ms` },
+        return this._boxTile({
+          b, i, hook: 'bb-tile', tone: { out: 'none', ready: 'ok', check: 'wait', back: 'bad', none: 'none' }[k],
+          state: out ? (since > 0 ? `จ่ายออกมา ${since} วัน` : 'จ่ายออกวันนี้') : { ready: 'พร้อมจ่าย', check: 'รอตรวจสอบ', back: 'ถูกตีกลับ', none: 'รอจัดเตรียม' }[k],
+          tag: out && b.openedAt ? 'เปิดใช้แล้ว' : '', dim: !!st.placeHi && pk !== st.placeHi && this.BOXES.some(x => this.placeOf(x).k === st.placeHi),
           title: es ? `ยาใกล้หมดอายุสุด: ${this.nearDrugOf(b.id, this.BOX_DRUGS)} (${this.fmtISO(exp)})` : '',
           onClick: () => this.go('detail', () => this.setState({ selectedEB: b.id })),
-        },
-          h('span', { className: 'bb-top' }, h('b', null, b.id), out && b.openedAt ? h('i', null, 'เปิดใช้แล้ว') : null),
-          h('span', { className: 'bb-st' }, label),
-          h('span', { className: 'bb-exp' + (es && es.key !== 'ok' ? ' is-' + es.key : '') }, es ? (es.key === 'critical' && days !== 'วันนี้' ? `ส่งคืน${days}` : `ส่งคืน ${days}`) : 'ยังไม่มีวันหมดอายุ'),
-          miss ? h('span', { className: 'bb-miss' }, `ยาไม่ครบ ${miss} รายการ`) : null,
-          ck ? h('span', { className: ck.ok ? 'bb-chk' : 'bb-miss' }, ck.ok ? `ตรวจเช็ก ${this.checkWhen(ck)}` : `${ck.ack ? 'รับทราบปัญหาแล้ว' : 'พบปัญหา'}: ${this.checkText(ck)}`) : null);
+          lines: [es ? [es.key === 'critical' && days !== 'วันนี้' ? `ส่งคืน${days}` : `ส่งคืน ${days}`, { critical: 'bad', warning: 'warn' }[es.key]] : ['ยังไม่มีวันหมดอายุ'],
+            miss ? [`ยาไม่ครบ ${miss} รายการ`, 'bad'] : null,
+            ck ? (ck.ok ? [`ตรวจเช็ก ${this.checkWhen(ck)}`, 'good'] : [`${ck.ack ? 'รับทราบปัญหาแล้ว' : 'พบปัญหา'}: ${this.checkText(ck)}`, 'bad']) : null],
+        });
       });
+      const places = ['ห้องยา', 'ER', 'WARD', 'LR', ...(at.xx ? ['อื่นๆ'] : [])].map(d => this.deptPlace(d));
       return h('section', { className: 'bb', 'aria-label': 'สถานะกล่องทุกใบ' },
         h('div', { className: 'bb-head' }, h('h2', null, `พร้อมจ่าย ${n.ready} จาก ${this.BOXES.length} กล่อง`),
-          h('span', { className: 'bb-key bb-out' }, `อยู่หน่วยงาน ${n.out}`), h('span', { className: 'bb-key bb-check' }, `รอดำเนินการ ${n.wait}`),
+          n.wait ? h('span', { className: 'bb-key bb-check' }, `รอดำเนินการ ${n.wait}`) : null,
           n.chk ? h('span', { className: 'bb-key bb-ready' }, `ตรวจเช็กวันนี้ ${n.today} จาก ${n.out}`) : null,
           canRefill && this.BOXES.length ? h('button', { type: 'button', className: 'bb-hand', onClick: () => this.setState({ showHandover: true }) }, 'สรุปส่งเวร') : null,
           canRefill && refill.length ? h('button', { type: 'button', className: 'bb-refill', onClick: () => this.setState({ showRefill: true }) }, `ยาที่ต้องเตรียม ${refill.length} รายการ`) : null),
+        h('div', { className: 'bb-pl', role: 'group', 'aria-label': 'กล่องอยู่ที่ไหน แตะเพื่อดูเฉพาะที่นั้น' }, ...places.map(p => h('button', {
+          key: p.k, type: 'button', className: 'p-' + p.k, disabled: !at[p.k], 'aria-pressed': st.placeHi === p.k ? 'true' : 'false',
+          onClick: () => this.setState({ placeHi: st.placeHi === p.k ? '' : p.k }),
+        }, h('b', null, String(at[p.k] || 0)), p.th ? `${p.name} ${p.th}` : p.name))),
         h('div', { className: 'bb-grid' }, ...tiles));
     })();
     vals.openQuickSearch = () => this.openQuickSearch();
@@ -8296,7 +8336,7 @@ td.l{text-align:left;padding-left:4px}
         const why = { dispense: out ? 'กล่องนี้จ่ายออกอยู่แล้ว จึงจ่ายซ้ำไม่ได้' : 'กล่องนี้ยังไม่ผ่านการตรวจสอบ จึงยังจ่ายไม่ได้', return: 'กล่องนี้อยู่ในห้องยาแล้ว ไม่มีรายการให้รับคืน', register: 'กล่องนี้อยู่ที่หน่วยงาน ต้องรับคืนก่อนจึงจะจัดเตรียมได้' }[sc.mode];
         body = h('div', { className: 'sc-hit' },
           why ? h('p', { className: 'sc-why', role: 'status' }, why) : null,
-          h('div', { className: 'sc-st ' + state[0] }, h('b', null, state[1]), exp ? h('span', null, `ต้องส่งคืนภายใน ${this.fmtISO(this.returnDateISO(exp))}`) : null, short.length ? h('span', { className: 'bad' }, `ยาไม่ครบ ${short.length} รายการ`) : null),
+          h('div', { className: 'sc-st ' + state[0] + (out ? ' p-' + this.placeOf(b).k : '') }, h('b', null, state[1]), exp ? h('span', null, `ต้องส่งคืนภายใน ${this.fmtISO(this.returnDateISO(exp))}`) : null, short.length ? h('span', { className: 'bad' }, `ยาไม่ครบ ${short.length} รายการ`) : null),
           nx ? h('button', { type: 'button', className: 'rf-print', onClick: () => { this.setState({ scan: null }); nx.run(); } }, nx.label) : null,
           h('button', { type: 'button', className: 'rf-print ghost', onClick: () => { this.setState({ scan: null }); this._quickOpenBox(b.id); } }, 'ดูรายละเอียดกล่อง'),
           h('button', { type: 'button', className: 'sc-again', onClick: again }, 'สแกนกล่องอื่น'));
@@ -8545,16 +8585,15 @@ td.l{text-align:left;padding-left:4px}
         const out = !!(b.dispense && !b.receiver);
         const stage = b.registeredAt ? 'verified' : (b.preparedAt ? 'prepared' : 'none');
         let badge;
-        if (out) badge = { t: 'จ่ายออก', c: '#FFC27A', bg: 'rgba(238,138,43,.18)' };
+        if (out) badge = { t: b.dept || '—', c: '#fff', bg: { er: '#0A74BF', ward: '#6B3FC0', lr: '#C92A80' }[this.deptPlace(b.dept).k] || '#4A5C6A' };
         else if (stage === 'verified') badge = { t: 'พร้อมจ่าย', c: '#6FE3C0', bg: 'rgba(53,214,148,.16)' };
         else if (stage === 'prepared') badge = { t: 'รอตรวจสอบ', c: '#FFE08A', bg: 'rgba(245,185,74,.16)' };
         else if (b.rejectedAt) badge = { t: 'ตีกลับ', c: '#FF9D9D', bg: 'rgba(224,62,62,.2)' };
-        else badge = { t: 'ยังไม่จัดเตรียม', c: 'rgba(255,255,255,.62)', bg: 'rgba(255,255,255,.09)' };
-        const loc = out ? (b.dept || '—') : 'ห้องยา';
+        else badge = { t: 'รอจัดเตรียม', c: 'rgba(255,255,255,.62)', bg: 'rgba(255,255,255,.09)' };
         const hasExp = !!b.expiry && stage !== 'none';
         const st2 = hasExp ? this.statusOf(b.expiry) : null;
         const expColor = !st2 ? 'rgba(255,255,255,.4)' : st2.key === 'critical' ? '#FF9D9D' : st2.key === 'warning' ? '#FFD08A' : 'rgba(255,255,255,.72)';
-        return { out, stage, badge, loc, hasExp, st2, expColor };
+        return { out, stage, badge, hasExp, st2, expColor };
       };
       const _lbCount = { ready: 0, out: 0, pending: 0 };
       _lb.forEach(b => { const i = _lbInfo(b); if (i.out) _lbCount.out++; else if (i.stage === 'verified') _lbCount.ready++; else _lbCount.pending++; });
@@ -8573,10 +8612,10 @@ td.l{text-align:left;padding-left:4px}
             const i = _lbInfo(b);
             return h('div', { key: b.id, title: b.nearDrug ? 'ยาที่ใกล้หมดอายุสุด: ' + b.nearDrug : '', style: { minWidth: 0, padding: '5px 9px', borderRadius: 10, background: 'rgba(255,255,255,.06)', border: '1px solid rgba(255,255,255,.09)' } },
               h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 6 } },
-                h('span', { style: { fontFamily: "'Sora','Bai Jamjuree',sans-serif", fontSize: 13, fontWeight: 800, color: '#fff' } }, b.id),
+                h('span', { style: { fontFamily: "'Sora','Bai Jamjuree',sans-serif", fontSize: 13, fontWeight: 800, color: '#fff', whiteSpace: 'nowrap' } }, b.id),
                 h('span', { style: { fontSize: 10.5, fontWeight: 700, color: i.badge.c, background: i.badge.bg, padding: '2px 7px', borderRadius: 20, whiteSpace: 'nowrap' } }, i.badge.t)),
               h('div', { style: { fontSize: 10.5, marginTop: 4, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', color: 'rgba(255,255,255,.7)' } },
-                (i.out ? '📤 ' : '🏥 ') + i.loc + ' · ', h('span', { style: { color: i.expColor } }, i.hasExp ? `Exp ${(() => { const d = this.parse(b.expiry); return d ? d.getDate() + ' ' + this.TH_MONTHS[d.getMonth()] + ' ' + String((d.getFullYear() + 543) % 100).padStart(2, '0') : '—'; })()}` : 'Exp —')));
+                (i.out ? '' : 'ห้องยา · '), h('span', { style: { color: i.expColor } }, i.hasExp ? `Exp ${(() => { const d = this.parse(b.expiry); return d ? d.getDate() + ' ' + this.TH_MONTHS[d.getMonth()] + ' ' + String((d.getFullYear() + 543) % 100).padStart(2, '0') : '—'; })()}` : 'Exp —')));
           }));
       }
       // Urgent summary — counts only (no names), from the same non-personal fields.
@@ -9082,7 +9121,7 @@ td.l{text-align:left;padding-left:4px}
           h('header', { className: 'pb-top' }, h('div', { className: 'pb-in' },
             h('p', null, 'Emergency Box · ห้องยา รพ.กรงปินัง'),
             h('h1', null, pubBox.id),
-            h('div', { className: 'pb-tags' }, h('span', { className: 'place' }, place), h('span', { className: stageKey }, stageText)))),
+            h('div', { className: 'pb-tags' }, h('span', { className: isOut ? 'place p-' + this.placeOf(pubBox).k : 'place' }, isOut ? `${place} ${this.placeOf(pubBox).th}`.trim() : place), h('span', { className: stageKey }, stageText)))),
           h('main', { className: 'pb-in' },
             st.pubOffline ? h('div', { className: 'pb-msg', role: 'status' }, 'ไม่มีสัญญาณอินเทอร์เน็ต ข้อมูลที่เห็นอาจไม่ใช่ล่าสุด') : null,
             h('section', { className: 'pb-card pb-ret ' + pubStatus.key },
@@ -9478,30 +9517,12 @@ td.l{text-align:left;padding-left:4px}
       }
       this.setState({ regLanding: true, boxDrugs: null });
     };
-    const _landingBadgeFor = (stage, rejected) => {
-      if (rejected) return { label: '🔴 ถูกตีกลับ', bg: '#FCEDED', color: '#B42121', border: '#F4C9C9' };
-      return {
-        none:     { label: '⚪ ยังไม่จัดเตรียม', bg: '#F1F4F7', color: '#5F7180', border: '#DCE3E9' },
-        prepared: { label: '🟡 รอตรวจสอบ', bg: '#FBF1E0', color: '#95600C', border: '#F0DDB8' },
-        verified: { label: '🟢 ยืนยันแล้ว', bg: '#E4F4EF', color: '#0E7D66', border: '#C4E7DB' },
-      }[stage];
-    };
-    // Shared card shell for all 3 mode-picker landing grids (register/dispense/
-    // return) — one consistent look: colored left accent bar keyed to status,
-    // bigger monospace EB code, a chevron affordance on selectable cards so
-    // "this one is clickable" reads at a glance, disabled cards visibly muted.
-    // same look as the dashboard board: the tile carries the state colour itself
-    const mkPickerCard = ({ id, li, disabled, pulse, badge, subtitle, subtitleAccent, subtitle2, subtitle2Accent, subtitle2Color, subtitle3, subtitle3Color, onClick }) => h('button', {
-      key: id, type: 'button', disabled, onClick: disabled ? undefined : onClick,
-      className: 'pk' + (disabled ? ' off' : '') + (pulse ? ' hot' : ''),
-      style: { '--k': badge.color, '--ks': badge.bg, '--kb': badge.border, animationDelay: `${Math.min(li, 9) * 30}ms` },
-    },
-      h('b', null, id),
-      h('span', { className: 'pk-st' }, String(badge.label).replace(/^[^\u0E00-\u0E7FA-Za-z0-9]+/, '')),
-      h('span', { className: 'pk-l' + (subtitleAccent ? ' on' : '') }, subtitle),
-      subtitle2 ? h('span', { className: 'pk-l', style: subtitle2Accent ? { color: subtitle2Color || badge.color, fontWeight: 700 } : undefined }, String(subtitle2).replace(/^⚠️?\s*/, '')) : null,
-      subtitle3 ? h('span', { className: 'pk-l', style: { color: subtitle3Color || badge.color, fontWeight: 700 } }, String(subtitle3).replace(/^⚠️?\s*/, '')) : null,
-    );
+    // Pickers: boxes that can be worked on first, then the rest under their own
+    // heading, sorted by place. Same tile as the dashboard (_boxTile).
+    const _byPlace = (a, z) => ['er', 'ward', 'lr', 'xx', 'rx'].indexOf(this.placeOf(a.b).k) - ['er', 'ward', 'lr', 'xx', 'rx'].indexOf(this.placeOf(z.b).k);
+    const _since = (b) => `จ่ายเมื่อ ${b.dispense ? this.fmtISO(b.dispense) : '—'}`;
+    const _pkGroups = (groups, tile) => { let n = 0; return h(React.Fragment, null, ...groups.filter(g => g[2].length).flatMap(g => [
+      h('h3', { key: 'h_' + g[0] }, `${g[0]} ${g[2].length} กล่อง`, g[1] ? h('span', null, g[1]) : null), ...g[2].map(it => tile(it, n++))])); };
     // urgency order: rejected (needs จพ. action now) > prepared (needs เภสัชกร
     // action now) > none > verified — a dispensed-out box can't be acted on
     // right now regardless of its underlying stage, so it always sorts last
@@ -9517,45 +9538,21 @@ td.l{text-align:left;padding-left:4px}
       const rejected = !!(b && b.rejectedAt && stage === 'none');
       return { id, b, stage, isOut, rejected, priority: _landingPriority(b, stage, isOut, rejected) };
     }).sort((a, z) => a.priority - z.priority);
-    vals.regLandingSummaryEl = (() => {
-      const counts = { rejected: 0, prepared: 0, none: 0, verified: 0, out: 0 };
-      _landingItems.forEach(it => { if (it.isOut) counts.out++; else if (it.rejected) counts.rejected++; else counts[it.stage]++; });
-      const chips = [
-        counts.rejected  ? { label: `🔴 ถูกตีกลับ ${counts.rejected}`,   bg: '#FCEDED', color: '#B42121' } : null,
-        counts.prepared  ? { label: `🟡 รอตรวจสอบ ${counts.prepared}`,  bg: '#FBF1E0', color: '#95600C' } : null,
-        counts.none      ? { label: `⚪ ยังไม่จัดเตรียม ${counts.none}`, bg: '#F1F4F7', color: '#5F7180' } : null,
-        counts.verified  ? { label: `🟢 ยืนยันแล้ว ${counts.verified}`,  bg: '#E4F4EF', color: '#0E7D66' } : null,
-        counts.out       ? { label: `📤 จ่ายออกอยู่ ${counts.out}`,      bg: '#E8F0F6', color: '#1A6FA3' } : null,
-      ].filter(Boolean);
-      return chips.length ? h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 14 } },
-        ...chips.map((c, i) => h('span', { key: i, style: { display: 'inline-flex', alignItems: 'center', padding: '5px 12px', borderRadius: 20, fontSize: 12, fontWeight: 700, background: c.bg, color: c.color } }, c.label))
-      ) : null;
-    })();
-    vals.regLandingCardsEl = h(React.Fragment, null, ..._landingItems.map(({ id, b, stage, isOut, rejected }, _li) => {
-      const badge = isOut ? { label: '📤 จ่ายออกอยู่', bg: '#E8F0F6', color: '#1A6FA3', border: '#C9DEEC' } : _landingBadgeFor(stage, rejected);
-      // verified boxes must show WHO verified them (checker), not just who
-      // prepared them (preparer) — previously the verified branch fell
-      // through to the same "จัดเตรียมโดย" text as 'prepared', so a
-      // pharmacist's sign-off was invisible on the card. The checker line is
-      // the more important of the two (it's the final approval), so it gets
-      // the colored/bold "accent" treatment and a ✅ icon; the preparer line
-      // sits below it, muted, as supporting context.
-      const isVerifiedInStock = stage === 'verified' && !isOut;
-      const subtitle = isOut ? `จ่ายออกอยู่ที่ ${(b && b.dept) || '—'}`
-        : rejected ? `${(b && b.rejectedReason) || 'ไม่ได้ระบุเหตุผล'}`
-        : stage === 'none' ? 'พร้อมเริ่มจัดเตรียม'
-        : isVerifiedInStock ? `ตรวจสอบโดย ${(b && b.checker) || '—'}`
-        : `จัดเตรียมโดย ${(b && b.preparer) || '—'}`;
-      const subtitle2 = isVerifiedInStock ? `จัดเตรียมโดย ${(b && b.preparer) || '—'}` : null;
-      const _regSt = isVerifiedInStock ? _ebStatusMap[id] : null;
-      const subtitle3 = _regSt && _regSt.key === 'critical' ? '⚠ ใกล้/เกินกำหนดส่งคืนแล้ว'
-        : _regSt && _regSt.key === 'warning' ? 'ใกล้กำหนดส่งคืน' : null;
-      return mkPickerCard({
-        id, li: _li, disabled: isOut, pulse: rejected, badge, subtitle, subtitle2, subtitle3,
-        subtitleAccent: isVerifiedInStock, subtitle3Color: _regSt && _regSt.key === 'critical' ? '#B42121' : '#95600C',
-        onClick: () => this.selectRegBox(id, { force: true }),
+    // a verified box names its checker first, then who prepared it
+    vals.regLandingCardsEl = _pkGroups([
+      ['ในห้องยา', 'กล่องที่ต้องทำก่อนอยู่หน้าสุด', _landingItems.filter(x => !x.isOut)],
+      ['อยู่ที่หน่วยงาน', 'รับคืนก่อนจึงจะจัดเตรียมได้', _landingItems.filter(x => x.isOut).sort(_byPlace)],
+    ], ({ id, b, stage, isOut, rejected }, i) => {
+      const es = stage === 'verified' && !isOut ? (_ebStatusMap[id] || {}).key : '';
+      return this._boxTile({
+        b, i, hook: 'pk', off: isOut, hot: rejected, onClick: () => this.selectRegBox(id, { force: true }),
+        tone: isOut ? 'none' : rejected ? 'bad' : { none: 'none', prepared: 'wait', verified: 'ok' }[stage],
+        state: isOut ? 'จ่ายออกอยู่' : rejected ? 'ถูกตีกลับ' : { none: 'ยังไม่จัดเตรียม', prepared: 'รอตรวจสอบ', verified: 'ยืนยันแล้ว' }[stage],
+        lines: isOut ? [[_since(b)]] : rejected ? [[b.rejectedReason || 'ไม่ได้ระบุเหตุผล', 'on']] : stage === 'none' ? [['พร้อมเริ่มจัดเตรียม']]
+          : [stage === 'verified' ? [`ตรวจสอบโดย ${b.checker || '—'}`, 'on'] : null, [`จัดเตรียมโดย ${b.preparer || '—'}`],
+            es === 'critical' ? ['ถึงกำหนดส่งคืนแล้ว', 'bad'] : es === 'warning' ? ['ใกล้กำหนดส่งคืน', 'warn'] : null],
       });
-    }));
+    });
     vals.regDrugTableLabel = vals.regIsVerifyStep
       ? 'ตรวจสอบยาในกล่อง · ติ๊กถูกทุกตัวยาหลังตรวจกับกล่องจริง/ใบกล่อง'
       : (vals.regIsLocked ? 'ข้อมูลยาที่จพ.จัดเตรียมไว้ (รอตรวจสอบ)'
@@ -9741,41 +9738,20 @@ td.l{text-align:left;padding-left:4px}
       const urgency = _urgencyKey in _urgencyRank ? _urgencyRank[_urgencyKey] : 2;
       return { id, b, out, dispensable, stage, priority, urgency };
     }).sort((a, z) => a.priority - z.priority || a.urgency - z.urgency);
-    vals.dispLandingSummaryEl = (() => {
-      const counts = { dispensable: 0, notReady: 0, out: 0 };
-      _dispLandingItems.forEach(it => { if (it.dispensable) counts.dispensable++; else if (it.out) counts.out++; else counts.notReady++; });
-      const chips = [
-        counts.dispensable ? { label: `🟢 พร้อมจ่าย ${counts.dispensable}`, bg: '#E4F4EF', color: '#0E7D66' } : null,
-        counts.notReady     ? { label: `⚪ ยังไม่พร้อม ${counts.notReady}`, bg: '#F1F4F7', color: '#5F7180' } : null,
-        counts.out           ? { label: `📤 จ่ายออกอยู่แล้ว ${counts.out}`, bg: '#E8F0F6', color: '#1A6FA3' } : null,
-      ].filter(Boolean);
-      return chips.length ? h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 14 } },
-        ...chips.map((c, i) => h('span', { key: i, style: { display: 'inline-flex', alignItems: 'center', padding: '5px 12px', borderRadius: 20, fontSize: 12, fontWeight: 700, background: c.bg, color: c.color } }, c.label))
-      ) : null;
-    })();
-    vals.dispLandingCardsEl = h(React.Fragment, null, ..._dispLandingItems.map(({ id, b, out, dispensable, stage }, _li) => {
-      const badge = out ? { label: '📤 จ่ายออกอยู่แล้ว', bg: '#E8F0F6', color: '#1A6FA3', border: '#C9DEEC' }
-        : dispensable ? { label: '🟢 พร้อมจ่าย', bg: '#E4F4EF', color: '#0E7D66', border: '#C4E7DB' }
-        : stage === 'prepared' ? { label: '🟡 รอตรวจสอบ', bg: '#FBF1E0', color: '#95600C', border: '#F0DDB8' }
-        : { label: '⚪ ยังไม่ลงทะเบียน', bg: '#F1F4F7', color: '#5F7180', border: '#DCE3E9' };
-      const subtitle = out ? `จ่ายออกอยู่ที่ ${(b && b.dept) || '—'}`
-        : dispensable ? 'พร้อมจ่ายออกได้ทันที'
-        : stage === 'prepared' ? 'รอเภสัชกร/แอดมินตรวจสอบก่อน'
-        : 'ยังไม่ได้ลงทะเบียนกล่องนี้';
-      // near-expiry warning gets its own warning color (amber/red), never the
-      // card's badge.color — a "พร้อมจ่าย" box's badge is green, and a
-      // warning line rendered in that same green would read as reassuring
-      // instead of cautionary, defeating the point of flagging it at all.
-      const _st = _ebStatusMap[id];
-      const _warnCritical = dispensable && _st && _st.key === 'critical';
-      const _warnSoft = dispensable && _st && _st.key === 'warning';
-      const subtitle2 = _warnCritical ? '⚠ ใกล้/เกินกำหนดส่งคืนแล้ว' : _warnSoft ? 'ใกล้กำหนดส่งคืน' : null;
-      return mkPickerCard({
-        id, li: _li, disabled: !dispensable, pulse: _warnCritical, badge, subtitle, subtitle2,
-        subtitle2Accent: !!subtitle2, subtitle2Color: _warnCritical ? '#B42121' : '#95600C',
-        onClick: () => this.selectDispBox(id),
+    vals.dispLandingCardsEl = _pkGroups([
+      ['พร้อมจ่าย', 'เลือกได้เลย กล่องที่ใกล้กำหนดส่งคืนอยู่หน้าสุด', _dispLandingItems.filter(x => x.dispensable)],
+      ['ยังไม่พร้อม', 'ต้องจัดเตรียมและตรวจสอบก่อน', _dispLandingItems.filter(x => !x.dispensable && !x.out)],
+      ['อยู่ที่หน่วยงาน', 'รับคืนก่อนจึงจะจ่ายได้อีก', _dispLandingItems.filter(x => x.out).sort(_byPlace)],
+    ], ({ id, b, out, dispensable, stage }, i) => {
+      const es = dispensable ? (_ebStatusMap[id] || {}).key : '';
+      return this._boxTile({
+        b, i, hook: 'pk', off: !dispensable, hot: es === 'critical', onClick: () => this.selectDispBox(id),
+        tone: out ? 'none' : dispensable ? 'ok' : stage === 'prepared' ? 'wait' : b.rejectedAt ? 'bad' : 'none',
+        state: out ? 'จ่ายออกอยู่' : dispensable ? 'พร้อมจ่าย' : stage === 'prepared' ? 'รอตรวจสอบ' : b.rejectedAt ? 'ถูกตีกลับ' : 'ยังไม่จัดเตรียม',
+        lines: [out ? [_since(b)] : dispensable && this.boxExpiryISO(id, BDdash) ? [`ส่งคืนภายใน ${this.fmtISO(this.returnDateISO(this.boxExpiryISO(id, BDdash)))}`] : null,
+          es === 'critical' ? ['ถึงกำหนดส่งคืนแล้ว', 'bad'] : es === 'warning' ? ['ใกล้กำหนดส่งคืน', 'warn'] : null],
       });
-    }));
+    });
     // same dirty-check guard as regEBSelectEl above
     vals.dispEBSelectEl = mkEBChips(st.dispEB, (id) => {
       if (id === st.dispEB) return;
@@ -9808,18 +9784,9 @@ td.l{text-align:left;padding-left:4px}
     }
     vals.dispBoxInfoEl = h(React.Fragment, null, boxInfoCard(dispBox, '#1A6FA3', regBD), dispWarn);
 
-    const deptList = [
-      { id: 'ER',   color: '#F43F5E', glow: 'rgba(244,63,94,.3)',   icon: '🚨' },
-      { id: 'WARD', color: '#2B7FE0', glow: 'rgba(43,127,224,.3)',  icon: '🏥' },
-      { id: 'LR',   color: '#0A7D6C', glow: 'rgba(13,185,160,.3)',  icon: '👶' },
-    ];
-    vals.deptChipsEl = h(React.Fragment, null, ...deptList.map(({ id, color, glow, icon }) => {
-      const on = st.formDept === id;
-      return h('button', {
-        key: id + (on ? '_on' : '_off'), onClick: () => this.setState({ formDept: id }),
-        style: { flex: 1, height: 52, borderRadius: 13, fontFamily: 'inherit', fontSize: 14, fontWeight: 700, cursor: 'pointer', transition: 'all .22s cubic-bezier(.34,1.56,.64,1)', background: on ? color : 'rgba(255,255,255,.9)', color: on ? '#fff' : color, border: `2px solid ${on ? color : color + '55'}`, boxShadow: on ? `0 6px 20px ${glow}` : '0 1px 3px rgba(0,0,0,.05)', transform: on ? 'scale(1.05) translateY(-2px)' : 'scale(1)', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 5 },
-      }, icon, ' ', id);
-    }));
+    vals.deptChipsEl = h(React.Fragment, null, ...['ER', 'WARD', 'LR'].map(id => { const p = this.deptPlace(id), on = st.formDept === id; return h('button', {
+      key: id, type: 'button', className: 'dp p-' + p.k, 'aria-pressed': on ? 'true' : 'false', onClick: () => this.setState({ formDept: id }),
+    }, h('b', null, id), h('small', null, p.th)); }));
 
     vals.toggleSwap = () => this.setState(s => {
       const enabling = !s.swapReturn;
@@ -9895,30 +9862,13 @@ td.l{text-align:left;padding-left:4px}
       const expUrgent = out && this.statusOf(this.boxExpiryISO(id, BDdash)).key === 'critical';
       return { id, b, out, daysOut, expUrgent, priority: out ? (expUrgent ? -1 : 0) : 1 };
     }).sort((a, z) => a.priority - z.priority || z.daysOut - a.daysOut);
-    vals.retLandingSummaryEl = (() => {
-      const counts = { out: 0, inStock: 0 };
-      _retLandingItems.forEach(it => { if (it.out) counts.out++; else counts.inStock++; });
-      const chips = [
-        counts.out     ? { label: `📤 ค้างรับคืน ${counts.out}`, bg: '#FBF1E0', color: '#95600C' } : null,
-        counts.inStock ? { label: `✅ อยู่ในห้องยาแล้ว ${counts.inStock}`, bg: '#E4F4EF', color: '#0E7D66' } : null,
-      ].filter(Boolean);
-      return chips.length ? h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 14 } },
-        ...chips.map((c, i) => h('span', { key: i, style: { display: 'inline-flex', alignItems: 'center', padding: '5px 12px', borderRadius: 20, fontSize: 12, fontWeight: 700, background: c.bg, color: c.color } }, c.label))
-      ) : null;
-    })();
-    vals.retLandingCardsEl = h(React.Fragment, null, ..._retLandingItems.map(({ id, b, out, daysOut, expUrgent }, _li) => {
-      const badge = !out ? { label: '✅ อยู่ในห้องยา', bg: '#E4F4EF', color: '#0E7D66', border: '#C4E7DB' }
-        : daysOut > 30 ? { label: `📤 ค้างรับคืน ${daysOut} วัน`, bg: '#FEF3C7', color: '#A85B05', border: '#FCD34D' }
-        : daysOut > 15 ? { label: `📤 ค้างรับคืน ${daysOut} วัน`, bg: '#FBF1E0', color: '#95600C', border: '#F4DEC2' }
-        : { label: `📤 ค้างรับคืน ${daysOut} วัน`, bg: '#E4F4EF', color: '#0E7D66', border: '#C4E7DB' };
-      const subtitle = !out ? 'ยังไม่ได้จ่ายออก — ไม่มีอะไรต้องรับคืน'
-        : `จ่ายให้ ${(b && b.dept) || '—'} เมื่อ ${b && b.dispense ? this.fmtISO(b.dispense) : '—'}`;
-      return mkPickerCard({
-        id, li: _li, disabled: !out, pulse: out && (daysOut > 30 || expUrgent), badge, subtitle,
-        subtitle2: expUrgent ? '⚠️ ยาใกล้หมดอายุ — ควรรับคืนด่วน' : null,
-        subtitle2Accent: expUrgent, subtitle2Color: '#C22B2B',
-        onClick: () => this.selectRetBox(id),
-      });
+    vals.retLandingCardsEl = _pkGroups([
+      ['รอรับคืน', 'เลือกกล่องที่ได้รับกลับมา กล่องที่ควรรับคืนก่อนอยู่หน้าสุด', _retLandingItems.filter(x => x.out)],
+      ['อยู่ในห้องยาแล้ว', 'ไม่มีอะไรต้องรับคืน', _retLandingItems.filter(x => !x.out)],
+    ], ({ id, b, out, daysOut, expUrgent }, i) => this._boxTile({
+      b, i, hook: 'pk', off: !out, hot: out && (daysOut > 30 || expUrgent), tone: out ? 'none' : { verified: 'ok', prepared: 'wait', none: b.rejectedAt ? 'bad' : 'none' }[this._regStage(b)], onClick: () => this.selectRetBox(id),
+      tag: out && b.openedAt ? 'เปิดใช้แล้ว' : '', state: out ? (daysOut > 0 ? `จ่ายออกมา ${daysOut} วัน` : 'จ่ายออกวันนี้') : { verified: 'พร้อมจ่าย', prepared: 'รอตรวจสอบ', none: b.rejectedAt ? 'ถูกตีกลับ' : 'ยังไม่จัดเตรียม' }[this._regStage(b)],
+      lines: out ? [[_since(b)], daysOut > 30 ? ['นานเกิน 30 วัน ควรรับคืน', 'bad'] : null, expUrgent ? ['ยาถึงกำหนดส่งคืน ควรรับคืนด่วน', 'bad'] : null] : [],
     }));
     // same dirty-check guard as regEBSelectEl above — most important here since
     // switching boxes also wipes retDrugUsage (recorded per-lot drug usage)
@@ -10031,17 +9981,19 @@ td.l{text-align:left;padding-left:4px}
       const _out = b.dispense && !b.receiver, _stg = this._regStage(b);
       const _due = _stg !== 'none' && this.boxExpiryISO(b.id, BD) && this.statusOf(this.boxExpiryISO(b.id, BD)).key === 'critical';
       const _ckB = this.boxCheck(b);
-      const [_dot, _tip] = _ckB && !_ckB.ok ? ['#D43B3B', 'หน่วยงานพบปัญหา'] : _due ? ['#D43B3B', 'ถึงกำหนดส่งคืน'] : _out ? ['#2B8CC9', 'อยู่ที่ ' + (b.dept || '—')] : _stg === 'verified' ? ['#169C7F', 'พร้อมจ่าย'] : _stg === 'prepared' ? ['#D9901F', 'รอตรวจสอบ'] : b.rejectedAt ? ['#D43B3B', 'ถูกตีกลับ'] : ['#8496A4', 'รอจัดเตรียม'];
+      const [_dot, _tip] = _ckB && !_ckB.ok ? ['#D43B3B', 'หน่วยงานพบปัญหา'] : _due ? ['#D43B3B', 'ถึงกำหนดส่งคืน'] : _out ? ['', 'อยู่ที่ ' + (b.dept || '—')] : _stg === 'verified' ? ['#169C7F', 'พร้อมจ่าย'] : _stg === 'prepared' ? ['#D9901F', 'รอตรวจสอบ'] : b.rejectedAt ? ['#D43B3B', 'ถูกตีกลับ'] : ['#8496A4', 'รอจัดเตรียม'];
+      const _pl = this.placeOf(b);
       return h('button', {
-        key: b.id + (on ? '_on' : '_off'), title: _tip, 'aria-label': `${b.id} ${_tip}`, onClick: () => {
+        key: b.id + (on ? '_on' : '_off'), title: _tip, className: 'ec p-' + _pl.k, 'aria-label': `${b.id} ${_tip}`, onClick: () => {
           if (this.state.editDrugs) {
             this.askConfirm({ tone: 'warn', icon: 'warn', title: 'เปลี่ยนกล่อง?', body: 'การแก้ไขยาที่ยังไม่ได้บันทึกจะหายไป', yesLabel: 'เปลี่ยนโดยไม่บันทึก', noLabel: 'กลับไปแก้ไข', onYes: () => { this._bdBackup = null; this.setState({ selectedEB: b.id, editDrugs: false, boxDrugs: null }); } });
           } else { this.setState({ selectedEB: b.id }); }
         },
-        style: { display: 'inline-flex', alignItems: 'center', gap: 8, padding: '9px 15px', borderRadius: 11, fontFamily: "'IBM Plex Mono', monospace", fontSize: 13, fontWeight: 600, cursor: 'pointer', whiteSpace: 'nowrap', transition: 'all .22s cubic-bezier(.34,1.56,.64,1)', background: on ? '#15242E' : '#fff', color: on ? '#fff' : '#4A5C6A', border: on ? '1.5px solid #15242E' : '1.5px solid #E5EBF0' },
+        style: { display: 'inline-flex', alignItems: 'center', gap: 8, padding: '9px 15px', borderRadius: 11, fontFamily: "'IBM Plex Mono', monospace", fontSize: 13, fontWeight: 600, cursor: 'pointer', whiteSpace: 'nowrap', transition: 'all .22s cubic-bezier(.34,1.56,.64,1)', background: on ? '#15242E' : _out ? 'var(--ps)' : '#fff', color: on ? '#fff' : '#2B3F4C', border: '1.5px solid ' + (on ? '#15242E' : _out ? 'color-mix(in srgb, var(--p) 55%, #fff)' : '#E5EBF0') },
       },
-        h('span', { style: { width: 8, height: 8, borderRadius: '50%', background: _dot, flexShrink: 0 } }),
-        h('span', null, b.id)
+        _dot ? h('span', { style: { width: 8, height: 8, borderRadius: '50%', background: _dot, flexShrink: 0 } }) : null,
+        h('span', null, b.id),
+        _out ? h('span', { className: 'plc' }, _pl.name) : null
       );
     }));
     const _foundBox = this.BOXES.find(b => b.id === st.selectedEB);
@@ -10065,7 +10017,7 @@ td.l{text-align:left;padding-left:4px}
       mfgText: this.fmtISO(meta.mfg || box.mfg), expiryText: this.fmtISO(boxExp),
       nearDrug: boxExp ? this.nearDrugOf(box.id, BD) : '—',
       returnText: this.fmt(this.addDays(boxExp, -15)),
-      deptLabel: dispensed && !returned ? 'หน่วยงานที่เบิก' : 'หน่วยงานประจำกล่อง',
+      placeEl: (p => h('span', { className: 'plc p-' + p.k }, p.th ? `${p.name} ${p.th}` : p.name))(this.placeOf(box)),
       dispenseText: dispensed ? `จ่ายเมื่อ ${this.fmtISO(box.dispense)}` : 'ยังไม่มีการจ่าย',
       dispenserLine: dispensed ? `โดย ${box.dispenser || '—'}` : '',
       returnStateText: returned ? `รับคืนแล้ว` : (dispensed ? 'ยังไม่รับคืน — รออยู่ที่หน่วยงาน' : 'อยู่ในคลัง'),
@@ -10270,7 +10222,7 @@ td.l{text-align:left;padding-left:4px}
         dateTime: `${dateLabel} · ${r.time || '—'}`,
         action: r.action || '—',
         eb: r.eb || '—',
-        dept: r.dept || '—',
+        dept: r.dept || '—', deptEl: this._placeChip(r.dept),
         person: r.person || '—',
         drug: r.cat === 'dispense' ? `${r.on && r.on !== r.date ? `จ่ายวันที่ ${this.fmtISO(r.on)} · ` : ''}${r.drug ? 'ยาใกล้หมดอายุสุด ' + r.drug : ''}` || '—' : r.drug || '—',
         icon: cs.icon,
@@ -10303,7 +10255,7 @@ td.l{text-align:left;padding-left:4px}
       h('div', { className: 'rg-r rg-h', role: 'row' }, ...['กล่อง', 'หน่วยงาน', 'จ่ายออก', 'รับคืน', 'อยู่หน่วยงาน', 'ยาที่ใช้'].map(t => h('span', { key: t, role: 'columnheader' }, t))),
       ..._rounds.slice(0, _histN).map((x, i) => h('div', { key: `${x.eb}_${x.out}_${x.back}_${i}`, className: 'rg-r ' + x.state, role: 'row' },
         h('span', { role: 'cell' }, h('button', { type: 'button', className: 'rg-id', title: 'เปิดรายละเอียด ' + x.eb, onClick: () => this._quickOpenBox(x.eb) }, x.eb)),
-        h('span', { role: 'cell', className: 'rg-d' }, x.dept),
+        h('span', { role: 'cell', className: 'rg-d' }, this._placeChip(x.dept)),
         h('span', { role: 'cell', 'data-l': 'จ่ายออก' }, h('b', null, x.out ? this.fmtISO(x.out) : this._auditOldest() ? 'ก่อนช่วงที่โหลด' : 'ไม่พบบันทึกจ่าย'), h('small', null, x.outBy)),
         h('span', { role: 'cell', 'data-l': 'รับคืน', className: x.state === 'open' ? 'wait' : x.back ? '' : 'miss' }, h('b', null, this._roundBack(x)), h('small', null, x.backBy)),
         h('span', { role: 'cell', className: 'rg-n' + (x.state === 'open' && x.days > 30 ? ' long' : '') }, x.days == null ? '—' : h(React.Fragment, null, h('b', null, x.days === 0 ? 'ในวันเดียว' : `${x.days} วัน`), h('i', { 'aria-hidden': 'true' }, h('i', { style: { width: Math.min(100, Math.max(4, x.days / 30 * 100)) + '%' } })))),
@@ -10597,7 +10549,7 @@ td.l{text-align:left;padding-left:4px}
       const sh = dl !== _aLastDate; _aLastDate = dl;
       const _ebId = r.eb && r.eb !== '—' && this.BOXES.some(b => b.id === r.eb) ? r.eb : null;
       return { key: i, seq: String(_adminFiltered.length - i), showDateHeader: sh, dateHeaderText: sh ? dl : '',
-        dateTime: `${dl} · ${r.time||'—'}`, eb: r.eb||'—', dept: r.dept||'—', person: r.person||'—',
+        dateTime: `${dl} · ${r.time||'—'}`, eb: r.eb||'—', dept: r.dept||'—', deptEl: this._placeChip(r.dept), person: r.person||'—',
         // a box-history line is a whole sentence: it belongs in the detail
         // column, the type pill cut it off (the CSV keeps it as recorded)
         ...(r.cat === 'boxhist' ? { action: 'ประวัติกล่อง', drug: r.action||'—' } : { action: r.action||'—', drug: r.drug||'—' }), icon: cs.icon, color: cs.color, soft: cs.soft,
@@ -10666,7 +10618,7 @@ td.l{text-align:left;padding-left:4px}
       boxId: u.boxId || '—',
       drugName: u.drugName || '—',
       qty: u.qty || 0,
-      dept: u.dept || '—',
+      dept: u.dept || '—', deptEl: this._placeChip(u.dept),
       patientLine: u.voided ? `ยกเลิกแล้ว: ${u.voided.reason}` : [u.hn ? `HN ${u.hn}` : '', u.patientName || ''].filter(Boolean).join(' · ') || (u.source === 'return' ? `กรอกตอนรับคืน โดย ${u.by || '—'}` : '—'),
     }));
     vals.usageLogReportCount = _ulFiltered.length;
