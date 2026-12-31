@@ -1755,7 +1755,7 @@ html.tx1 .rf, html.tx1 .cf-card { zoom: 1.08; max-height: calc((100dvh - 32px) /
 .sc-line { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; font-size: 13.5px; color: #52636F; }
 .sc-pick { flex: none; display: inline-flex; align-items: center; gap: 9px; height: 42px; padding: 0 16px; border: 1.5px solid #BCD4E3; border-radius: 12px; background: #fff; color: #165C88; font: 600 14px 'IBM Plex Sans Thai', sans-serif; cursor: pointer; transition: background .16s ease, border-color .16s ease; }
 .sc-pick:hover { background: #EDF5FA; border-color: #165C88; }
-.sc-fab { position: fixed; z-index: 85; right: 16px; bottom: calc(78px + env(safe-area-inset-bottom, 0px)); display: none; align-items: center; gap: 9px; height: 50px; padding: 0 18px 0 15px; border: 0; border-radius: 25px; background: #165C88; color: #fff; font: 700 15px 'IBM Plex Sans Thai', sans-serif; box-shadow: 0 8px 22px rgba(10,46,71,.32); cursor: pointer; transition: transform .16s ease, background .16s ease; }
+.sc-fab { position: fixed; z-index: 85; right: 14px; bottom: calc(80px + env(safe-area-inset-bottom, 0px)); display: none; flex-direction: column; align-items: center; justify-content: center; gap: 1px; width: 60px; height: 60px; padding: 0; border: 0; border-radius: 50%; background: #165C88; color: #fff; font: 700 12px/1.2 'IBM Plex Sans Thai', sans-serif; box-shadow: 0 8px 20px rgba(10,46,71,.32); cursor: pointer; transition: transform .24s cubic-bezier(.2,.8,.2,1), opacity .2s, background .16s; } .sc-fab.away { transform: translateY(90px); opacity: 0; pointer-events: none; } .sc-fab.away:focus-visible { transform: none; opacity: 1; }
 .sc-fab:active { transform: scale(.97); background: #0F4A70; }
 .sc { max-width: 440px; } .sc .rf-head + * { margin-top: 18px; }
 .sc-cam { position: relative; margin: 0 20px; aspect-ratio: 4 / 3; border-radius: 16px; overflow: hidden; background: #0B1F2E; }
@@ -1808,13 +1808,13 @@ html.tx1 .rf, html.tx1 .cf-card { zoom: 1.08; max-height: calc((100dvh - 32px) /
 .bx.hot { border: 2.5px solid #C22B2B !important; } .bx.off { cursor: not-allowed; min-height: 0; } .bx.off .bx-b > b { color: #3F5462; font-size: 18px; } .bx.dim { opacity: .28; }
 .pk-grid > h3 { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; margin: 0; font-size: 15px; font-weight: 700; color: #15242E; } .pk-grid > h3:not(:first-child) { margin-top: 16px; } .pk-grid > h3 span { font-size: 13px; font-weight: 500; color: #52636F; }
 .dp { flex: 1; min-width: 0; min-height: 56px; padding: 6px 8px; display: flex; flex-direction: column; align-items: center; justify-content: center; border: 2px solid color-mix(in srgb, var(--p) 38%, #fff); border-radius: 13px; background: #fff; color: var(--p); font-family: inherit; cursor: pointer; transition: background .18s, color .18s, border-color .18s; } .dp b { font-size: 16px; line-height: 1.3; } .dp small { font-size: 12.5px; line-height: 1.35; } .dp:hover { background: var(--ps); } .dp[aria-pressed="true"] { background: var(--p); border-color: var(--p); color: #fff; } .dp:focus-visible { outline: 3px solid #15242E; outline-offset: 2px; }
-.plc { display: inline-block; padding: 2px 9px; border-radius: 7px; background: var(--p); color: #fff; font-size: 12.5px; font-weight: 700; white-space: nowrap; } .plc.p-rx { color: #33485A; } .ec .plc { margin: -3px -6px -3px 0; font-family: 'IBM Plex Sans Thai', sans-serif; font-size: 12px; }
+.plc { display: inline-block; padding: 2px 9px; border-radius: 7px; background: var(--p); color: #fff !important; font-size: 12.5px; font-weight: 700; white-space: nowrap; } .plc.p-rx { color: #33485A !important; } .ec .plc { margin: -3px -6px -3px 0; font-family: 'IBM Plex Sans Thai', sans-serif; font-size: 12px; }
 .bb-pl { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
 .bb-pl button { display: inline-flex; align-items: center; gap: 9px; min-height: 40px; padding: 0 14px 0 6px; border: 1.5px solid #D5E1E9; border-radius: 11px; background: #fff; color: #33485A; font-family: inherit; font-size: 13.5px; font-weight: 600; cursor: pointer; transition: background .16s, border-color .16s; }
 .bb-pl button > b { min-width: 28px; padding: 3px 8px; border-radius: 7px; background: var(--p); color: #fff; font-size: 14px; text-align: center; font-variant-numeric: tabular-nums; } .bb-pl .p-rx > b { color: #33485A; }
 .bb-pl button:hover { background: #F5F9FB; } .bb-pl button[aria-pressed="true"] { border-color: #15242E; background: #F1F5F8; } .bb-pl button:disabled { cursor: default; background: none; color: #667886; } .bb-pl button:disabled > b { background: #EDF2F5; color: #667886; }
 @media (max-width: 768px) { .bx { min-height: 124px; } .bx-p { padding: 5px 11px; } .bx-b { padding: 9px 11px 11px; } .bb-pl { display: grid; grid-template-columns: 1fr 1fr; } .bb-pl button { min-height: 44px; } }
-@media (max-width: 768px) { .ec { flex-direction: column; min-height: 46px; } .ec .plc { margin: 0; padding: 0 7px; font-size: 11px; } }
+@media (max-width: 768px) { .ec { position: relative; flex-direction: column; min-height: 46px; } .ec > .ec-d { position: absolute; top: 5px; right: 5px; } .ec .plc { margin: 0; padding: 0 7px; font-size: 11px; } }
 @media (max-width: 480px) { .bx-p small { display: none; } }
 @media print { .bx-p, .plc { print-color-adjust: exact; -webkit-print-color-adjust: exact; } }
 </style>
@@ -2251,6 +2251,8 @@ html.tx1 .rf, html.tx1 .cf-card { zoom: 1.08; max-height: calc((100dvh - 32px) /
         <div class="all-ok" role="status"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8"/><path d="M8 12.3l2.8 2.8L16.2 9.6" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg><b>ไม่มีกล่องที่หน่วยงานต้องส่งคืนวันนี้</b></div>
         </sc-if>
 
+        {{ boxBoardEl }}
+
         <!-- KPI cards -->
         <div class="kx">
           <div class="kx-c ">
@@ -2279,7 +2281,6 @@ html.tx1 .rf, html.tx1 .cf-card { zoom: 1.08; max-height: calc((100dvh - 32px) /
           </div>
         </div>
 
-        {{ boxBoardEl }}
 
         <sc-if value="{{ dailyRunLateDash }}" hint-placeholder-val="{{ false }}">
         <button type="button" class="run-late" onclick="{{ goNotifyScreen }}">วันนี้ระบบยังไม่ได้ส่งแจ้งเตือนประจำวัน (ปกติ 09:00 น.) แตะเพื่อดูและส่งเอง</button>
@@ -3321,8 +3322,14 @@ class Component extends DCLogic {
   // and daysLeft shown in the alert banner could differ by ±1 from what
   // register/detail screens compute for the very same lot.
   // Must equal sw.js's CACHE_NAME suffix — .github/scripts/check-syntax.js fails the deploy if they differ.
-  get APP_VERSION() { return '2.76.0'; }
-  get TODAY() { const d = new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Bangkok' })); d.setHours(0,0,0,0); return d; }
+  get APP_VERSION() { return '2.77.0'; }
+  // Worked out once a minute: a single render asks for it hundreds of times, and
+  // toLocaleString made that 85% of all the time spent drawing a screen.
+  get TODAY() {
+    const m = Math.floor(Date.now() / 60000);
+    if (this._todayMin !== m) { const d = new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Bangkok' })); d.setHours(0,0,0,0); this._todayMin = m; this._todayMs = d.getTime(); }
+    return new Date(this._todayMs);
+  }
 
   DRUGS = [
     { name: 'Adrenaline inj. 1mg/ml', had: true, par: 10 },
@@ -4186,6 +4193,17 @@ class Component extends DCLogic {
       e.returnValue = '';
     };
     window.addEventListener('beforeunload', this._onBeforeUnload);
+    // phones: the scan button steps aside while reading down the page and comes
+    // back on the way up. Touches the class directly, no re-render per scroll.
+    this._onScrollFab = (e) => {
+      const el = e.target, fab = el && el.classList && el.classList.contains('page-content') && document.querySelector('.sc-fab');
+      if (!fab) return;
+      const y = el.scrollTop, d = y - (this._fabY || 0);
+      if (Math.abs(d) < 8) return;
+      this._fabY = y;
+      fab.classList.toggle('away', d > 0 && y > 40 && y + el.clientHeight < el.scrollHeight - 30);
+    };
+    document.addEventListener('scroll', this._onScrollFab, { capture: true, passive: true });
     // Escape closes the topmost dialog. The login task gate stays: it needs an
     // explicit acknowledgement.
     let _tx = 0; try { _tx = +localStorage.getItem('eb_text_size') || 0; } catch (_) {}
@@ -4500,6 +4518,7 @@ class Component extends DCLogic {
     if (this._onFocusIn) document.removeEventListener('focusin', this._onFocusIn);
     if (this._onNotifySettings) window.removeEventListener('eb-notify-settings', this._onNotifySettings);
     if (this._onBeforeUnload) window.removeEventListener('beforeunload', this._onBeforeUnload);
+    if (this._onScrollFab) document.removeEventListener('scroll', this._onScrollFab, { capture: true });
     if (this._ripple) document.removeEventListener('click', this._ripple);
     if (this._onBeforeInstallPrompt) window.removeEventListener('beforeinstallprompt', this._onBeforeInstallPrompt);
     if (this._onAppInstalled) window.removeEventListener('appinstalled', this._onAppInstalled);
@@ -6563,7 +6582,7 @@ footer{margin-top:26px;display:flex;gap:40px;font-size:14px}@media print{button{
       const isOut = b.dispense && !b.receiver, stage = this._regStage(b);
       const st = isOut ? `อยู่ที่ ${b.dept || '—'}` : stage === 'verified' ? 'พร้อมจ่าย' : stage === 'prepared' ? 'รอตรวจสอบ' : b.rejectedAt ? 'ถูกตีกลับ' : 'รอจัดเตรียม';
       const exp = this.boxExpiryISO(b.id, this.BOX_DRUGS);
-      if (boxNo ? b.id.replace(/\D/g, '') === String(+boxNo[1]) : hit(`${b.id} ${st}`)) out.push({ key: 'b' + b.id, group: 'กล่อง', name: b.id, sub: st, right: exp ? `ส่งคืน ${this.fmtISO(this.returnDateISO(exp))}` : '', run: () => this._quickOpenBox(b.id) });
+      if (boxNo ? b.id.replace(/\D/g, '') === String(+boxNo[1]) : hit(`${b.id} ${st}`)) out.push({ key: 'b' + b.id, group: 'กล่อง', name: b.id, at: this.placeOf(b).name, sub: isOut ? 'จ่ายออกอยู่' : st, right: exp ? `ส่งคืน ${this.fmtISO(this.returnDateISO(exp))}` : '', run: () => this._quickOpenBox(b.id) });
     });
     const by = {};
     this.BOXES.forEach(b => ((this.BOX_DRUGS || {})[b.id] || []).forEach(d => (d.lots || []).forEach(l => {
@@ -6574,7 +6593,7 @@ footer{margin-top:26px;display:flex;gap:40px;font-size:14px}@media print{button{
     if (!boxNo) Object.keys(by).sort((a, b) => a.localeCompare(b)).forEach(n => {
       const rows = by[n].sort((x, y) => (x.l.expiry || '9').localeCompare(y.l.expiry || '9'));
       const total = rows.reduce((a, x) => a + x.l.qty, 0);
-      rows.forEach((x, i) => out.push({ key: `d${n}|${x.b.id}|${i}`, group: `${n} · รวม ${total} หน่วย`, name: x.b.id, sub: `${x.b.dispense && !x.b.receiver ? 'อยู่ที่ ' + (x.b.dept || '—') : 'ห้องยา'} · ${x.l.qty} หน่วย`, right: x.l.expiry ? `หมดอายุ ${this.fmtISO(x.l.expiry)}` : 'ยังไม่มีวันหมดอายุ', tone: x.l.expiry ? this.statusOf(x.l.expiry).key : '', run: () => this._quickOpenBox(x.b.id) }));
+      rows.forEach((x, i) => out.push({ key: `d${n}|${x.b.id}|${i}`, group: `${n} · รวม ${total} หน่วย`, name: x.b.id, at: this.placeOf(x.b).name, sub: `${x.l.qty} หน่วย`, right: x.l.expiry ? `หมดอายุ ${this.fmtISO(x.l.expiry)}` : 'ยังไม่มีวันหมดอายุ', tone: x.l.expiry ? this.statusOf(x.l.expiry).key : '', run: () => this._quickOpenBox(x.b.id) }));
     });
     const entry = (m) => () => { this.setState({ qsOpen: false }); if (this.state.screen === 'entry') this.go2(m); else this.go('entry', () => this.go2(m)); };
     const pages = [['ลงทะเบียนกล่อง จัดเตรียม ตรวจสอบ', 'ลงทะเบียนกล่อง', entry('register'), 'entry'], ['จ่ายกล่อง เปลี่ยนกล่อง', 'จ่ายกล่อง', entry('dispense'), 'entry'], ['รับคืนกล่อง', 'รับคืนกล่อง', entry('return'), 'entry'],
@@ -8324,7 +8343,7 @@ td.l{text-align:left;padding-left:4px}
     vals.openQuickSearch = () => this.openQuickSearch();
     const scanIc = () => h('svg', { width: 20, height: 20, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true }, h('path', { d: 'M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M7 12h10' }));
     vals.scanPickEl = h('button', { type: 'button', className: 'sc-pick', onClick: () => this.openScan(this.state.formMode) }, scanIc(), 'สแกน QR บนกล่อง');
-    vals.scanFabEl = st.authed && (st.screen === 'dashboard' || st.screen === 'history' || (st.screen === 'detail' && !st.editDrugs)) ? h('button', { type: 'button', className: 'sc-fab', onClick: () => this.openScan('') }, scanIc(), 'สแกน') : null;
+    vals.scanFabEl = st.authed && (st.screen === 'dashboard' || st.screen === 'history' || (st.screen === 'detail' && !st.editDrugs)) ? h('button', { type: 'button', className: 'sc-fab', onClick: () => this.openScan('') }, scanIc(), h('span', null, 'สแกน')) : null;
     vals.scanEl = !(st.scan && st.authed) ? null : (() => {
       const sc = st.scan, b = sc.hit && (this.BOXES || []).find(x => x.id === sc.hit), close = () => this.closeScan();
       const again = () => { this._setScan({ hit: '', err: '', note: '' }); this._scanStart(); };
@@ -8360,7 +8379,7 @@ td.l{text-align:left;padding-left:4px}
       res.forEach((x, i) => {
         if (x.group !== last) { last = x.group; body.push(h('div', { key: 'g' + x.group, className: 'qs-g', role: 'presentation' }, x.group)); }
         body.push(h('button', { key: x.key, id: 'qs' + i, type: 'button', role: 'option', tabIndex: -1, 'aria-selected': i === cur, className: 'qs-r' + (i === cur ? ' on' : ''), onClick: x.run },
-          h('b', null, x.name), h('span', null, x.sub), h('small', { className: x.tone || '' }, x.right)));
+          h('b', null, x.name), h('span', null, x.at ? this._placeChip(x.at) : null, x.at ? ' ' : null, x.sub), h('small', { className: x.tone || '' }, x.right)));
       });
       return h('div', { className: 'rf-ov qs-ov', onClick: close },
         h('div', { className: 'rf qs', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'ค้นหาด่วน', onClick: (e) => e.stopPropagation() },
@@ -8400,7 +8419,7 @@ td.l{text-align:left;padding-left:4px}
     })();
     vals.usageSumEl = !(st.usSum && canRefill && st.authed) ? null : (() => {
       const s = st.usSum, t = this._usageTotals(s.rows), max = Math.max(1, ...t.drugs.map(g => g.total)), close = () => this.closeUsageSum();
-      const DC = { ER: '#1A6FA3', WARD: '#128068', LR: '#B87414' };
+      const DC = { ER: '#0A74BF', WARD: '#5B2FA8', LR: '#C92A80' };
       return h('div', { className: 'rf-ov', onClick: close }, h('div', { className: 'rf us', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'สรุปการใช้ยา', onClick: (e) => e.stopPropagation() },
         h('div', { className: 'rf-head' }, h('div', null, h('h2', null, 'สรุปการใช้ยาจากกล่อง'), h('p', null, `${this.fmtISO(s.range.from)} ถึง ${this.fmtISO(s.range.to)}`)), h('button', { type: 'button', 'aria-label': 'ปิด', className: 'rf-x', onClick: close }, '×')),
         h('div', { className: 'us-seg', role: 'group', 'aria-label': 'ช่วงเวลา' }, ...[['month', 'เดือนนี้'], ['prev', 'เดือนก่อน'], ['fiscal', 'ปีงบประมาณนี้']].map(([k, l]) => h('button', { key: k, type: 'button', 'aria-pressed': s.preset === k, className: s.preset === k ? 'on' : '', onClick: () => { if (s.preset !== k || s.err) this.openUsageSum(k); } }, l))),
@@ -8493,7 +8512,7 @@ td.l{text-align:left;padding-left:4px}
       const _row = (t) => {
         const done = !!_acked[t.key];
         return h('div', { key: t.key, style: { display: 'flex', alignItems: 'center', gap: 10, padding: '10px 12px', borderRadius: 12, background: done ? '#F0FAF6' : '#FBF7F2', border: `1px solid ${done ? '#BFE5D6' : '#F0E2CF'}`, flexWrap: 'wrap' } },
-          h('span', { style: { fontFamily: "'IBM Plex Mono', monospace", fontWeight: 800, fontSize: 13, color: t.color, flexShrink: 0, minWidth: 48 } }, t.boxId),
+          h('span', { style: { fontFamily: "'IBM Plex Mono', monospace", fontWeight: 800, fontSize: 13, color: t.color, flexShrink: 0, minWidth: 48 } }, t.boxId, h('span', { style: { display: 'block', marginTop: 5 } }, this._placeChip(this.placeOf(this.BOXES.find(b => b.id === t.boxId)).name))),
           h('div', { style: { flex: '1 1 160px', minWidth: 0 } },
             h('div', { style: { fontSize: 13, fontWeight: 700, color: '#2A3440', lineHeight: 1.35 } }, t.title),
             h('div', { style: { fontSize: 12, color: t.color, fontWeight: 600, marginTop: 1 } }, t.detail),
@@ -8718,7 +8737,7 @@ td.l{text-align:left;padding-left:4px}
       ref: hl ? (el) => { if (el && !this._scrolledToHighlight) { this._scrolledToHighlight = true; el.scrollIntoView({ behavior: 'smooth', block: 'center' }); } } : undefined,
     },
       h('button', { type: 'button', className: 'td-id ' + (tone || ''), title: 'เปิดรายละเอียด ' + id, onClick: () => this._quickOpenBox(id) }, id),
-      h('div', { className: 'td-m' }, h('b', null, main), sub ? h('span', { className: 'td-s' }, sub) : null, state || null),
+      h('div', { className: 'td-m' }, this._placeChip(this.placeOf(this.BOXES.find(b => b.id === id)).name), h('b', null, main), sub ? h('span', { className: 'td-s' }, sub) : null, state || null),
       acts ? h('div', { className: 'td-a' }, acts) : null);
     const tdState = (act, wait) => !act || act.status === 'none' ? h('span', { className: 'td-st new' }, 'ยังไม่รับทราบ')
       : act.status === 'resolved' ? h('span', { className: 'td-st done' }, `ดำเนินการแล้ว: ${act.action}${act.note ? ' — ' + act.note : ''} (${act.resolvedBy || '—'})`)
@@ -8795,7 +8814,7 @@ td.l{text-align:left;padding-left:4px}
         return tdRow({
           key: _actId, id: b.id, tone: _actStatus === 'resolved' ? '' : 'warn',
           hl: !!(_hb && _hb.type === 'boxopen' && _hb.boxId === b.id && _hb.openedAt === b.openedAt),
-          main: `หน่วยงาน ${b.dept || '—'}`, sub: `เปิดใช้งานเมื่อ ${this.fmtISO(b.openedAt)}`,
+          main: `เปิดใช้เมื่อ ${this.fmtISO(b.openedAt)}`,
           state: tdState(_act, 'รอเรียกคืน/เปลี่ยนกล่อง'), acts: acts.length ? acts : null,
         });
       }),
@@ -8926,9 +8945,8 @@ td.l{text-align:left;padding-left:4px}
     vals.showInitialBoxesLoading = st.authed && !st.publicView && !st.boxesSynced && !st._syncError;
 
     // ===== Department PIN management (paperless usage logging) =====
-    const DEPT_LABELS = { ER: 'ER · ห้องฉุกเฉิน', WARD: 'WARD · หอผู้ป่วย', LR: 'LR · ห้องคลอด' };
     vals.deptPinInputsEl = h(React.Fragment, null, ...['ER', 'WARD', 'LR'].map(dept => h('label', { key: dept },
-      h('span', null, DEPT_LABELS[dept], h('em', { className: st.deptPinsSet[dept] ? 'ok' : '' }, st.deptPinsSet[dept] ? 'ตั้งไว้แล้ว' : 'ยังไม่ตั้ง')),
+      h('span', null, this._placeChip(dept), ' ' + this.deptPlace(dept).th, h('em', { className: st.deptPinsSet[dept] ? 'ok' : '' }, st.deptPinsSet[dept] ? 'ตั้งไว้แล้ว' : 'ยังไม่ตั้ง')),
       h('input', { type: 'text', inputMode: 'numeric', autoComplete: 'off', maxLength: 8, value: st.deptPinInputs[dept], placeholder: st.deptPinsSet[dept] ? 'กรอกใหม่เพื่อเปลี่ยน' : 'ตัวเลข 4-8 หลัก', onChange: (e) => this.setDeptPinInput(dept, e.target.value.replace(/\D/g, '')) }))));
     vals.saveDeptPins = () => this.saveDeptPins();
     vals.deptPinMsg = st.deptPinMsg;
@@ -9274,7 +9292,7 @@ td.l{text-align:left;padding-left:4px}
         [_expLeft, 'bad', 'ยาใกล้หมดอายุ', 'รายการ', vals.expiryAlertSummary, vals.expiryAlertListEl],
         [rejectedRegBoxes.length, 'bad', 'กล่องถูกตีกลับให้แก้ไข', 'กล่อง', 'แก้ตามเหตุผลแล้วส่งตรวจใหม่', rejectedRegBoxes.length ? rejectedRegBoxes.map(b => tdRow({ key: b.id, id: b.id, tone: 'bad', main: b.reason, sub: `ตีกลับเมื่อ ${b.rejectedAt}`, acts: go('แก้ไขกล่อง', b.goFix) })) : null],
         [pendingVerifyBoxes.length, 'warn', 'กล่องรอเภสัชกรตรวจสอบ', 'กล่อง', 'จัดยาเสร็จแล้ว จ่ายได้เมื่อตรวจยืนยัน', pendingVerifyBoxes.length ? pendingVerifyBoxes.map(b => tdRow({ key: b.id, id: b.id, tone: 'warn', main: `จัดเตรียมโดย ${b.preparer}`, sub: `เมื่อ ${b.preparedAt}`, acts: go(this._canVerifyReg() ? 'ตรวจสอบกล่อง' : 'ดูกล่อง', b.goVerify) })) : null],
-        [overdueBoxes.length, 'warn', 'กล่องค้างที่หน่วยงานนานเกิน 30 วัน', 'กล่อง', 'ติดตามและรับคืนเพื่อตรวจยาในกล่อง', overdueBoxes.length ? overdueBoxes.map(b => tdRow({ key: b.id, id: b.id, tone: 'warn', main: `${b.dept} · ค้าง ${b.daysOut} วัน`, sub: `จ่ายเมื่อ ${b.dispenseText} · โดย ${b.dispenser}`, acts: _isNurseNow ? null : go('บันทึกรับคืน', () => this._openEntry('return', () => this.selectRetBox(b.id))) })) : null],
+        [overdueBoxes.length, 'warn', 'กล่องค้างที่หน่วยงานนานเกิน 30 วัน', 'กล่อง', 'ติดตามและรับคืนเพื่อตรวจยาในกล่อง', overdueBoxes.length ? overdueBoxes.map(b => tdRow({ key: b.id, id: b.id, tone: 'warn', main: `ค้าง ${b.daysOut} วัน`, sub: `จ่ายเมื่อ ${b.dispenseText} · โดย ${b.dispenser}`, acts: _isNurseNow ? null : go('บันทึกรับคืน', () => this._openEntry('return', () => this.selectRetBox(b.id))) })) : null],
       ].filter(g => g[5]);
       const n = G.reduce((x, g) => x + g[0], 0);
       vals.todoEl = G.length ? h('section', { className: 'td', 'aria-label': 'งานที่ต้องจัดการ' },
@@ -9991,7 +10009,7 @@ td.l{text-align:left;padding-left:4px}
         },
         style: { display: 'inline-flex', alignItems: 'center', gap: 8, padding: '9px 15px', borderRadius: 11, fontFamily: "'IBM Plex Mono', monospace", fontSize: 13, fontWeight: 600, cursor: 'pointer', whiteSpace: 'nowrap', transition: 'all .22s cubic-bezier(.34,1.56,.64,1)', background: on ? '#15242E' : _out ? 'var(--ps)' : '#fff', color: on ? '#fff' : '#2B3F4C', border: '1.5px solid ' + (on ? '#15242E' : _out ? 'color-mix(in srgb, var(--p) 55%, #fff)' : '#E5EBF0') },
       },
-        _dot ? h('span', { style: { width: 8, height: 8, borderRadius: '50%', background: _dot, flexShrink: 0 } }) : null,
+        _dot ? h('span', { className: 'ec-d', style: { width: 8, height: 8, borderRadius: '50%', background: _dot, flexShrink: 0 } }) : null,
         h('span', null, b.id),
         _out ? h('span', { className: 'plc' }, _pl.name) : null
       );
@@ -10370,7 +10388,7 @@ td.l{text-align:left;padding-left:4px}
             h('small', null, h('span', null, u.username), suspended ? h('em', { className: 'bad' }, 'ถูกระงับ') : null, this._isDefaultPw(u) ? h('em', { className: 'warn', title: 'บัญชีนี้ยังไม่ได้เปลี่ยนรหัสผ่านเริ่มต้น 1234' }, 'รหัสเริ่มต้น') : null))),
         h('select', { 'aria-label': `บทบาทของ ${u.name}`, value: u.role, disabled: isSelfRow(u) && u.role === 'admin', style: { color: r.color }, onChange: e => this.setUserRole(u.username, e.target.value) },
           roleOrder.map(rk => h('option', { key: rk, value: rk, style: { color: '#15242E' } }, this.ROLES[rk].label))),
-        h('span', { className: 'us-d' }, u.dept || '—'),
+        h('span', { className: 'us-d' }, this._placeChip(u.dept)),
         h('span', { className: 'us-t' }, u.lastLogin || '—'),
         h('div', { className: 'us-a' },
           this.iconBtn('edit', 'แก้ไขชื่อและหน่วยงาน', '#165C88', '#EAF3F9', () => this.setState({ showAddUser: true, editUser: u.username, nu_name: u.name || '', nu_username: u.username, nu_role: u.role, nu_dept: u.dept && u.dept !== '-' ? u.dept : '', nu_pass: '' })),

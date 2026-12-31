@@ -281,7 +281,7 @@ function _newestFirst(a,b){
 function listenAudit(){
   const unsub=db.collection(C.audit).orderBy('date','desc').limit(500).onSnapshot(snap=>{
     if(!component)return;
-    const logs=[];snap.forEach(doc=>{const d=doc.data();const cat=d.cat||(d.action==='จ่าย'?'dispense':d.action==='รับคืน'?'return':'other');logs.push({...d,cat});});
+    const logs=[];snap.forEach(doc=>{const d=_row(doc.data());const cat=d.cat||(d.action==='จ่าย'?'dispense':d.action==='รับคืน'?'return':'other');logs.push({...d,cat});});
     // Firestore orderBy('date') only sorts by date string — re-sort by date+time
     // so multiple events on the same day appear in true newest-first order
     logs.sort(_newestFirst);
@@ -339,6 +339,9 @@ function listenBoxDrugs(){
 }
 // Firestore throws on an undefined field, before any promise exists: one missing
 // department lost the whole entry without the warning a failed write gives.
+// One audit/usage field saved as an object or list by a hand edit in the console
+// used to take the whole screen down: such fields are dropped on the way in.
+function _row(d){const o={};Object.keys(d||{}).forEach(k=>{const v=d[k];if(v===null||typeof v!=='object'||typeof v.toMillis==='function'||k==='createdAt')o[k]=v;});return o;}
 function _defined(o){return Object.fromEntries(Object.entries(o).filter(([,v])=>v!==undefined));}
 function logAudit(entry){
   // reject (not resolve) when Firebase never initialized — mirrors
@@ -663,7 +666,7 @@ function listenUsageLog(boxId,cb){
   // sort client-side instead, newest first
   return db.collection(C.usageLog).where('boxId','==',boxId)
     .onSnapshot(snap=>{
-      const rows=[];snap.forEach(doc=>rows.push({id:doc.id,...doc.data()}));
+      const rows=[];snap.forEach(doc=>rows.push({id:doc.id,..._row(doc.data())}));
       rows.sort((a,b)=>{const ka=(a.recordedAt||'')+' '+(a.recordedTime||''),kb=(b.recordedAt||'')+' '+(b.recordedTime||'');return kb<ka?-1:kb>ka?1:0;});
       cb(rows);
     },err=>console.warn('[Sync] UsageLog error:',err.message));
@@ -675,7 +678,7 @@ function listenAllUsageLog(cb){
   if(!db)return ()=>{};
   return db.collection(C.usageLog).orderBy('recordedAt','desc').limit(1000)
     .onSnapshot(snap=>{
-      const rows=[];snap.forEach(doc=>rows.push({id:doc.id,...doc.data()}));
+      const rows=[];snap.forEach(doc=>rows.push({id:doc.id,..._row(doc.data())}));
       rows.sort((a,b)=>{const ka=(a.recordedAt||'')+' '+(a.recordedTime||''),kb=(b.recordedAt||'')+' '+(b.recordedTime||'');return kb<ka?-1:kb>ka?1:0;});
       cb(rows);
     },err=>console.warn('[Sync] AllUsageLog error:',err.message));
@@ -717,7 +720,7 @@ function fetchAuditRange(fromISO,toISO){
   if(toISO)q=q.where('date','<=',toISO);
   return q.get({source:'server'}).then(snap=>{
     const logs=[];
-    snap.forEach(doc=>{const d=doc.data();const cat=d.cat||(d.action==='จ่าย'?'dispense':d.action==='รับคืน'?'return':'other');logs.push({...d,cat});});
+    snap.forEach(doc=>{const d=_row(doc.data());const cat=d.cat||(d.action==='จ่าย'?'dispense':d.action==='รับคืน'?'return':'other');logs.push({...d,cat});});
     logs.sort(_newestFirst);
     return logs;
   }).catch(err=>{console.warn('[Sync] fetchAuditRange failed:',err.message);throw err;});
@@ -734,7 +737,7 @@ function fetchUsageLogRange(fromISO,toISO){
   if(toISO)q=q.where('recordedAt','<=',toISO);
   // source:'server' — see fetchAuditRange's comment above for why
   return q.get({source:'server'}).then(snap=>{
-    const rows=[];snap.forEach(doc=>rows.push({id:doc.id,...doc.data()}));
+    const rows=[];snap.forEach(doc=>rows.push({id:doc.id,..._row(doc.data())}));
     rows.sort((a,b)=>{const ka=(a.recordedAt||'')+' '+(a.recordedTime||''),kb=(b.recordedAt||'')+' '+(b.recordedTime||'');return kb<ka?-1:kb>ka?1:0;});
     return rows;
   }).catch(err=>{console.warn('[Sync] fetchUsageLogRange failed:',err.message);throw err;});
@@ -781,7 +784,7 @@ function fetchKpiEvents(fromISO,toISO){
   if(toISO)q=q.where('date','<=',toISO);
   // source:'server' — see fetchAuditRange's comment above for why
   return q.get({source:'server'}).then(snap=>{
-    const rows=[];snap.forEach(doc=>rows.push({id:doc.id,...doc.data()}));
+    const rows=[];snap.forEach(doc=>rows.push({id:doc.id,..._row(doc.data())}));
     return rows;
   }).catch(err=>{console.warn('[Sync] fetchKpiEvents failed:',err.message);throw err;});
 }
@@ -802,7 +805,7 @@ function listenKpiEvents(fromISO,toISO,cb){
   if(fromISO)q=q.where('date','>=',fromISO);
   if(toISO)q=q.where('date','<=',toISO);
   return q.onSnapshot(snap=>{
-    const rows=[];snap.forEach(doc=>rows.push({id:doc.id,...doc.data()}));
+    const rows=[];snap.forEach(doc=>rows.push({id:doc.id,..._row(doc.data())}));
     cb(rows,null);
   },err=>{console.warn('[Sync] listenKpiEvents error:',err.message);cb(null,err);});
 }
@@ -820,7 +823,7 @@ function fetchKpiInvestigations(fromISO,toISO){
   if(toISO)q=q.where('date','<=',toISO);
   // source:'server' — see fetchAuditRange's comment above for why
   return q.get({source:'server'}).then(snap=>{
-    const rows=[];snap.forEach(doc=>rows.push({id:doc.id,...doc.data()}));
+    const rows=[];snap.forEach(doc=>rows.push({id:doc.id,..._row(doc.data())}));
     return rows;
   }).catch(err=>{console.warn('[Sync] fetchKpiInvestigations failed:',err.message);throw err;});
 }
@@ -833,7 +836,7 @@ function listenKpiInvestigations(fromISO,toISO,cb){
   if(fromISO)q=q.where('date','>=',fromISO);
   if(toISO)q=q.where('date','<=',toISO);
   return q.onSnapshot(snap=>{
-    const rows=[];snap.forEach(doc=>rows.push({id:doc.id,...doc.data()}));
+    const rows=[];snap.forEach(doc=>rows.push({id:doc.id,..._row(doc.data())}));
     cb(rows,null);
   },err=>{console.warn('[Sync] listenKpiInvestigations error:',err.message);cb(null,err);});
 }
@@ -852,7 +855,7 @@ function fetchBoxHistory(boxId){
   return db.collection(C.audit).where('eb','==',boxId).where('cat','==','boxhist').get({source:'server'})
     .then(snap=>{
       const rows=[];
-      snap.forEach(doc=>{const d=doc.data();rows.push({text:d.action||'',who:d.person||'—',stamp:`${d.date||''} · ${d.time||''}`,date:d.date||'',time:d.time||'',createdAt:d.createdAt});});
+      snap.forEach(doc=>{const d=_row(doc.data());rows.push({text:d.action||'',who:d.person||'—',stamp:`${d.date||''} · ${d.time||''}`,date:d.date||'',time:d.time||'',createdAt:d.createdAt});});
       rows.sort(_newestFirst);
       return rows;
     }).catch(err=>{console.warn('[Sync] fetchBoxHistory failed:',err.message);return [];});
@@ -889,7 +892,7 @@ function syncExpiryAction(boxId,drugName,expiry,patch){
 function listenExpiryActions(cb){
   if(!db)return ()=>{};
   return db.collection(C.expiryActions).onSnapshot(snap=>{
-    const rows=[];snap.forEach(doc=>rows.push({id:doc.id,...doc.data()}));
+    const rows=[];snap.forEach(doc=>rows.push({id:doc.id,..._row(doc.data())}));
     cb(rows,null);
   },err=>{console.warn('[Sync] listenExpiryActions error:',err.message);cb(null,err);});
 }

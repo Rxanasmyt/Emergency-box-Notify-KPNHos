@@ -791,3 +791,8 @@ Direct request, after the admin shared a screenshot of a different hospital app'
   3. **`_boxTile()`** (`.bx`) draws the dashboard board and all three pickers; `mkPickerCard`, `.pk*` styles, `.bb-tile` styles and the picker count chips are gone (`pk`/`bb-tile` remain only as class hooks). The pickers are split by `_pkGroups()` into what can be worked on first and the rest under its own heading, boxes that are out sorted by place.
   4. The place buttons above the board (`state.placeHi`) dim the other boxes; tap again to clear.
   5. The class is `.plc`, not `.pl-c`: that one belongs to the 12-month swap plan.
+- **v2.77.0 — five times less work per render, place label everywhere, board first.** Where this disagrees with older notes above, this wins:
+  1. **`get TODAY()` is worked out once a minute** (`_todayMin`/`_todayMs`, returns a fresh Date each time because callers may change it). `toLocaleString` ran hundreds of times per render and was 85% of the time. Never call `toLocaleString`/`Intl` in something a render loops over.
+  2. `_row()` (firebase-sync.js) drops fields of audit, usage and KPI rows that hold an object or list; one such field saved in the console used to crash the screen (React error 31). A new listener for rows must use it.
+  3. The dashboard shows the box board first, the figures after it. To-do rows, the task list, quick search, PIN fields and the users table carry the place label (`_placeChip`).
+  4. The phone scan button is a small round one and steps aside while scrolling down (`_onScrollFab` toggles the class directly, no render).
