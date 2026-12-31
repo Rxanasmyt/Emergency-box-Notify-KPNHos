@@ -6,7 +6,8 @@
     "headers": [
       {"source": "**/*.js", "headers": [{"key": "Cache-Control", "value": "no-cache"}]},
       {"source": "**/*.@(svg|css)", "headers": [{"key": "Cache-Control", "value": "public, max-age=3600"}]},
-      {"source": "vendor/**", "headers": [{"key": "Cache-Control", "value": "public, max-age=86400"}]},
+      {"source": "vendor/**", "headers": [{"key": "Cache-Control", "value": "public, max-age=2592000"}]},
+      {"source": "fonts/**", "headers": [{"key": "Cache-Control", "value": "public, max-age=2592000"}]},
       {"source": "sw.js", "headers": [{"key": "Cache-Control", "value": "no-cache, no-store, must-revalidate"}]},
       {"source": "**/*.html", "headers": [{"key": "Cache-Control", "value": "no-cache"}]},
       {"source": "manifest.json", "headers": [{"key": "Cache-Control", "value": "public, max-age=3600"},{"key": "Content-Type", "value": "application/manifest+json"}]}

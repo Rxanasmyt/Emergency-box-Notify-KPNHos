@@ -1,12 +1,15 @@
-const CACHE_NAME = 'eb-notify-v2.80.0';
+const CACHE_NAME = 'eb-notify-v2.81.0';
+// Libraries and fonts never change under the same name. They live in their own
+// cache, which a new version of the app does not throw away.
+const LIB_CACHE = 'eb-lib-1';
+const LIBS = ['./vendor/react-18.3.1.min.js','./vendor/react-dom-18.3.1.min.js','./vendor/firebase-app-10.12.2.js','./vendor/firebase-firestore-10.12.2.js','./vendor/firebase-auth-10.12.2.js','./vendor/jsqr.js','./fonts/fonts.css',...['thai','latin'].flatMap(s=>[400,500,600,700].map(w=>`./fonts/ibm-plex-sans-thai-${s}-${w}.woff2`))];
 const PRECACHE_URLS = ['./index.html','./drug.html','./support.js','./manifest.json','./icons/icon-192.svg','./icons/icon-512.svg','./icons/icon-192-maskable.svg','./icons/icon-512-maskable.svg','./firebase-init.js','./firebase-sync.js','./notify.js'];
-const CDN_PATTERNS = ['fonts.gstatic.com','unpkg.com/react','unpkg.com/react-dom','cdnjs.cloudflare.com','gstatic.com/firebasejs'];
 
 self.addEventListener('install', event => {
-  event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(PRECACHE_URLS.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting()));
+  event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(PRECACHE_URLS.map(u => new Request(u, { cache: 'reload' })))).then(() => caches.open(LIB_CACHE)).then(c => Promise.all(LIBS.map(u => c.match(u).then(hit => hit || c.add(u))))).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', event => {
-  event.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE_NAME).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+  event.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE_NAME && k !== LIB_CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
 });
 self.addEventListener('fetch', event => {
   const url = new URL(event.request.url);
@@ -14,8 +17,7 @@ self.addEventListener('fetch', event => {
   if (url.hostname.includes('firestore.googleapis.com') || url.hostname.includes('firebaseio.com') || url.hostname.includes('identitytoolkit.googleapis.com') || url.hostname.includes('securetoken.googleapis.com')) return;
   // sw.js itself is polled by the page (new-version check) with cache-busting URLs — never cache it.
   if (url.origin === location.origin && url.pathname.endsWith('/sw.js')) return;
-  const isCDN = CDN_PATTERNS.some(p => url.href.includes(p));
-  if (isCDN) { event.respondWith(cacheFirst(event.request)); return; }
+  if (url.origin === location.origin && /\/(vendor|fonts)\//.test(url.pathname)) { event.respondWith(cacheFirst(event.request, LIB_CACHE)); return; }
   // App code (our own .js files — firebase-sync.js, notify.js, support.js …) is
   // network-first: these were cache-first under a fixed CACHE_NAME, so a phone
   // that had visited once kept running the OLD firebase-sync.js against a NEW
@@ -29,10 +31,10 @@ self.addEventListener('fetch', event => {
   if (url.origin === location.origin && /\.(js|svg|css|png|jpg|woff2?|ttf)$/i.test(url.pathname)) { event.respondWith(cacheFirst(event.request)); return; }
   event.respondWith(networkFirst(event.request));
 });
-async function cacheFirst(request) {
+async function cacheFirst(request, name) {
   const cached = await caches.match(request);
   if (cached) return cached;
-  try { const r = await fetch(request); if (r.ok) { const c = await caches.open(CACHE_NAME); c.put(request, r.clone()); } return r; } catch(e) { return offlineFallback(); }
+  try { const r = await fetch(request); if (r.ok) { const c = await caches.open(name || CACHE_NAME); c.put(request, r.clone()); } return r; } catch(e) { return offlineFallback(); }
 }
 async function drugPage(request) {
   const c = await caches.open(CACHE_NAME), cached = await c.match('./drug.html');
@@ -43,10 +45,29 @@ async function drugPage(request) {
 }
 // `init` no-cache: ask the server whether our own .js changed. Without it the browser's
 // HTTP cache could pair a new index.html with an hour-old firebase-sync.js.
+let stalledAt = 0;
+// A network that is connected but does not answer used to leave a white page for
+// as long as it hung: after 4 seconds the copy on the device is used instead.
 async function networkFirst(request, init) {
-  try { const r = await fetch(request, init); if (r.ok) { const c = await caches.open(CACHE_NAME); c.put(request, r.clone()); } return r; }
-  catch { const cached = await caches.match(request); if (cached) return cached; if (request.headers.get('accept')?.includes('text/html')) { const i = await caches.match('./index.html'); if (i) return i; } return offlineFallback(); }
+  const html = request.mode === 'navigate' || (request.headers.get('accept') || '').includes('text/html');
+  const stored = async () => (await caches.match(request)) || (html && await caches.match('./index.html')) || null;
+  let done = false;
+  const net = fetch(request, init).then(async r => { done = true; if (r.ok) { const c = await caches.open(CACHE_NAME); c.put(request, r.clone()); } return r; });
+  net.catch(() => {});
+  // the page has asked once and got no answer: its scripts need not wait as long again
+  const slow = new Promise(ok => setTimeout(ok, Date.now() - stalledAt < 20000 ? 400 : 4000)).then(async () => { if (!done) stalledAt = Date.now(); return (await stored()) || net; });
+  return Promise.race([net.catch(async e => { const r = await stored(); if (r) return r; throw e; }), slow]).catch(offlineFallback);
 }
+// a tap on an alert shown by the app: bring the open window forward, or open one
+self.addEventListener('notificationclick', event => {
+  const boxId = (event.notification.data || {}).boxId || '';
+  event.notification.close();
+  event.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(list => {
+    const c = list.find(x => !/view=box|drug\.html|manual\.html/.test(x.url));
+    if (c) { c.postMessage({ ebOpenBox: boxId }); return c.focus(); }
+    return self.clients.openWindow('./?goto=box&boxId=' + encodeURIComponent(boxId));
+  }));
+});
 function offlineFallback() {
   return new Response(`<!DOCTYPE html><html lang="th"><head><meta charset="utf-8"><title>EB Notify - Offline</title><style>body{font-family:sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0;background:#EDF2F7;color:#1A6FA3;text-align:center}</style></head><body><div><h1>EB Notify</h1><p>ไม่มีอินเทอร์เน็ต กรุณาเชื่อมต่อแล้วลองใหม่</p><button onclick="location.reload()">ลองใหม่</button></div></body></html>`,{status:503,headers:{'Content-Type':'text/html; charset=utf-8'}});
 }

@@ -24,6 +24,7 @@ function initUsersOnly(comp){
   window.EB_Firebase.auth.signInAnonymously()
     .then(()=>{
       console.log('[Sync] Anon auth OK — starting users listener');
+      if(component&&component.state&&component.state.authInitError)component.setState({authInitError:false});
       _startUsersListener();
     })
     .catch(err=>{
@@ -32,6 +33,7 @@ function initUsersOnly(comp){
       // doLogin() would show "loading, please wait" forever, indistinguishable
       // from a slow network, with no way for the user to know it actually failed
       if(component&&component.setState)component.setState({authInitError:true});
+      setTimeout(()=>{if(component===comp&&!_usersUnsub)initUsersOnly(comp);},8000);
     });
 }
 
@@ -50,24 +52,30 @@ function _startUsersListener(){
   // source:'server' is essential: offline with an empty cache, a default get()
   // resolves as an EMPTY snapshot, and the seed below would then be queued and
   // overwrite the real admin account once the device reconnected.
-  db.collection(C.users).limit(1).get({source:'server'}).then(snap=>{
-    if(snap.empty&&component&&component.state&&component.state.users&&component.state.users.length){
+  // Waits 2.5 s at most: on a bad network the check takes 10 s and more, and
+  // nobody could log in meanwhile although the accounts are on the device.
+  const users0=(component&&component.state&&component.state.users)||[];
+  const seeded=db.collection(C.users).limit(1).get({source:'server'}).then(snap=>{
+    if(snap.empty&&users0.length){
       console.log('[Sync] Seeding users (admin)...');
       const ub=db.batch();
-      component.state.users.forEach(u=>{const{uid,...data}=u;const docId=uid||u.username;ub.set(db.collection(C.users).doc(docId),data);});
+      users0.forEach(u=>{const{uid,...data}=u;const docId=uid||u.username;ub.set(db.collection(C.users).doc(docId),data);});
       return ub.commit().then(()=>console.log('[Sync] Users seeded.')).catch(err=>console.warn('[Sync] User seed failed:',err.message));
     }
-  }).catch(()=>{}).then(()=>{
-    if(_usersUnsub)return; // guard against a concurrent initUsersOnly() call landing here twice
-    _usersUnsub=db.collection(C.users).onSnapshot(snap=>{
-      if(!component)return;
+  }).catch(()=>{});
+  Promise.race([seeded,new Promise(r=>setTimeout(r,2500))]).then(()=>{
+    if(_usersUnsub||!component)return; // guard against a concurrent initUsersOnly() call landing here twice
+    _usersUnsub=_live('Users',(ok,bad)=>db.collection(C.users).onSnapshot(snap=>{
+      ok();
+      // an empty answer from this device's cache is not "every account was deleted"
+      if(!component||(snap.empty&&snap.metadata&&snap.metadata.fromCache))return;
       const users=[],seen=new Set();
       snap.forEach(doc=>{
         const u={uid:doc.id,...doc.data()};
         if(u.username&&!seen.has(u.username)){seen.add(u.username);users.push(u);}
       });
       component.setState({users});
-    },err=>_onListenerError('Users',err));
+    },bad));
   });
 }
 
@@ -93,22 +101,24 @@ function initFirebaseSync(comp){
 // boxes/audit/boxDrugs (not screen-scoped like the KPI listeners) since the
 // dashboard, not an admin-only screen, is where this needs to be live.
 function _listenExpiryActionsInternal(){
-  const unsub=listenExpiryActions((rows,err)=>{
-    if(err||!component)return;
+  const unsub=_live('ExpiryActions',(ok,bad)=>listenExpiryActions((rows,err)=>{
+    if(err){bad(err);return;}
+    ok();if(!component)return;
     const byId={};rows.forEach(r=>{byId[r.id]=r;});
     component.setState({expiryActions:byId,expiryActionsSynced:true});
-  });
+  }));
   unsubscribers.push(unsub);
 }
 // Mirrors _listenExpiryActionsInternal above, for the dashboard's "opened
 // box awaiting recall/replacement" list — same reasoning: needs to be live
 // on the dashboard for every role, not just an admin-only screen.
 function _listenBoxOpenActionsInternal(){
-  const unsub=listenBoxOpenActions((rows,err)=>{
-    if(err||!component)return;
+  const unsub=_live('BoxOpenActions',(ok,bad)=>listenBoxOpenActions((rows,err)=>{
+    if(err){bad(err);return;}
+    ok();if(!component)return;
     const byId={};rows.forEach(r=>{byId[r.id]=r;});
     component.setState({boxOpenActions:byId,boxOpenActionsSynced:true});
-  });
+  }));
   unsubscribers.push(unsub);
 }
 
@@ -126,20 +136,22 @@ function startLoginBoxes(comp){
   whenAuthReady().then(()=>{
     if(gen!==_loginBoxesGen||_loginBoxesUnsub)return; // stopped or restarted while waiting for auth
     const ldb=window.EB_Firebase.db;
-    _loginBoxesUnsub=ldb.collection(C.boxes).onSnapshot(snap=>{
-      const boxes=[];
+    _loginBoxesUnsub=ldb.collection(C.boxes).onSnapshot({includeMetadataChanges:true},snap=>{
+      const boxes=[],all=[],cached=!!(snap.metadata&&snap.metadata.fromCache);
+      if(cached&&snap.empty)return;
       snap.forEach(doc=>{
-        const d=comp.cleanBox(doc.data());
+        const d=comp.cleanBox(doc.data());all.push({...d,id:doc.id});
         if(d.retired)return;
-        boxes.push({id:doc.id,dept:d.dept||'',dispense:d.dispense||'',receiver:d.receiver||'',expiry:d.expiry||'',nearDrug:d.nearDrug||'',preparedAt:d.preparedAt||'',registeredAt:d.registeredAt||'',rejectedAt:d.rejectedAt||''});
+        boxes.push({id:doc.id,dept:d.dept||'',dispense:d.dispense||'',receiver:d.receiver||'',expiry:d.expiry||'',nearDrug:d.nearDrug||'',preparedAt:d.preparedAt||'',registeredAt:d.registeredAt||'',rejectedAt:d.rejectedAt||'',opened:!!d.openedAt});
       });
       boxes.sort(_boxOrder);
+      if(!cached)comp._boxesArrived(all);
       // fromCache=true means the SDK is serving local data because it can't reach
       // the server right now — the login screen labels that so a stale status
       // is never mistaken for live.
       let at='';try{at=new Date().toLocaleTimeString('en-GB',{timeZone:'Asia/Bangkok',hour:'2-digit',minute:'2-digit',hour12:false});}catch(_){}
-      comp.setState({loginBoxes:boxes,loginBoxesSynced:true,loginBoxesError:false,loginBoxesAt:at,loginBoxesCached:!!(snap.metadata&&snap.metadata.fromCache)});
-    },err=>{console.warn('[Sync] Login boxes error:',err.message);_loginBoxesUnsub=null;comp.setState({loginBoxesError:true});});
+      comp.setState({loginBoxes:boxes,loginBoxesSynced:true,loginBoxesError:false,loginBoxesAt:at,loginBoxesCached:cached});
+    },err=>{console.warn('[Sync] Login boxes error:',err.message);_loginBoxesUnsub=null;comp.setState({loginBoxesError:true});setTimeout(()=>{if(gen===_loginBoxesGen)startLoginBoxes(comp);},8000);});
   }).catch(()=>{if(gen===_loginBoxesGen)comp.setState({loginBoxesError:true});});
 }
 function stopLoginBoxes(){
@@ -161,6 +173,8 @@ function stopAll(){
 }
 
 // Called when viewing public box page (QR code scan) — no login required
+let _pubRetry=0;
+function _retryPublic(comp,boxId){clearTimeout(_pubRetry);_pubRetry=setTimeout(()=>{if(component!==comp)return;stopSync();startPublicSync(comp,boxId);},6000);}
 function startPublicSync(comp, boxId) {
   if (!window.EB_Firebase) { console.warn('[Sync] Firebase not ready'); return; }
   if (!boxId) { console.warn('[Sync] startPublicSync called with no boxId'); return; }
@@ -196,17 +210,17 @@ function startPublicSync(comp, boxId) {
         component.BOXES = doc.exists ? [component.cleanBox({ ...doc.data(), id: doc.id })] : [];
         component.setState({ _publicSynced: true });
         watchAct(component.BOXES[0]);
-      }, err => { console.warn('[Sync] Public box error:', err.message); if (component) component.setState({ _publicLoadError: true }); });
+      }, err => { console.warn('[Sync] Public box error:', err.message); if (component) component.setState({ _publicLoadError: true }); _retryPublic(comp, boxId); });
       const u2 = db.collection(C.boxDrugs).doc(boxId).onSnapshot({ includeMetadataChanges: true }, doc => {
         if (!component || (!doc.exists && doc.metadata && doc.metadata.fromCache)) return;
         const d = doc.exists ? doc.data() : null;
         const bd = (d && d.drugs) ? { [d.boxId || boxId]: component.withHad(d.drugs) } : {};
         component.BOX_DRUGS = bd;
         component.setState({ boxDrugs: bd });
-      }, err => { console.warn('[Sync] Public drugs error:', err.message); if (component) component.setState({ _publicLoadError: true }); });
+      }, err => { console.warn('[Sync] Public drugs error:', err.message); if (component) component.setState({ _publicLoadError: true }); _retryPublic(comp, boxId); });
       unsubscribers.push(u1, u2, () => watchAct(null));
     })
-    .catch(err => { _publicListening = false; console.warn('[Sync] Public anon auth failed:', err.message); if (component) component.setState({ _publicLoadError: true }); });
+    .catch(err => { _publicListening = false; console.warn('[Sync] Public anon auth failed:', err.message); if (component) component.setState({ _publicLoadError: true }); _retryPublic(comp, boxId); });
 }
 
 // "Is it empty?" may only be answered by the server. A default get() resolves
@@ -249,13 +263,40 @@ async function seedIfEmpty(){
 // of silently freezing BOXES/AUDIT/BOX_DRUGS at their last known value while
 // still looking fully live. Mirrors the _publicLoadError flag startPublicSync
 // already sets for the same class of failure on the public QR page.
-function _onListenerError(label,err){
-  console.warn(`[Sync] ${label} error:`,err.message);
-  if(component)component.setState({_syncError:true});
+// They now restart by themselves (3 s, 6 s, … at most every minute) and the
+// banner goes away once every one of them delivers again.
+let _down={};
+function _listenerOk(label){
+  if(!_down[label])return;
+  delete _down[label];
+  if(component&&!Object.keys(_down).length)component.setState({_syncError:false});
 }
+function _live(label,start){
+  let unsub=null,timer=0,tries=0,stopped=false;
+  const go=()=>{
+    if(stopped)return;
+    unsub=start(()=>{tries=0;_listenerOk(label);},err=>{
+      if(stopped)return;
+      console.warn(`[Sync] ${label} error:`,err.message);
+      _down[label]=1;if(component)component.setState({_syncError:true});
+      timer=setTimeout(()=>_signIn().then(go,()=>{if(!stopped)timer=setTimeout(go,15000);}),Math.min(60000,3000*2**tries++));
+    });
+  };
+  go();
+  return()=>{stopped=true;clearTimeout(timer);_listenerOk(label);if(unsub)unsub();};
+}
+function _signIn(){const a=window.EB_Firebase.auth;return a.currentUser?Promise.resolve():a.signInAnonymously();}
 function listenBoxes(){
-  const unsub=db.collection(C.boxes).onSnapshot(snap=>{
+  // metadata changes tell when the server stops or starts confirming the data
+  let first=true;
+  const unsub=_live('Boxes',(ok,bad)=>db.collection(C.boxes).onSnapshot({includeMetadataChanges:true},snap=>{
+    ok();
     if(!component)return;
+    const cached=!!(snap.metadata&&snap.metadata.fromCache);
+    component._dataState(cached);
+    if(cached&&snap.empty)return; // nothing stored on this device yet: not "no boxes"
+    if(!first&&!snap.docChanges().length){if(!cached&&component._boxesRaw)component._boxesArrived(component._boxesRaw);return;}
+    first=false;
     const boxes=[];snap.forEach(doc=>{boxes.push(component.cleanBox({...doc.data(),id:doc.id}));});
     boxes.sort(_boxOrder);
     // always update BOXES even when empty — prevents stale data after deletion
@@ -266,6 +307,7 @@ function listenBoxes(){
     // reset set of boxes.
     // a box taken out of use stays in Firestore for its history, but no screen,
     // count or alert may include it
+    component._boxesRaw=boxes;if(!cached)component._boxesArrived(boxes);
     component.RETIRED=boxes.filter(b=>b.retired);
     component.BOXES=boxes.filter(b=>!b.retired);component.setState({boxesSynced:true});
     if(typeof component._syncChipStates==='function')component._syncChipStates();
@@ -282,7 +324,7 @@ function listenBoxes(){
       if(_a.length&&!_st.showExpiryBanner&&component._hasNewUrgentAlerts(_a))_patch.showExpiryBanner=true;
       component.setState(_patch);
     }
-  },err=>_onListenerError('Boxes',err));
+  },bad));
   unsubscribers.push(unsub);
 }
 // Newest first. Several entries are written within the same minute (a return
@@ -295,7 +337,8 @@ function _newestFirst(a,b){
   return ma===mb?0:mb-ma;
 }
 function listenAudit(){
-  const unsub=db.collection(C.audit).orderBy('date','desc').limit(500).onSnapshot(snap=>{
+  const unsub=_live('Audit',(ok,bad)=>db.collection(C.audit).orderBy('date','desc').limit(500).onSnapshot(snap=>{
+    ok();
     if(!component)return;
     const logs=[];snap.forEach(doc=>{const d=_row(doc.data());const cat=d.cat||(d.action==='จ่าย'?'dispense':d.action==='รับคืน'?'return':'other');logs.push({...d,cat});});
     // Firestore orderBy('date') only sorts by date string — re-sort by date+time
@@ -303,12 +346,13 @@ function listenAudit(){
     logs.sort(_newestFirst);
     // always update audit even when empty
     component.AUDIT=logs;component.setState({auditLog:logs});
-  },err=>_onListenerError('Audit',err));
+  },bad));
   unsubscribers.push(unsub);
 }
 function listenBoxDrugs(){
-  const unsub=db.collection(C.boxDrugs).onSnapshot(snap=>{
-    if(!component)return;
+  const unsub=_live('BoxDrugs',(ok,bad)=>db.collection(C.boxDrugs).onSnapshot(snap=>{
+    ok();
+    if(!component||(snap.empty&&snap.metadata&&snap.metadata.fromCache))return;
     const bd={};snap.forEach(doc=>{const d=doc.data();const boxId=d.boxId||doc.id;if(boxId&&d.drugs)bd[boxId]=component.withHad(d.drugs);});
     // always update BOX_DRUGS — authoritative source for current Firestore data
     component.BOX_DRUGS=bd;
@@ -350,7 +394,7 @@ function listenBoxDrugs(){
       }
       component.setState(_patch);
     }
-  },err=>_onListenerError('BoxDrugs',err));
+  },bad));
   unsubscribers.push(unsub);
 }
 // Firestore throws on an undefined field, before any promise exists: one missing

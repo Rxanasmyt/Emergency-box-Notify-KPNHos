@@ -62,10 +62,7 @@
 })();
 </script>
 <link rel="apple-touch-icon" href="./icons/icon-192.svg">
-<!-- preconnect to CDN/API origins so the TLS handshake overlaps HTML parsing
-     instead of starting only once each <script> tag is reached -->
-<link rel="preconnect" href="https://unpkg.com" crossorigin>
-<link rel="preconnect" href="https://www.gstatic.com">
+<!-- libraries and fonts are served by the app itself; only the database is another host -->
 <link rel="preconnect" href="https://firestore.googleapis.com">
 <link rel="preconnect" href="https://identitytoolkit.googleapis.com">
 <!-- defer: download all of these in parallel while the browser keeps parsing
@@ -74,12 +71,12 @@
      DOMContentLoaded, so support.js's own DOMContentLoaded-gated boot
      (see support.js) is unaffected and load order guarantees are unchanged -->
 <!-- React -->
-<script defer crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
-<script defer crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+<script defer src="./vendor/react-18.3.1.min.js"></script>
+<script defer src="./vendor/react-dom-18.3.1.min.js"></script>
 <!-- Firebase v10 compat -->
-<script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-<script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-<script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script defer src="./vendor/firebase-app-10.12.2.js"></script>
+<script defer src="./vendor/firebase-firestore-10.12.2.js"></script>
+<script defer src="./vendor/firebase-auth-10.12.2.js"></script>
 <!-- App runtime -->
 <script defer src="./support.js"></script>
 <script defer src="./firebase-init.js"></script>
@@ -136,9 +133,9 @@
 <body>
 <x-dc>
 <helmet>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Sora:wght@600;700;800&family=Bai+Jamjuree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="./fonts/ibm-plex-sans-thai-thai-400.woff2">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="./fonts/ibm-plex-sans-thai-latin-400.woff2">
+<link href="./fonts/fonts.css" rel="stylesheet">
 <style>
   * { box-sizing: border-box; }
   html, body { margin: 0; padding: 0; }
@@ -1839,6 +1836,14 @@ html.tx1 .rf, html.tx1 .cf-card { zoom: 1.08; max-height: calc((100dvh - 32px) /
   .bxa-r { grid-template-columns: 58px minmax(0, 1fr); gap: 7px 10px; padding: 13px 14px; } .bxa-r > :nth-child(3), .bxa-r > :nth-child(4) { grid-column: 1 / -1; } .bxa-a .nt-btn { min-height: 44px; flex: 1; } .us-hd .bxa-new { flex: none; }
   .be-top { grid-template-columns: 1fr; } .be-r { grid-template-columns: 20px minmax(0, 1fr) 40px; gap: 6px 8px; padding: 10px 8px 10px 12px; } .be-i { grid-area: 1 / 1; } .be-nm { grid-area: 1 / 2; } .be-x { grid-area: 1 / 3; width: 40px; height: 40px; } .be-q { grid-area: 2 / 2; height: 44px; justify-self: start; } .be-q button { width: 44px; } .be-hf, .be-had { grid-area: 2 / 2; justify-self: end; } .be-had { min-height: 44px; } .be-r { position: relative; } .be-c button, .be-rad { min-height: 44px; }
 }
+/* ===== v2.81: live data, device alerts ===== */
+.lv { display: inline-flex; align-items: center; gap: 6px; margin-left: 4px; padding-left: 11px; border-left: 1px solid #D5E0E7; color: #0B5F4D; font-weight: 600; white-space: nowrap; }
+.lv::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: #169C7F; } .lv.off { color: #7A4A00; } .lv.off::before { background: #E0A030; }
+.lv-spin { flex: none; width: 16px; height: 16px; border: 2.5px solid rgba(255,255,255,.3); border-top-color: #FFC65C; border-radius: 50%; animation: lvSpin .9s linear infinite; } @keyframes lvSpin { to { transform: rotate(360deg); } }
+.da { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 40px; margin-top: 8px; padding: 0 4px 0 10px; border: 0; border-radius: 10px; background: transparent; color: #B9CBD8; font-family: inherit; font-size: 12.5px; text-align: left; cursor: pointer; } .da:hover { background: rgba(255,255,255,.06); } .da span { flex: 1; }
+.da i { position: relative; flex: none; width: 40px; height: 23px; border-radius: 12px; background: rgba(255,255,255,.2); transition: background .18s ease; } .da i::after { content: ''; position: absolute; left: 3px; top: 3px; width: 17px; height: 17px; border-radius: 50%; background: #fff; transition: transform .2s cubic-bezier(.2,.8,.2,1); } .da.on { color: #fff; } .da.on i { background: #1FA98A; } .da.on i::after { transform: translateX(17px); }
+.bx.just { animation: bxJust 1.5s cubic-bezier(.2,.8,.2,1) 2 both !important; } @keyframes bxJust { 0% { box-shadow: 0 0 0 0 rgba(26,111,163,.75); } 70%, 100% { box-shadow: 0 0 0 12px rgba(26,111,163,0); } }
+@media (max-width: 768px) { .da { min-height: 44px; } }
 </style>
 </helmet>
 
@@ -2155,7 +2160,7 @@ html.tx1 .rf, html.tx1 .cf-card { zoom: 1.08; max-height: calc((100dvh - 32px) /
     <div class="sidebar-section-label" style="font-size: 11px; font-weight: 600; color: #667886; letter-spacing: .6px; padding: 6px 10px 8px;">เมนูหลัก</div>
     <nav style="display: flex; flex-direction: column; gap: 4px;">{{ navEl }}</nav>
 
-    <div class="sidebar-tx">{{ textSizeEl }}</div>
+    <div class="sidebar-tx">{{ textSizeEl }}{{ devAlertEl }}</div>
     <div class="sidebar-bottom" style="margin-top: 14px; display: flex; flex-direction: column; gap: 14px;">
       <div style="background: #F4F8FA; border: 1px solid #E5EEF2; border-radius: 14px; padding: 14px;">
         <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px;">
@@ -2205,6 +2210,7 @@ html.tx1 .rf, html.tx1 .cf-card { zoom: 1.08; max-height: calc((100dvh - 32px) /
         <div class="header-date-chip" style="display: flex; align-items: center; gap: 8px; background: #F1F5F8; border: 1px solid #E5EEF2; border-radius: 10px; padding: 8px 12px; font-size: 12.5px; color: #4A5C6A; font-weight: 500;">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none"><rect x="3.5" y="5" width="17" height="16" rx="3" stroke="#5F7180" stroke-width="1.8"/><path d="M3.5 9.5h17M8 3v4M16 3v4" stroke="#5F7180" stroke-width="1.8" stroke-linecap="round"/></svg>
           วันนี้ · {{ todayStr }}
+          {{ liveEl }}
         </div>
         <div style="position: relative;">
           <button type="button" onclick="{{ openTasks }}" aria-label="{{ bellLabel }}" title="{{ bellLabel }}" class="bell-btn {{ hasExpiryAlerts ? 'bell-btn-alert' : '' }}" style="width: 42px; height: 42px; border-radius: 11px; background: #F1F5F8; border: 1px solid #E5EEF2; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: all .22s cubic-bezier(.34,1.56,.64,1);" style-hover="transform: scale(1.08); background: #E5EEF5; box-shadow: 0 4px 14px rgba(20,40,55,.1);" style-active="transform: scale(.94);">
@@ -2218,14 +2224,8 @@ html.tx1 .rf, html.tx1 .cf-card { zoom: 1.08; max-height: calc((100dvh - 32px) /
     <!-- Real-time sync lost — a terminal Firestore listener error means BOXES/
          AUDIT/BOX_DRUGS/users are frozen at their last known value while every
          screen still looks fully live. Shown on every screen, not gated per-tab. -->
-    <sc-if value="{{ hasSyncError }}" hint-placeholder-val="{{ false }}">
-    <div style="background: linear-gradient(100deg, #FCEDED, #FDF4EC); border-bottom: 1px solid #F4C9C9; padding: 12px 28px; display: flex; align-items: center; gap: 12px; flex-shrink: 0;">
-      <span style="width: 28px; height: 28px; flex-shrink: 0; border-radius: 50%; background: #E03E3E; display: flex; align-items: center; justify-content: center;">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M12 3.5l9 16H3l9-16z" stroke="#fff" stroke-width="2" stroke-linejoin="round"/><path d="M12 10v4.5M12 17.3v.2" stroke="#fff" stroke-width="2.1" stroke-linecap="round"/></svg>
-      </span>
-      <div style="font-size: 13px; font-weight: 600; color: #B42121;">การเชื่อมต่อแบบ Real-time ขาดหาย — ข้อมูลที่เห็นอาจไม่ใช่ล่าสุด กรุณารีเฟรชหน้าเพื่อเชื่อมต่อใหม่</div>
-      <button onclick="{{ reloadPage }}" style="margin-left: auto; height: 34px; padding: 0 16px; border: 1.5px solid #E03E3E; background: #fff; color: #E03E3E; border-radius: 9px; font-family: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer; flex-shrink: 0;">รีเฟรชหน้า</button>
-    </div>
+    <sc-if value="{{ notLive }}" hint-placeholder-val="{{ false }}">
+    <div class="off-bar" role="status"><span class="lv-spin"></span><div><b>กำลังเชื่อมต่อข้อมูลสดใหม่</b> {{ notLiveText }}</div></div>
     </sc-if>
 
     <sc-if value="{{ pubOffline }}" hint-placeholder-val="{{ false }}">
@@ -3134,7 +3134,7 @@ class Component extends DCLogic {
     // already retries transient blips internally, so this only fires when a
     // listener is truly dead) — without this flag the app would silently
     // freeze on stale data while still looking fully real-time.
-    _syncError: false,
+    _syncError: false, dataStale: false, dataAt: '', boxFlash: {}, devAlert: false,
     currentUser: null,
     loginUser: '',
     loginPass: '',
@@ -3297,7 +3297,7 @@ class Component extends DCLogic {
   // and daysLeft shown in the alert banner could differ by ±1 from what
   // register/detail screens compute for the very same lot.
   // Must equal sw.js's CACHE_NAME suffix — .github/scripts/check-syntax.js fails the deploy if they differ.
-  get APP_VERSION() { return '2.80.0'; }
+  get APP_VERSION() { return '2.81.0'; }
   // Worked out once a minute: a single render asks for it hundreds of times, and
   // toLocaleString made that 85% of all the time spent drawing a screen.
   get TODAY() {
@@ -4251,6 +4251,9 @@ class Component extends DCLogic {
     // explicit acknowledgement.
     let _tx = 0; try { _tx = +localStorage.getItem('eb_text_size') || 0; } catch (_) {}
     if (_tx === 1 || _tx === 2) this.setTextSize(_tx);
+    try { if (localStorage.getItem('eb_dev_alert') === '1') this.setState({ devAlert: true }); } catch (_) {}
+    this._onSwMsg = (e) => { if (e.data && e.data.ebOpenBox) this._openFromAlert(e.data.ebOpenBox); };
+    if (navigator.serviceWorker) navigator.serviceWorker.addEventListener('message', this._onSwMsg);
     this._onEsc = (e) => {
       // Ctrl/Cmd+K by physical key, so it also works with a Thai keyboard layout
       if ((e.ctrlKey || e.metaKey) && e.code === 'KeyK' && !e.shiftKey && !e.altKey && this.state.authed) { e.preventDefault(); this.openQuickSearch(); return; }
@@ -4386,6 +4389,12 @@ class Component extends DCLogic {
   }
   componentDidUpdate() {
     this._syncDialogFocus();
+    const n = this._badgeN || 0;
+    if (!this.state.publicView && n !== this._badgeShown) {
+      this._badgeShown = n;
+      document.title = (n ? `(${n}) ` : '') + document.title.replace(/^\(\d+\) /, '');
+      try { if (navigator.setAppBadge) (n ? navigator.setAppBadge(n) : navigator.clearAppBadge()).catch(() => {}); } catch (_) {}
+    }
     if (!this.state.authed || !this.state.currentUser) return;
     const me = (this.state.users || []).find(u => u.username === this.state.currentUser.username);
     if (!me) {
@@ -4549,7 +4558,7 @@ class Component extends DCLogic {
     const k = this.state.loginIntent;
     if (!k) return;
     this.setState({ loginIntent: '' });
-    const group = { overdue: 'expiry', rejected: 'rejected', pending: 'pending' }[k];
+    const group = { open: 'open', overdue: 'expiry', rejected: 'rejected', pending: 'pending' }[k];
     const t = (this._tasks || []).find(x => x.group === group);
     if (t) this._gotoTask(t);
   }
@@ -4563,6 +4572,8 @@ class Component extends DCLogic {
     if (this._onFocusIn) document.removeEventListener('focusin', this._onFocusIn);
     if (this._onNotifySettings) window.removeEventListener('eb-notify-settings', this._onNotifySettings);
     if (this._onBeforeUnload) window.removeEventListener('beforeunload', this._onBeforeUnload);
+    if (this._onSwMsg && navigator.serviceWorker) navigator.serviceWorker.removeEventListener('message', this._onSwMsg);
+    clearTimeout(this._flashT); clearTimeout(this._staleT);
     if (this._onScrollFab) document.removeEventListener('scroll', this._onScrollFab, { capture: true });
     if (this._ripple) document.removeEventListener('click', this._ripple);
     if (this._onBeforeInstallPrompt) window.removeEventListener('beforeinstallprompt', this._onBeforeInstallPrompt);
@@ -6476,7 +6487,7 @@ footer{margin-top:26px;display:flex;gap:40px;font-size:14px}@media print{button{
     const h = this._h, p = this.placeOf(b);
     return h('button', {
       key: `${b.id}_${p.k}`, type: 'button', disabled: !!off, title: title || undefined, onClick: off ? undefined : onClick,
-      className: `bx ${hook} p-${p.k} t-${tone}` + (off ? ' off' : '') + (hot ? ' hot' : '') + (dim ? ' dim' : ''),
+      className: `bx ${hook} p-${p.k} t-${tone}` + (this.state.boxFlash[b.id] ? ' just' : '') + (off ? ' off' : '') + (hot ? ' hot' : '') + (dim ? ' dim' : ''),
       style: { animationDelay: `${Math.min(i, 12) * 28}ms` },
     },
       h('span', { className: 'bx-p' }, p.name, p.th ? h('small', null, p.th) : null, tag ? h('em', null, tag) : null),
@@ -6526,6 +6537,87 @@ footer{margin-top:26px;display:flex;gap:40px;font-size:14px}@media print{button{
     if (run === this._usRun) this.setState({ usSum: { preset, range, loading: false, rows, err } });
   }
   // Kept on this device only. The class sits on <html>, the sizes are in the CSS.
+  // ---- alerts on this device: sound, plus a system notification when the app is
+  // behind another window. Chosen per device, works on the login screen too (a
+  // ward computer logs out by itself after 5 minutes).
+  async toggleDevAlert() {
+    const on = !this.state.devAlert;
+    try { on ? localStorage.setItem('eb_dev_alert', '1') : localStorage.removeItem('eb_dev_alert'); } catch (_) {}
+    this.setState({ devAlert: on });
+    if (!on) { this.flash('ปิดแจ้งเตือนบนเครื่องนี้แล้ว'); return; }
+    this._chime();
+    let p = 'none';
+    try { if ('Notification' in window) p = Notification.permission === 'default' ? await Notification.requestPermission() : Notification.permission; } catch (_) {}
+    this.flash(p === 'granted' ? 'เปิดแล้ว เครื่องนี้จะมีเสียงและข้อความเมื่อกล่องถูกเปิดหรือพบปัญหา' : 'เปิดเสียงแล้ว ส่วนข้อความแจ้งเตือนต้องอนุญาตในตั้งค่าของเบราว์เซอร์');
+  }
+  _chime() {
+    try {
+      const A = window.AudioContext || window.webkitAudioContext;
+      if (!A) return;
+      const c = this._actx || (this._actx = new A());
+      if (c.state === 'suspended') c.resume().catch(() => {});
+      [[784, 0], [1047, .2], [784, .5], [1047, .7]].forEach(([f, t]) => {
+        const o = c.createOscillator(), g = c.createGain(), at = c.currentTime + t;
+        o.type = 'sine'; o.frequency.value = f;
+        g.gain.setValueAtTime(0.0001, at); g.gain.exponentialRampToValueAtTime(0.3, at + .02); g.gain.exponentialRampToValueAtTime(0.0001, at + .24);
+        o.connect(g); g.connect(c.destination); o.start(at); o.stop(at + .26);
+      });
+    } catch (_) {}
+  }
+  _alertDevice(title, body, boxId, tag) {
+    if (!this.state.devAlert || this.state.publicView) return;
+    this._chime();
+    if (!document.hidden) return;
+    try {
+      if (!('Notification' in window) || Notification.permission !== 'granted') return;
+      const o = { body, tag, renotify: true, icon: './icons/icon-192.svg', data: { boxId } };
+      // phones only allow it through the service worker
+      if (navigator.serviceWorker && navigator.serviceWorker.controller) navigator.serviceWorker.ready.then(r => r.showNotification(title, o)).catch(() => {});
+      else { const n = new Notification(title, o); n.onclick = () => { window.focus(); this._openFromAlert(boxId); n.close(); }; }
+    } catch (_) {}
+  }
+  _openFromAlert(boxId) {
+    if (this.state.authed && this.BOXES.some(b => b.id === boxId)) this._quickOpenBox(boxId);
+  }
+  // Every fresh list of boxes from the server passes here (login screen and app):
+  // what changed since the last one lights up on the board, and what needs
+  // someone now is announced on this device.
+  _boxesArrived(boxes) {
+    const old = this._seenBoxes, now = {};
+    boxes.forEach(b => {
+      const out = !!(b.dispense && !b.receiver), c = b.check && typeof b.check === 'object' ? b.check : null;
+      now[b.id] = {
+        place: out ? 'out|' + (b.dept || '') + '|' + b.dispense : 'in', stage: b.retired ? 'off' : b.registeredAt ? 'verified' : b.preparedAt ? 'prepared' : b.rejectedAt ? 'rejected' : 'none',
+        open: out && b.openedAt ? `${b.openedAt}|${b.openedTime || ''}|${b.cycle || ''}` : '', bad: out && c && c.ok === false ? `${c.date || ''}|${c.time || ''}` : '',
+        dept: b.dept || '', by: b.preparer || '',
+      };
+    });
+    this._seenBoxes = now;
+    if (!old) return;
+    const u = this.state.authed ? this.state.currentUser : null, flash = {};
+    Object.keys(now).forEach(id => {
+      const a = old[id], b = now[id];
+      if (b.stage === 'off') return;
+      if (!a || ['place', 'stage', 'open', 'bad'].some(k => a[k] !== b[k])) flash[id] = 1;
+      if (!a || (u && u.role === 'nurse')) return;
+      if (b.open && !a.open) this._alertDevice(`${id} ถูกเปิดใช้ที่ ${b.dept || 'หน่วยงาน'}`, 'เตรียมกล่องใหม่ไว้ให้แลกที่ห้องยา', id, 'open-' + id);
+      else if (b.bad && b.bad !== a.bad) this._alertDevice(`${b.dept || 'หน่วยงาน'} พบปัญหาที่ ${id}`, 'เปิดแอปเพื่อดูรายละเอียดและรับทราบ', id, 'bad-' + id);
+      else if (u && b.stage !== a.stage && b.stage === 'prepared' && this._canVerifyReg() && b.by !== u.name) this._alertDevice(`${id} รอเภสัชกรตรวจสอบ`, b.by ? `จัดเตรียมโดย ${b.by}` : '', id, 'ver-' + id);
+      else if (u && b.stage !== a.stage && b.stage === 'rejected' && !this._canVerifyReg()) this._alertDevice(`${id} ถูกตีกลับให้แก้ไข`, 'เปิดแอปเพื่อดูเหตุผล', id, 'rej-' + id);
+    });
+    if (Object.keys(flash).length) {
+      this.setState({ boxFlash: flash });
+      clearTimeout(this._flashT); this._flashT = setTimeout(() => this.setState({ boxFlash: {} }), 3200);
+    }
+  }
+  // cached = the database has not confirmed what is on screen
+  _dataState(cached) {
+    clearTimeout(this._staleT);
+    if (cached) { this._staleT = setTimeout(() => { if (!this.state.dataStale) this.setState({ dataStale: true }); }, 5000); return; }
+    const at = this.nowTime();
+    if (this.state.dataStale || this.state.dataAt !== at) this.setState({ dataStale: false, dataAt: at });
+  }
+
   setTextSize(n) {
     try { localStorage.setItem('eb_text_size', String(n)); } catch (_) {}
     document.documentElement.classList.remove('tx1', 'tx2');
@@ -6816,7 +6908,7 @@ footer{margin-top:26px;display:flex;gap:40px;font-size:14px}@media print{button{
     const BASE = window.location.href.split('?')[0].split('#')[0];
     const boxes = this.BOXES;
     const _escH = s => s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
-    const html = `<!DOCTYPE html><html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>QR Code — Emergency Box · รพ.กรงปินัง</title><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+Thai:wght@400;600;700&display=swap" rel="stylesheet"><style>*{box-sizing:border-box;margin:0;padding:0}body{font-family:'IBM Plex Sans Thai',sans-serif;background:#EDF2F7;color:#15242E}.ui{background:#1A6FA3;color:#fff;padding:14px 22px;display:flex;align-items:center;gap:14px;position:sticky;top:0;z-index:10}.ui h1{font-size:14px;font-weight:700;flex:1}.btn{background:#fff;color:#1A6FA3;border:none;border-radius:9px;padding:8px 20px;font-size:13px;font-weight:700;cursor:pointer}.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;padding:22px}.card{background:#fff;border:1.5px solid #E2EEF5;border-radius:14px;padding:14px 12px;display:flex;flex-direction:column;align-items:center;gap:8px;page-break-inside:avoid}.eb{font-size:17px;font-weight:700;color:#1A6FA3;font-family:'IBM Plex Mono',monospace}.dept{font-size:11px;color:#5F7180;background:#EDF2F7;border-radius:6px;padding:2px 9px;font-weight:600}.qrbox{width:160px;height:160px}.url-text{font-size:8.5px;color:#667886;text-align:center;word-break:break-all;max-width:160px;line-height:1.4}.note{font-size:10px;color:#5A6B79;text-align:center;line-height:1.5}@media print{.ui{display:none}body{background:#fff}.grid{padding:8px;gap:10px}.card{border:1px solid #ccc;padding:10px;border-radius:10px}}</style></head><body><div class="ui"><h1>🏥 QR Code — Emergency Box · โรงพยาบาลกรงปินัง · ${boxes.length} กล่อง</h1><button class="btn" onclick="window.print()">🖨 พิมพ์</button></div><div class="grid">${boxes.map(b=>`<div class="card"><div class="eb">${_escH(b.id)}</div><img class="qrbox" alt="QR ${_escH(b.id)}" src="${this._qrSrc(BASE+'?view=box&id='+encodeURIComponent(b.id))}"><div class="url-text">${BASE}?view=box&amp;id=${encodeURIComponent(b.id)}</div><div class="note">สแกนเพื่อดูข้อมูลกล่องยาแบบ Real-time</div></div>`).join('')}</div></body></html>`;
+    const html = `<!DOCTYPE html><html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>QR Code — Emergency Box · รพ.กรงปินัง</title><link href="${new URL('./fonts/fonts.css', window.location.href).href}" rel="stylesheet"><style>*{box-sizing:border-box;margin:0;padding:0}body{font-family:'IBM Plex Sans Thai',sans-serif;background:#EDF2F7;color:#15242E}.ui{background:#1A6FA3;color:#fff;padding:14px 22px;display:flex;align-items:center;gap:14px;position:sticky;top:0;z-index:10}.ui h1{font-size:14px;font-weight:700;flex:1}.btn{background:#fff;color:#1A6FA3;border:none;border-radius:9px;padding:8px 20px;font-size:13px;font-weight:700;cursor:pointer}.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;padding:22px}.card{background:#fff;border:1.5px solid #E2EEF5;border-radius:14px;padding:14px 12px;display:flex;flex-direction:column;align-items:center;gap:8px;page-break-inside:avoid}.eb{font-size:17px;font-weight:700;color:#1A6FA3;font-family:'IBM Plex Mono',monospace}.dept{font-size:11px;color:#5F7180;background:#EDF2F7;border-radius:6px;padding:2px 9px;font-weight:600}.qrbox{width:160px;height:160px}.url-text{font-size:8.5px;color:#667886;text-align:center;word-break:break-all;max-width:160px;line-height:1.4}.note{font-size:10px;color:#5A6B79;text-align:center;line-height:1.5}@media print{.ui{display:none}body{background:#fff}.grid{padding:8px;gap:10px}.card{border:1px solid #ccc;padding:10px;border-radius:10px}}</style></head><body><div class="ui"><h1>🏥 QR Code — Emergency Box · โรงพยาบาลกรงปินัง · ${boxes.length} กล่อง</h1><button class="btn" onclick="window.print()">🖨 พิมพ์</button></div><div class="grid">${boxes.map(b=>`<div class="card"><div class="eb">${_escH(b.id)}</div><img class="qrbox" alt="QR ${_escH(b.id)}" src="${this._qrSrc(BASE+'?view=box&id='+encodeURIComponent(b.id))}"><div class="url-text">${BASE}?view=box&amp;id=${encodeURIComponent(b.id)}</div><div class="note">สแกนเพื่อดูข้อมูลกล่องยาแบบ Real-time</div></div>`).join('')}</div></body></html>`;
     win.document.write(html);
     win.document.close();
   }
@@ -8700,6 +8792,7 @@ td.l{text-align:left;padding-left:4px}
     // box order so a box is always found in the same place.
     const canRefill = !!st.currentUser && st.currentUser.role !== 'nurse';
     const refill = canRefill && st.screen === 'dashboard' ? this._refillList() : [];
+    vals.devAlertEl = st.currentUser && st.currentUser.role !== 'nurse' ? h('button', { type: 'button', className: 'da' + (st.devAlert ? ' on' : ''), role: 'switch', 'aria-checked': st.devAlert ? 'true' : 'false', title: 'มีเสียงและข้อความบนเครื่องนี้เมื่อกล่องถูกเปิดหรือพบปัญหา ต้องเปิดแอปค้างไว้', onClick: () => this.toggleDevAlert() }, h('span', null, 'แจ้งเตือนบนเครื่องนี้'), h('i', null)) : null;
     vals.textSizeEl = h('div', { className: 'txz', role: 'group', 'aria-label': 'ขนาดตัวอักษร' }, h('span', null, 'ขนาดตัวอักษร'),
       ...['ปกติ', 'ใหญ่', 'ใหญ่มาก'].map((l, i) => h('button', { key: l, type: 'button', title: l, 'aria-label': l, 'aria-pressed': (st.textSize || 0) === i ? 'true' : 'false', className: (st.textSize || 0) === i ? 'on' : '', style: { fontSize: 13 + i * 3 }, onClick: () => this.setTextSize(i) }, 'ก')));
     vals.refillEl = !(st.showRefill && canRefill) ? null : h('div', { className: 'rf-ov', onClick: () => this.setState({ showRefill: false }) },
@@ -9044,24 +9137,26 @@ td.l{text-align:left;padding-left:4px}
             return h('div', { key: b.id, title: b.nearDrug ? 'ยาที่ใกล้หมดอายุสุด: ' + b.nearDrug : '', style: { minWidth: 0, padding: '5px 9px', borderRadius: 10, background: 'rgba(255,255,255,.06)', border: '1px solid rgba(255,255,255,.09)' } },
               h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: b.id.length > 6 ? 'wrap' : 'nowrap', gap: '2px 6px' } },
                 h('span', { style: { fontFamily: "'Sora','Bai Jamjuree',sans-serif", fontSize: 13, fontWeight: 800, color: '#fff', whiteSpace: 'nowrap' } }, b.id),
-                h('span', { style: { fontSize: 10.5, fontWeight: 700, color: i.badge.c, background: i.badge.bg, padding: '2px 7px', borderRadius: 20, whiteSpace: 'nowrap' } }, i.badge.t)),
+                h('span', { style: { fontSize: 10.5, fontWeight: 700, color: i.badge.c, background: i.badge.bg, padding: '2px 7px', borderRadius: 20, whiteSpace: 'nowrap', boxShadow: i.out && b.opened ? '0 0 0 2px #FFC65C' : 'none' } }, i.badge.t)),
               h('div', { style: { fontSize: 10.5, marginTop: 4, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', color: 'rgba(255,255,255,.7)' } },
                 (i.out ? '' : 'ห้องยา · '), h('span', { style: { color: i.expColor } }, i.hasExp ? `Exp ${(() => { const d = this.parse(b.expiry); return d ? d.getDate() + ' ' + this.TH_MONTHS[d.getMonth()] + ' ' + String((d.getFullYear() + 543) % 100).padStart(2, '0') : '—'; })()}` : 'Exp —')));
           }));
       }
       // Urgent summary — counts only (no names), from the same non-personal fields.
-      const _lbUrgent = { overdue: 0, pending: 0, rejected: 0 };
+      const _lbUrgent = { open: 0, overdue: 0, pending: 0, rejected: 0 };
       _lb.forEach(b => {
         const i = _lbInfo(b);
+        if (i.out && b.opened) _lbUrgent.open++;
         if (i.hasExp && i.st2 && i.st2.key === 'critical') _lbUrgent.overdue++;
         if (i.stage === 'prepared') _lbUrgent.pending++;
         if (i.stage === 'none' && b.rejectedAt) _lbUrgent.rejected++;
       });
-      const _lbUrgentTotal = _lbUrgent.overdue + _lbUrgent.pending + _lbUrgent.rejected;
+      const _lbUrgentTotal = _lbUrgent.open + _lbUrgent.overdue + _lbUrgent.pending + _lbUrgent.rejected;
       const _chip = (k, n, label, bg, col) => n ? h('button', { key: k, type: 'button', className: 'login-intent-chip', 'aria-pressed': st.loginIntent === k, onClick: () => this.setState(s2 => ({ loginIntent: s2.loginIntent === k ? '' : k })), style: { fontSize: 10.5, fontWeight: 700, padding: '3px 8px', borderRadius: 20, background: bg, color: col, border: st.loginIntent === k ? '1.5px solid #fff' : '1.5px solid transparent', cursor: 'pointer', fontFamily: 'inherit', boxShadow: st.loginIntent === k ? '0 0 0 3px rgba(255,255,255,.18)' : 'none' } }, `${label} ${n}`) : null;
       const _lbUrgentEl = st.loginBoxesSynced && _lb.length ? (_lbUrgentTotal
         ? h('div', { style: { marginBottom: 8 } },
             h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 5 } },
+              _chip('open', _lbUrgent.open, '📦 เปิดใช้แล้ว', '#FFC65C', '#4A2D00'),
               _chip('overdue', _lbUrgent.overdue, '⚠️ เกินกำหนด', 'rgba(224,62,62,.22)', '#FFB3B3'),
               _chip('rejected', _lbUrgent.rejected, '🔴 ตีกลับ', 'rgba(224,62,62,.18)', '#FFB3B3'),
               _chip('pending', _lbUrgent.pending, '🟡 รอตรวจ', 'rgba(245,185,74,.2)', '#FFE08A')),
@@ -9367,7 +9462,11 @@ td.l{text-align:left;padding-left:4px}
     vals.resetOutText = st.showResetBoxes && _outN.length ? `ยังมี ${_outN.length} กล่องอยู่ที่หน่วยงาน (${_outN.join(', ')}) ถ้ารีเซ็ต ระบบจะไม่รู้ว่ากล่องเหล่านี้อยู่ที่ไหน` : '';
 
     vals.doLogout = () => this.askConfirm({ tone: 'plain', icon: 'logout', title: 'ออกจากระบบ?', body: 'คุณจะถูกนำกลับไปหน้าเข้าสู่ระบบ', yesLabel: 'ออกจากระบบ', noLabel: 'อยู่ต่อ', onYes: () => { this.logAction({ cat: 'auth', action: 'ออกระบบ', eb: '—', dept: '—', drug: 'ออกจากระบบโดยผู้ใช้' }); this.logout(); } });
-    vals.hasSyncError = !!st._syncError;
+    // one state for "what is on screen is not the server's latest": a listener that
+    // died (it restarts by itself) or the database not answering for 5 seconds
+    vals.notLive = !!st.authed && !st.pubOffline && !!(st._syncError || st.dataStale);
+    vals.notLiveText = `ข้อมูลที่เห็นอาจไม่ใช่ล่าสุด${st.dataAt ? ` ได้รับล่าสุด ${st.dataAt} น.` : ''} ระบบจะต่อให้เอง`;
+    vals.liveEl = h('span', { className: 'lv' + (st.pubOffline || vals.notLive ? ' off' : ''), title: st.dataAt ? `ได้รับข้อมูลล่าสุด ${st.dataAt} น.` : '' }, st.pubOffline ? 'ออฟไลน์' : vals.notLive ? 'กำลังต่อ' : 'ข้อมูลสด');
     vals.reloadPage = () => window.location.reload();
     // covers the brief window right after login where this.BOXES still holds
     // its blank class-property default (looks identical to a freshly-reset
@@ -9662,6 +9761,7 @@ td.l{text-align:left;padding-left:4px}
     vals.noUrgentBoxes = !vals.hasUrgentBoxes;
     vals.taskCount = st.authed ? this._collectTodayTasks().length : 0;
     vals.hasTasks = vals.taskCount > 0;
+    this._badgeN = vals.taskCount; // tab title and app icon, set after the render
     vals.bellLabel = vals.hasTasks ? `งานที่ต้องจัดการ ${vals.taskCount} รายการ` : 'งานที่ต้องจัดการ';
     vals.openTasks = () => this.openTasks();
     vals.urgentBtnLabel = st.currentUser && st.currentUser.role === 'nurse' ? 'ดูกล่อง →' : 'บันทึกรับคืน →';
