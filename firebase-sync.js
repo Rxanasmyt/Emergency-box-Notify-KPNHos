@@ -175,6 +175,15 @@ function startPublicSync(comp, boxId) {
       // accepted trust model is about a visitor actively probing Firestore
       // with devtools — this was a much larger, purely incidental exposure
       // with zero effort required to trigger it.
+      // the pharmacy's answer to this opening (seen / new box sent), this box only
+      let actId = '', actUnsub = null;
+      const watchAct = b => {
+        const id = b && b.openedAt && b.dispense && !b.receiver ? _boxOpenActionId(boxId, b.openedAt) : '';
+        if (id === actId) return;
+        actId = id; if (actUnsub) actUnsub(); actUnsub = null;
+        if (component) component.setState({ pubOpenAct: null });
+        if (id) actUnsub = db.collection(C.boxOpenActions).doc(id).onSnapshot(d => { if (component && actId === id) component.setState({ pubOpenAct: d.exists ? _row(d.data()) : null }); }, () => {});
+      };
       const u1 = db.collection(C.boxes).doc(boxId).onSnapshot({ includeMetadataChanges: true }, doc => {
         if (!component) return;
         // Without signal and with nothing cached the SDK reports "does not
@@ -183,6 +192,7 @@ function startPublicSync(comp, boxId) {
         if (!doc.exists && doc.metadata && doc.metadata.fromCache) { component.setState({ _publicLoadError: true }); return; }
         component.BOXES = doc.exists ? [component.cleanBox({ ...doc.data(), id: doc.id })] : [];
         component.setState({ _publicSynced: true });
+        watchAct(component.BOXES[0]);
       }, err => { console.warn('[Sync] Public box error:', err.message); if (component) component.setState({ _publicLoadError: true }); });
       const u2 = db.collection(C.boxDrugs).doc(boxId).onSnapshot({ includeMetadataChanges: true }, doc => {
         if (!component || (!doc.exists && doc.metadata && doc.metadata.fromCache)) return;
@@ -191,7 +201,7 @@ function startPublicSync(comp, boxId) {
         component.BOX_DRUGS = bd;
         component.setState({ boxDrugs: bd });
       }, err => { console.warn('[Sync] Public drugs error:', err.message); if (component) component.setState({ _publicLoadError: true }); });
-      unsubscribers.push(u1, u2);
+      unsubscribers.push(u1, u2, () => watchAct(null));
     })
     .catch(err => { _publicListening = false; console.warn('[Sync] Public anon auth failed:', err.message); if (component) component.setState({ _publicLoadError: true }); });
 }
@@ -574,6 +584,19 @@ function saveEditDrugsTx(boxId,expectedDrugs,newDrugs,boxFields,canVerify){
 // first use of a dispense cycle and appends one permanent usage_log entry per
 // drug (append-only, see firestore.rules).
 // items: [{drugIdx,lotIdx,qty,name,expiry}]
+// Ward reports the box as opened before any drug is written down. Same cycle
+// marks as the first usage entry; a box that is already open stays as it is.
+function openBoxTx(boxId,dept,date,time){
+  if(!db)return Promise.reject(new Error('no-db'));
+  const ref=db.collection(C.boxes).doc(boxId),cycle=db.collection(C.usageLog).doc().id;
+  return db.runTransaction(tx=>tx.get(ref).then(s=>{
+    const b=s.exists?s.data():{};
+    if(!(b.dispense&&!b.receiver)||(b.dept||'')!==dept)throw _txErr('NOT_OUT','กล่องนี้ไม่ได้อยู่ที่หน่วยงานนี้แล้ว — รีเฟรชหน้าแล้วลองใหม่');
+    if(b.openedAt)return {openedNow:false,openedAt:b.openedAt,openedTime:b.openedTime||'',cycle:b.cycle||''};
+    tx.update(ref,{openedAt:date,openedTime:time,cycle,usedAt:''});
+    return {openedNow:true,openedAt:date,openedTime:time,cycle};
+  }));
+}
 function logUsageListTx(boxId,dept,items,hn,patientName,recordedAt,recordedTime){
   if(!db)return Promise.reject(new Error('no-db'));
   if(!items||!items.length||items.some(it=>!(it.qty>0)))return Promise.reject(_txErr('BAD_QTY','จำนวนต้องมากกว่า 0'));
@@ -599,7 +622,8 @@ function logUsageListTx(boxId,dept,items,hn,patientName,recordedAt,recordedTime)
     // cycle = this opening of the box; a cancelled entry only gives its drug back
     // while the box is still in the same cycle (voidUsageTx)
     const cycle=boxData.openedAt?(boxData.cycle||''):usageRefs[0].id;
-    if(!boxData.openedAt)tx.update(boxRef,{openedAt:recordedAt,cycle});
+    const usedAt=recordedAt+' '+recordedTime;
+    tx.update(boxRef,boxData.openedAt?{usedAt}:{openedAt:recordedAt,openedTime:recordedTime,cycle,usedAt});
     items.forEach((it,i)=>tx.set(usageRefs[i],{boxId,dept:dept||boxData.dept||'',drugName:it.name,expiry:it.expiry||'',cycle,qty:it.qty,hn:hn||'',patientName:patientName||'',recordedAt,recordedTime,createdAt:ts}));
     return {drugs,openedNow:!boxData.openedAt};
   })).catch(err=>{if(!err.code)console.error('[Sync] logUsageListTx failed:',err.message);throw err;});
@@ -955,5 +979,5 @@ function fetchBackup(){
     return [name,rows];
   }))).then(Object.fromEntries);
 }
-window.EB_Sync={fetchBackup,startLoginBoxes,stopLoginBoxes,whenAuthReady,initUsersOnly,initFirebaseSync,startPublicSync,stopSync,stopAll,logAudit,syncBoxes,syncUsers,patchUser,deleteUser,guardedAdminChangeTx,boxTx,syncBoxDrugs,resetBoxesBatch,returnBoxAndDrugsTx,saveEditDrugsTx,logUsageListTx,voidUsageTx,logBoxCheckTx,ackBoxCheckTx,listenUsageLog,listenAllUsageLog,getDeptPins,syncDeptPins,fetchAuditRange,fetchUsageLogRange,fetchBoxHistory,logKpiEvent,fetchKpiEvents,listenKpiEvents,logKpiInvestigation,fetchKpiInvestigations,listenKpiInvestigations,syncExpiryAction,listenExpiryActions,syncBoxOpenAction,listenBoxOpenActions};
+window.EB_Sync={fetchBackup,startLoginBoxes,stopLoginBoxes,whenAuthReady,initUsersOnly,initFirebaseSync,startPublicSync,stopSync,stopAll,logAudit,syncBoxes,syncUsers,patchUser,deleteUser,guardedAdminChangeTx,boxTx,syncBoxDrugs,resetBoxesBatch,returnBoxAndDrugsTx,saveEditDrugsTx,openBoxTx,logUsageListTx,voidUsageTx,logBoxCheckTx,ackBoxCheckTx,listenUsageLog,listenAllUsageLog,getDeptPins,syncDeptPins,fetchAuditRange,fetchUsageLogRange,fetchBoxHistory,logKpiEvent,fetchKpiEvents,listenKpiEvents,logKpiInvestigation,fetchKpiInvestigations,listenKpiInvestigations,syncExpiryAction,listenExpiryActions,syncBoxOpenAction,listenBoxOpenActions};
 })();

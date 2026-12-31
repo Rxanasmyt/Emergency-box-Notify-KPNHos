@@ -1817,6 +1817,22 @@ html.tx1 .rf, html.tx1 .cf-card { zoom: 1.08; max-height: calc((100dvh - 32px) /
 @media (max-width: 768px) { .ec { position: relative; flex-direction: column; min-height: 46px; } .ec > .ec-d { position: absolute; top: 5px; right: 5px; } .ec .plc { margin: 0; padding: 0 7px; font-size: 11px; } }
 @media (max-width: 480px) { .bx-p small { display: none; } }
 @media print { .bx-p, .plc { print-color-adjust: exact; -webkit-print-color-adjust: exact; } }
+/* ===== v2.78: opening a box ============================================ */
+.ot { list-style: none; display: grid; grid-template-columns: repeat(4, 1fr); margin: 0; padding: 0; } .ot li { position: relative; display: flex; flex-direction: column; align-items: center; min-width: 0; text-align: center; }
+.ot li + li::before { content: ''; position: absolute; top: 11px; right: 50%; width: 100%; height: 3px; background: #DCE5EB; } .ot li.done + li.done::before { background: #169C7F; } .ot li.done + li.now::before { background: linear-gradient(90deg, #169C7F, #E8B45C); }
+.ot i { position: relative; z-index: 1; width: 25px; height: 25px; border-radius: 50%; background: #fff; box-shadow: inset 0 0 0 3px #CBD7DF; } .ot .done i { background: #169C7F; box-shadow: none; animation: otIn .3s cubic-bezier(.2,.8,.2,1) both; } .ot .now i { box-shadow: inset 0 0 0 3px #D98A15; } .ot .now i::after { content: ''; position: absolute; inset: 8px; border-radius: 50%; background: #D98A15; }
+.ot svg { display: block; width: 15px; height: 15px; margin: 5px; fill: none; stroke: #fff; stroke-width: 3.4; stroke-linecap: round; stroke-linejoin: round; } .ot b { margin-top: 6px; font-size: 13px; font-weight: 600; line-height: 1.3; color: #667886; } .ot .done b, .ot .now b { color: #15242E; } .ot span { font-size: 12.5px; line-height: 1.35; color: #52636F; } .ot .now span { color: #86540A; font-weight: 600; }
+@keyframes otIn { from { transform: scale(.6); } to { transform: none; } }
+.td-r > .ot { flex: 1 1 100%; max-width: 620px; padding: 4px 0 8px 0; } .td-r:has(> .ot) { flex-wrap: wrap; }
+.oc { margin: 0 0 18px; padding: 18px 20px; border-radius: 18px; background: #fff; box-shadow: inset 0 0 0 1.5px #EBC98C, 0 6px 20px rgba(120,78,10,.07); } .oc-h { margin-bottom: 16px; } .oc-h h3 { margin: 0; font-size: 16px; } .oc-h span { font-size: 13.5px; color: #52636F; } .oc .ot { max-width: 720px; } .oc-a { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; } .oc-a .sw-btn { width: auto; margin: 0; }
+.rt-sw { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 14px; margin-bottom: 14px; padding: 12px 16px; border-radius: 13px; background: #E8F2F9; color: #123F5A; font-size: 14px; font-weight: 600; } .rt-sw .sw-btn { width: auto; margin: 0; }
+.ob-bar { display: flex; align-items: center; gap: 12px; flex-shrink: 0; padding: 9px 28px; background: #FFF1DA; color: #5E3B00; font-size: 14px; animation: offIn .28s cubic-bezier(.2,.8,.2,1); } .ob-t { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 3px 14px; } .ob-bar button { flex: none; min-height: 40px; border: 0; border-radius: 10px; font-family: inherit; font-weight: 700; cursor: pointer; } .ob-go { padding: 0 18px; background: #8A5207; color: #fff; font-size: 14px; } .ob-go:hover { background: #6E4005; } .ob-x { width: 40px; background: transparent; color: #5E3B00; font-size: 21px; } .ob-x:hover { background: rgba(94,59,0,.1); }
+.pb-sheet { box-shadow: inset 0 6px 0 var(--p, #14506E); } .pb-sh { padding-top: 24px; } .pb-lead { margin: 0; font-size: 21px; font-weight: 700; } .pb-btn.am { background: #A85B00; } .pb-btn.am:hover { background: #8C4B00; } .pb-btn.am:disabled { background: #C5D0D8; }
+.pb-opn .ot { margin: 6px -8px 14px; } .pb-opn .pb-hint b.warn { color: #8A4B00; } .pb-opn .pb-hint b.good { font-size: 15.5px; color: #0A5C49; } .pb-opn > .pb-btn { margin-top: 14px; } .pb-opn > div h2 { margin-bottom: 2px; }
+.pb-prog { list-style: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 0; padding: 0 18px 14px; } .pb-prog li { padding-top: 7px; border-top: 4px solid #DCE5EB; font-size: 13px; color: #667886; transition: border-color .25s; } .pb-prog li.on { border-color: #169C7F; color: #15242E; font-weight: 600; }
+.pb-body input.bad, .pb-body input.bad:focus { border-color: #C93030; background: #FFF6F6; box-shadow: 0 0 0 3px rgba(201,48,48,.16); } .pb-tap { display: block; min-height: 48px; padding: 2px 0; border: 0; background: none; color: inherit; font-family: inherit; text-align: left; cursor: pointer; } .pb-tap:disabled { cursor: default; color: inherit; } .pb-tap:focus-visible { outline: 3px solid #1A6FA3; outline-offset: 2px; border-radius: 8px; } .pb-dn em.first { background: #E1F3EC; color: #0A5C49; }
+@media (max-width: 480px) { .ot b { font-size: 12px; } .ot span { font-size: 12px; } }
+@media (max-width: 768px) { .ob-bar { padding: 8px 10px 8px 16px; gap: 6px; } .oc { padding: 16px; } .oc-a > button { flex: 1 1 auto; min-height: 44px; } .td-r > .ot { padding-top: 8px; } .td-r > .ot ~ *, .td-r:has(> .ot) .td-a { order: 1; } }
 </style>
 </helmet>
 
@@ -2209,6 +2225,8 @@ html.tx1 .rf, html.tx1 .cf-card { zoom: 1.08; max-height: calc((100dvh - 32px) /
     <sc-if value="{{ pubOffline }}" hint-placeholder-val="{{ false }}">
     <div class="off-bar" role="status"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M3 3l18 18M8.5 15.5a5 5 0 0 1 6-.8M5 12a10 10 0 0 1 4.2-2.5M12 19h.01M13.5 9.1A10 10 0 0 1 19 12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><div><b>ไม่มีสัญญาณอินเทอร์เน็ต</b> ดูข้อมูลล่าสุดที่โหลดไว้ได้ แต่ยังบันทึกไม่ได้จนกว่าสัญญาณจะกลับมา</div></div>
     </sc-if>
+
+    {{ openBarEl }}
 
     <!-- Right after login, this.BOXES still holds its blank class-property
          default (mfg/expiry/dispense all '' for every EB) until listenBoxes()'s
@@ -2620,7 +2638,7 @@ html.tx1 .rf, html.tx1 .cf-card { zoom: 1.08; max-height: calc((100dvh - 32px) /
           </button>
         </div>
 
-        {{ boxCycleEl }}
+        {{ boxCycleEl }}{{ openCardEl }}
         <div class="detail-grid">
           <!-- Box info -->
           <div class="dt-side" style="display: flex; flex-direction: column; gap: 16px;">
@@ -3283,8 +3301,9 @@ class Component extends DCLogic {
     pubOpenFlow: false, pubPinInput: '', pubPinVerified: '', pubPinError: '', pubPinLocked: false, pubPinAttempts: 0, pubPinLockCountdown: 0,
     // drugs picked on the QR page: { 'drugIdx_lotIdx': {drugIdx, lotIdx, qty, name, expiry} }
     pubUse: {}, pubUsageHN: '', pubUsagePatient: '', pubUsageDone: null,
-    pubMode: 'use', pubChk: { ok: null, why: [], note: '', by: '' }, pubChkDone: null,
+    pubOpenAct: null, pubMode: 'use', pubChk: { ok: null, why: [], note: '', by: '' }, pubChkDone: null,
     pubUsageBusy: false, pubUsageConfirmOpen: false, pubUsageMsg: '', pubUsageMsgOk: true, pubUsageLog: [], pubOffline: false,
+    openBarHide: '', // opened boxes whose bar the user closed
     // paperless: pharmacist detail-screen usage log for the selected box
     detailUsageLog: [],
     // paperless: admin-wide usage log report (users screen)
@@ -3322,7 +3341,7 @@ class Component extends DCLogic {
   // and daysLeft shown in the alert banner could differ by ±1 from what
   // register/detail screens compute for the very same lot.
   // Must equal sw.js's CACHE_NAME suffix — .github/scripts/check-syntax.js fails the deploy if they differ.
-  get APP_VERSION() { return '2.77.0'; }
+  get APP_VERSION() { return '2.78.0'; }
   // Worked out once a minute: a single render asks for it hundreds of times, and
   // toLocaleString made that 85% of all the time spent drawing a screen.
   get TODAY() {
@@ -3513,6 +3532,61 @@ class Component extends DCLogic {
   CHECK_WHY = ['ซีลขาดหรือหลวม', 'ยาไม่ครบ', 'ยาหมดอายุ', 'กล่องชำรุด', 'อื่นๆ'];
   boxCheck(b) { const c = b && b.dispense && !b.receiver && b.check; return c && c.date && c.date >= b.dispense ? c : null; }
   checkWhen(c) { return c.date === this.isoOf(this.TODAY) ? `วันนี้ ${c.time || ''}`.trim() : this.fmtISO(c.date); }
+  // Minutes since a Bangkok date + time; '' when there is no time to count from.
+  _since(d, t) {
+    const at = d && t ? Date.parse(`${d}T${t}:00+07:00`) : NaN, m = Math.floor((Date.now() - at) / 60000);
+    if (!(m >= 0)) return '';
+    return m < 1 ? 'เมื่อสักครู่' : m < 60 ? `${m} นาทีที่แล้ว` : m < 1440 ? `${Math.floor(m / 60)} ชม. ${m % 60 ? m % 60 + ' นาที' : ''}`.trim() + 'ที่แล้ว' : `${Math.floor(m / 1440)} วันที่แล้ว`;
+  }
+  _isOpened(b) { return !!(b && b.dispense && !b.receiver && b.openedAt); }
+  // The pharmacy's follow-up record of THIS opening. Its id is box + date, so a
+  // box opened twice on one day would find the first one's closed record and
+  // nobody would chase it: `cycle` tells the two apart.
+  _openAct(b, act) {
+    const a = act === undefined ? (this.state.boxOpenActions || {})[this._boxOpenActionKey(b.id, b.openedAt)] : act;
+    return a && (!a.cycle || !b.cycle || a.cycle === b.cycle) ? a : null;
+  }
+  // Fields every write to that record carries; a left-over record of an earlier
+  // opening is wiped first (the write is a merge).
+  _openBase(b) {
+    return { ...(this._openAct(b) ? {} : { action: '', note: '', ackBy: '', ackAt: '', resolvedBy: '', resolvedAt: '', readyAt: '' }), dept: b.dept || '', cycle: b.cycle || '', openedTime: b.openedTime || '' };
+  }
+  // How it works in this hospital: the ward brings the used box to the pharmacy
+  // counter and takes a checked one back, so nothing is ever "sent". Used on the
+  // ward's QR page (no staff names there), the to-do panel and Detail.
+  _openTrack(b, a) {
+    const h = this._h, s = (a && a.status) || 'none', done = s === 'resolved', seen = done || s === 'acknowledged';
+    const at = x => { const [date, time] = String(x || '').split(' '); return date ? this.checkWhen({ date, time }) : ''; };
+    const steps = [['เปิดกล่อง', true, this.checkWhen({ date: b.openedAt, time: b.openedTime })], ['ห้องยารับทราบ', seen, a ? at(a.ackAt) : ''],
+      [done && /^อื่นๆ/.test(a.action || '') ? 'ห้องยาจัดการแล้ว' : 'กล่องใหม่พร้อม', done || (seen && !!a.readyAt), a ? at(a.readyAt || a.resolvedAt) : ''], ['แลกที่ห้องยา', false, '']];
+    const now = steps.findIndex(x => !x[1]);
+    return h('ol', { className: 'ot', 'aria-label': `การเปิดใช้ ${b.id}` }, ...steps.map(([t, ok, when], i) => h('li', { key: i, className: ok ? 'done' : i === now ? 'now' : '', 'aria-current': i === now ? 'step' : undefined },
+      h('i', { 'aria-hidden': 'true' }, ok ? h('svg', { viewBox: '0 0 24 24' }, h('path', { d: 'M5 13l4 4L19 7' })) : null), h('b', null, t), h('span', null, ok ? when : i === now ? 'รอดำเนินการ' : ''))));
+  }
+  // Ward tells the pharmacy the seal is broken, before anything is written down:
+  // in an emergency the usage entry comes much later than the opening.
+  openPubOpen() { this.openPubUsageFlow(); this.setState({ pubMode: 'open' }); }
+  async submitPubOpen() {
+    if (this.state.pubUsageBusy) return;
+    const no = m => this.setState({ pubUsageMsg: m, pubUsageMsgOk: false });
+    if (navigator.onLine === false) return no('ไม่มีสัญญาณอินเทอร์เน็ต ยังไม่ได้แจ้ง กรุณาโทรแจ้งห้องยา');
+    if (!window.EB_Sync) return no('ระบบซิงค์ยังไม่พร้อม');
+    const boxId = this.state.publicBoxId, dept = this.state.pubPinVerified, date = this.isoOf(this.TODAY), time = this.nowTime();
+    this.setState({ pubUsageBusy: true, pubUsageMsg: '' });
+    try {
+      const r = await window.EB_Sync.openBoxTx(boxId, dept, date, time);
+      this.BOXES = this.BOXES.map(b => b.id === boxId ? { ...b, openedAt: r.openedAt, openedTime: r.openedTime, cycle: r.cycle } : b);
+      this.setState({ pubUsageBusy: false });
+      if (!r.openedNow) return;
+      const person = `หน่วยงาน ${dept} (สแกน QR)`;
+      this.logAction({ cat: 'usage', action: 'แจ้งเปิดกล่อง (QR)', eb: boxId, dept, drug: 'เปิดกล่องใช้งาน', person });
+      this.logBoxHist(boxId, `หน่วยงาน ${dept} แจ้งเปิดกล่องใช้งาน`, person);
+      this._triggerUsageAlert(boxId, dept, 'ยังไม่ได้บันทึก (หน่วยงานแจ้งเปิดกล่อง)', 0, date, time);
+    } catch (err) {
+      this.setState({ pubUsageBusy: false });
+      no(err && err.code === 'NOT_OUT' ? err.message : 'แจ้งไม่สำเร็จ ตรวจสอบสัญญาณอินเทอร์เน็ตแล้วลองใหม่ หรือโทรแจ้งห้องยา');
+    }
+  }
   openPubCheck() { this.openPubUsageFlow(); this.setState(s => ({ pubMode: 'check', pubChkDone: null, pubChk: { ok: null, why: [], note: '', by: s.pubChk.by } })); }
   setPubChk(patch) { this.setState(s => ({ pubChk: { ...s.pubChk, ...patch }, pubUsageMsg: '' })); }
   async submitPubCheck() {
@@ -3705,7 +3779,10 @@ class Component extends DCLogic {
     if (over) return no(`${over.name}: เหลือในกล่อง ${lotOf(over).qty || 0} หน่วย น้อยกว่าที่เลือกไว้ ${over.qty}`);
     return true;
   }
-  openPubUsageConfirm() { if (this._pubUsageValid()) this.setState({ pubUsageConfirmOpen: true, pubUsageMsg: '' }); }
+  openPubUsageConfirm() {
+    if (this._pubUsageValid()) this.setState({ pubUsageConfirmOpen: true, pubUsageMsg: '' });
+    else if (!(this.state.pubUsageHN || '').trim()) { const el = document.getElementById('pbHn'); if (el) el.focus(); }
+  }
   cancelPubUsageConfirm() { this.setState({ pubUsageConfirmOpen: false, pubUsageMsg: '' }); }
   // after a save: another entry for the same patient keeps the HN, a new patient clears it
   nextPubUsage(samePatient) { this.setState({ pubUsageDone: null, pubUsageMsg: '', ...(samePatient ? {} : { pubUsageHN: '', pubUsagePatient: '' }) }); }
@@ -3872,7 +3949,7 @@ class Component extends DCLogic {
   }
   cleanBox(b) {
     const o = { ...b };
-    ['dept', 'mfg', 'expiry', 'nearDrug', 'dispense', 'dispenser', 'receiver', 'retDate', 'preparer', 'checker', 'preparedAt', 'registeredAt', 'rejectedAt', 'rejectedReason', 'openedAt']
+    ['dept', 'mfg', 'expiry', 'nearDrug', 'dispense', 'dispenser', 'receiver', 'retDate', 'preparer', 'checker', 'preparedAt', 'registeredAt', 'rejectedAt', 'rejectedReason', 'openedAt', 'openedTime', 'usedAt', 'cycle']
       .forEach(k => { if (o[k] !== undefined && typeof o[k] !== 'string') o[k] = ''; });
     ['mfg', 'expiry'].forEach(k => { if (o[k] && !this.parse(o[k])) o[k] = ''; });
     if (o.check && typeof o.check !== 'object') o.check = null;
@@ -4148,6 +4225,7 @@ class Component extends DCLogic {
     if (Object.keys(patch).length) this.setState(patch);
     this._syncChipStates();
     // periodic expiry re-check every hour while session is active
+    this._openTick = setInterval(() => { if (!document.hidden && this.BOXES.some(b => this._isOpened(b)) && (this.state.publicView || ['dashboard', 'detail'].includes(this.state.screen))) this.setState({ _tick: Date.now() }); }, 60000);
     this._notifyInterval = setInterval(() => {
       if (!this.state.authed || !window.EB_Notify) return;
       window.EB_Notify.checkAndNotify(this, false).then(result => {
@@ -4375,7 +4453,7 @@ class Component extends DCLogic {
     const verifier = this._canVerifyReg(), nurse = u.role === 'nurse';
     const myDept = String(u.dept || '').toUpperCase();
     const deptMatch = (d) => { const x = String(d || '').toUpperCase(); return !!myDept && !!x && (myDept.includes(x) || x.includes(myDept)); };
-    const expA = this.state.expiryActions || {}, boxA = this.state.boxOpenActions || {};
+    const expA = this.state.expiryActions || {};
     const tasks = [];
     let alerts = this.state.expiryAlerts || [];
     try { if (window.EB_Notify) alerts = window.EB_Notify.findExpiringDrugs(this, window.EB_Notify.loadSettings().thresholdDays); } catch (_) {}
@@ -4399,11 +4477,11 @@ class Component extends DCLogic {
     this.BOXES.forEach(b => {
       const out = !!(b.dispense && !b.receiver);
       if (verifier && out && b.openedAt) {
-        const act = boxA[this._boxOpenActionKey(b.id, b.openedAt)];
-        const s = act ? act.status : 'none';
+        const act = this._openAct(b);
+        const s = (act && act.status) || 'none';
         if (s !== 'resolved') tasks.push({
           key: `open|${b.id}|${b.openedAt}`, group: 'open', boxId: b.id, sort: 0,
-          title: `เปิดใช้งานแล้ว — ต้องเรียกคืน/เปลี่ยนกล่อง (${b.dept || '—'})`, detail: `เปิดเมื่อ ${this.fmtISO(b.openedAt)}`,
+          title: `เปิดใช้งานแล้ว — รอหน่วยงานมาแลกกล่อง (${b.dept || '—'})`, detail: `เปิดเมื่อ ${this.checkWhen({ date: b.openedAt, time: b.openedTime })}`,
           sub: s === 'acknowledged' ? `🟡 รับทราบแล้วโดย ${act.ackBy || '—'}` : '🔴 ยังไม่รับทราบ',
           color: '#C2410C', real: s === 'none' ? 'boxopen' : null, goto: 'boxopen', openedAt: b.openedAt,
         });
@@ -4528,7 +4606,7 @@ class Component extends DCLogic {
     clearTimeout(this._saveSuccessT); clearTimeout(this._ghT);
     clearTimeout(this._deptPinMsgT);
     clearTimeout(this._pubPinLockT); clearTimeout(this._verT); clearInterval(this._verI); clearTimeout(this._tasksFallbackT);
-    clearInterval(this._notifyInterval); clearInterval(this._idleCountI); clearInterval(this._lockCountI);
+    clearInterval(this._openTick); clearInterval(this._notifyInterval); clearInterval(this._idleCountI); clearInterval(this._lockCountI);
     clearInterval(this._pubPinLockCountI);
     if (this._usageLogUnsub) this._usageLogUnsub();
     this._watchCycle('');
@@ -4936,7 +5014,7 @@ class Component extends DCLogic {
       .filter(a => a && a.status === 'resolved' && a[startField] && a.resolvedAt)
       .filter(a => { const d = String(a.resolvedAt).slice(0, 10); return (!from || d >= from) && (!to || d <= to); })
       .map(a => {
-        const start = new Date(String(a[startField]).slice(0, 10) + 'T00:00:00');
+        const start = new Date(String(a[startField]).slice(0, 10) + 'T' + (startField === 'openedAt' && /^\d\d:\d\d$/.test(a.openedTime || '') ? a.openedTime : '00:00') + ':00');
         const end = new Date(String(a.resolvedAt).replace(' ', 'T'));
         return { kind, boxId: a.boxId, resolvedAt: a.resolvedAt, days: (end - start) / 86400000 };
       })
@@ -5162,14 +5240,16 @@ class Component extends DCLogic {
     if (this._isOffline()) return false;
     if (!this._canVerifyReg()) return false;
     if (!window.EB_Sync || !window.EB_Sync.syncBoxOpenAction) return false;
-    const _ex = (this.state.boxOpenActions || {})[this._boxOpenActionKey(box.id, box.openedAt)];
-    if (_ex && (_ex.status === 'acknowledged' || _ex.status === 'resolved')) return true;
+    const _ex = this._openAct(box);
+    // a complete, checked box is waiting in the pharmacy: the ward is told so
+    const ready = !!this._bestBox(1), now = `${this.isoOf(this.TODAY)} ${this.nowTime()}`;
+    if (_ex && (_ex.status === 'resolved' || (_ex.status === 'acknowledged' && (_ex.readyAt || !ready)))) return true;
     try {
       await window.EB_Sync.syncBoxOpenAction(box.id, box.openedAt, {
-        status: 'acknowledged', dept: box.dept || '',
-        ackBy: this.state.currentUser.name, ackAt: `${this.isoOf(this.TODAY)} ${this.nowTime()}`,
+        ...this._openBase(box), status: 'acknowledged',
+        ...(_ex && _ex.status === 'acknowledged' ? {} : { ackBy: this.state.currentUser.name, ackAt: now }), ...(ready ? { readyAt: now } : {}),
       });
-      this.flash(`รับทราบการเปิดใช้งาน ${box.id} แล้ว`);
+      this.flash(ready ? `กล่องใหม่พร้อมแลกกับ ${box.id} แล้ว หน่วยงานเห็นบนหน้า QR` : `รับทราบการเปิดใช้งาน ${box.id} แล้ว`);
       return true;
     } catch (err) {
       this.flash('⚠️ บันทึกการรับทราบไม่สำเร็จ — ตรวจสอบการเชื่อมต่ออินเทอร์เน็ต');
@@ -5195,15 +5275,16 @@ class Component extends DCLogic {
     if (/^อื่นๆ/.test(action) && !(m.note || '').trim()) { this.setState({ boxOpenActionModalError: 'กรุณาระบุรายละเอียดในหมายเหตุ' }); return; }
     if (!window.EB_Sync || !window.EB_Sync.syncBoxOpenAction) return;
     this._savingAct = true;
+    const _b = this.BOXES.find(b => b.id === m.boxId && b.openedAt === m.openedAt);
     const wait = action === this.OPEN_WAIT, at = `${this.isoOf(this.TODAY)} ${this.nowTime()}`;
     try {
       await window.EB_Sync.syncBoxOpenAction(m.boxId, m.openedAt, {
-        dept: m.dept, action, note: (m.note || '').trim(),
+        ...(_b ? this._openBase(_b) : { dept: m.dept }), action, note: (m.note || '').trim(),
         ...(wait ? { status: 'acknowledged', ackBy: this.state.currentUser.name, ackAt: at } : { status: 'resolved', resolvedBy: this.state.currentUser.name, resolvedAt: at }),
       });
       this.logAction({ cat: 'other', action: 'บันทึกการจัดการกล่องที่เปิดใช้งาน', eb: m.boxId, dept: m.dept || '—', drug: `${action}${m.note ? ' — ' + m.note : ''}` });
       this.setState({ boxOpenActionModal: null, boxOpenActionModalError: '' });
-      this.flash(wait ? 'บันทึกแล้ว งานนี้ยังเปิดอยู่จนกว่าจะเปลี่ยนกล่อง' : 'บันทึกการดำเนินการแล้ว');
+      this.flash(wait ? 'บันทึกแล้ว งานนี้ยังเปิดอยู่จนกว่าจะแลกหรือรับคืนกล่อง' : 'บันทึกการดำเนินการแล้ว');
       // Follow-up confirmation into the same LINE group the original
       // "box opened" alert went to — same reasoning as saveExpiryResolution.
       if (!wait) this._triggerResolutionAlert('boxopen', m.boxId, m.dept || '—', action, (m.note || '').trim(), this.state.currentUser.name);
@@ -6377,17 +6458,17 @@ footer{margin-top:26px;display:flex;gap:40px;font-size:14px}@media print{button{
   // (this also gives KPI 1.4 the real finish time). Never blocks the return.
   _closeOpened(b, by, action) {
     if (!b.openedAt || !window.EB_Sync || !window.EB_Sync.syncBoxOpenAction) return;
-    const ex = (this.state.boxOpenActions || {})[this._boxOpenActionKey(b.id, b.openedAt)];
+    const ex = this._openAct(b);
     if (ex && ex.status === 'resolved') return;
-    window.EB_Sync.syncBoxOpenAction(b.id, b.openedAt, { status: 'resolved', dept: b.dept || '', action, note: '', resolvedBy: by, resolvedAt: `${this.isoOf(this.TODAY)} ${this.nowTime()}` }).catch(() => {});
+    window.EB_Sync.syncBoxOpenAction(b.id, b.openedAt, { ...this._openBase(b), status: 'resolved', action, note: '', resolvedBy: by, resolvedAt: `${this.isoOf(this.TODAY)} ${this.nowTime()}` }).catch(() => {});
   }
   // The box to send as a replacement: complete and not due back, then the one
   // that expires first, so stock rotates.
-  _bestBox() {
+  _bestBox(maxBad = 9) {
     const c = this.BOXES.filter(b => !(b.dispense && !b.receiver) && b.registeredAt).map(b => {
       const exp = this.boxExpiryISO(b.id, this.BOX_DRUGS);
       return { id: b.id, exp: exp || '9999', bad: (!exp ? 4 : { critical: 4, warning: 1 }[this.statusOf(exp).key] || 0) + (this._shortDrugs((this.BOX_DRUGS || {})[b.id] || []).length ? 2 : 0) };
-    }).sort((a, b) => a.bad - b.bad || (a.exp < b.exp ? -1 : a.exp > b.exp ? 1 : 0));
+    }).sort((a, b) => a.bad - b.bad || (a.exp < b.exp ? -1 : a.exp > b.exp ? 1 : 0)).filter(x => x.bad <= maxBad);
     return c.length ? c[0].id : '';
   }
   openSwap(id) {
@@ -6533,6 +6614,7 @@ footer{margin-top:26px;display:flex;gap:40px;font-size:14px}@media print{button{
   // the one next step for a box, by where it is in its cycle
   _nextStep(b) {
     if ((this.state.currentUser || {}).role === 'nurse') return null;
+    if (this._isOpened(b) && this._bestBox(1)) return { label: 'แลกกล่องใหม่', run: () => this.openSwap(b.id) };
     if (b.dispense && !b.receiver) return { label: 'รับคืนกล่องนี้', run: () => this._openEntry('return', () => this.selectRetBox(b.id)) };
     const g = this._regStage(b), reg = () => this._openEntry('register', () => this.selectRegBox(b.id, { force: true }));
     if (g === 'verified') return { label: 'จ่ายกล่องนี้', run: () => this._openEntry('dispense', () => this.selectDispBox(b.id)) };
@@ -7212,13 +7294,16 @@ footer{margin-top:26px;display:flex;gap:40px;font-size:14px}@media print{button{
     const box = this.BOXES.find(b => b.id === id);
     if (!box) return null;
     const dept = (c) => ({ ER: 'ER · ห้องฉุกเฉิน', WARD: 'WARD · หอผู้ป่วย', LR: 'LR · ห้องคลอด' }[c] || c || '—');
+    const noUse = []; // opened by the ward, yet nobody wrote down a drug
     const used = (boxId, usage) => {
       const out = [];
       ((this.BOX_DRUGS || {})[boxId] || []).forEach((d, di) => {
         const q = Object.values((usage || {})[di] || {}).reduce((a, n) => a + (n || 0), 0);
         if (q > 0) out.push(`${d.name} × ${q}`);
       });
-      return out.length ? out.join(', ') : (this.BOXES.find(b => b.id === boxId) || {}).openedAt ? 'ไม่มีเพิ่มจากที่บันทึกผ่าน QR' : 'ไม่ได้ใช้ยา';
+      const q = (this.BOXES.find(b => b.id === boxId) || {}).openedAt ? this._cycleUsage(boxId) : [];
+      if (!out.length && q && !q.length && (this.BOXES.find(b => b.id === boxId) || {}).openedAt) noUse.push(boxId);
+      return out.length ? out.join(', ') : q === null || q.length ? 'ไม่มีเพิ่มจากที่บันทึกผ่าน QR' : 'ไม่ได้ใช้ยา';
     };
     const qrRow = (boxId) => { const q = this._cycleUsage(boxId); return q && q.length ? [['บันทึกผ่าน QR แล้ว', q.map(x => `${x.name} × ${x.qty}`).join(', ')]] : []; };
     let rows, warns = [], danger = false, allThere = false;
@@ -7246,6 +7331,7 @@ footer{margin-top:26px;display:flex;gap:40px;font-size:14px}@media print{button{
       const sw = st.swapEB || outIds[0] || '';
       rows.push(['รับคืนพร้อมกัน', sw ? `${sw} · จาก ${(this.BOXES.find(b => b.id === sw) || {}).dept || '—'}` : '—'], ...qrRow(sw), ['ยาที่ใช้ไป', used(sw, st.swapRetDrugUsage)]);
     }
+    noUse.forEach(x => warns.push(h('div', { key: 'u' + x }, h('b', null, `${x} ถูกเปิดใช้แล้ว แต่ไม่มีรายการยาที่ใช้`), ' นับยาในกล่องและถามหน่วยงานก่อนยืนยัน')));
     const verify = isReg && this._regStage(box) === 'prepared';
     return {
       tone: danger ? 'danger' : warns.length ? 'warn' : 'info', icon: warns.length ? 'warn' : 'check',
@@ -7485,7 +7571,7 @@ footer{margin-top:26px;display:flex;gap:40px;font-size:14px}@media print{button{
         this.logBoxHist(resolvedSwapEB, `รับคืนจาก ${swBox.dept || formDept} วันที่ ${this.fmtISO(swapReturnDate)} (โดย ${swapReceiver || '-'})`);
         this._logKpiReturnLateness(resolvedSwapEB, swBox.expiry, swapReturnDate);
         this._triggerReturnAlert(resolvedSwapEB, swBox.dept || formDept, swapReceiver, swapReturnDate, this._returnUsageText(_swQr, _swPrevDrugsCheck, _swUsageCheck));
-        this._closeOpened(swBox, swapReceiver, 'เรียกคืนกล่องและเปลี่ยนกล่องใหม่แล้ว');
+        this._closeOpened(swBox, swapReceiver, 'แลกกล่องใหม่ให้หน่วยงานแล้ว');
       }
       msg = swapReturn ? `เปลี่ยนกล่อง: จ่าย ${dispEB} → ${formDept} · รับคืน ${resolvedSwapEB} สำเร็จ` : `จ่าย ${dispEB} → ${formDept} สำเร็จ`;
     }
@@ -8502,7 +8588,7 @@ td.l{text-align:left;padding-left:4px}
       const _verifier = this._canVerifyReg();
       const _groups = [
         ['expiry', '⏰', 'ยาถึงกำหนดส่งคืน / ใกล้หมดอายุ'],
-        ['open', '📦', 'กล่องถูกเปิดใช้งาน — รอเรียกคืน/เปลี่ยน'],
+        ['open', '📦', 'กล่องถูกเปิดใช้งาน — รอแลกกล่อง'],
         ['problem', '🔧', 'หน่วยงานตรวจพบปัญหาที่กล่อง'],
         ['long', '📤', 'กล่องค้างที่หน่วยงานนานเกิน 30 วัน'],
         ['rejected', '🔴', 'กล่องที่ถูกตีกลับให้แก้ไข'],
@@ -8732,13 +8818,13 @@ td.l{text-align:left;padding-left:4px}
     const _expLeft = alerts.filter(a => (_expActions[this._expiryActionKey(a.boxId, a.drugName, a.expiry)] || {}).status !== 'resolved').length;
     // One row shape for everything on the "to do" panel. `hl` = the row a LINE
     // link points at: scrolled to once and outlined.
-    const tdRow = ({ key, id, tone, main, sub, state, acts, hl }) => h('div', {
+    const tdRow = ({ key, id, tone, main, sub, state, acts, hl, extra }) => h('div', {
       key, className: 'td-r' + (hl ? ' hl' : ''),
       ref: hl ? (el) => { if (el && !this._scrolledToHighlight) { this._scrolledToHighlight = true; el.scrollIntoView({ behavior: 'smooth', block: 'center' }); } } : undefined,
     },
       h('button', { type: 'button', className: 'td-id ' + (tone || ''), title: 'เปิดรายละเอียด ' + id, onClick: () => this._quickOpenBox(id) }, id),
       h('div', { className: 'td-m' }, this._placeChip(this.placeOf(this.BOXES.find(b => b.id === id)).name), h('b', null, main), sub ? h('span', { className: 'td-s' }, sub) : null, state || null),
-      acts ? h('div', { className: 'td-a' }, acts) : null);
+      acts ? h('div', { className: 'td-a' }, acts) : null, extra || null);
     const tdState = (act, wait) => !act || act.status === 'none' ? h('span', { className: 'td-st new' }, 'ยังไม่รับทราบ')
       : act.status === 'resolved' ? h('span', { className: 'td-st done' }, `ดำเนินการแล้ว: ${act.action}${act.note ? ' — ' + act.note : ''} (${act.resolvedBy || '—'})`)
       : h('span', { className: 'td-st ack' }, act.action ? `ติดตามอยู่ โดย ${act.ackBy || '—'}${act.note ? ' — ' + act.note : ''}` : `รับทราบแล้ว โดย ${act.ackBy || '—'} · ${wait}`);
@@ -8796,34 +8882,52 @@ td.l{text-align:left;padding-left:4px}
     // Dashboard (every role can see it — same view-open/act-gated split as
     // the expiry alert list), not gated to the admin-only Notify screen,
     // since it's operational work every role benefits from seeing.
-    const _openedBoxes = this.BOXES.filter(b => b.dispense && !b.receiver && b.openedAt);
+    const _seen = b => { const a = this._openAct(b); return { none: 0, acknowledged: 1, resolved: 2 }[(a && a.status) || 'none'] || 0; };
+    const _openedBoxes = this.BOXES.filter(b => this._isOpened(b)).sort((a, b) => _seen(a) - _seen(b));
     vals.hasOpenedBoxes = _openedBoxes.length > 0;
     vals.openedBoxesCount = _openedBoxes.length;
-    const _boxOpenActions = st.boxOpenActions || {};
-    const _openLeft = _openedBoxes.filter(b => (_boxOpenActions[this._boxOpenActionKey(b.id, b.openedAt)] || {}).status !== 'resolved').length;
+    const _openLeft = _openedBoxes.filter(b => _seen(b) < 2).length, _mayServe = !!st.currentUser && st.currentUser.role !== 'nurse';
+    // ampoules to put back, straight from the box (the usage list itself holds HN)
+    const _openShort = b => { const x = this._shortDrugs((this.BOX_DRUGS || {})[b.id] || []); return x.length ? `ยาที่พร่อง: ${x.map(d => `${d.name} (เหลือ ${d.qty}/${d.par})`).join(', ')}` : b.openedTime && !b.usedAt ? 'หน่วยงานยังไม่บันทึกยาที่ใช้' : 'ยายังครบตามมาตรฐาน'; };
+    const _openActs = b => [
+      _mayServe && _seen(b) < 2 && h('button', { key: 's', type: 'button', className: 'sw-btn', onClick: () => this.openSwap(b.id) }, 'แลกกล่องใหม่'),
+      _mayServe && _seen(b) === 2 && h('button', { key: 'b', type: 'button', className: 'nt-btn', onClick: () => this._openEntry('return', () => this.selectRetBox(b.id)) }, 'บันทึกรับคืน'),
+      this._canVerifyReg() && _seen(b) === 0 && h('button', { key: 'a', type: 'button', onClick: () => this.ackBoxOpen(b), className: 'nt-btn am' }, 'รับทราบ'),
+      this._canVerifyReg() && _seen(b) === 1 && !this._openAct(b).readyAt && !!this._bestBox(1) && h('button', { key: 'a', type: 'button', onClick: () => this.ackBoxOpen(b), className: 'nt-btn am' }, 'แจ้งว่ากล่องใหม่พร้อม'),
+      this._canVerifyReg() && _seen(b) < 2 && h('button', { key: 'r', type: 'button', onClick: () => this.openResolveBoxOpenModal(b), className: 'nt-btn' }, 'บันทึกการดำเนินการ'),
+    ].filter(Boolean);
+    const _openMain = b => `เปิดใช้${this._since(b.openedAt, b.openedTime) ? ' ' + this._since(b.openedAt, b.openedTime) : `เมื่อ ${this.fmtISO(b.openedAt)}`}`;
     vals.boxOpenListEl = _openedBoxes.length ? h(React.Fragment, null,
       ..._openedBoxes.map(b => {
-        const _actId = this._boxOpenActionKey(b.id, b.openedAt);
-        const _act = _boxOpenActions[_actId], _actStatus = _act && _act.status ? _act.status : 'none';
-        const _hb = st.highlightAlert;
-        const acts = [
-          (st.currentUser || {}).role !== 'nurse' && h('button', { key: 's', type: 'button', className: 'sw-btn', onClick: () => this.openSwap(b.id) }, 'ส่งกล่องใหม่ไปเปลี่ยน'),
-          this._canVerifyReg() && _actStatus === 'none' && h('button', { key: 'a', type: 'button', onClick: () => this.ackBoxOpen(b), className: 'nt-btn am' }, 'รับทราบ'),
-          this._canVerifyReg() && _actStatus !== 'resolved' && h('button', { key: 'r', type: 'button', onClick: () => this.openResolveBoxOpenModal(b), className: 'nt-btn' }, 'บันทึกการดำเนินการ'),
-        ].filter(Boolean);
+        const _act = this._openAct(b), _hb = st.highlightAlert, acts = _openActs(b);
         return tdRow({
-          key: _actId, id: b.id, tone: _actStatus === 'resolved' ? '' : 'warn',
+          key: this._boxOpenActionKey(b.id, b.openedAt), id: b.id, tone: _seen(b) === 2 ? '' : 'warn',
           hl: !!(_hb && _hb.type === 'boxopen' && _hb.boxId === b.id && _hb.openedAt === b.openedAt),
-          main: `เปิดใช้เมื่อ ${this.fmtISO(b.openedAt)}`,
-          state: tdState(_act, 'รอเรียกคืน/เปลี่ยนกล่อง'), acts: acts.length ? acts : null,
+          main: _openMain(b), sub: _openShort(b),
+          state: tdState(_act, 'รอหน่วยงานมาแลกกล่อง'), acts: acts.length ? acts : null, extra: this._openTrack(b, _act),
         });
       }),
     ) : null;
+    // Detail: the same steps and buttons for the box being looked at
+    vals.openCardEl = (() => {
+      const b = st.screen === 'detail' && this.BOXES.find(x => x.id === st.selectedEB);
+      if (!this._isOpened(b)) return null;
+      const acts = _openActs(b);
+      return h('section', { className: 'oc', 'aria-label': 'การเปิดใช้กล่อง' }, h('div', { className: 'oc-h' }, h('h3', null, `${b.dept || 'หน่วยงาน'} ${_openMain(b)}`), h('span', null, _openShort(b))), this._openTrack(b, this._openAct(b)), acts.length ? h('div', { className: 'oc-a' }, acts) : null);
+    })();
+    // On every other screen: a box was opened and nobody has taken it on yet.
+    {
+      const fresh = _mayServe ? _openedBoxes.filter(b => _seen(b) === 0) : [], key = fresh.map(b => b.id + (b.cycle || b.openedAt)).join();
+      vals.openBarEl = fresh.length && screen !== 'dashboard' && !(screen === 'detail' && fresh.length === 1 && fresh[0].id === st.selectedEB) && st.openBarHide !== key ? h('div', { className: 'ob-bar', role: 'status' },
+        h('div', { className: 'ob-t' }, h('b', null, fresh.length === 1 ? `${fresh[0].id} ถูกเปิดใช้` : `กล่องถูกเปิดใช้ ${fresh.length} กล่อง`), ...fresh.slice(0, 3).map(b => h('span', { key: b.id }, this._placeChip(b.dept), fresh.length > 1 ? ' ' + b.id : ' ' + (this._since(b.openedAt, b.openedTime) || this.fmtISO(b.openedAt))))),
+        h('button', { type: 'button', className: 'ob-go', onClick: () => this.go('dashboard', () => this._armHighlightAlert('boxopen', { boxId: fresh[0].id, openedAt: fresh[0].openedAt })) }, 'ดูงาน'),
+        h('button', { type: 'button', className: 'ob-x', 'aria-label': 'ปิดแถบนี้', onClick: () => this.setState({ openBarHide: key }) }, '×')) : null;
+    }
     {
       const _bom = st.boxOpenActionModal;
       vals.boxOpenActionModalEl = _bom ? resolveDlg({
         label: 'บันทึกการดำเนินการกล่องที่เปิดใช้', sub: `${_bom.boxId} · หน่วยงาน ${_bom.dept || '—'}`, m: _bom, err: st.boxOpenActionModalError, name: 'bom',
-        opts: ['เรียกคืนกล่องและเปลี่ยนกล่องใหม่แล้ว', this.OPEN_WAIT, OTHER], hints: { [this.OPEN_WAIT]: 'ยังไม่ปิดงาน ระบบจะเตือนต่อจนกว่าจะเปลี่ยนหรือรับคืนกล่อง' },
+        opts: ['แลกกล่องใหม่ให้หน่วยงานแล้ว', this.OPEN_WAIT, OTHER], hints: { [this.OPEN_WAIT]: 'ยังไม่ปิดงาน ระบบจะเตือนต่อจนกว่าจะแลกหรือรับคืนกล่อง' },
         set: f => this.setBoxOpenActionField(f), close: () => this.closeBoxOpenActionModal(), save: () => this.saveBoxOpenResolution(),
       }) : null;
     }
@@ -9074,21 +9178,37 @@ td.l{text-align:left;padding-left:4px}
         // only this dispense cycle: earlier entries are other wards' patients
         const log = pubBox.openedAt ? this._usageView(st.pubUsageLog).filter(u => u.source !== 'return' && (u.recordedAt || '') >= pubBox.openedAt && u.dept === pubBox.dept) : [];
         const chk = this.boxCheck(pubBox), cf = st.pubChk;
-        const step = !verified ? 'pin' : st.pubMode === 'check' ? (st.pubChkDone ? 'chkdone' : !isOut ? 'back' : 'check') : st.pubUsageDone ? 'done' : !isOut ? 'back' : st.pubUsageConfirmOpen ? 'review' : 'pick';
-        const lots = pubBD.flatMap((d, di) => (d.lots || []).map((l, li) => ({ d, di, li, l, n: d.lots.length })).filter(x => x.l.qty > 0));
+        const opened = isOut && !!pubBox.openedAt, act = opened ? this._openAct(pubBox, st.pubOpenAct) : null;
+        const step = !verified ? 'pin' : st.pubMode === 'open' ? (!isOut ? 'back' : opened && !st.pubUsageBusy ? 'opened' : 'open') : st.pubMode === 'check' ? (st.pubChkDone ? 'chkdone' : !isOut ? 'back' : 'check') : st.pubUsageDone ? 'done' : !isOut ? 'back' : st.pubUsageConfirmOpen ? 'review' : 'pick';
+        // the lot to use first comes first; di/li keep pointing at its real position
+        const lots = pubBD.flatMap((d, di) => (d.lots || []).map((l, li) => ({ d, di, li, l, n: d.lots.length })).filter(x => x.l.qty > 0)
+          .sort((a, b) => String(a.l.expiry || '9999').localeCompare(String(b.l.expiry || '9999'))).map((x, i, all) => ({ ...x, first: i === 0 && all.length > 1 })));
+        const noHn = /^กรุณากรอก HN/.test(st.pubUsageMsg || ''), prog = { pick: 1, review: 2, done: 3 }[step];
+        const tick = t => h('div', { className: 'pb-ok', role: 'status' }, h('svg', { viewBox: '0 0 52 52', 'aria-hidden': 'true' }, h('circle', { cx: 26, cy: 26, r: 24 }), h('path', { d: 'M15 27l8 8 15-17' })), t);
         const sheet = !st.pubOpenFlow ? null : h('div', { className: 'pb-ov', onClick: () => this.closePubUsageFlow() },
-          h('div', { className: 'pb-sheet', role: 'dialog', 'aria-modal': 'true', 'aria-label': `${st.pubMode === 'check' ? 'ตรวจเช็กกล่อง' : 'บันทึกการใช้ยา'} ${pubBox.id}`, onClick: e => e.stopPropagation() },
+          h('div', { className: 'pb-sheet p-' + this.placeOf(pubBox).k, role: 'dialog', 'aria-modal': 'true', 'aria-label': `${st.pubMode === 'check' ? 'ตรวจเช็กกล่อง' : st.pubMode === 'open' ? 'แจ้งเปิดกล่อง' : 'บันทึกการใช้ยา'} ${pubBox.id}`, onClick: e => e.stopPropagation() },
             h('div', { className: 'pb-sh' },
-              h('div', null, h('h2', null, { pin: 'ยืนยันหน่วยงาน', done: 'บันทึกแล้ว', review: 'ตรวจสอบก่อนบันทึก', check: 'ตรวจเช็กกล่อง', chkdone: 'บันทึกแล้ว' }[step] || 'บันทึกการใช้ยา'), h('p', null, `กล่อง ${pubBox.id} · ${pubBox.dept || ''}`)),
+              h('div', null, h('h2', null, { pin: 'ยืนยันหน่วยงาน', done: 'บันทึกแล้ว', review: 'ตรวจสอบก่อนบันทึก', check: 'ตรวจเช็กกล่อง', chkdone: 'บันทึกแล้ว', open: 'แจ้งเปิดกล่อง', opened: 'แจ้งเปิดกล่องแล้ว' }[step] || 'บันทึกการใช้ยา'), h('p', null, `กล่อง ${pubBox.id} · ${pubBox.dept || ''}`)),
               h('button', { className: 'rf-x', 'aria-label': 'ปิด', disabled: st.pubUsageBusy, onClick: () => this.closePubUsageFlow() }, '×')),
+            prog ? h('ol', { className: 'pb-prog', 'aria-label': `ขั้นที่ ${prog} จาก 3` }, ...['เลือกยา', 'ตรวจสอบ', 'บันทึกแล้ว'].map((t, i) => h('li', { key: t, className: i < prog ? 'on' : '' }, t))) : null,
             step === 'pin' ? h('form', { key: 'pin', className: 'pb-body', onSubmit: e => { e.preventDefault(); this.verifyPubPin(); } },
               h('label', { htmlFor: 'pbPin' }, `รหัส PIN ของหน่วยงาน ${pubBox.dept || ''}`),
               h('input', { id: 'pbPin', className: 'pb-pin', type: 'password', inputMode: 'numeric', autoComplete: 'off', autoFocus: true, maxLength: 8, value: st.pubPinInput, disabled: st.pubPinLocked, onChange: e => this.setPubPinInput(e.target.value) }),
               st.pubPinError ? h('div', { className: 'pb-msg', role: 'alert' }, st.pubPinLocked ? `${st.pubPinError} (${Math.floor(st.pubPinLockCountdown / 60)}:${String(st.pubPinLockCountdown % 60).padStart(2, '0')})` : st.pubPinError) : null,
               h('button', { type: 'submit', className: 'pb-btn', disabled: st.pubPinLocked }, 'ยืนยัน'))
             : step === 'back' ? h('div', { key: 'back', className: 'pb-body' }, h('p', { className: 'pb-hint' }, 'กล่องนี้ถูกรับคืนเข้าห้องยาแล้ว จึงบันทึกไม่ได้'), h('button', { className: 'pb-btn', onClick: () => this.closePubUsageFlow() }, 'ปิด'))
+            : step === 'open' ? h('div', { key: 'open', className: 'pb-body' },
+              h('p', { className: 'pb-lead' }, `เปิดซีล ${pubBox.id} แล้วใช่ไหม`),
+              h('p', { className: 'pb-hint' }, 'ห้องยาจะเห็นทันทีและเตรียมกล่องใหม่ที่ตรวจสอบแล้วไว้ให้ ดูแลผู้ป่วยก่อนได้ แล้วค่อยบันทึกยาที่ใช้'), msg,
+              h('button', { className: 'pb-btn am', disabled: st.pubUsageBusy, onClick: () => this.submitPubOpen() }, st.pubUsageBusy ? 'กำลังแจ้ง…' : 'ใช่ เปิดกล่องแล้ว'),
+              h('button', { className: 'pb-btn ghost', disabled: st.pubUsageBusy, onClick: () => this.closePubUsageFlow() }, 'ยังไม่ได้เปิด'))
+            : step === 'opened' ? h('div', { key: 'opened', className: 'pb-body' },
+              tick(pubBox.openedTime ? `ห้องยาได้รับข้อมูลแล้ว · เปิดเวลา ${pubBox.openedTime} น.` : 'ห้องยาได้รับข้อมูลแล้ว'),
+              h('p', { className: 'pb-hint' }, 'ใช้เสร็จแล้ว นำกล่องนี้มาแลกกล่องใหม่ที่ห้องยา'),
+              h('button', { className: 'pb-btn', onClick: () => this.setState({ pubMode: 'use', pubUsageMsg: '' }) }, 'บันทึกยาที่ใช้ตอนนี้'),
+              h('button', { className: 'pb-btn ghost', onClick: () => this.closePubUsageFlow() }, 'บันทึกทีหลัง'))
             : step === 'chkdone' ? h('div', { key: 'cd', className: 'pb-body' },
-              h('div', { className: 'pb-ok', role: 'status' }, h('svg', { viewBox: '0 0 52 52', 'aria-hidden': 'true' }, h('circle', { cx: 26, cy: 26, r: 24 }), h('path', { d: 'M15 27l8 8 15-17' })), `บันทึกเวลา ${st.pubChkDone.time} น.`),
+              tick(`บันทึกเวลา ${st.pubChkDone.time} น.`),
               st.pubChkDone.ok ? null : h('p', { className: 'pb-hint' }, `แจ้งห้องยาแล้ว: ${this.checkText(st.pubChkDone)} เมื่อห้องยารับทราบ จะแสดงบนหน้านี้ ถ้าต้องใช้กล่องเร็ว ๆ นี้ กรุณาโทรแจ้งห้องยาด้วย`),
               h('button', { className: 'pb-btn', onClick: () => this.closePubUsageFlow() }, 'เสร็จสิ้น'))
             : step === 'check' ? h('form', { key: 'chk', className: 'pb-body', onSubmit: e => { e.preventDefault(); this.submitPubCheck(); } },
@@ -9101,8 +9221,9 @@ td.l{text-align:left;padding-left:4px}
               h('div', null, h('label', { htmlFor: 'pbBy' }, 'ชื่อผู้ตรวจ'), h('input', { id: 'pbBy', autoComplete: 'name', maxLength: 80, value: cf.by, onChange: e => this.setPubChk({ by: e.target.value }) })),
               msg, h('button', { type: 'submit', className: 'pb-btn', disabled: st.pubUsageBusy }, st.pubUsageBusy ? 'กำลังบันทึก…' : 'บันทึกผลการตรวจ'))
             : step === 'done' ? h('div', { key: 'done', className: 'pb-body' },
-              h('div', { className: 'pb-ok', role: 'status' }, h('svg', { viewBox: '0 0 52 52', 'aria-hidden': 'true' }, h('circle', { cx: 26, cy: 26, r: 24 }), h('path', { d: 'M15 27l8 8 15-17' })), `บันทึกเวลา ${st.pubUsageDone.time} น.`),
+              tick(`บันทึกเวลา ${st.pubUsageDone.time} น.`),
               who(st.pubUsageDone.hn, st.pubUsageDone.patient), itemList(st.pubUsageDone.items),
+              h('p', { className: 'pb-hint' }, 'ใช้เสร็จแล้ว นำกล่องนี้มาแลกกล่องใหม่ที่ห้องยา'),
               h('button', { className: 'pb-btn', onClick: () => this.closePubUsageFlow() }, 'เสร็จสิ้น'),
               h('div', { className: 'pb-two' },
                 h('button', { className: 'pb-btn ghost', onClick: () => this.nextPubUsage(true) }, 'เพิ่มยา ผู้ป่วยเดิม'),
@@ -9117,13 +9238,14 @@ td.l{text-align:left;padding-left:4px}
               h('div', { className: 'pb-body' },
                 st.pubOffline ? h('div', { className: 'pb-msg' }, 'ไม่มีสัญญาณอินเทอร์เน็ต กรอกไว้ก่อนได้ แต่จะบันทึกได้เมื่อสัญญาณกลับมา') : null,
                 h('div', { className: 'pb-two' },
-                  h('div', null, h('label', { htmlFor: 'pbHn' }, 'HN ผู้ป่วย'), h('input', { id: 'pbHn', inputMode: 'numeric', autoComplete: 'off', value: st.pubUsageHN, onChange: e => this.setPubUsageHN(e.target.value) })),
+                  h('div', null, h('label', { htmlFor: 'pbHn' }, 'HN ผู้ป่วย'), h('input', { id: 'pbHn', className: noHn ? 'bad' : '', 'aria-invalid': noHn, inputMode: 'numeric', autoComplete: 'off', value: st.pubUsageHN, onChange: e => this.setPubUsageHN(e.target.value) })),
                   h('div', null, h('label', { htmlFor: 'pbPt' }, 'ชื่อผู้ป่วย (ถ้ามี)'), h('input', { id: 'pbPt', autoComplete: 'off', value: st.pubUsagePatient, onChange: e => this.setPubUsagePatient(e.target.value) }))),
-                h('p', { className: 'pb-cap' }, 'ยาที่ใช้ เลือกได้หลายรายการ'),
-                lots.length ? h('div', null, ...lots.map(({ d, di, li, l, n }) => {
-                  const q = ((st.pubUse || {})[di + '_' + li] || {}).qty || 0, set = v => this.setPubUse(di, li, d.name, l.expiry, l.qty, v), nm = d.name + (n > 1 ? ` (Lot ${li + 1})` : '');
+                h('p', { className: 'pb-cap' }, 'แตะยาที่ใช้ แตะซ้ำเพื่อเพิ่มจำนวน'),
+                lots.length ? h('div', null, ...lots.map(({ d, di, li, l, n, first }) => {
+                  const q = ((st.pubUse || {})[di + '_' + li] || {}).qty || 0, set = v => this.setPubUse(di, li, d.name, l.expiry, l.qty, v), nm = d.name + (n > 1 ? ` (Lot\u00a0${li + 1})` : '');
                   return h('div', { key: di + '_' + li, className: 'pb-pick' + (q ? ' on' : '') },
-                    h('span', { className: 'pb-dn' }, h('b', null, nm), h('small', null, `เหลือ ${l.qty} · หมดอายุ ${l.expiry ? this.fmtISO(l.expiry) : '—'}`)),
+                    h('button', { type: 'button', className: 'pb-dn pb-tap', 'aria-label': `เลือก ${nm}`, disabled: q >= l.qty, onClick: () => set(q + 1) }, h('b', null, nm), first ? h('em', { className: 'first' }, 'ใช้ก่อน') : null,
+                      h('small', { className: l.expiry && l.expiry < this.isoOf(this.TODAY) ? 'critical' : '' }, `เหลือ ${l.qty - q} · ${l.expiry && l.expiry < this.isoOf(this.TODAY) ? 'หมดอายุแล้ว' : 'หมดอายุ'} ${l.expiry ? this.fmtISO(l.expiry) : '—'}`)),
                     h('span', { className: 'pb-step' },
                       h('button', { 'aria-label': `ลด ${nm}`, disabled: !q, onClick: () => set(q - 1) }, '−'),
                       h('input', { 'aria-label': `จำนวน ${nm}`, inputMode: 'numeric', value: q, onFocus: e => e.target.select(), onChange: e => set(e.target.value) }),
@@ -9142,10 +9264,14 @@ td.l{text-align:left;padding-left:4px}
             h('div', { className: 'pb-tags' }, h('span', { className: isOut ? 'place p-' + this.placeOf(pubBox).k : 'place' }, isOut ? `${place} ${this.placeOf(pubBox).th}`.trim() : place), h('span', { className: stageKey }, stageText)))),
           h('main', { className: 'pb-in' },
             st.pubOffline ? h('div', { className: 'pb-msg', role: 'status' }, 'ไม่มีสัญญาณอินเทอร์เน็ต ข้อมูลที่เห็นอาจไม่ใช่ล่าสุด') : null,
+            opened ? h('section', { className: 'pb-card pb-opn', 'aria-label': 'การเปิดใช้กล่อง' },
+              h('h2', null, 'เปิดใช้แล้ว', h('small', null, this._since(pubBox.openedAt, pubBox.openedTime) || this.fmtISO(pubBox.openedAt))), this._openTrack(pubBox, act),
+              h('p', { className: 'pb-hint' }, pubBox.openedTime && !pubBox.usedAt ? h('b', { className: 'warn' }, 'ยังไม่ได้บันทึกยาที่ใช้ ') : null, act && act.readyAt ? h('b', { className: 'good' }, 'กล่องใหม่พร้อมแล้ว นำกล่องนี้มาแลกที่ห้องยาได้เลย') : 'ใช้เสร็จแล้ว นำกล่องนี้มาคืนที่ห้องยา และรับกล่องใหม่ที่ตรวจสอบแล้วกลับไป'))
+            : isOut ? h('section', { className: 'pb-card pb-opn' }, h('div', null, h('h2', null, 'เปิดกล่องใช้กับผู้ป่วย?'), h('p', { className: 'pb-hint' }, 'แจ้งก่อนได้เลย ห้องยาจะเตรียมกล่องใหม่ไว้ให้แลก')),
+              h('button', { type: 'button', className: 'pb-btn am', onClick: () => this.openPubOpen() }, 'แจ้งเปิดกล่อง')) : null,
             h('section', { className: 'pb-card pb-ret ' + pubStatus.key },
               h('div', null, h('p', { className: 'pb-cap' }, 'ส่งคืนห้องยาภายใน'), h('strong', null, pubRetISO ? this.fmtISO(pubRetISO) : 'ยังไม่มีวันหมดอายุ')),
               pubRetISO ? h('span', null, this.daysText(pubExpiry)) : null),
-            isOut && pubBox.openedAt ? h('div', { className: 'pb-note' }, `เปิดใช้งานแล้วเมื่อ ${this.fmtISO(pubBox.openedAt)} กรุณาส่งคืนห้องยาเพื่อเติมยา`) : null,
             chk ? h('div', { className: 'pb-note' + (chk.ok ? ' good' : ' warn') }, h('b', null, chk.ok ? 'ตรวจเช็กล่าสุด: ปกติ' : `พบปัญหา: ${this.checkText(chk)}`), ` · ${this.checkWhen(chk)}`, chk.ok ? null : h('div', { className: 'pb-ack' + (chk.ack ? ' on' : '') }, this.ackText(chk))) : null,
             pubShort.length ? h('div', { className: 'pb-note warn' }, h('b', null, `ยาไม่ครบ ${pubShort.length} รายการ`), ' ', pubShort.map(d => `${d.name} (เหลือ ${d.qty}/${d.par})`).join(', ')) : null,
             h('section', { className: 'pb-card' }, h('h2', null, 'ยาในกล่อง', h('small', null, `${pubBD.length} รายการ`)),
@@ -9288,7 +9414,7 @@ td.l{text-align:left;padding-left:4px}
     {
       const go = (label, fn, cls) => h('button', { type: 'button', className: cls || 'nt-btn', onClick: fn }, label);
       const G = [
-        [_openLeft, 'warn', 'กล่องถูกเปิดใช้งานแล้ว', 'กล่อง', 'ควรเรียกคืนและส่งกล่องใหม่ไปแทน', vals.boxOpenListEl],
+        [_openLeft, 'warn', 'กล่องถูกเปิดใช้งานแล้ว', 'กล่อง', 'เตรียมกล่องใหม่ไว้ให้หน่วยงานมาแลก', vals.boxOpenListEl],
         [_expLeft, 'bad', 'ยาใกล้หมดอายุ', 'รายการ', vals.expiryAlertSummary, vals.expiryAlertListEl],
         [rejectedRegBoxes.length, 'bad', 'กล่องถูกตีกลับให้แก้ไข', 'กล่อง', 'แก้ตามเหตุผลแล้วส่งตรวจใหม่', rejectedRegBoxes.length ? rejectedRegBoxes.map(b => tdRow({ key: b.id, id: b.id, tone: 'bad', main: b.reason, sub: `ตีกลับเมื่อ ${b.rejectedAt}`, acts: go('แก้ไขกล่อง', b.goFix) })) : null],
         [pendingVerifyBoxes.length, 'warn', 'กล่องรอเภสัชกรตรวจสอบ', 'กล่อง', 'จัดยาเสร็จแล้ว จ่ายได้เมื่อตรวจยืนยัน', pendingVerifyBoxes.length ? pendingVerifyBoxes.map(b => tdRow({ key: b.id, id: b.id, tone: 'warn', main: `จัดเตรียมโดย ${b.preparer}`, sub: `เมื่อ ${b.preparedAt}`, acts: go(this._canVerifyReg() ? 'ตรวจสอบกล่อง' : 'ดูกล่อง', b.goVerify) })) : null],
@@ -9922,6 +10048,7 @@ td.l{text-align:left;padding-left:4px}
     const _retEBU = outIds.includes(st.retEB) ? st.retEB : outIds[0];
     const _retDrugsU = _retEBU ? (BDdash[_retEBU] || []) : [];
     vals.retDrugUsageEl = _retDrugsU.length > 0 ? h('div', { style: { margin: '20px 0' } },
+      this._isOpened(this.BOXES.find(b => b.id === _retEBU)) && this._bestBox(1) ? h('div', { className: 'rt-sw' }, h('span', null, 'หน่วยงานมารับกล่องใหม่ด้วยใช่ไหม'), h('button', { type: 'button', className: 'sw-btn', onClick: () => this.openSwap(_retEBU) }, 'แลกกล่องใหม่')) : null,
       usageTable(_retEBU, _retDrugsU, st.retDrugUsage, (d, l, q) => this.setRetDrugUsage(d, l, q))
     ) : null;
 
@@ -9959,7 +10086,7 @@ td.l{text-align:left;padding-left:4px}
         onClick: () => _quickAct('return'),
         style: { flex: 1, height: 44, borderRadius: 11, border: 'none', background: '#0E7D66', color: '#fff', fontFamily: 'inherit', fontSize: 13.5, fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, transition: 'all .22s cubic-bezier(.34,1.56,.64,1)' },
       }, ic('<svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M20 12H7m0 0l5-5m-5 5l5 5" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',15), 'รับคืน EB นี้') : null,
-      selBoxOut ? h('button', { type: 'button', className: 'sw-btn ghost', onClick: () => this.openSwap(selBox.id) }, 'ส่งกล่องใหม่ไปเปลี่ยน') : null,
+      selBoxOut ? h('button', { type: 'button', className: 'sw-btn ghost', onClick: () => this.openSwap(selBox.id) }, 'แลกกล่องใหม่') : null,
     );
 
     vals.resetForm = () => {

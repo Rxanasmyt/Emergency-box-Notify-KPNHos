@@ -404,8 +404,10 @@ async function fetchUnresolvedReminders(alerts) {
       problems.push({ boxId: doc.id, dept: box.dept || '—', text: [(ck.why || []).filter(x => x !== 'อื่นๆ' || !ck.note).join(', '), ck.note].filter(Boolean).join(' · ') || 'พบปัญหา', actionStatus: ck.ack ? 'acknowledged' : 'none', daysUnresolved: Math.max(0, -daysUntil(ck.date)) });
     }
     if (box.dispense && !box.receiver && box.openedAt) {
-      const act = boxOpenActions[_boxOpenActionId(doc.id, box.openedAt)];
-      const actionStatus = act ? act.status : 'none';
+      let act = boxOpenActions[_boxOpenActionId(doc.id, box.openedAt)];
+      // opened twice on one day: the record belongs to the earlier opening
+      if (act && act.cycle && box.cycle && act.cycle !== box.cycle) act = null;
+      const actionStatus = (act && act.status) || 'none';
       if (actionStatus !== 'resolved') {
         // openedAt IS the "since when" timestamp already — no extra write needed.
         const daysUnresolved = Math.max(0, -daysUntil(box.openedAt));
@@ -560,7 +562,7 @@ function buildUnresolvedReminderFlex(expiryUnresolved, boxOpenUnresolved, proble
     bubbles.push({
       type: 'bubble', size: 'mega',
       header: { type: 'box', layout: 'vertical', backgroundColor: '#1A6FA3', paddingAll: '14px', contents: [
-        { type: 'text', text: '🔔 กล่องเปิดใช้งาน — ยังไม่เรียกคืน/เปลี่ยนกล่อง', color: '#FFFFFF', weight: 'bold', size: 'sm', wrap: true },
+        { type: 'text', text: '🔔 กล่องเปิดใช้งาน — ยังไม่ได้แลกกล่องใหม่', color: '#FFFFFF', weight: 'bold', size: 'sm', wrap: true },
       ] },
       body: {
         type: 'box', layout: 'vertical', backgroundColor: '#F0F8FF', paddingAll: '12px', spacing: 'none',

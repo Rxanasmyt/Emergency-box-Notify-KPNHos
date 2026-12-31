@@ -147,7 +147,7 @@ function buildUsageAlertFlex({ boxId, dept, drugName, qty, date, time }) {
           contents: [
             { type: 'text', text: boxId, size: 'xxl', weight: 'bold', color: '#1A1A2E', flex: 0 },
             {
-              type: 'box', layout: 'vertical', backgroundColor: '#1A6FA3', cornerRadius: '20px',
+              type: 'box', layout: 'vertical', backgroundColor: { ER: '#0A74BF', WARD: '#5B2FA8', LR: '#C92A80' }[dept] || '#1A6FA3', cornerRadius: '20px',
               paddingTop: '4px', paddingBottom: '4px', paddingStart: '12px', paddingEnd: '12px', margin: 'md',
               contents: [{ type: 'text', text: dept, color: '#FFFFFF', size: 'sm', weight: 'bold' }],
             },
@@ -155,12 +155,13 @@ function buildUsageAlertFlex({ boxId, dept, drugName, qty, date, time }) {
         },
         { type: 'separator', margin: 'lg' },
         row('💊  ยาที่ใช้', drugName),
-        row(drugName.includes(' × ') ? '🔢  รวม' : '🔢  จำนวน', `${qty} หน่วย`),
+        // qty 0 = the ward reported the opening before writing any drug down
+        ...(qty === '0' ? [] : [row(drugName.includes(' × ') ? '🔢  รวม' : '🔢  จำนวน', `${qty} หน่วย`)]),
         row('📅  วันเวลา', `${thaiDate(date)} · ${time} น.`),
         { type: 'separator', margin: 'lg' },
         {
           type: 'text', margin: 'lg', wrap: true, size: 'sm', weight: 'bold', color: '#B45F06',
-          text: '⚠️ กรุณาเตรียมกล่องสำรองเปลี่ยนให้พร้อมใช้งานโดยเร็ว',
+          text: '⚠️ เตรียมกล่องใหม่ที่ตรวจสอบแล้วไว้ หน่วยงานจะนำกล่องนี้มาแลกที่ห้องยา',
         },
       ],
     },
@@ -211,7 +212,7 @@ async function main() {
 
   const flex = buildUsageAlertFlex({ boxId, dept, drugName, qty, date, time });
   const ok = await sendMOPHNotify(clientKey, secretKey, [
-    { type: 'flex', altText: `🔔 กล่อง ${boxId} (${dept}) ถูกเปิดใช้งานแล้ว — ${drugName}${drugName.includes(' × ') ? '' : ' × ' + qty}`.slice(0, 390), contents: flex },
+    { type: 'flex', altText: `🔔 กล่อง ${boxId} (${dept}) ถูกเปิดใช้งานแล้ว — ${drugName}${qty === '0' || drugName.includes(' × ') ? '' : ' × ' + qty}`.slice(0, 390), contents: flex },
   ]);
   if (!ok) process.exitCode = 1;
 }
