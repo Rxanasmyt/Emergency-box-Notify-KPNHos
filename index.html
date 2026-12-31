@@ -1241,32 +1241,6 @@ select:focus-visible, textarea:focus-visible, [role="button"]:focus-visible {
 }
 
 /* ===== Audit / history log table ===================================== */
-/* Grid items do not clip by default, so any cell whose content is wider
-   than its fixed track prints straight over the next column. The "ประเภท"
-   pill (108px track) did exactly that to the "EB" value beside it, leaving
-   both unreadable. min-width:0 lets each cell shrink to its own track, and
-   the pill ellipsizes rather than escaping it. */
-/* Widened from 108px: the real action strings this column carries
-   ("เปิดใช้งาน/บันทึกใช้ยา (QR)", "แก้ไขลงทะเบียนใหม่", "ตีกลับให้แก้ไข") never
-   fit it. Header and rows take the identical override so the two stay
-   aligned, and the row's own min-width grows by the same amount so the
-   horizontal scroll container still bounds the full table. */
-.ds-log-head, .ds-log-row {
-  grid-template-columns: 44px 148px 168px 68px minmax(110px,1fr) minmax(140px,1fr) minmax(160px,1fr) !important;
-  min-width: 920px !important;
-}
-.ds-log-head > *, .ds-log-row > * { min-width: 0; }
-.ds-log-row > * { overflow: hidden; }
-/* The pill is an inline-flex box, so text-overflow on it does nothing; a
-   short mask fade at the cell edge signals "clipped" instead of chopping a
-   glyph in half, for the rare string still longer than the widened track. */
-.ds-log-row > span:nth-child(3) {
-  -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 18px), transparent 100%);
-  mask-image: linear-gradient(90deg, #000 calc(100% - 18px), transparent 100%);
-}
-.ds-log-row { transition: background var(--ds-t-fast) var(--ds-ease); }
-.ds-log-row:hover { background: rgba(43,127,224,.045) !important; box-shadow: inset 2px 0 0 var(--ds-brand-300); }
-
 /* ===== v2.61 refinements ============================================== */
 /* A grid child defaults to min-width:auto, so one nowrap line inside it
    widened the whole column past the phone's edge. */
@@ -1285,8 +1259,6 @@ select:focus-visible, textarea:focus-visible, [role="button"]:focus-visible {
 .sum-list > div + div { border-top: 1px solid #EDF2F6; }
 .sum-list span { flex-shrink: 0; }
 .sum-list b { color: #15242E; text-align: right; overflow-wrap: anywhere; }
-/* column gutters: long action names used to touch the EB column */
-.ds-log-head, .ds-log-row { grid-template-columns: 40px 166px 186px 64px minmax(100px,1fr) minmax(130px,1fr) minmax(160px,1.3fr) !important; column-gap: 12px !important; min-width: 980px !important; }
 .ul-head, .ul-row { grid-template-columns: 40px 166px 64px minmax(140px,1.2fr) 60px 90px minmax(120px,1fr) !important; column-gap: 12px !important; }
 /* labels on the dark sidebar need a light grey */
 .sidebar-section-label { color: #A9BDCB !important; }
@@ -1320,17 +1292,8 @@ select:focus-visible, textarea:focus-visible, [role="button"]:focus-visible {
   .eb-chips > button { padding: 0 2px !important; justify-content: center; font-size: 12px !important; gap: 4px !important; }
   .dt-head { display: none !important; }
   /* tables become cards: nothing to scroll sideways for */
-  .ds-log-head, .ul-head { display: none !important; }
+  .ul-head { display: none !important; }
   
-  .ds-log-row { grid-template-columns: auto auto 1fr !important; min-width: 0 !important; gap: 6px 8px !important; padding: 12px 14px !important; }
-  .ds-log-row > span:nth-child(1) { display: none; }
-  .ds-log-row > span:nth-child(4) { order: 1; font-size: 14px !important; }
-  .ds-log-row > span:nth-child(3) { order: 2; grid-column: 2 / -1; justify-self: start; max-width: 100%; -webkit-mask-image: none; mask-image: none; }
-  .ds-log-row > span:nth-child(3) > span { white-space: normal !important; }
-  .ds-log-row > span:nth-child(7) { order: 3; grid-column: 1 / -1; white-space: normal !important; overflow-wrap: anywhere; }
-  .ds-log-row > span:nth-child(6) { order: 4; grid-column: 1 / -1; color: #4A5C6A; }
-  .ds-log-row > span:nth-child(2) { order: 5; grid-column: 1 / 3; font-size: 11.5px !important; }
-  .ds-log-row > span:nth-child(5) { order: 6; justify-self: end; }
   .ul-row { grid-template-columns: auto 1fr auto !important; min-width: 0 !important; gap: 5px 10px !important; padding: 12px 14px !important; }
   .ul-row > span:nth-child(1) { display: none; }
   .ul-row > span:nth-child(3) { order: 1; font-size: 14px !important; }
@@ -1833,6 +1796,30 @@ html.tx1 .rf, html.tx1 .cf-card { zoom: 1.08; max-height: calc((100dvh - 32px) /
 .pb-body input.bad, .pb-body input.bad:focus { border-color: #C93030; background: #FFF6F6; box-shadow: 0 0 0 3px rgba(201,48,48,.16); } .pb-tap { display: block; min-height: 48px; padding: 2px 0; border: 0; background: none; color: inherit; font-family: inherit; text-align: left; cursor: pointer; } .pb-tap:disabled { cursor: default; color: inherit; } .pb-tap:focus-visible { outline: 3px solid #1A6FA3; outline-offset: 2px; border-radius: 8px; } .pb-dn em.first { background: #E1F3EC; color: #0A5C49; }
 @media (max-width: 480px) { .ot b { font-size: 12px; } .ot span { font-size: 12px; } }
 @media (max-width: 768px) { .ob-bar { padding: 8px 10px 8px 16px; gap: 6px; } .oc { padding: 16px; } .oc-a > button { flex: 1 1 auto; min-height: 44px; } .td-r > .ot { padding-top: 8px; } .td-r > .ot ~ *, .td-r:has(> .ot) .td-a { order: 1; } }
+/* ===== v2.79: audit trail and time line ================================ */
+.sx { display: inline-flex; align-items: center; gap: 7px; padding: 4px 11px; border-radius: 8px; font-size: 13px; font-weight: 700; white-space: nowrap; background: #E9EFF3; color: #3F5462; } .sx-ready { background: #D9F1E8; color: #0A5C49; } .sx-prep { background: #FCEBCB; color: #704400; } .sx-reject { background: #FADADA; color: #9C1F1F; } .sx-out, .sx-open { background: var(--p); color: #fff; } .sx-na { background: transparent; color: #667886; font-weight: 500; }
+.sx em { margin: 0 -5px 0 0; padding: 1px 7px; border-radius: 5px; background: #FFC65C; color: #4A2D00; font-style: normal; font-size: 12px; }
+.lf { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; } .lf button { display: inline-flex; align-items: center; gap: 7px; height: 36px; padding: 0 13px; border: 1.5px solid #DBE4EB; border-radius: 10px; background: #fff; color: #3F5462; font-family: inherit; font-size: 13px; font-weight: 600; white-space: nowrap; cursor: pointer; transition: background .16s, color .16s, border-color .16s; } .lf button:hover { border-color: #9FBBCB; } .lf button[aria-pressed="true"] { background: #14506E; border-color: #14506E; color: #fff; } .lf i { width: 9px; height: 9px; border-radius: 50%; } .lf button[aria-pressed="true"] i { box-shadow: 0 0 0 2px #fff; }
+.lg-d { position: sticky; top: 0; z-index: 2; display: flex; align-items: baseline; gap: 9px; margin: 0; padding: 10px 20px; background: #EEF3F7; font-size: 14px; font-weight: 400; color: #52636F; } .lg-d b { color: #15242E; } .lg-d em { margin-left: auto; font-style: normal; font-size: 13px; }
+.lg-r { --c: #7C909E; --cs: #EDF2F5; position: relative; display: grid; grid-template-columns: 46px 36px minmax(0, 1fr) auto; align-items: center; gap: 0 14px; padding: 11px 20px; } .lg-r + .lg-r { border-top: 1px solid #F0F4F7; } .lg-r:hover { background: #F8FBFD; }
+.lg-r time { font-size: 13.5px; font-weight: 600; color: #3F5462; font-variant-numeric: tabular-nums; } .lg-i { position: relative; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--c); color: #fff; } .lg-r + .lg-r .lg-i::before { content: ''; position: absolute; left: 50%; bottom: 100%; width: 2px; height: 30px; margin-left: -1px; background: #DCE5EB; } .lg-i .i { width: 18px; height: 18px; margin: 0; }
+.lg-m > div { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 9px; } .lg-m b { font-size: 14.5px; font-weight: 600; color: #15242E; } .lg-m p { margin: 2px 0 0; font-size: 13.5px; line-height: 1.5; color: #3F5462; overflow-wrap: anywhere; } .lg-m small { font-size: 13px; color: #667886; } .lg-b { min-height: 28px !important; padding: 0 9px; border: 0; border-radius: 7px; background: #E4ECF2; color: #14506E; font-family: inherit; font-size: 14px; font-weight: 700; cursor: pointer; } .lg-b:hover { background: #14506E; color: #fff; } .lg-s.same .sx { padding: 3px 10px; background: #fff; color: #52636F; box-shadow: inset 0 0 0 1.5px #D5DFE6; font-weight: 600; } .lg-s.same em { background: #FFF1D2; color: #6B4200; }
+.lt-p { --c: var(--p); } .lt-open { --c: #D98A15; } .lt-good { --c: #169C7F; } .lt-wait { --c: #E08A1E; } .lt-bad { --c: #CF3B3B; } .lt-none { --c: #6B7F8D; } .lt-plain { --c: #9DB0BD; } .lt-sys { --c: #3B4C8C; } .lg-r.lt-open .lg-i { box-shadow: 0 0 0 3px #fff, 0 0 0 5px var(--p); }
+.bh-r { position: relative; display: flex; gap: 12px; padding: 9px 0; } .bh-r > i { position: relative; z-index: 1; flex: none; width: 13px; height: 13px; margin-top: 3px; border-radius: 50%; background: var(--c, #7C909E); box-shadow: 0 0 0 3px #fff; } .bh-r + .bh-r::before { content: ''; position: absolute; left: 5.5px; top: -14px; width: 2px; height: 28px; background: #DCE5EB; } .bh-r b { display: block; font-size: 13.5px; font-weight: 600; line-height: 1.5; color: #15242E; overflow-wrap: anywhere; } .bh-r small { font-size: 12.5px; color: #667886; }
+.tl { padding: 18px 20px 16px; } .tl-at { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-bottom: 14px; } .tl-at > div { flex: 1 1 260px; } .tl-at b { display: block; font-size: 17px; color: #15242E; } .tl-at span { font-size: 13px; color: #52636F; } .tl-at input { height: 40px; padding: 0 11px; border: 1.5px solid #C9D7E0; border-radius: 10px; background: #fff; color: #15242E; font-family: inherit; font-size: 14px; } .tl-at .nt-btn { min-height: 40px; }
+.tl-r { display: grid; grid-template-columns: 62px minmax(0, 1fr) 232px; align-items: center; gap: 0 14px; min-height: 44px; padding: 3px 0; } .bb-tile .bx-p em { background: #FFC65C; color: #4A2D00; } .tl-ax { min-height: 46px; align-items: end; } .tl-sl { position: relative; grid-column: 2; height: 44px; } .tl-sl small { position: absolute; top: 0; font-size: 12px; color: #52636F; white-space: nowrap; } .tl-sl input { position: absolute; left: -8px; bottom: 2px; width: calc(100% + 16px); height: 22px; margin: 0; accent-color: #14506E; cursor: ew-resize; }
+.tl-t { position: relative; height: 26px; border-radius: 7px; background: repeating-linear-gradient(135deg, #EEF3F6 0 6px, #E3EAEF 6px 12px); cursor: pointer; } .tl-t .sg { position: absolute; top: 0; bottom: 0; box-shadow: inset -1.5px 0 0 #fff; } .tl-t .sg:first-child { border-radius: 7px 0 0 7px; } .tl-t u { position: absolute; top: -9px; bottom: -9px; width: 2px; margin-left: -1px; background: #15242E; pointer-events: none; }
+.sg { overflow: hidden; padding-left: 7px; font-size: 12px; font-style: normal; font-weight: 700; line-height: 26px; color: #fff; background: #B4C3CD; } .sg-prep { background: #EFB04E; } .sg-ready { background: #2AA57E; } .sg-reject { background: #D24A4A; } .sg-out { background: var(--p); } .sg-open { background: linear-gradient(#FFC04D 0 7px, var(--p) 7px); line-height: 32px; }
+.tl-s { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; } .tl-s small { font-size: 12.5px; color: #667886; padding-left: 2px; } .tl-k { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 14px; font-size: 13px; color: #3F5462; } .tl-k span { display: inline-flex; align-items: center; gap: 7px; } .tl-k .sg { width: 22px; height: 14px; padding: 0; border-radius: 4px; } .tl-k .sg-open { background: linear-gradient(#FFC04D 0 5px, #4A5C6A 5px); }
+.tr { margin-bottom: 14px; border: 1.5px solid #BCD2DF; border-radius: 16px; background: #fff; } .tr header { display: flex; align-items: center; justify-content: space-between; padding: 14px 20px 0; } .tr h3 { margin: 0; font-size: 17px; } .tr .tl { padding-top: 12px; }
+.os { display: inline-block; padding: 3px 11px; border-radius: 8px; font-size: 13px; font-weight: 700; color: #fff; } .os-new { background: #C93030; } .os-prep { background: #A85B00; } .os-ready { background: #0E7D66; } .os-done { background: #5F7180; } .bx-l.os { align-self: flex-start; margin-top: 4px; padding: 2px 8px; font-size: 12.5px; color: #fff; }
+.oc-new { box-shadow: inset 0 0 0 2px #E39A9A; } .oc-ready { box-shadow: inset 0 0 0 2px #7CC9B4; } .oc-done { box-shadow: inset 0 0 0 1.5px #CBD7DF; } .oc-h .os { color: #fff; margin-bottom: 8px; }
+.pb-opn { overflow: hidden; } .pb-st { margin: -18px -18px 14px; padding: 13px 18px; font-size: 18px; font-weight: 700; color: #fff; animation: pbSt .35s cubic-bezier(.2,.8,.2,1) both; } .ob-new .pb-st { background: #C93030; } .ob-prep .pb-st { background: #A85B00; } .ob-ready .pb-st { background: #0E7D66; } .ob-done .pb-st { background: #5F7180; } @keyframes pbSt { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
+@media (max-width: 768px) {
+  .lf { flex-wrap: nowrap; overflow-x: auto; margin: 0 -16px 12px; padding: 0 16px 4px; scrollbar-width: none; } .lf button { flex: none; height: 42px; font-size: 14px; }
+  .lg-r { grid-template-columns: 36px minmax(0, 1fr) auto; gap: 0 12px; padding: 12px 14px; align-items: start; } .lg-r time { grid-column: 3; grid-row: 1; padding-top: 4px; } .lg-i { grid-column: 1; grid-row: 1 / 3; } .lg-m { grid-column: 2; grid-row: 1; } .lg-s { grid-column: 2 / 4; grid-row: 2; margin-top: 7px; } .lg-s.same { display: none; } .lg-r + .lg-r .lg-i::before { display: none; } .lg-d { padding: 10px 14px; } .lg-b { min-height: 34px !important; }
+  .tl { padding: 14px; } .tl-r { grid-template-columns: 58px minmax(0, 1fr); gap: 6px 10px; padding: 9px 0; } .tl-r + .tl-r:not(.tl-ax) { border-top: 1px solid #EDF2F5; } .tl-t { grid-column: 1 / -1; grid-row: 2; } .tl-s { grid-column: 2; grid-row: 1; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 2px 8px; } .tl-ax { position: sticky; top: 0; z-index: 3; background: #fff; } .tl-ax > span { display: none; } .tl-sl { grid-column: 1 / -1; height: 50px; } .tl-sl input { height: 30px; bottom: 0; } .tl-at input { font-size: 16px; height: 44px; flex: 1 1 200px; }
+}
 </style>
 </helmet>
 
@@ -2755,41 +2742,7 @@ html.tx1 .rf, html.tx1 .cf-card { zoom: 1.08; max-height: calc((100dvh - 32px) /
         <!-- Register table -->
         <div style="background: #fff; border: 1px solid #E7EEF3; border-radius: 18px; overflow: hidden; box-shadow: 0 2px 12px rgba(20,40,55,.04);">
           {{ roundsEl }}
-          <sc-if value="{{ isItems }}" hint-placeholder-val="{{ false }}">
-          <div style="overflow-x: auto;">
-            <!-- Column header -->
-            <div class="ds-log-head" style="display: grid; grid-template-columns: 44px 148px 108px 68px minmax(110px,1fr) minmax(140px,1fr) minmax(160px,1fr); gap: 0; min-width: 860px; background: #F3F6F9; border-bottom: 2px solid #E0E8EF; padding: 12px 20px; font-size: 11px; font-weight: 700; color: #5F7180; letter-spacing: .5px; text-transform: uppercase;">
-              <span style="text-align:center;">#</span><span>วันที่ · เวลา</span><span>ประเภท</span><span>EB</span><span>หน่วยงาน</span><span>ผู้ทำรายการ</span><span>รายละเอียด</span>
-            </div>
-            <!-- Rows -->
-            <div>
-              <sc-for list="{{ filteredAudit }}" as="r" hint-placeholder-count="10">
-                <sc-if value="{{ r.showDateHeader }}" hint-placeholder-val="{{ false }}">
-                  <div style="background: #F8FAFB; padding: 7px 20px; font-size: 11px; font-weight: 700; color: #5A6B79; letter-spacing: .4px; border-bottom: 1px solid #EEF2F6; border-top: 1px solid #EEF2F6; display: flex; align-items: center; gap: 8px;">
-                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none"><rect x="3" y="4" width="18" height="18" rx="3" stroke="#667886" stroke-width="2"/><path d="M16 2v4M8 2v4M3 10h18" stroke="#667886" stroke-width="2" stroke-linecap="round"/></svg>
-                    {{ r.dateHeaderText }}
-                  </div>
-                </sc-if>
-                <div class="drug-row ds-log-row" style="display: grid; grid-template-columns: 44px 148px 108px 68px minmax(110px,1fr) minmax(140px,1fr) minmax(160px,1fr); gap: 0; min-width: 860px; align-items: center; padding: 12px 20px; border-bottom: 1px solid #F4F7F9; font-size: 13px; background: {{ r.rowBg }};">
-                  <span style="font-size: 10.5px; color: #6B7C8A; font-family: 'IBM Plex Mono', monospace; text-align: center;">{{ r.seq }}</span>
-                  <span style="color: #4A5C6A; font-family: 'IBM Plex Mono', monospace; font-size: 12px; white-space: nowrap;">{{ r.dateTime }}</span>
-                  <span><span style="display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 700; color: {{ r.color }}; background: {{ r.soft }}; border-radius: 20px; padding: 4px 11px; white-space: nowrap;">{{ r.icon }} {{ r.action }}</span></span>
-                  <span style="font-family: 'IBM Plex Mono', monospace; font-weight: 600; font-size: 12.5px;">{{ r.eb }}</span>
-                  <span style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{{ r.deptEl }}</span>
-                  <span style="font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-right: 10px; font-size: 12.5px;">{{ r.person }}</span>
-                  <span style="color: #4A5C6A; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 12.5px;" title="{{ r.drug }}">{{ r.drug }}</span>
-                </div>
-              </sc-for>
-              <sc-if value="{{ auditCount === 0 }}" hint-placeholder-val="{{ false }}">
-              <div style="text-align:center;padding:48px 20px;animation:fadeUp .5s ease both;">
-                <div style="width:60px;height:60px;border-radius:16px;background:linear-gradient(135deg,#EDF5FB,#E0EFF8);display:flex;align-items:center;justify-content:center;margin:0 auto 14px;animation:floatY 4s ease-in-out infinite;"><svg width="26" height="26" viewBox="0 0 24 24" fill="none"><rect x="3" y="4" width="18" height="18" rx="3" stroke="#667886" stroke-width="1.8"/><path d="M16 2v4M8 2v4M3 10h18" stroke="#667886" stroke-width="1.8" stroke-linecap="round"/><path d="M8 14h8M8 17h5" stroke="#667886" stroke-width="1.6" stroke-linecap="round"/></svg></div>
-                <div style="font-size:14px;font-weight:600;color:#4A5C6A;">ยังไม่มีรายการ</div>
-                <div style="font-size:12.5px;color:#667886;margin-top:5px;">รายการจ่าย-รับคืนจะแสดงที่นี่</div>
-              </div>
-              </sc-if>
-            </div>
-          </div>
-          </sc-if>
+          {{ histItemsEl }}
           <!-- Footer -->
           <div style="padding: 13px 20px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; font-size: 12.5px; color: #5F7180; border-top: 1px solid #EFF3F6;">
             {{ histFootEl }}
@@ -2838,7 +2791,7 @@ html.tx1 .rf, html.tx1 .cf-card { zoom: 1.08; max-height: calc((100dvh - 32px) /
             </span>
             <div>
               <div style="font-size: 14px; font-weight: 700;">Audit Log ระบบทั้งหมด</div>
-              <div style="font-size: 12px; color: #667886;">บันทึกทุก action ในระบบ — เฉพาะ Admin ดูและส่งออกได้</div>
+              <div style="font-size: 12px; color: #667886;">ทุกเหตุการณ์ในระบบ พร้อมสถานะกล่องหลังแต่ละรายการ · เฉพาะ Admin</div>
             </div>
             <button onClick="{{ adminExportCSV }}" style="white-space: nowrap; flex-shrink: 0; margin-left: auto; height: 40px; padding: 0 16px; border: 1.5px solid #DBE4EB; background: #fff; color: #4A5C6A; border-radius: 11px; font-size: 13px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 8px; white-space: nowrap; transition: all .2s;" style-hover="border-color: #C3DDEC; box-shadow: 0 4px 12px rgba(20,40,55,.07);" style-active="transform: scale(.96);">
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M12 3v12m0 0l-4-4m4 4l4-4M5 19h14" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -2849,10 +2802,11 @@ html.tx1 .rf, html.tx1 .cf-card { zoom: 1.08; max-height: calc((100dvh - 32px) /
           <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 12px; flex-wrap: wrap;">
             <div style="position: relative; flex: 1; min-width: 220px;">
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%);"><circle cx="11" cy="11" r="7" stroke="#667886" stroke-width="1.9"/><path d="M20 20l-4-4" stroke="#667886" stroke-width="1.9" stroke-linecap="round"/></svg>
-              <input type="text" value="{{ aQuery }}" onInput="{{ setAQuery }}" placeholder="ค้นหา…" style="width: 100%; height: 40px; border: 1.5px solid #DBE4EB; border-radius: 10px; padding: 0 12px 0 36px; font-size: 13px; background: #fff; box-sizing: border-box;">
+              <input type="text" value="{{ aQuery }}" onInput="{{ setAQuery }}" placeholder="ค้นหาชื่อคน ยา หรือรายละเอียด" style="width: 100%; height: 40px; border: 1.5px solid #DBE4EB; border-radius: 10px; padding: 0 12px 0 36px; font-size: 13px; background: #fff; box-sizing: border-box;">
             </div>
-            <div style="display: flex; gap: 6px; flex-wrap: wrap;">{{ adminFilterChipsEl }}</div>
+            {{ adminBoxEl }}
           </div>
+          <div class="lf">{{ adminFilterChipsEl }}</div>
           <!-- Date range -->
           <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 14px; flex-wrap: wrap;">
             <span style="font-size: 12px; font-weight: 600; color: #5F7180; white-space: nowrap;">ช่วงเวลา:</span>
@@ -2869,32 +2823,10 @@ html.tx1 .rf, html.tx1 .cf-card { zoom: 1.08; max-height: calc((100dvh - 32px) /
             </sc-if>
             <span style="font-size: 12px; color: #667886; margin-left: 4px;">{{ adminDateRangeLabel }}</span>
           </div>
+          {{ adminTraceEl }}
           <!-- Table -->
           <div style="background: #fff; border: 1px solid #E7EEF3; border-radius: 16px; overflow: hidden;">
-            <div style="overflow-x: auto;">
-              <div class="ds-log-head" style="display: grid; grid-template-columns: 44px 148px 108px 68px minmax(110px,1fr) minmax(140px,1fr) minmax(160px,1fr); gap: 0; min-width: 860px; background: #F3F6F9; border-bottom: 2px solid #E0E8EF; padding: 11px 18px; font-size: 11px; font-weight: 700; color: #5F7180; letter-spacing: .5px; text-transform: uppercase;">
-                <span style="text-align:center;">#</span><span>วันที่ · เวลา</span><span>ประเภท</span><span>EB</span><span>หน่วยงาน</span><span>ผู้ทำรายการ</span><span>รายละเอียด</span>
-              </div>
-              <div>
-                <sc-for list="{{ adminAuditRows }}" as="r" hint-placeholder-count="8">
-                  <sc-if value="{{ r.showDateHeader }}" hint-placeholder-val="{{ false }}">
-                    <div style="background: #F8FAFB; padding: 6px 18px; font-size: 11px; font-weight: 700; color: #5A6B79; border-bottom: 1px solid #EEF2F6; border-top: 1px solid #EEF2F6; display: flex; align-items: center; gap: 8px;">
-                      <svg width="11" height="11" viewBox="0 0 24 24" fill="none"><rect x="3" y="4" width="18" height="18" rx="3" stroke="#667886" stroke-width="2"/><path d="M16 2v4M8 2v4M3 10h18" stroke="#667886" stroke-width="2" stroke-linecap="round"/></svg>
-                      {{ r.dateHeaderText }}
-                    </div>
-                  </sc-if>
-                  <div class="drug-row ds-log-row" onClick="{{ r.goDetail }}" onKeyDown="{{ r.goDetailOnKey }}" tabindex="{{ r.hasDetail ? '0' : '-1' }}" role="button" style="display: grid; grid-template-columns: 44px 148px 108px 68px minmax(110px,1fr) minmax(140px,1fr) minmax(160px,1fr); gap: 0; min-width: 860px; align-items: center; padding: 11px 18px; border-bottom: 1px solid #F4F7F9; font-size: 12.5px; background: {{ r.rowBg }}; cursor: {{ r.hasDetail ? 'pointer' : 'default' }};">
-                    <span style="font-size: 10px; color: #6B7C8A; font-family: 'IBM Plex Mono', monospace; text-align: center;">{{ r.seq }}</span>
-                    <span style="color: #4A5C6A; font-family: 'IBM Plex Mono', monospace; font-size: 11.5px; white-space: nowrap;">{{ r.dateTime }}</span>
-                    <span><span style="display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; font-weight: 700; color: {{ r.color }}; background: {{ r.soft }}; border-radius: 20px; padding: 3px 10px; white-space: nowrap;">{{ r.icon }} {{ r.action }}</span></span>
-                    <span style="font-family: 'IBM Plex Mono', monospace; font-weight: 600; font-size: 12px;">{{ r.eb }}</span>
-                    <span style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{{ r.deptEl }}</span>
-                    <span style="font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-right: 8px; font-size: 12px;">{{ r.person }}</span>
-                    <span style="color: #4A5C6A; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 12px;" title="{{ r.drug }}">{{ r.drug }}</span>
-                  </div>
-                </sc-for>
-              </div>
-            </div>
+            {{ adminLogEl }}
             <div style="padding: 11px 18px; font-size: 12px; color: #5F7180; border-top: 1px solid #EFF3F6; display: flex; align-items: center; gap: 10px;">
               {{ adminHistFootEl }}
               <span style="margin-left: auto; display: flex; align-items: center; gap: 5px; color: #B42121; font-weight: 600; font-size: 11.5px;"><span style="width: 6px; height: 6px; border-radius: 50%; background: #B42121; flex-shrink: 0;"></span>ข้อมูลลับ — เฉพาะ Admin</span>
@@ -3242,7 +3174,7 @@ class Component extends DCLogic {
     boxMeta: {},
     // history (dispense+return register — all users)
     query: '',
-    datePreset: 'all', histShow: 100, histView: 'round', histDept: '', histAll: false, auditFull: null, alertsAll: false, showRefill: false,
+    datePreset: 'all', histShow: 100, histView: 'round', histDept: '', aBox: '', histAt: null, histAll: false, auditFull: null, alertsAll: false, showRefill: false,
     qsOpen: false, qsQ: '', qsI: 0, showHandover: false, placeHi: '', planSel: '', usSum: null, voidUse: null,
     fiscalYear: 0,
     dateFrom: '',
@@ -3341,7 +3273,7 @@ class Component extends DCLogic {
   // and daysLeft shown in the alert banner could differ by ±1 from what
   // register/detail screens compute for the very same lot.
   // Must equal sw.js's CACHE_NAME suffix — .github/scripts/check-syntax.js fails the deploy if they differ.
-  get APP_VERSION() { return '2.78.0'; }
+  get APP_VERSION() { return '2.79.0'; }
   // Worked out once a minute: a single render asks for it hundreds of times, and
   // toLocaleString made that 85% of all the time spent drawing a screen.
   get TODAY() {
@@ -3537,6 +3469,11 @@ class Component extends DCLogic {
     const at = d && t ? Date.parse(`${d}T${t}:00+07:00`) : NaN, m = Math.floor((Date.now() - at) / 60000);
     if (!(m >= 0)) return '';
     return m < 1 ? 'เมื่อสักครู่' : m < 60 ? `${m} นาทีที่แล้ว` : m < 1440 ? `${Math.floor(m / 60)} ชม. ${m % 60 ? m % 60 + ' นาที' : ''}`.trim() + 'ที่แล้ว' : `${Math.floor(m / 1440)} วันที่แล้ว`;
+  }
+  // Where the follow-up of an opened box stands, in one word and one colour.
+  _openStage(b, act) {
+    const a = act === undefined ? this._openAct(b) : act, s = (a && a.status) || 'none';
+    return s === 'resolved' ? { k: 'done', t: 'จัดการแล้ว รอคืนกล่องเดิม' } : s === 'none' ? { k: 'new', t: 'รอห้องยารับทราบ' } : a.readyAt ? { k: 'ready', t: 'กล่องใหม่พร้อมแลก' } : { k: 'prep', t: 'กำลังเตรียมกล่องใหม่' };
   }
   _isOpened(b) { return !!(b && b.dispense && !b.receiver && b.openedAt); }
   // The pharmacy's follow-up record of THIS opening. Its id is box + date, so a
@@ -4797,6 +4734,138 @@ class Component extends DCLogic {
     const tr = list.map((x, i) => `<tr><td class="n">${i + 1}</td><td><b>${e(x.eb)}</b></td><td>${e(x.dept)}</td><td>${x.out ? this.fmtISO(x.out) : '—'}<br>${e(x.outBy)}</td><td>${this._roundBack(x)}${x.backBy ? '<br>' + e(x.backBy) : ''}</td><td class="n">${x.days == null ? '—' : x.days}</td><td>${x.use.length ? x.use.map(u => `${e(u[0])} × ${u[1]}`).join('<br>') : 'ไม่มีบันทึกการใช้'}</td></tr>`).join('');
     this._printSheet('ทะเบียนจ่าย-รับคืนกล่องยาฉุกเฉิน', `<p>${this._esc(label)} · ${list.length} รอบ</p><table><thead><tr><th class="n">ที่</th><th>กล่อง</th><th>หน่วยงาน</th><th>จ่ายออก</th><th>รับคืน</th><th class="n">วัน</th><th>ยาที่ใช้</th></tr></thead><tbody>${tr}</tbody></table><footer><span>ผู้จัดทำ ........................................</span><span>ผู้ตรวจสอบ ........................................</span></footer>`);
   }
+  // ---------- reading the audit trail ----------
+  // State of a box: none | prep | ready | reject | out | open (d = department).
+  // Colour rule of the whole app: a department has its own colour, green /
+  // amber / red are states inside the pharmacy.
+  BOX_ST = { none: 'รอจัดเตรียม', prep: 'รอเภสัชกรตรวจ', ready: 'พร้อมจ่าย', reject: 'ถูกตีกลับ' };
+  _boxState(b) {
+    if (b.dispense && !b.receiver) return { k: b.openedAt ? 'open' : 'out', d: b.dept || '—' };
+    const g = this._regStage(b);
+    return { k: g === 'verified' ? 'ready' : g === 'prepared' ? 'prep' : b.rejectedAt ? 'reject' : 'none' };
+  }
+  _stText(s) { return !s ? 'ไม่มีข้อมูล' : this.BOX_ST[s.k] || `อยู่ที่ ${s.d}${s.k === 'open' ? ' · เปิดใช้แล้ว' : ''}`; }
+  _stChip(s) {
+    if (!s) return null;
+    const p = s.d ? this.deptPlace(s.d).k : '';
+    return React.createElement('span', { className: `sx sx-${s.k}${p ? ' p-' + p : ''}` }, s.d ? `อยู่ที่ ${s.d}` : this.BOX_ST[s.k], s.k === 'open' ? React.createElement('em', null, 'เปิดใช้แล้ว') : null);
+  }
+  // One audit row in plain words: f = filter group, to = the state it puts the
+  // box in (absent = the box stays as it was).
+  _auditView(r) {
+    const a = String(r.action || ''), t = String(r.drug || ''), d = r.dept && r.dept !== '—' ? r.dept : '', more = t && t !== '—' ? t : '';
+    const v = (f, ic, tone, title, detail, to) => ({ f, ic, tone, title, detail: detail === undefined ? more : detail, to });
+    switch (r.cat) {
+      case 'dispense': return v('dispense', 'out', 'p', `จ่ายออกให้ ${d || 'หน่วยงาน'}`, [r.on && r.on !== r.date ? `วันที่จ่ายจริง ${this.fmtISO(r.on)}` : '', more && 'ยาใกล้หมดอายุสุด ' + more].filter(Boolean).join(' · '), { k: 'out', d: d || '—' });
+      case 'return': return v('return', 'undo', 'none', `รับคืนจาก ${d || 'หน่วยงาน'}`, undefined, { k: 'none' });
+      case 'register':
+        if (/^ตีกลับ/.test(a)) return v('register', 'warn', 'bad', 'เภสัชกรตีกลับให้แก้ไข', undefined, { k: 'reject' });
+        if (/^แก้ไขลงทะเบียน/.test(a)) return v('register', 'pen', 'none', 'เปิดกลับไปแก้ไขการจัดเตรียม', undefined, { k: 'none' });
+        if (/^จัดเตรียม/.test(a)) return v('register', 'box', 'wait', 'จัดเตรียมกล่องเสร็จ', undefined, { k: 'prep' });
+        return v('register', 'shield', 'good', 'เภสัชกรตรวจสอบผ่าน', undefined, { k: 'ready' });
+      case 'usage':
+        if (/^ยกเลิก/.test(a)) return v('usage', 'undo', 'plain', a);
+        return v('usage', /^แจ้งเปิด/.test(a) ? 'open' : 'pill', 'open', /^แจ้งเปิด/.test(a) ? 'หน่วยงานแจ้งเปิดกล่อง' : 'บันทึกใช้ยา', /^แจ้งเปิด/.test(a) ? '' : undefined, { k: 'open', d: d || '—' });
+      case 'check': return v('check', 'find', /พบปัญหา/.test(a) ? 'bad' : 'good', a);
+      case 'edit': return v('edit', 'pen', 'plain', 'แก้ไขยาในกล่อง');
+      case 'user': return /^รีเซ็ต Emergency Box/.test(t) ? { ...v('user', 'warn', 'bad', 'รีเซ็ตกล่องทั้งหมด'), reset: true } : v('user', 'key', 'sys', a);
+      case 'auth': return v('auth', 'lock', 'sys', a);
+      case 'boxhist': // a line of the box's own story; most have a twin above
+        if (/^บันทึกยาที่ใช้: /.test(a)) return v('usage', 'pill', 'plain', 'ยาที่ใช้ (กรอกตอนรับคืน)', a.slice(16));
+        if (/^พิมพ์/.test(a)) return v('register', 'file', 'plain', a, '');
+        return { ...v(/ใช้ยา|เปิดกล่องใช้/.test(a) ? 'usage' : /^จ่าย/.test(a) ? 'dispense' : /^รับคืน/.test(a) ? 'return' : /^แก้ไข/.test(a) ? 'edit' : /ตรวจ(ปกติ|พบ)/.test(a) ? 'check' : 'register', 'clip', 'plain', a, ''), twin: true };
+      default: return v('other', 'bell', 'plain', a);
+    }
+  }
+  // Every row (newest first) with the state its box was in afterwards. Several
+  // actions write two rows, one for the log and one for the box's story: the
+  // second is marked `dup` when the first is really there, never otherwise.
+  _auditRead(rows) {
+    if (this._arRows === rows && this._arN === rows.length) return this._arOut;
+    const st = {}, out = new Array(rows.length), min = r => { const [a, b] = String(r.time || '0:0').split(':'); return +a * 60 + +b; }, seen = {};
+    rows.forEach(r => { if (r.cat !== 'boxhist' && r.eb) (seen[r.eb + r.date] = seen[r.eb + r.date] || []).push(min(r)); });
+    for (let i = rows.length - 1; i >= 0; i--) {
+      const r = rows[i], v = this._auditView(r), box = r.eb && r.eb !== '—' ? r.eb : '';
+      if (v.reset) this.BOXES.forEach(b => { st[b.id] = { k: 'none' }; });
+      const was = box ? st[box] : null;
+      if (box && v.to) st[box] = v.to;
+      const now = box ? st[box] : null;
+      out[i] = { r, v, box, st: now, moved: !!(v.to && (!was || was.k !== now.k || was.d !== now.d)), dup: !!v.twin && (seen[r.eb + r.date] || []).some(m => Math.abs(m - min(r)) < 3) };
+    }
+    this._arRows = rows; this._arN = rows.length; this._arOut = out;
+    return out;
+  }
+  // The same trail as stretches of time per box, for the coloured time line.
+  // An entry typed in later counts from the day it really happened (`on`), and
+  // where the log does not explain what the box is now, the box itself decides.
+  _boxSpans(rows) {
+    const by = {}, now = `${this.isoOf(this.TODAY)} ${this.nowTime()}`, read = this._auditRead(rows);
+    this.BOXES.forEach(b => { by[b.id] = []; });
+    for (let i = read.length - 1; i >= 0; i--) {
+      const { r, v, box } = read[i], at = `${r.date || ''} ${/^\d\d:\d\d/.test(r.time || '') ? r.time.slice(0, 5) : '00:00'}`;
+      if (v.reset) Object.values(by).forEach(l => l.push({ at, s: { k: 'none' }, who: r.person }));
+      else if (v.to && by[box]) by[box].push({ at: r.on && r.on < r.date ? `${r.on} 12:00` : at, s: v.to, who: r.person });
+    }
+    this.BOXES.forEach(b => {
+      const l = by[b.id], cur = this._boxState(b);
+      l.sort((x, y) => x.at < y.at ? -1 : x.at > y.at ? 1 : 0);
+      const e = l[l.length - 1];
+      if (!e || e.s.k !== cur.k || (e.s.d || '') !== (cur.d || '')) {
+        const day = { open: b.openedAt, out: b.dispense, ready: b.registeredAt, prep: b.preparedAt, reject: b.rejectedAt, none: b.retDate }[cur.k];
+        const at = day ? `${day} ${(cur.k === 'open' && b.openedTime) || '00:00'}` : e ? now : '';
+        if (at) l.push({ at: e && e.at > at ? e.at : at, s: cur, who: '' });
+      }
+    });
+    return by;
+  }
+  _ms(at) { return Date.parse(`${at.slice(0, 10)}T${at.slice(11, 16) || '00:00'}:00+07:00`); }
+  _when(ms) { const p = new Date(ms + 7 * 36e5).toISOString(); return { date: p.slice(0, 10), time: p.slice(11, 16) }; }
+  // Coloured time line. Drag the slider (or type a time) to see where every box
+  // was at that moment.
+  _timeline(rows, range, only) {
+    const h = this._h, by = this._boxSpans(rows), today = this.isoOf(this.TODAY), nowMs = Date.now();
+    let from = range.from || this.isoOf(this.addDays(today, -29)), to = range.to && range.to < today ? range.to : today;
+    if (from > to) return h('div', { className: 'rg-none' }, h('b', null, 'ช่วงเวลานี้ยังมาไม่ถึง'));
+    const a = this._ms(from + ' 00:00'), end = Math.min(this._ms(to + ' 00:00') + 864e5, nowMs), len = Math.max(end - a, 6e4), pc = ms => Math.min(100, Math.max(0, (ms - a) / len * 100));
+    const at = this.state.histAt == null ? end : Math.min(end, Math.max(a, this.state.histAt)), live = at >= nowMs - 6e4, w = this._when(at), set = ms => this.setState({ histAt: ms >= end ? null : ms });
+    const days = Math.round(len / 864e5), step = [1, 2, 3, 5, 7, 14, 30, 60, 90].find(x => days / x <= 7) || 120, ticks = [];
+    for (let i = 0; i <= days; i += step) if (pc(a + i * 864e5) < 95) ticks.push(a + i * 864e5);
+    const list = this.BOXES.filter(b => !only || b.id === only);
+    return h('div', { className: 'tl' },
+      h('div', { className: 'tl-at' }, h('div', null, h('b', null, live ? 'สถานะตอนนี้' : `สถานะเมื่อ ${this.fmtISO(w.date)} เวลา ${w.time} น.`), h('span', null, 'เลื่อนแถบหรือเลือกวันเวลา เพื่อย้อนดูว่ากล่องอยู่ที่ไหน')),
+        h('input', { type: 'datetime-local', 'aria-label': 'ดูสถานะ ณ วันเวลา', value: `${w.date}T${w.time}`, min: `${from}T00:00`, max: (x => `${x.date}T${x.time}`)(this._when(end)), onChange: e => { if (e.target.value) set(this._ms(e.target.value)); } }),
+        live ? null : h('button', { type: 'button', className: 'nt-btn', onClick: () => this.setState({ histAt: null }) }, 'กลับมาตอนนี้')),
+      h('div', { className: 'tl-r tl-ax' }, h('span'), h('div', { className: 'tl-sl' }, ...ticks.map(m => h('small', { key: m, style: { left: pc(m) + '%' } }, this.fmtISO(this._when(m).date).replace(/ \d{4}$/, ''))),
+        h('input', { type: 'range', 'aria-label': 'เลื่อนเวลา', 'aria-valuetext': `${this.fmtISO(w.date)} ${w.time}`, min: 0, max: 2000, value: Math.round((at - a) / len * 2000), onChange: e => set(a + (+e.target.value) / 2000 * len) }))),
+      ...list.map(b => {
+        const l = by[b.id].map(e => ({ ...e, ms: Math.min(this._ms(e.at), nowMs) })), cur = l.filter(e => e.ms <= at).pop() || (live ? { s: this._boxState(b) } : null);
+        const segs = l.map((e, i) => ({ ...e, x: pc(e.ms), z: pc(i + 1 < l.length ? l[i + 1].ms : end), past: i + 1 < l.length && l[i + 1].ms <= a })).filter(e => !e.past && e.z > e.x);
+        return h('div', { key: b.id, className: 'tl-r' },
+          h('button', { type: 'button', className: 'rg-id', title: 'เปิดรายละเอียด ' + b.id, onClick: () => this._quickOpenBox(b.id) }, b.id),
+          h('div', { className: 'tl-t', onClick: e => { const q = e.currentTarget.getBoundingClientRect(); set(a + (e.clientX - q.left) / q.width * len); } },
+            ...segs.map((e, i) => h('i', { key: i, className: `sg sg-${e.s.k}${e.s.d ? ' p-' + this.deptPlace(e.s.d).k : ''}`, style: { left: e.x + '%', width: `max(3px, ${e.z - e.x}%)` }, title: `${this._stText(e.s)} ตั้งแต่ ${this.fmtISO(e.at.slice(0, 10))} ${e.at.slice(11)}${e.who ? ' · ' + e.who : ''}` }, e.s.d && e.z - e.x > 11 ? this.deptPlace(e.s.d).name : null)),
+            h('u', { 'aria-hidden': 'true', style: { left: pc(at) + '%' } })),
+          h('div', { className: 'tl-s' }, cur ? this._stChip(cur.s) : h('span', { className: 'sx sx-na' }, 'ไม่มีข้อมูล'), cur && cur.at ? h('small', null, `ตั้งแต่ ${this.fmtISO(cur.at.slice(0, 10))}`) : null));
+      }),
+      h('div', { className: 'tl-k', 'aria-label': 'ความหมายของสี' }, ...[['none', 'รอจัดเตรียม'], ['prep', 'รอเภสัชกรตรวจ'], ['ready', 'พร้อมจ่าย'], ['reject', 'ถูกตีกลับ'], ['out p-er', 'ER'], ['out p-ward', 'WARD'], ['out p-lr', 'LR'], ['open p-xx', 'เปิดใช้แล้ว (แถบส้มด้านบน)']].map(([c, t]) => h('span', { key: c }, h('i', { className: 'sg sg-' + c }), t))));
+  }
+  // The list itself, day by day. `pick(id)` = what a tap on a box number does.
+  _logList(items, n, pick) {
+    const h = this._h, today = this.isoOf(this.TODAY), yest = this.isoOf(this.addDays(today, -1)), cnt = {}, out = [];
+    items.forEach(x => { cnt[x.r.date] = (cnt[x.r.date] || 0) + 1; });
+    let last = null;
+    items.slice(0, n).forEach((x, i) => {
+      const { r, v } = x, day = r.date || '';
+      if (day !== last) { last = day; out.push(h('h4', { key: 'd' + day + i, className: 'lg-d' }, h('b', null, day === today ? 'วันนี้' : day === yest ? 'เมื่อวาน' : this.fmtISO(day)), day === today || day === yest ? h('span', null, this.fmtISO(day)) : null, h('em', null, `${cnt[r.date]} รายการ`))); }
+      const c = v.tone === 'p' || v.tone === 'open' ? ' p-' + this.deptPlace(r.dept).k : '';
+      out.push(h('div', { key: i, className: `lg-r lt-${v.tone}${c}` },
+        h('time', null, r.time || '—'), h('span', { className: 'lg-i', 'aria-hidden': 'true' }, h('i', { className: 'i i-' + v.ic })),
+        h('div', { className: 'lg-m' }, h('div', null, x.box ? h('button', { type: 'button', className: 'lg-b', onClick: () => pick(x.box) }, x.box) : null, h('b', null, v.title)),
+          v.detail ? h('p', null, v.detail) : null, h('small', null, r.person || '—')),
+        x.st ? h('div', { className: 'lg-s' + (x.moved ? '' : ' same'), title: x.moved ? 'สถานะกล่องหลังรายการนี้' : 'สถานะกล่องไม่เปลี่ยน' }, this._stChip(x.st)) : null));
+    });
+    return h('div', { className: 'lg' }, ...out);
+  }
   _histFoot(total, h) {
     const e = React.createElement, shown = Math.min(total, this.state.histShow || 100);
     return e('div', { className: 'hist-foot' },
@@ -5249,7 +5318,7 @@ class Component extends DCLogic {
         ...this._openBase(box), status: 'acknowledged',
         ...(_ex && _ex.status === 'acknowledged' ? {} : { ackBy: this.state.currentUser.name, ackAt: now }), ...(ready ? { readyAt: now } : {}),
       });
-      this.flash(ready ? `กล่องใหม่พร้อมแลกกับ ${box.id} แล้ว หน่วยงานเห็นบนหน้า QR` : `รับทราบการเปิดใช้งาน ${box.id} แล้ว`);
+      this.flash(ready ? `แจ้งแล้วว่ากล่องใหม่พร้อมแลกกับ ${box.id} หน่วยงานเห็นบนหน้า QR` : `รับทราบการเปิดใช้งาน ${box.id} แล้ว`);
       return true;
     } catch (err) {
       this.flash('⚠️ บันทึกการรับทราบไม่สำเร็จ — ตรวจสอบการเชื่อมต่ออินเทอร์เน็ต');
@@ -6764,7 +6833,7 @@ footer{margin-top:26px;display:flex;gap:40px;font-size:14px}@media print{button{
       scan: null, bkBusy: false, bkMsg: '',
       qsOpen: false, qsQ: '', qsI: 0, showHandover: false, placeHi: '', planSel: '', usSum: null, voidUse: null,
       query: '', datePreset: 'all', fiscalYear: 0, dateFrom: '', dateTo: '',
-      aFilter: 'all', aQuery: '', aDatePreset: 'all', aFiscalYear: 0, aDateFrom: '', aDateTo: '',
+      aBox: '', histAt: null, aFilter: 'all', aQuery: '', aDatePreset: 'all', aFiscalYear: 0, aDateFrom: '', aDateTo: '',
       boxHist: {},
       expiryAlerts: [], showExpiryBanner: false, _dismissedAlertKeys: [],
       expiryActions: {}, expiryActionModal: null,
@@ -8405,11 +8474,12 @@ td.l{text-align:left;padding-left:4px}
         return this._boxTile({
           b, i, hook: 'bb-tile', tone: { out: 'none', ready: 'ok', check: 'wait', back: 'bad', none: 'none' }[k],
           state: out ? (since > 0 ? `จ่ายออกมา ${since} วัน` : 'จ่ายออกวันนี้') : { ready: 'พร้อมจ่าย', check: 'รอตรวจสอบ', back: 'ถูกตีกลับ', none: 'รอจัดเตรียม' }[k],
-          tag: out && b.openedAt ? 'เปิดใช้แล้ว' : '', dim: !!st.placeHi && pk !== st.placeHi && this.BOXES.some(x => this.placeOf(x).k === st.placeHi),
+          tag: this._isOpened(b) ? 'เปิดใช้แล้ว' : '', dim: !!st.placeHi && pk !== st.placeHi && this.BOXES.some(x => this.placeOf(x).k === st.placeHi),
           title: es ? `ยาใกล้หมดอายุสุด: ${this.nearDrugOf(b.id, this.BOX_DRUGS)} (${this.fmtISO(exp)})` : '',
           onClick: () => this.go('detail', () => this.setState({ selectedEB: b.id })),
           lines: [es ? [es.key === 'critical' && days !== 'วันนี้' ? `ส่งคืน${days}` : `ส่งคืน ${days}`, { critical: 'bad', warning: 'warn' }[es.key]] : ['ยังไม่มีวันหมดอายุ'],
             miss ? [`ยาไม่ครบ ${miss} รายการ`, 'bad'] : null,
+            this._isOpened(b) ? (o => [o.t, 'os os-' + o.k])(this._openStage(b)) : null,
             ck ? (ck.ok ? [`ตรวจเช็ก ${this.checkWhen(ck)}`, 'good'] : [`${ck.ack ? 'รับทราบปัญหาแล้ว' : 'พบปัญหา'}: ${this.checkText(ck)}`, 'bad']) : null],
         });
       });
@@ -8904,7 +8974,7 @@ td.l{text-align:left;padding-left:4px}
           key: this._boxOpenActionKey(b.id, b.openedAt), id: b.id, tone: _seen(b) === 2 ? '' : 'warn',
           hl: !!(_hb && _hb.type === 'boxopen' && _hb.boxId === b.id && _hb.openedAt === b.openedAt),
           main: _openMain(b), sub: _openShort(b),
-          state: tdState(_act, 'รอหน่วยงานมาแลกกล่อง'), acts: acts.length ? acts : null, extra: this._openTrack(b, _act),
+          state: h(React.Fragment, null, h('span', { className: 'os os-' + this._openStage(b).k }, this._openStage(b).t), _act && _act.status && _act.status !== 'none' ? tdState(_act, 'รอหน่วยงานมาแลกกล่อง') : null), acts: acts.length ? acts : null, extra: this._openTrack(b, _act),
         });
       }),
     ) : null;
@@ -8913,7 +8983,7 @@ td.l{text-align:left;padding-left:4px}
       const b = st.screen === 'detail' && this.BOXES.find(x => x.id === st.selectedEB);
       if (!this._isOpened(b)) return null;
       const acts = _openActs(b);
-      return h('section', { className: 'oc', 'aria-label': 'การเปิดใช้กล่อง' }, h('div', { className: 'oc-h' }, h('h3', null, `${b.dept || 'หน่วยงาน'} ${_openMain(b)}`), h('span', null, _openShort(b))), this._openTrack(b, this._openAct(b)), acts.length ? h('div', { className: 'oc-a' }, acts) : null);
+      return h('section', { className: 'oc oc-' + this._openStage(b).k, 'aria-label': 'การเปิดใช้กล่อง' }, h('div', { className: 'oc-h' }, h('span', { className: 'os os-' + this._openStage(b).k }, this._openStage(b).t), h('h3', null, `${b.dept || 'หน่วยงาน'} ${_openMain(b)}`), h('span', null, _openShort(b))), this._openTrack(b, this._openAct(b)), acts.length ? h('div', { className: 'oc-a' }, acts) : null);
     })();
     // On every other screen: a box was opened and nobody has taken it on yet.
     {
@@ -9264,7 +9334,8 @@ td.l{text-align:left;padding-left:4px}
             h('div', { className: 'pb-tags' }, h('span', { className: isOut ? 'place p-' + this.placeOf(pubBox).k : 'place' }, isOut ? `${place} ${this.placeOf(pubBox).th}`.trim() : place), h('span', { className: stageKey }, stageText)))),
           h('main', { className: 'pb-in' },
             st.pubOffline ? h('div', { className: 'pb-msg', role: 'status' }, 'ไม่มีสัญญาณอินเทอร์เน็ต ข้อมูลที่เห็นอาจไม่ใช่ล่าสุด') : null,
-            opened ? h('section', { className: 'pb-card pb-opn', 'aria-label': 'การเปิดใช้กล่อง' },
+            opened ? h('section', { className: 'pb-card pb-opn ob-' + this._openStage(pubBox, act).k, 'aria-label': 'การเปิดใช้กล่อง' },
+              h('div', { className: 'pb-st', role: 'status', key: this._openStage(pubBox, act).k }, this._openStage(pubBox, act).t),
               h('h2', null, 'เปิดใช้แล้ว', h('small', null, this._since(pubBox.openedAt, pubBox.openedTime) || this.fmtISO(pubBox.openedAt))), this._openTrack(pubBox, act),
               h('p', { className: 'pb-hint' }, pubBox.openedTime && !pubBox.usedAt ? h('b', { className: 'warn' }, 'ยังไม่ได้บันทึกยาที่ใช้ ') : null, act && act.readyAt ? h('b', { className: 'good' }, 'กล่องใหม่พร้อมแล้ว นำกล่องนี้มาแลกที่ห้องยาได้เลย') : 'ใช้เสร็จแล้ว นำกล่องนี้มาคืนที่ห้องยา และรับกล่องใหม่ที่ตรวจสอบแล้วกลับไป'))
             : isOut ? h('section', { className: 'pb-card pb-opn' }, h('div', null, h('h2', null, 'เปิดกล่องใช้กับผู้ป่วย?'), h('p', { className: 'pb-hint' }, 'แจ้งก่อนได้เลย ห้องยาจะเตรียมกล่องใหม่ไว้ให้แลก')),
@@ -10339,50 +10410,21 @@ td.l{text-align:left;padding-left:4px}
       if (!q) return true;
       return [r.eb, r.dept, r.person, r.drug, r.action].some(x => (x || '').toLowerCase().includes(q));
     });
-    const auditCatStyle = (r) => {
-      if (r.cat === 'dispense') return { icon: '→', color: '#1A6FA3', soft: '#E8F0F6' };
-      if (r.cat === 'return')   return { icon: '←', color: '#0E7D66', soft: '#E4F4EF' };
-      if (r.cat === 'register') return { icon: '＋', color: '#7C5CD6', soft: '#EFEAFB' };
-      if (r.cat === 'edit')     return { icon: this._icons('✎'), color: '#AD6408', soft: '#FBF1E0' };
-      if (r.cat === 'auth')     return { icon: '⎋', color: '#5A6B79', soft: '#EEF2F6' };
-      if (r.cat === 'user')     return { icon: '◆', color: '#B42121', soft: '#FCEDED' };
-      if (r.cat === 'check')    return { icon: this._icons('🔎'), color: '#0E7D66', soft: '#E4F4EF' };
-      if (r.cat === 'usage')    return { icon: this._icons('💊'), color: '#0A7D6C', soft: '#E0F7F2' };
-      return { icon: '•', color: '#5A6B79', soft: '#EEF2F6' };
-    };
-    // build rows — newest-first, with date-group dividers and descending seq numbers
-    let _lastDateHdr = null;
     const _histN = st.histShow || 100;
     vals.histFootEl = this._histFoot(filtered.length, _hist);
-    vals.filteredAudit = filtered.slice(0, _histN).map((r, i) => {
-      const cs = auditCatStyle(r);
-      const dateLabel = this.fmtISO(r.date) || '—';
-      const showDateHeader = dateLabel !== _lastDateHdr;
-      _lastDateHdr = dateLabel;
-      return {
-        key: i,
-        seq: String(filtered.length - i),
-        showDateHeader,
-        dateHeaderText: showDateHeader ? dateLabel : '',
-        dateTime: `${dateLabel} · ${r.time || '—'}`,
-        action: r.action || '—',
-        eb: r.eb || '—',
-        dept: r.dept || '—', deptEl: this._placeChip(r.dept),
-        person: r.person || '—',
-        drug: r.cat === 'dispense' ? `${r.on && r.on !== r.date ? `จ่ายวันที่ ${this.fmtISO(r.on)} · ` : ''}${r.drug ? 'ยาใกล้หมดอายุสุด ' + r.drug : ''}` || '—' : r.drug || '—',
-        icon: cs.icon,
-        color: cs.color,
-        soft: cs.soft,
-        rowBg: r.cat === 'dispense' ? 'rgba(26,111,163,.025)' : r.cat === 'return' ? 'rgba(22,156,127,.025)' : '#fff',
-      };
-    });
     vals.auditCount = filtered.length;
-    const _byRound = st.histView !== 'item';
+    const _byLine = st.histView === 'line', _byRound = st.histView !== 'item' && !_byLine;
+    if (screen === 'history' && !_byRound && !_byLine) {
+      const keep = new Set(filtered);
+      vals.histItemsEl = filtered.length ? this._logList(this._auditRead(_hist.rows).filter(x => keep.has(x.r)), _histN, id => this._quickOpenBox(id)) : h('div', { className: 'rg-none' }, h('b', null, 'ยังไม่มีรายการ'), h('span', null, 'ลองเปลี่ยนช่วงเวลาหรือคำค้น'));
+    } else vals.histItemsEl = _byLine && screen === 'history' ? this._timeline(_hist.rows, _dateRange) : null;
+    if (_byLine) vals.histFootEl = h('div', { className: 'hist-foot' }, h('span', null, _dateRange.from ? 'แสดงตามช่วงเวลาที่เลือก' : 'แสดง 30 วันล่าสุด เลือกช่วงเวลาด้านบนเพื่อดูย้อนไปไกลกว่านี้'),
+      _hist.loading ? h('span', { className: 'hist-load' }, 'กำลังโหลดข้อมูลย้อนหลัง…') : null, _hist.error ? h('span', { className: 'hist-warn' }, 'โหลดข้อมูลย้อนหลังไม่สำเร็จ เส้นเวลาอาจไม่ครบ') : null);
     const _rounds = screen === 'history' ? this._roundsIn(_hist.rows, _dateRange, st.histDept, q) : [];
     if (_byRound) vals.histFootEl = this._histFoot(_rounds.length, _hist);
-    vals.isRounds = _byRound; vals.isItems = !_byRound;
+    vals.isRounds = _byRound;
     vals.histViewEl = h('div', { className: 'rg-seg', role: 'group', 'aria-label': 'รูปแบบทะเบียน' },
-      ...[['round', 'ตามรอบกล่อง'], ['item', 'ตามรายการ']].map(([k, l]) => h('button', { key: k, type: 'button', 'aria-pressed': (_byRound ? 'round' : 'item') === k ? 'true' : 'false', onClick: () => this.setState({ histView: k, histShow: 100 }) }, l)));
+      ...[['round', 'ตามรอบกล่อง'], ['item', 'ตามรายการ'], ['line', 'เส้นเวลา']].map(([k, l]) => h('button', { key: k, type: 'button', 'aria-pressed': (_byRound ? 'round' : _byLine ? 'line' : 'item') === k ? 'true' : 'false', onClick: () => this.setState({ histView: k, histShow: 100, histAt: null }) }, l)));
     vals.histDeptEl = _byRound ? h('select', { className: 'rg-dept', 'aria-label': 'หน่วยงาน', value: st.histDept, onChange: e => this.setState({ histDept: e.target.value, histShow: 100 }) },
       h('option', { value: '' }, 'ทุกหน่วยงาน'), ...['ER', 'WARD', 'LR'].map(d => h('option', { key: d, value: d }, d))) : null;
     {
@@ -10643,28 +10685,13 @@ td.l{text-align:left;padding-left:4px}
     // ===== ADMIN FULL AUDIT LOG =====
     const _adr = _mkDateRange(st.aDatePreset, st.aFiscalYear, st.aDateFrom, st.aDateTo);
     const _aq  = (st.aQuery || '').trim().toLowerCase();
-    const _adminFilters = [
-      { k:'all',        l:'ทั้งหมด' },
-      { k:'dispense',   l:'จ่าย' },
-      { k:'return',     l:'รับคืน' },
-      { k:'register',   l:'ลงทะเบียน' },
-      { k:'edit',       l:'แก้ไข' },
-      { k:'auth',       l:'เข้า/ออกระบบ' },
-      { k:'user',       l:'ผู้ใช้/ระบบ' },
-      { k:'usage',      l:'ใช้ยา (QR)' },
-      { k:'check',      l:'ตรวจเช็กกล่อง' },
-      { k:'boxhist',    l:'ประวัติกล่อง' },
-      { k:'other',      l:'อื่นๆ' },
-    ];
-    const _adminUserCats = ['user', 'auth'];
-    vals.adminFilterChipsEl = h(React.Fragment, null, ..._adminFilters.map(f => {
-      const on = (st.aFilter || 'all') === f.k;
-      return h('button', { key: f.k+(on?'_on':'_off'), onClick: () => this.setState({ aFilter: f.k }),
-        style: { height: 36, padding: '0 13px', borderRadius: 9, fontFamily: 'inherit', fontSize: 12.5, fontWeight: 600, cursor: 'pointer', whiteSpace: 'nowrap', transition: 'all .15s', background: on ? '#15242E' : '#fff', color: on ? '#fff' : '#5A6B79', border: on ? '1.5px solid #15242E' : '1.5px solid #DBE4EB' },
-      }, f.l);
-    }));
+    // same groups as _auditView().f; the dot is the colour the rows carry
+    const _adminFilters = [['all', 'ทั้งหมด'], ['dispense', 'จ่ายออก', '#0A74BF'], ['return', 'รับคืน', '#6B7F8D'], ['usage', 'เปิดใช้/ใช้ยา', '#E08A1E'], ['register', 'จัดเตรียม/ตรวจสอบ', '#169C7F'],
+      ['check', 'ตรวจเช็กกล่อง', '#169C7F'], ['edit', 'แก้ไขยา', '#5F7180'], ['other', 'งานแจ้งเตือน', '#5F7180'], ['user', 'ผู้ใช้/ระบบ', '#3B4C8C'], ['auth', 'เข้า/ออกระบบ', '#3B4C8C']];
+    vals.adminFilterChipsEl = h(React.Fragment, null, ..._adminFilters.map(([k, l, c]) => h('button', { key: k, type: 'button', 'aria-pressed': (st.aFilter || 'all') === k ? 'true' : 'false', onClick: () => this.setState({ aFilter: k, histShow: 100 }) }, c ? h('i', { style: { background: c } }) : null, l)));
+    vals.adminBoxEl = h('select', { className: 'rg-dept', 'aria-label': 'กล่อง', value: st.aBox, onChange: e => this.setState({ aBox: e.target.value, histShow: 100, histAt: null }) }, h('option', { value: '' }, 'ทุกกล่อง'), ...this.BOXES.map(b => h('option', { key: b.id, value: b.id }, b.id)));
     vals.aQuery              = st.aQuery;
-    vals.setAQuery           = (e) => this.setState({ aQuery: e.target.value });
+    vals.setAQuery           = (e) => this.setState({ aQuery: e.target.value, histShow: 100 });
     vals.adminDatePresetEl       = _mkPresetEl(st.aDatePreset, 'aDatePreset');
     vals.showAdminFiscalSelect   = st.aDatePreset === 'fiscal';
     vals.showAdminCustomDate     = st.aDatePreset === 'custom';
@@ -10677,48 +10704,29 @@ td.l{text-align:left;padding-left:4px}
     vals.setAFiscalYear          = (e) => this.setState({ aFiscalYear: parseInt(e.target.value, 10) });
     vals.adminDateRangeLabel     = _mkDRLabel(st.aDatePreset, st.aFiscalYear, _adr);
     const _aHist = screen === 'users' && st.currentUser && st.currentUser.role === 'admin' ? this._auditForScreen(st.aDatePreset, _adr) : { rows: [] };
-    const _adminFiltered = _aHist.rows.filter(r => {
+    const _aPick = r => {
       const af = st.aFilter || 'all';
-      if (af === 'user') { if (!_adminUserCats.includes(r.cat)) return false; }
-      else if (af !== 'all' && r.cat !== af) return false;
+      if (af !== 'all' && this._auditView(r).f !== af) return false;
+      if (st.aBox && r.eb !== st.aBox) return false;
       if (_adr.from && (r.date||'') < _adr.from) return false;
       if (_adr.to   && (r.date||'') > _adr.to)   return false;
       if (!_aq) return true;
       return [r.eb, r.dept, r.person, r.drug, r.action].some(x => (x || '').toLowerCase().includes(_aq));
-    });
-    let _aLastDate = null;
-    vals.adminHistFootEl = this._histFoot(_adminFiltered.length, _aHist);
-    vals.adminAuditRows = _adminFiltered.slice(0, _histN).map((r, i) => {
-      const cs = auditCatStyle(r);
-      const dl = this.fmtISO(r.date) || '—';
-      const sh = dl !== _aLastDate; _aLastDate = dl;
-      const _ebId = r.eb && r.eb !== '—' && this.BOXES.some(b => b.id === r.eb) ? r.eb : null;
-      return { key: i, seq: String(_adminFiltered.length - i), showDateHeader: sh, dateHeaderText: sh ? dl : '',
-        dateTime: `${dl} · ${r.time||'—'}`, eb: r.eb||'—', dept: r.dept||'—', deptEl: this._placeChip(r.dept), person: r.person||'—',
-        // a box-history line is a whole sentence: it belongs in the detail
-        // column, the type pill cut it off (the CSV keeps it as recorded)
-        ...(r.cat === 'boxhist' ? { action: 'ประวัติกล่อง', drug: r.action||'—' } : { action: r.action||'—', drug: r.drug||'—' }), icon: cs.icon, color: cs.color, soft: cs.soft,
-        rowBg: r.cat==='dispense'?'rgba(26,111,163,.025)':r.cat==='return'?'rgba(22,156,127,.025)':r.cat==='user'?'rgba(180,33,33,.02)':'#fff',
-        goDetail: _ebId ? () => { this.setState({ screen: 'detail', selectedEB: _ebId }); } : null,
-        hasDetail: !!_ebId };
-    }).map(r => ({ ...r, goDetailOnKey: onKeyActivate(r.goDetail) }));
-    vals.adminAuditCount = _adminFiltered.length;
+    };
+    const _aRead = _aHist.rows.length && st.usTab === 'aud' ? this._auditRead(_aHist.rows).filter(x => _aPick(x.r)) : [];
+    const _aShow = _aRead.filter(x => !x.dup), _aDup = _aRead.length - _aShow.length;
+    vals.adminHistFootEl = h(React.Fragment, null, this._histFoot(_aShow.length, _aHist), _aDup ? h('span', null, `ซ่อนบรรทัดซ้ำ ${_aDup} รายการ (อยู่ครบในไฟล์ CSV)`) : null);
+    vals.adminLogEl = _aShow.length ? this._logList(_aShow, _histN, id => this.setState({ aBox: id, histShow: 100, histAt: null })) : h('div', { className: 'rg-none' }, h('b', null, 'ไม่พบรายการ'), h('span', null, 'ลองเปลี่ยนตัวกรอง ช่วงเวลา หรือคำค้น'));
+    vals.adminTraceEl = st.aBox && screen === 'users' && st.usTab === 'aud' && this.BOXES.some(b => b.id === st.aBox) ? h('section', { className: 'tr', 'aria-label': 'ย้อนดู ' + st.aBox },
+      h('header', null, h('h3', null, `ย้อนดูกล่อง ${st.aBox}`), h('button', { type: 'button', className: 'nt-btn', onClick: () => this.setState({ aBox: '', histAt: null }) }, 'ดูทุกกล่อง')), this._timeline(_aHist.rows, _adr, st.aBox)) : null;
     vals.adminExportCSV = async () => {
       if (!vals.canExportCSV) return; // defense in depth — button/section is already hidden for non-admin
       const _rows = await this._fetchCompleteAuditRows(st.aDatePreset, _adr);
-      const _adminFilteredComplete = _rows.filter(r => {
-        const af = st.aFilter || 'all';
-        if (af === 'user') { if (!_adminUserCats.includes(r.cat)) return false; }
-        else if (af !== 'all' && r.cat !== af) return false;
-        if (_adr.from && (r.date||'') < _adr.from) return false;
-        if (_adr.to   && (r.date||'') > _adr.to)   return false;
-        if (!_aq) return true;
-        return [r.eb, r.dept, r.person, r.drug, r.action].some(x => (x || '').toLowerCase().includes(_aq));
-      });
-      const hdr = ['ลำดับ','วันที่','เวลา','ประเภท','EB','หน่วยงาน','ผู้ทำรายการ','รายละเอียด'];
+      const _full = this._auditRead(_rows).filter(x => _aPick(x.r));
+      const hdr = ['ลำดับ','วันที่','เวลา','ประเภท','EB','หน่วยงาน','ผู้ทำรายการ','รายละเอียด','สถานะกล่องหลังรายการ'];
       const esc = (v) => { let s = String(v==null?'':v); if (s.length>0&&'=+-@\t\r'.includes(s[0])) s="'"+s; return '"'+s.replace(/"/g,'""')+'"'; };
       const lines = [hdr.map(esc).join('\t')];
-      _adminFilteredComplete.forEach((r,i) => lines.push([_adminFilteredComplete.length-i,r.date||'',r.time||'',r.action||'',r.eb||'',r.dept||'',r.person||'',r.drug||''].map(esc).join('\t')));
+      _full.forEach(({ r, st: s },i) => lines.push([_full.length-i,r.date||'',r.time||'',r.action||'',r.eb||'',r.dept||'',r.person||'',r.drug||'',s ? this._stText(s) : ''].map(esc).join('\t')));
       this._downloadExcelText(lines.join('\r\n'), `EB_audit_log_${this.isoOf(this.TODAY)}.csv`);
       this._logKpiCsvExport('admin_audit');
     };
@@ -10836,9 +10844,11 @@ td.l{text-align:left;padding-left:4px}
     } else {
       bh = (_bhFromAudit.length ? _bhFromAudit : _bhInMem);
     }
-    vals.boxHistEl = bh.length ? h(React.Fragment, null, ...bh.map((e, i) => h('div', { key: i, style: { display: 'flex', gap: 10, alignItems: 'flex-start', padding: '8px 0', borderBottom: i < bh.length - 1 ? '1px solid #F4F7F9' : 'none' } },
-      h('span', { style: { width: 7, height: 7, flexShrink: 0, borderRadius: '50%', background: '#1A6FA3', marginTop: 6 } }),
-      h('div', { style: { minWidth: 0 } }, h('div', { style: { fontSize: 12.5, color: '#15242E', fontWeight: 500 } }, e.text), h('div', { style: { fontSize: 11, color: '#667886', marginTop: 1 } }, `${e.who} · ${String(e.stamp || '').replace(/^\d{4}-\d\d-\d\d/, x => this.fmtISO(x))}`))))) : h('div', { style: { textAlign: 'center', padding: '20px 10px', animation: 'fadeUp .5s ease both' } },
+    vals.boxHistEl = bh.length ? h('div', { className: 'bh' }, ...bh.map((e, i) => {
+      const k = /ตีกลับ|พบปัญหา/.test(e.text) ? 'bad' : /^ยืนยัน|ตรวจปกติ/.test(e.text) ? 'good' : /^จัดเตรียม/.test(e.text) ? 'wait' : /^จ่ายให้/.test(e.text) ? 'p' : /^(บันทึกใช้ยา|บันทึกยา)|แจ้งเปิดกล่อง/.test(e.text) ? 'open' : /^รับคืน/.test(e.text) ? 'none' : 'plain';
+      const d = k === 'p' ? (/^จ่ายให้ (\S+)/.exec(e.text) || [])[1] : k === 'open' ? (/หน่วยงาน (\S+)/.exec(e.text + ' ' + e.who) || [])[1] : '';
+      return h('div', { key: i, className: `bh-r lt-${k}${k === 'p' || k === 'open' ? ' p-' + this.deptPlace(d).k : ''}` }, h('i', { 'aria-hidden': 'true' }), h('div', null, h('b', null, e.text), h('small', null, `${e.who} · ${String(e.stamp || '').replace(/^\d{4}-\d\d-\d\d/, x => this.fmtISO(x))}`)));
+    })) : h('div', { style: { textAlign: 'center', padding: '20px 10px', animation: 'fadeUp .5s ease both' } },
         h('div', { style: { width: 48, height: 48, borderRadius: 14, background: 'linear-gradient(135deg,#EDF5FB,#E0EFF8)', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 10px', animation: 'floatY 4s ease-in-out infinite' }, dangerouslySetInnerHTML: { __html: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1M3.5 4.5V9H8" stroke="#667886" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 8v4.2l3 1.8" stroke="#667886" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>' } }),
         h('div', { style: { fontSize: 13, fontWeight: 600, color: '#4A5C6A' } }, 'ยังไม่มีประวัติ'),
         h('div', { style: { fontSize: 11.5, color: '#667886', marginTop: 4 } }, 'ประวัติการแก้ไขจะแสดงที่นี่'));
