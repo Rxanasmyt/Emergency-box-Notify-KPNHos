@@ -1844,6 +1844,15 @@ html.tx1 .rf, html.tx1 .cf-card { zoom: 1.08; max-height: calc((100dvh - 32px) /
 .da i { position: relative; flex: none; width: 40px; height: 23px; border-radius: 12px; background: rgba(255,255,255,.2); transition: background .18s ease; } .da i::after { content: ''; position: absolute; left: 3px; top: 3px; width: 17px; height: 17px; border-radius: 50%; background: #fff; transition: transform .2s cubic-bezier(.2,.8,.2,1); } .da.on { color: #fff; } .da.on i { background: #1FA98A; } .da.on i::after { transform: translateX(17px); }
 .bx.just { animation: bxJust 1.5s cubic-bezier(.2,.8,.2,1) 2 both !important; } @keyframes bxJust { 0% { box-shadow: 0 0 0 0 rgba(26,111,163,.75); } 70%, 100% { box-shadow: 0 0 0 12px rgba(26,111,163,0); } }
 @media (max-width: 768px) { .da { min-height: 44px; } }
+/* ===== v2.82 ===== */
+.pb-line { display: flex; align-items: center; gap: 8px; margin: 10px 0 0; font-size: 14px; font-weight: 600; color: #52636F; } .pb-line::before { content: ''; flex: none; width: 9px; height: 9px; border-radius: 50%; background: #9AAAB6; animation: pbLn 1.1s ease-in-out infinite alternate; } @keyframes pbLn { to { opacity: .25; } }
+.pb-line.ok { color: #0B5F4D; } .pb-line.ok::before { background: #169C7F; animation: none; } .pb-line.bad { padding: 10px 12px; border-radius: 10px; background: #FBE3E3; color: #9C1C1C; } .pb-line.bad::before { background: #C22B2B; animation: none; }
+.tk-had { display: inline-block; margin-left: 7px; padding: 1px 7px; border-radius: 6px; background: #FBE6DC; color: #A63A0A; font-size: 11px; font-weight: 700; }
+@media (max-width: 768px) {
+  .tk-foot > span:empty { display: none; } .tk-foot > span { flex: 1 1 100% !important; } .tk-foot > button { flex: 1 1 0; min-height: 48px !important; }
+  /* the stepper above already says which of the three jobs this is */
+  .entry-sheet > div:nth-child(2) { padding: 18px 16px !important; } .entry-sheet > div:nth-child(2) > div:first-child { display: none !important; }
+}
 </style>
 </helmet>
 
@@ -2277,6 +2286,17 @@ html.tx1 .rf, html.tx1 .cf-card { zoom: 1.08; max-height: calc((100dvh - 32px) /
 
         {{ boxBoardEl }}
 
+        <sc-if value="{{ dailyRunLateDash }}" hint-placeholder-val="{{ false }}">
+        <button type="button" class="run-late" onclick="{{ goNotifyScreen }}">วันนี้ระบบยังไม่ได้ส่งแจ้งเตือนประจำวัน (ปกติ 09:00 น.) แตะเพื่อดูและส่งเอง</button>
+        </sc-if>
+        <sc-if value="{{ tokenBadDash }}" hint-placeholder-val="{{ false }}">
+        <button type="button" class="run-late" onclick="{{ goToken }}">Token สำหรับส่ง LINE ใช้ไม่ได้แล้ว: แจ้งเตือนทันที (เปิดกล่อง รับคืน พบปัญหา) จะไม่ถูกส่ง แตะเพื่อใส่ Token ใหม่</button>
+        </sc-if>
+        <sc-if value="{{ weakPw }}" hint-placeholder-val="{{ false }}">
+        <button type="button" class="run-late" onclick="{{ changeMyPw }}">บัญชีของคุณยังใช้รหัสผ่านเริ่มต้น 1234 ใครก็เข้าระบบในชื่อคุณได้ แตะเพื่อตั้งรหัสใหม่</button>
+        </sc-if>
+        {{ todoEl }}
+
         <!-- KPI cards -->
         <div class="kx">
           <div class="kx-c ">
@@ -2304,18 +2324,6 @@ html.tx1 .rf, html.tx1 .cf-card { zoom: 1.08; max-height: calc((100dvh - 32px) /
             <span class="kx-s">ภายใน 15 วัน รวมที่เกินแล้ว</span>
           </div>
         </div>
-
-
-        <sc-if value="{{ dailyRunLateDash }}" hint-placeholder-val="{{ false }}">
-        <button type="button" class="run-late" onclick="{{ goNotifyScreen }}">วันนี้ระบบยังไม่ได้ส่งแจ้งเตือนประจำวัน (ปกติ 09:00 น.) แตะเพื่อดูและส่งเอง</button>
-        </sc-if>
-        <sc-if value="{{ tokenBadDash }}" hint-placeholder-val="{{ false }}">
-        <button type="button" class="run-late" onclick="{{ goToken }}">Token สำหรับส่ง LINE ใช้ไม่ได้แล้ว: แจ้งเตือนทันที (เปิดกล่อง รับคืน พบปัญหา) จะไม่ถูกส่ง แตะเพื่อใส่ Token ใหม่</button>
-        </sc-if>
-        <sc-if value="{{ weakPw }}" hint-placeholder-val="{{ false }}">
-        <button type="button" class="run-late" onclick="{{ changeMyPw }}">บัญชีของคุณยังใช้รหัสผ่านเริ่มต้น 1234 ใครก็เข้าระบบในชื่อคุณได้ แตะเพื่อตั้งรหัสใหม่</button>
-        </sc-if>
-        {{ todoEl }}
 
         <!-- Mid row: 12-month swap plan + status donut -->
         <div class="dash-mid-grid" style="margin-bottom: 22px;">
@@ -3297,7 +3305,7 @@ class Component extends DCLogic {
   // and daysLeft shown in the alert banner could differ by ±1 from what
   // register/detail screens compute for the very same lot.
   // Must equal sw.js's CACHE_NAME suffix — .github/scripts/check-syntax.js fails the deploy if they differ.
-  get APP_VERSION() { return '2.81.0'; }
+  get APP_VERSION() { return '2.82.0'; }
   // Worked out once a minute: a single render asks for it hundreds of times, and
   // toLocaleString made that 85% of all the time spent drawing a screen.
   get TODAY() {
@@ -3543,7 +3551,7 @@ class Component extends DCLogic {
       const person = `หน่วยงาน ${dept} (สแกน QR)`;
       this.logAction({ cat: 'usage', action: 'แจ้งเปิดกล่อง (QR)', eb: boxId, dept, drug: 'เปิดกล่องใช้งาน', person });
       this.logBoxHist(boxId, `หน่วยงาน ${dept} แจ้งเปิดกล่องใช้งาน`, person);
-      this._triggerUsageAlert(boxId, dept, 'ยังไม่ได้บันทึก (หน่วยงานแจ้งเปิดกล่อง)', 0, date, time);
+      this._sendLine({ ...this.BOXES.find(b => b.id === boxId), ...r.box }, 'lineOpen');
     } catch (err) {
       this.setState({ pubUsageBusy: false });
       no(err && err.code === 'NOT_OUT' ? err.message : 'แจ้งไม่สำเร็จ ตรวจสอบสัญญาณอินเทอร์เน็ตแล้วลองใหม่ หรือโทรแจ้งห้องยา');
@@ -3570,32 +3578,11 @@ class Component extends DCLogic {
       this.logAction({ cat: 'check', action: c.ok ? 'ตรวจเช็กกล่อง (QR)' : 'ตรวจพบปัญหา (QR)', eb: boxId, dept, drug: text, person: `${by} · หน่วยงาน ${dept}` });
       if (!c.ok) {
         this.logBoxHist(boxId, `หน่วยงานตรวจ${text}`, by);
-        if (!(res && res.repeat)) this._triggerProblemAlert({ boxId, dept, problem: this.checkText(check), by, date: check.date, time: check.time });
+        if (!(res && res.repeat)) this._sendLine({ ...this.BOXES.find(b => b.id === boxId), ...res.box }, 'lineBad');
       }
     } catch (err) {
       this.setState({ pubUsageBusy: false, pubUsageMsgOk: false, pubUsageMsg: err && err.code === 'NOT_OUT' ? err.message : 'บันทึกไม่สำเร็จ — ตรวจสอบการเชื่อมต่ออินเทอร์เน็ตแล้วลองใหม่' });
     }
-  }
-  // LINE card to the pharmacy when a ward reports a problem. Same rules as
-  // _triggerUsageAlert: runs on the public page, after the save, one retry,
-  // never surfaces an error to the ward (whose page says to phone if urgent).
-  async _triggerProblemAlert(inputs) {
-    if (!window.EB_Notify || !window.EB_Notify.loadGithubPAT) return;
-    const send = async pat => {
-      try {
-        const r = await fetch('https://api.github.com/repos/Rxanasmyt/Emergency-box-Notify-KPNHos/actions/workflows/problem-alert.yml/dispatches', {
-          method: 'POST',
-          headers: { 'Authorization': `Bearer ${pat}`, 'Accept': 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28', 'Content-Type': 'application/json' },
-          body: JSON.stringify({ ref: 'claude/eloquent-heisenberg-vqrypu', inputs }),
-        });
-        if (!r.ok) console.warn('[ProblemAlert] dispatch failed:', r.status);
-        return r.ok;
-      } catch (e) { console.warn('[ProblemAlert] dispatch error:', e.message); return false; }
-    };
-    try {
-      const pat = await window.EB_Notify.loadGithubPAT() || await window.EB_Notify.loadGithubPAT();
-      if (pat && !(await send(pat))) await send(pat);
-    } catch (_) {}
   }
   // Pharmacy staff confirm they saw a ward's report; the ward's QR page shows it.
   async ackBoxCheck(boxId) {
@@ -3773,118 +3760,87 @@ class Component extends DCLogic {
       this.logBoxHist(boxId, `บันทึกใช้ยาผ่าน QR: ${desc}`, person);
       // LINE card to the pharmacy on the FIRST entry of a dispense cycle only,
       // without HN/patient name. Never blocks or undoes the record above.
-      if (result.openedNow) this._triggerUsageAlert(boxId, dept, items.length > 1 ? items.map(it => `${it.name} × ${it.qty}`).join(', ') : items[0].name, items.reduce((n, it) => n + it.qty, 0), today, nowT);
+      if (result.openedNow) this._sendLine({ ...box, ...result.box }, 'lineOpen', { drugName: items.length > 1 ? items.map(it => `${it.name} × ${it.qty}`).join(', ') : items[0].name, qty: String(items.reduce((n, it) => n + it.qty, 0)) });
     } catch (err) {
       const known = ['BAD_QTY', 'NOT_OUT', 'NOT_FOUND', 'INSUFFICIENT_QTY'].includes(err && err.code);
       this.setState({ pubUsageBusy: false, pubUsageMsg: known ? err.message : 'บันทึกไม่สำเร็จ — ตรวจสอบการเชื่อมต่ออินเทอร์เน็ตแล้วลองใหม่', pubUsageMsgOk: false, ...(err && err.code === 'NOT_FOUND' ? { pubUse: {}, pubUsageConfirmOpen: false } : {}) });
     }
   }
-  // One dispatch attempt — returns true only on a real 204 accepted.
-  async _dispatchUsageAlertOnce(pat, boxId, dept, drugName, qty, date, time) {
-    try {
-      const res = await fetch('https://api.github.com/repos/Rxanasmyt/Emergency-box-Notify-KPNHos/actions/workflows/usage-alert.yml/dispatches', {
-        method: 'POST',
-        headers: { 'Authorization': `Bearer ${pat}`, 'Accept': 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28', 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ref: 'claude/eloquent-heisenberg-vqrypu', inputs: { boxId, dept: dept || '-', drugName, qty: String(qty), date, time } }),
-      });
-      // a workflow_dispatch that's accepted returns 204 with no body — fetch()
-      // only rejects on a network-level failure, never on a non-2xx response,
-      // so without this check a bad/expired PAT or a typo'd workflow filename
-      // would silently "succeed" here with zero indication in devtools that
-      // the pharmacy never actually got alerted (same class of silent-failure
-      // this app already had to fix once for Firestore's default .get()).
-      if (!res.ok) { console.warn('[UsageAlert] dispatch failed:', res.status, await res.text().catch(() => '')); return false; }
-      return true;
-    } catch (e) { console.warn('[UsageAlert] dispatch error:', e.message); return false; }
+  // ---- LINE messages: every one starts a GitHub Actions workflow, because the
+  // MOPH Notify keys may not reach a browser. true = GitHub accepted it (204).
+  // keepalive: the request survives the ward closing the page straight after.
+  async _startWorkflow(file, inputs) {
+    let pat = (this.state.ghPAT || '').trim();
+    try { for (let i = 0; i < 2 && !pat; i++) pat = await window.EB_Notify.loadGithubPAT(); } catch (_) {}
+    if (!pat) return null; // LINE is not set up
+    for (let i = 0; i < 2; i++) {
+      if (i) await new Promise(ok => setTimeout(ok, 300));
+      try {
+        const res = await fetch(`https://api.github.com/repos/Rxanasmyt/Emergency-box-Notify-KPNHos/actions/workflows/${file}/dispatches`, {
+          method: 'POST', keepalive: true,
+          headers: { 'Authorization': `Bearer ${pat}`, 'Accept': 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28', 'Content-Type': 'application/json' },
+          body: JSON.stringify({ ref: 'claude/eloquent-heisenberg-vqrypu', inputs }),
+        });
+        if (res.ok) return true;
+        console.warn(`[LINE] ${file} refused:`, res.status);
+      } catch (e) { console.warn(`[LINE] ${file} error:`, e.message); }
+    }
+    return false;
   }
-  // Fires the "box opened" GitHub Actions workflow (usage-alert.yml —
-  // see .github/scripts/usage-alert.js) so the pharmacy gets a real-time
-  // LINE ping the moment a box's first paperless usage entry is recorded,
-  // instead of finding out only when the box eventually comes back for
-  // return. Reuses the same workflow_dispatch + PAT pattern as the Notify
-  // screen's triggerGHActions(), but this runs from the public QR page
-  // (no logged-in currentUser, so no state.ghPAT to read) — the PAT is
-  // loaded fresh from Firestore via EB_Notify.loadGithubPAT(), the same
-  // app_settings/notifications doc already documented elsewhere as
-  // readable by anyone with the site URL under this app's anon-auth trust
-  // model, so reading it from this unauthenticated page is not a new
-  // exposure. Fire-and-forget: this must never surface an error on the
-  // public page or delay the success message the ward actually needs to
-  // see — BUT unlike most other fire-and-forget side-effects in this app,
-  // a missed box-opened alert has no other chance to happen (the daily
-  // expiry notify gets tomorrow; the admin's manual GH Actions trigger can
-  // just be clicked again) — so both the PAT read and the dispatch call get
-  // one retry on failure before this gives up silently, rather than a
-  // single unretried attempt on a real-time, one-shot patient-safety ping.
-  async _triggerUsageAlert(boxId, dept, drugName, qty, date, time) {
-    if (!window.EB_Notify || !window.EB_Notify.loadGithubPAT) return;
-    try {
-      let pat = await window.EB_Notify.loadGithubPAT();
-      if (!pat) pat = await window.EB_Notify.loadGithubPAT(); // one retry — a transient Firestore read failure looks identical to "no PAT set", worth a second try before giving up
-      if (!pat) return;
-      const ok = await this._dispatchUsageAlertOnce(pat, boxId, dept, drugName, qty, date, time);
-      if (!ok) await this._dispatchUsageAlertOnce(pat, boxId, dept, drugName, qty, date, time);
-    } catch (_) { /* fire-and-forget, see comment above */ }
+  // The two urgent messages (box opened, ward found a problem) keep their delivery
+  // state on the box: box.lineOpen / box.lineBad = {k: which event, s: wait|busy|sent,
+  // n: tries, ms}. The ward sees whether it went out, and when its phone lost the
+  // signal any open pharmacy screen, the login screen included, sends it instead.
+  // The claim in lineTx makes sure only one device does. No HN or patient names.
+  _lineEvent(b, f) {
+    if (!b || !b.dispense || b.receiver) return null;
+    const c = f === 'lineBad' ? this.boxCheck(b) : null;
+    const k = f === 'lineOpen' ? (b.openedAt && b.cycle) || '' : c && c.ok === false ? `${c.date}|${c.time}` : '';
+    const l = b[f];
+    return k && l && l.k === k ? l : null; // events from before this existed have no state
   }
-  // One dispatch attempt for the resolution-confirmation workflow — mirrors
-  // _dispatchUsageAlertOnce's shape exactly, just a different workflow file
-  // and input set (resolution-alert.yml / resolution-alert.js).
-  async _dispatchResolutionAlertOnce(pat, kind, boxId, detail, action, note, resolvedBy, date, time) {
-    try {
-      const res = await fetch('https://api.github.com/repos/Rxanasmyt/Emergency-box-Notify-KPNHos/actions/workflows/resolution-alert.yml/dispatches', {
-        method: 'POST',
-        headers: { 'Authorization': `Bearer ${pat}`, 'Accept': 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28', 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ref: 'claude/eloquent-heisenberg-vqrypu', inputs: { kind, boxId, detail, action, note: note || '', resolvedBy, date, time } }),
-      });
-      if (!res.ok) { console.warn('[ResolutionAlert] dispatch failed:', res.status, await res.text().catch(() => '')); return false; }
-      return true;
-    } catch (e) { console.warn('[ResolutionAlert] dispatch error:', e.message); return false; }
+  async _sendLine(b, f, inputs) {
+    const l = this._lineEvent(b, f);
+    if (!l || l.s === 'sent') return;
+    try { if (!(await window.EB_Sync.lineTx(b.id, f, l.k, 'busy'))) return; } catch (_) { return; }
+    const c = b.check, ok = f === 'lineOpen'
+      ? await this._startWorkflow('usage-alert.yml', { boxId: b.id, dept: b.dept || '-', drugName: b.usedAt ? 'ดูรายการยาในแอป' : 'ยังไม่ได้บันทึก (หน่วยงานแจ้งเปิดกล่อง)', qty: '0', date: b.openedAt, time: b.openedTime || '-', ...inputs })
+      : await this._startWorkflow('problem-alert.yml', { boxId: b.id, dept: b.dept || '-', problem: this.checkText(c), by: c.by || '-', date: c.date, time: c.time });
+    try { await window.EB_Sync.lineTx(b.id, f, l.k, ok ? 'sent' : 'wait'); } catch (_) {}
   }
-  // Fires the "resolved" confirmation LINE alert after a pharmacist/admin
-  // saves an expiry-action or box-opened-action resolution — called from
-  // saveExpiryResolution()/saveBoxOpenResolution() AFTER their own
-  // Firestore write + audit_log entry already succeeded, so a failed alert
-  // here can never leave a false record: the real resolution is already
-  // safely persisted regardless of whether this notification goes out.
-  // Unlike _triggerUsageAlert (runs on the public, unauthenticated page
-  // with no state.ghPAT), this runs from the authenticated app where the
-  // PAT is already loaded at login — no need to fetch it fresh from
-  // Firestore. Still gets one retry on the dispatch call itself, matching
-  // every other GitHub Actions trigger's fire-and-forget-but-not-fragile
-  // pattern in this app.
-  async _triggerResolutionAlert(kind, boxId, detail, action, note, resolvedBy) {
-    const pat = (this.state.ghPAT || '').trim();
-    if (!pat) return;
-    const date = this.isoOf(this.TODAY), time = this.nowTime();
-    try {
-      const ok = await this._dispatchResolutionAlertOnce(pat, kind, boxId, detail, action, note, resolvedBy, date, time);
-      if (!ok) await this._dispatchResolutionAlertOnce(pat, kind, boxId, detail, action, note, resolvedBy, date, time);
-    } catch (_) { /* fire-and-forget */ }
+  // A message nobody has got out after a minute, seen by a pharmacy screen.
+  _lineBackup(boxes) {
+    boxes.forEach(b => ['lineOpen', 'lineBad'].forEach(f => {
+      const l = this._lineEvent(b, f), key = l && `${b.id}|${f}|${l.k}`;
+      this._lineT = this._lineT || {};
+      if (!l || l.s === 'sent' || l.n >= 5 || Date.now() - l.at > 6 * 3600e3 || this._lineT[key]) return;
+      this._lineT[key] = setTimeout(() => {
+        delete this._lineT[key];
+        const now = (this._rawBoxes || []).find(x => x.id === b.id);
+        const seen = f === 'lineBad' ? now && now.check && now.check.ack : now && (this._openAct(now) || {}).ackAt;
+        if (!seen && this._lineEvent(now, f)) this._sendLine(now, f).then(() => this._lineBackup(this._rawBoxes || []));
+      }, (window.__ebLineWait || 60000) + Math.random() * 15000 * (window.__ebLineWait ? 0 : 1));
+    }));
   }
-
-  async _dispatchReturnAlertOnce(pat, boxId, dept, receiver, retDate, usage, time) {
-    try {
-      const res = await fetch('https://api.github.com/repos/Rxanasmyt/Emergency-box-Notify-KPNHos/actions/workflows/return-alert.yml/dispatches', {
-        method: 'POST',
-        headers: { 'Authorization': `Bearer ${pat}`, 'Accept': 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28', 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ref: 'claude/eloquent-heisenberg-vqrypu', inputs: { boxId, dept: dept || '', receiver: receiver || '-', retDate, usage: usage || '', time } }),
-      });
-      if (!res.ok) { console.warn('[ReturnAlert] dispatch failed:', res.status); return false; }
-      return true;
-    } catch (e) { console.warn('[ReturnAlert] dispatch error:', e.message); return false; }
+  // what the ward reads under its own report
+  _lineText(b, f) {
+    const l = this._lineEvent(b, f);
+    if (!l) return null;
+    const bad = l.s !== 'sent' && l.n > 0 && l.s === 'wait';
+    return this._h('p', { className: 'pb-line ' + (l.s === 'sent' ? 'ok' : bad ? 'bad' : ''), role: 'status' },
+      l.s === 'sent' ? 'ส่งคำแจ้งไป LINE ห้องยาแล้ว' : bad ? 'ยังส่งเข้า LINE ไม่ได้ กรุณาโทรแจ้งห้องยา' : 'กำลังส่งแจ้งไป LINE ห้องยา');
   }
-  // Fire-and-forget LINE card for a confirmed box return. Called only AFTER
-  // returnBoxAndDrugsTx + logAction succeeded, so it can never create a false
-  // record; a failed alert is silent. Mirrors _triggerResolutionAlert (uses the
-  // PAT already loaded at login). usage = e.g. "Adrenaline ใช้ 2, ..." — no HN.
-  async _triggerReturnAlert(boxId, dept, receiver, retDate, usage) {
-    const pat = (this.state.ghPAT || '').trim();
-    if (!pat) return;
-    const time = this.nowTime();
-    try {
-      const ok = await this._dispatchReturnAlertOnce(pat, boxId, dept, receiver, retDate, usage, time);
-      if (!ok) await this._dispatchReturnAlertOnce(pat, boxId, dept, receiver, retDate, usage, time);
-    } catch (_) { /* fire-and-forget */ }
+  // LINE cards after a finished job or a return: called only after the record is
+  // saved. The person is told when it did not go out, the record stays.
+  _triggerResolutionAlert(kind, boxId, detail, action, note, resolvedBy) {
+    return this._lineAfterSave('resolution-alert.yml', { kind, boxId, detail, action, note: note || '', resolvedBy, date: this.isoOf(this.TODAY), time: this.nowTime() });
+  }
+  // usage = "Adrenaline ใช้ 2, …", never an HN
+  _triggerReturnAlert(boxId, dept, receiver, retDate, usage) {
+    return this._lineAfterSave('return-alert.yml', { boxId, dept: dept || '', receiver: receiver || '-', retDate, usage: usage || '', time: this.nowTime() });
+  }
+  async _lineAfterSave(file, inputs) {
+    if (await this._startWorkflow(file, inputs) === false) this.flash(`บันทึก ${inputs.boxId} แล้ว แต่ส่ง LINE ไม่สำเร็จ`);
   }
 
   // par quantities now live in DRUGS[].par
@@ -4444,7 +4400,7 @@ class Component extends DCLogic {
       if (s === 'resolved') return;
       tasks.push({
         key: `exp|${a.boxId}|${a.drugName}|${a.expiry}`, group: 'expiry', boxId: a.boxId, sort: a.daysLeft,
-        title: a.drugName + (a.isHAD ? ' ⚠ HAD' : ''),
+        title: a.drugName, had: a.isHAD,
         detail: a.daysLeft < 0 ? `หมดอายุแล้ว ${-a.daysLeft} วัน` : a.daysLeft === 0 ? 'หมดอายุวันนี้' : `หมดอายุใน ${a.daysLeft} วัน · ถึงกำหนดส่งคืนแล้ว`,
         sub: s === 'acknowledged' ? `🟡 รับทราบแล้วโดย ${act.ackBy || '—'} — รอบันทึกการดำเนินการ` : '🔴 ยังไม่รับทราบ',
         color: expired ? '#B42121' : '#C2410C', real: verifier && s === 'none' ? 'expiry' : null, a, goto: 'expiry',
@@ -4573,7 +4529,7 @@ class Component extends DCLogic {
     if (this._onNotifySettings) window.removeEventListener('eb-notify-settings', this._onNotifySettings);
     if (this._onBeforeUnload) window.removeEventListener('beforeunload', this._onBeforeUnload);
     if (this._onSwMsg && navigator.serviceWorker) navigator.serviceWorker.removeEventListener('message', this._onSwMsg);
-    clearTimeout(this._flashT); clearTimeout(this._staleT);
+    clearTimeout(this._flashT); clearTimeout(this._staleT); Object.values(this._lineT || {}).forEach(clearTimeout);
     if (this._onScrollFab) document.removeEventListener('scroll', this._onScrollFab, { capture: true });
     if (this._ripple) document.removeEventListener('click', this._ripple);
     if (this._onBeforeInstallPrompt) window.removeEventListener('beforeinstallprompt', this._onBeforeInstallPrompt);
@@ -6583,6 +6539,8 @@ footer{margin-top:26px;display:flex;gap:40px;font-size:14px}@media print{button{
   // what changed since the last one lights up on the board, and what needs
   // someone now is announced on this device.
   _boxesArrived(boxes) {
+    this._rawBoxes = boxes;
+    this._lineBackup(boxes);
     const old = this._seenBoxes, now = {};
     boxes.forEach(b => {
       const out = !!(b.dispense && !b.receiver), c = b.check && typeof b.check === 'object' ? b.check : null;
@@ -9019,7 +8977,7 @@ td.l{text-align:left;padding-left:4px}
         return h('div', { key: t.key, style: { display: 'flex', alignItems: 'center', gap: 10, padding: '10px 12px', borderRadius: 12, background: done ? '#F0FAF6' : '#FBF7F2', border: `1px solid ${done ? '#BFE5D6' : '#F0E2CF'}`, flexWrap: 'wrap' } },
           h('span', { style: { fontFamily: "'IBM Plex Mono', monospace", fontWeight: 800, fontSize: 13, color: t.color, flexShrink: 0, minWidth: 48 } }, t.boxId, h('span', { style: { display: 'block', marginTop: 5 } }, this._placeChip(this.placeOf(this.BOXES.find(b => b.id === t.boxId)).name))),
           h('div', { style: { flex: '1 1 160px', minWidth: 0 } },
-            h('div', { style: { fontSize: 13, fontWeight: 700, color: '#2A3440', lineHeight: 1.35 } }, t.title),
+            h('div', { style: { fontSize: 13, fontWeight: 700, color: '#2A3440', lineHeight: 1.35 } }, t.title, t.had ? h('span', { className: 'tk-had' }, 'HAD') : null),
             h('div', { style: { fontSize: 12, color: t.color, fontWeight: 600, marginTop: 1 } }, t.detail),
             t.sub ? h('div', { style: { fontSize: 11.5, color: '#5F7180', marginTop: 2 } }, t.sub) : null),
           h('div', { style: { display: 'flex', gap: 6, alignItems: 'center', flexShrink: 0 } },
@@ -9045,7 +9003,7 @@ td.l{text-align:left;padding-left:4px}
                 h('div', { style: { display: 'flex', flexDirection: 'column', gap: 6 } }, ...rows.map(_row)));
             }),
             _verifier ? null : h('div', { style: { fontSize: 11.5, color: '#5F7180', margin: '2px 2px 4px', lineHeight: 1.5 } }, 'ℹ️ บทบาทของคุณรับทราบได้อย่างเดียว — การรับทราบจะถูกบันทึกในประวัติการใช้งาน การบันทึกการดำเนินการเป็นหน้าที่เภสัชกร/แอดมิน')),
-          h('div', { style: { padding: '12px 16px calc(12px + env(safe-area-inset-bottom, 0px))', borderTop: '1px solid #EEF2F6', display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', background: '#FAFCFE' } },
+          h('div', { style: { padding: '12px 16px calc(12px + env(safe-area-inset-bottom, 0px))', borderTop: '1px solid #EEF2F6', display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', background: '#FAFCFE' }, className: 'tk-foot' },
             h('span', { style: { fontSize: 12, color: _ackedN ? '#0A8C79' : '#9A5A18', fontWeight: 700, flex: '1 1 120px' } }, _ackedN ? `รับทราบแล้ว ${_ackedN}/${_tk.length}` : (_bell ? '' : 'ยังไม่ได้รับทราบรายการใด')),
             !_bell && _ackedN < _tk.length ? h('button', { type: 'button', disabled: st.tasksBusy, onClick: () => this.ackAllTasks(), style: _btn({ background: '#E8F2F8', color: '#1A6FA3', opacity: st.tasksBusy ? .55 : 1 }) }, 'รับทราบทั้งหมด') : null,
             h('button', { type: 'button', disabled: (!_bell && _ackedN < 1) || st.tasksBusy, onClick: () => this.finishTasks(), style: _btn({ background: !_bell && _ackedN < 1 ? '#C9D3DC' : '#168C84', color: '#fff', cursor: !_bell && _ackedN < 1 ? 'not-allowed' : 'pointer' }) }, _bell ? 'ปิด' : 'เข้าใช้งานต่อ →'))));
@@ -9638,7 +9596,8 @@ td.l{text-align:left;padding-left:4px}
               h('button', { className: 'pb-btn ghost', onClick: () => this.closePubUsageFlow() }, 'บันทึกทีหลัง'))
             : step === 'chkdone' ? h('div', { key: 'cd', className: 'pb-body' },
               tick(`บันทึกเวลา ${st.pubChkDone.time} น.`),
-              st.pubChkDone.ok ? null : h('p', { className: 'pb-hint' }, `แจ้งห้องยาแล้ว: ${this.checkText(st.pubChkDone)} เมื่อห้องยารับทราบ จะแสดงบนหน้านี้ ถ้าต้องใช้กล่องเร็ว ๆ นี้ กรุณาโทรแจ้งห้องยาด้วย`),
+              st.pubChkDone.ok ? null : h('p', { className: 'pb-hint' }, `บันทึกแล้ว: ${this.checkText(st.pubChkDone)} เมื่อห้องยารับทราบ จะแสดงบนหน้านี้ ถ้าต้องใช้กล่องเร็ว ๆ นี้ กรุณาโทรแจ้งห้องยาด้วย`),
+              st.pubChkDone.ok ? null : this._lineText(pubBox, 'lineBad'),
               h('button', { className: 'pb-btn', onClick: () => this.closePubUsageFlow() }, 'เสร็จสิ้น'))
             : step === 'check' ? h('form', { key: 'chk', className: 'pb-body', onSubmit: e => { e.preventDefault(); this.submitPubCheck(); } },
               h('p', { className: 'pb-hint' }, 'ดูซีล สภาพกล่อง จำนวนยา และวันหมดอายุ แล้วเลือกผล'),
@@ -9695,14 +9654,14 @@ td.l{text-align:left;padding-left:4px}
             st.pubOffline ? h('div', { className: 'pb-msg', role: 'status' }, 'ไม่มีสัญญาณอินเทอร์เน็ต ข้อมูลที่เห็นอาจไม่ใช่ล่าสุด') : null,
             opened ? h('section', { className: 'pb-card pb-opn ob-' + this._openStage(pubBox, act).k, 'aria-label': 'การเปิดใช้กล่อง' },
               h('div', { className: 'pb-st', role: 'status', key: this._openStage(pubBox, act).k }, this._openStage(pubBox, act).t),
-              h('h2', null, 'เปิดใช้แล้ว', h('small', null, this._since(pubBox.openedAt, pubBox.openedTime) || this.fmtISO(pubBox.openedAt))), this._openTrack(pubBox, act),
+              h('h2', null, 'เปิดใช้แล้ว', h('small', null, this._since(pubBox.openedAt, pubBox.openedTime) || this.fmtISO(pubBox.openedAt))), act && act.ackAt ? null : this._lineText(pubBox, 'lineOpen'), this._openTrack(pubBox, act),
               h('p', { className: 'pb-hint' }, pubBox.openedTime && !pubBox.usedAt ? h('b', { className: 'warn' }, 'ยังไม่ได้บันทึกยาที่ใช้ ') : null, act && act.readyAt ? h('b', { className: 'good' }, 'กล่องใหม่พร้อมแล้ว นำกล่องนี้มาแลกที่ห้องยาได้เลย') : 'ใช้เสร็จแล้ว นำกล่องนี้มาคืนที่ห้องยา และรับกล่องใหม่ที่ตรวจสอบแล้วกลับไป'))
             : isOut ? h('section', { className: 'pb-card pb-opn' }, h('div', null, h('h2', null, 'เปิดกล่องใช้กับผู้ป่วย?'), h('p', { className: 'pb-hint' }, 'แจ้งก่อนได้เลย ห้องยาจะเตรียมกล่องใหม่ไว้ให้แลก')),
               h('button', { type: 'button', className: 'pb-btn am', onClick: () => this.openPubOpen() }, 'แจ้งเปิดกล่อง')) : null,
             h('section', { className: 'pb-card pb-ret ' + pubStatus.key },
               h('div', null, h('p', { className: 'pb-cap' }, 'ส่งคืนห้องยาภายใน'), h('strong', null, pubRetISO ? this.fmtISO(pubRetISO) : 'ยังไม่มีวันหมดอายุ')),
               pubRetISO ? h('span', null, this.daysText(pubExpiry)) : null),
-            chk ? h('div', { className: 'pb-note' + (chk.ok ? ' good' : ' warn') }, h('b', null, chk.ok ? 'ตรวจเช็กล่าสุด: ปกติ' : `พบปัญหา: ${this.checkText(chk)}`), ` · ${this.checkWhen(chk)}`, chk.ok ? null : h('div', { className: 'pb-ack' + (chk.ack ? ' on' : '') }, this.ackText(chk))) : null,
+            chk ? h('div', { className: 'pb-note' + (chk.ok ? ' good' : ' warn') }, h('b', null, chk.ok ? 'ตรวจเช็กล่าสุด: ปกติ' : `พบปัญหา: ${this.checkText(chk)}`), ` · ${this.checkWhen(chk)}`, chk.ok ? null : h('div', { className: 'pb-ack' + (chk.ack ? ' on' : '') }, this.ackText(chk)), chk.ok || chk.ack ? null : this._lineText(pubBox, 'lineBad')) : null,
             pubShort.length ? h('div', { className: 'pb-note warn' }, h('b', null, `ยาไม่ครบ ${pubShort.length} รายการ`), ' ', pubShort.map(d => `${d.name} (เหลือ ${d.qty}/${d.par})`).join(', ')) : null,
             h('section', { className: 'pb-card' }, h('h2', null, 'ยาในกล่อง', h('small', null, `${pubBD.length} รายการ`)),
               pubBD.length ? h('div', { className: 'pb-drugs' }, ...drugRows) : h('p', { className: 'pb-hint' }, 'ยังไม่มีข้อมูลยา')),
@@ -9741,9 +9700,9 @@ td.l{text-align:left;padding-left:4px}
     active.forEach(b => { deptCount[b.dept] = (deptCount[b.dept] || 0) + 1; });
     const maxDept = Math.max(1, deptCount.ER, deptCount.WARD, deptCount.LR);
     vals.deptBars = [
-      { label: 'ER · ห้องฉุกเฉิน',   sub: `${deptCount.ER} กล่อง`,   pct: `${deptCount.ER/maxDept*100}%`,   color: '#1A6FA3' },
-      { label: 'WARD · หอผู้ป่วย',   sub: `${deptCount.WARD} กล่อง`, pct: `${deptCount.WARD/maxDept*100}%`, color: '#0E7D66' },
-      { label: 'LR · ห้องคลอด',      sub: `${deptCount.LR} กล่อง`,   pct: `${deptCount.LR/maxDept*100}%`,   color: '#7C5CD6' },
+      { label: 'ER · ห้องฉุกเฉิน',   sub: `${deptCount.ER} กล่อง`,   pct: `${deptCount.ER/maxDept*100}%`,   color: '#0A74BF' },
+      { label: 'WARD · หอผู้ป่วย',   sub: `${deptCount.WARD} กล่อง`, pct: `${deptCount.WARD/maxDept*100}%`, color: '#5B2FA8' },
+      { label: 'LR · ห้องคลอด',      sub: `${deptCount.LR} กล่อง`,   pct: `${deptCount.LR/maxDept*100}%`,   color: '#C92A80' },
     ];
     // "must return urgently" banner/CTA only makes sense for boxes actually
     // dispensed out — a box still in the pharmacy with a near-expiry drug

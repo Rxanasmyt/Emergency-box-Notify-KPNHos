@@ -682,6 +682,21 @@ function renameBoxTx(oldId,newId){
 // items: [{drugIdx,lotIdx,qty,name,expiry}]
 // Ward reports the box as opened before any drug is written down. Same cycle
 // marks as the first usage entry; a box that is already open stays as it is.
+// Delivery state of the two urgent LINE messages, see _sendLine in index.html.
+function _lineNew(k){return {k,s:'wait',n:0,ms:Date.now(),at:Date.now()};}
+// 'busy' = claim it: false when it is sent already, belongs to an older event, or
+// another device took it less than 90 seconds ago (a phone may die while sending).
+function lineTx(boxId,field,k,s){
+  if(!db)return Promise.reject(new Error('no-db'));
+  const ref=db.collection(C.boxes).doc(boxId);
+  return db.runTransaction(tx=>tx.get(ref).then(d=>{
+    const l=d.exists&&d.data()[field];
+    if(!l||l.k!==k||l.s==='sent')return false;
+    if(s==='busy'&&(l.n>=5||(l.s==='busy'&&Math.abs(Date.now()-l.ms)<90000)))return false;
+    tx.update(ref,{[field]:{...l,s,ms:Date.now(),n:(l.n||0)+(s==='busy'?1:0)}});
+    return true;
+  }));
+}
 function openBoxTx(boxId,dept,date,time){
   if(!db)return Promise.reject(new Error('no-db'));
   const ref=db.collection(C.boxes).doc(boxId),cycle=db.collection(C.usageLog).doc().id;
@@ -689,8 +704,9 @@ function openBoxTx(boxId,dept,date,time){
     const b=s.exists?s.data():{};
     if(!(b.dispense&&!b.receiver)||(b.dept||'')!==dept)throw _txErr('NOT_OUT','กล่องนี้ไม่ได้อยู่ที่หน่วยงานนี้แล้ว — รีเฟรชหน้าแล้วลองใหม่');
     if(b.openedAt)return {openedNow:false,openedAt:b.openedAt,openedTime:b.openedTime||'',cycle:b.cycle||''};
-    tx.update(ref,{openedAt:date,openedTime:time,cycle,usedAt:''});
-    return {openedNow:true,openedAt:date,openedTime:time,cycle};
+    const box={openedAt:date,openedTime:time,cycle,usedAt:'',lineOpen:_lineNew(cycle)};
+    tx.update(ref,box);
+    return {openedNow:true,openedAt:date,openedTime:time,cycle,box:{...b,...box}};
   }));
 }
 function logUsageListTx(boxId,dept,items,hn,patientName,recordedAt,recordedTime){
@@ -719,9 +735,10 @@ function logUsageListTx(boxId,dept,items,hn,patientName,recordedAt,recordedTime)
     // while the box is still in the same cycle (voidUsageTx)
     const cycle=boxData.openedAt?(boxData.cycle||''):usageRefs[0].id;
     const usedAt=recordedAt+' '+recordedTime;
-    tx.update(boxRef,boxData.openedAt?{usedAt}:{openedAt:recordedAt,openedTime:recordedTime,cycle,usedAt});
+    const box=boxData.openedAt?{usedAt}:{openedAt:recordedAt,openedTime:recordedTime,cycle,usedAt,lineOpen:_lineNew(cycle)};
+    tx.update(boxRef,box);
     items.forEach((it,i)=>tx.set(usageRefs[i],{boxId,dept:dept||boxData.dept||'',drugName:it.name,expiry:it.expiry||'',cycle,qty:it.qty,hn:hn||'',patientName:patientName||'',recordedAt,recordedTime,createdAt:ts}));
-    return {drugs,openedNow:!boxData.openedAt};
+    return {drugs,openedNow:!boxData.openedAt,box:{...boxData,...box}};
   })).catch(err=>{if(!err.code)console.error('[Sync] logUsageListTx failed:',err.message);throw err;});
 }
 // Cancels one wrong usage entry. usage_log stays append-only: a counter-entry
@@ -763,8 +780,10 @@ function logBoxCheckTx(boxId,dept,check){
     // acknowledgement and tell the caller, so LINE is not sent twice
     const p=b.check,same=!!p&&p.ok===false&&check.ok===false&&p.date>=b.dispense&&(p.note||'')===(check.note||'')&&JSON.stringify([...(p.why||[])].sort())===JSON.stringify([...(check.why||[])].sort());
     const saved=same&&p.ack?{...check,ack:p.ack}:check;
-    tx.update(ref,{check:saved});
-    return {check:saved,repeat:same};
+    // the same problem again keeps the state of the message already sent for it
+    const k=`${check.date}|${check.time}`,box={check:saved,...(check.ok===false?{lineBad:same&&b.lineBad?{...b.lineBad,k}:_lineNew(k)}:{})};
+    tx.update(ref,box);
+    return {check:saved,repeat:same,box:{...b,...box}};
   }));
 }
 // Pharmacy side: "we have seen this problem". Refused if the ward has sent a
@@ -1075,5 +1094,5 @@ function fetchBackup(){
     return [name,rows];
   }))).then(Object.fromEntries);
 }
-window.EB_Sync={fetchBackup,startLoginBoxes,stopLoginBoxes,whenAuthReady,initUsersOnly,initFirebaseSync,startPublicSync,stopSync,stopAll,logAudit,syncBoxes,syncUsers,patchUser,deleteUser,guardedAdminChangeTx,boxTx,syncBoxDrugs,resetBoxesBatch,returnBoxAndDrugsTx,saveEditDrugsTx,saveBoxStdTx,setBoxRetiredTx,renameBoxTx,openBoxTx,logUsageListTx,voidUsageTx,logBoxCheckTx,ackBoxCheckTx,listenUsageLog,listenAllUsageLog,getDeptPins,syncDeptPins,fetchAuditRange,fetchUsageLogRange,fetchBoxHistory,logKpiEvent,fetchKpiEvents,listenKpiEvents,logKpiInvestigation,fetchKpiInvestigations,listenKpiInvestigations,syncExpiryAction,listenExpiryActions,syncBoxOpenAction,listenBoxOpenActions};
+window.EB_Sync={fetchBackup,startLoginBoxes,stopLoginBoxes,whenAuthReady,initUsersOnly,initFirebaseSync,startPublicSync,stopSync,stopAll,logAudit,syncBoxes,syncUsers,patchUser,deleteUser,guardedAdminChangeTx,boxTx,syncBoxDrugs,resetBoxesBatch,returnBoxAndDrugsTx,saveEditDrugsTx,saveBoxStdTx,setBoxRetiredTx,renameBoxTx,lineTx,openBoxTx,logUsageListTx,voidUsageTx,logBoxCheckTx,ackBoxCheckTx,listenUsageLog,listenAllUsageLog,getDeptPins,syncDeptPins,fetchAuditRange,fetchUsageLogRange,fetchBoxHistory,logKpiEvent,fetchKpiEvents,listenKpiEvents,logKpiInvestigation,fetchKpiInvestigations,listenKpiInvestigations,syncExpiryAction,listenExpiryActions,syncBoxOpenAction,listenBoxOpenActions};
 })();
