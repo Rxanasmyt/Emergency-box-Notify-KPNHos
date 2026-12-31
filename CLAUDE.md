@@ -834,3 +834,11 @@ Direct request, after the admin shared a screenshot of a different hospital app'
   4. The QR page shows the state (`_lineText`, `.pb-line`): red = phone the pharmacy. "sent" means GitHub accepted the job, not that LINE delivered it, so keep the wording "ส่งคำแจ้งไป LINE".
   5. Return and "job done" messages that fail twice are told to the person who saved; the record itself is kept.
   6. Dashboard order: urgent banner, box board, notes, to-do, figures. The department bars use the place colours. On phones the entry screen drops the heading that repeats the stepper.
+- **v2.83.0 — box form: progress, jump to what is missing, draft.** Where this disagrees with older notes above, this wins:
+  1. **`validateForm()` messages are also the list above the save button** (`.fm`, inside `vals.submitEl`). `_missSel(err)` maps a message to its field by its wording: a new or reworded message needs a look there. `trySubmit()` scrolls to the first missing field on the page and names only that one in the toast. The button no longer counts missing fields.
+  2. **`lotEdit(id, d, i, lot, li)`** (`.dl-e`) is the one lot editor, shared by register Stage 1 and Detail. `_lotBad(lot)` says why a lot cannot be saved; a row with only good lots gets the green mark and counts in the sticky bar (`.rp`). That bar needs `overflow: clip` on the table's frame, `hidden` breaks sticky.
+  3. **Stage 1 draft** (`_draftWatch/_draftGet/_draftUse/_draftClear`, `localStorage.eb_draft`): saved half a second after typing, offered ("ใช้ต่อ"/"ทิ้ง") when the same user opens the same box in the same round (`_draftKey`) with the same standard list, for 2 days. Never filled in unasked. Stage 2 ticks are not kept on purpose: the check has to be done again. Keep patient data out of it.
+  4. In Stage 2 the whole drug row ticks; the checkbox itself stops propagation. The HAD confirmation is `#f-had` with `role="checkbox"`.
+  5. `componentDidUpdate` puts `.page-content` back to the top when the screen, mode or picker/form changes (not while a LINE link highlights a row).
+  6. The box's date is no longer carried over from the box opened before unless the user typed it.
+  7. The KPI tests that failed on 1 January pass on any mid-month date; they are not an app fault.

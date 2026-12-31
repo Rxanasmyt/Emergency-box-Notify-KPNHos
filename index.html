@@ -1853,6 +1853,22 @@ html.tx1 .rf, html.tx1 .cf-card { zoom: 1.08; max-height: calc((100dvh - 32px) /
   /* the stepper above already says which of the three jobs this is */
   .entry-sheet > div:nth-child(2) { padding: 18px 16px !important; } .entry-sheet > div:nth-child(2) > div:first-child { display: none !important; }
 }
+/* ===== v2.83 ===== */
+.flash-toast { width: max-content; max-width: min(560px, 92vw); box-sizing: border-box; }
+.drug-row { cursor: default; } .drug-row.vf { cursor: pointer; } .drug-row.dn { background: #F4FBF8 !important; }
+.dn-i { display: block; width: 18px; height: 18px; margin: auto; border-radius: 50%; background: #169C7F url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='18' height='18' fill='none'><path d='M5 9.4l2.7 2.7L13 6.6' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/></svg>") center; animation: chipPop .3s cubic-bezier(.2,.8,.2,1) both; }
+.rp { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 14px; padding: 11px 16px; background: #F3F8FB; border-bottom: 1px solid #DCE7EE; font-size: 13px; color: #1C4A66; } .rp b { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.rp i { flex: 1; height: 7px; border-radius: 4px; background: #DAE6EE; overflow: hidden; } .rp u { display: block; height: 100%; border-radius: 4px; background: #1A6FA3; transform-origin: left; transition: transform .35s cubic-bezier(.2,.8,.2,1), background .2s ease; } .rp.all { background: #E6F6F0; color: #0B5F4D; } .rp.all u { background: #169C7F; }
+.fm { flex: 1 1 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 7px; font-size: 13px; text-align: left !important; } .fm b { margin-right: 4px; color: #7A4A05; } .fm button, .fm span { min-height: 34px; padding: 6px 12px; border-radius: 9px; background: #FFF4DF; color: #7A4A05; font: 600 13px/1.5 'IBM Plex Sans Thai', sans-serif; text-align: left; }
+.fm button { border: 1px solid #EBCB8D; cursor: pointer; transition: background .15s ease; } .fm button::after { content: '↑'; margin-left: 7px; } .fm button:hover { background: #FFE9BF; }
+.dl-d.past { border-color: #D93A3A; background: #FEF2F2; color: #A81E1E; font-weight: 600; } .lt .dl-e { margin: 8px 0 0; }
+.f-here { animation: fHere 1.3s ease-out both !important; } @keyframes fHere { 0%, 60% { box-shadow: 0 0 0 4px rgba(217,119,6,.55); } 100% { box-shadow: 0 0 0 4px rgba(217,119,6,0); } }
+.df { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 12px; padding: 11px 14px; border-radius: 12px; background: #E3F0F9; color: #154A6B; font-size: 13.5px; animation: offIn .28s cubic-bezier(.2,.8,.2,1); } .df > span { flex: 1 1 220px; } .df button { min-height: 38px; padding: 0 16px; border: 1px solid #A9CBE1; border-radius: 9px; background: #fff; color: #165C88; font-family: inherit; font-size: 13px; font-weight: 700; cursor: pointer; } .df button.df-y { border-color: #165C88; background: #165C88; color: #fff; }
+@media (max-width: 768px) {
+  .ebs { flex-wrap: nowrap !important; overflow-x: auto; margin: 0 -16px; padding: 4px 16px 8px; scrollbar-width: none; } .ebs::-webkit-scrollbar { display: none; } .ebs > button { flex: none; }
+  .lt { padding-left: 0 !important; } .fm button { min-height: 42px; } .df button { min-height: 44px; }
+  .xp { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; } .xp::-webkit-scrollbar { display: none; } .xp > * { flex: none; }
+}
 </style>
 </helmet>
 
@@ -2435,7 +2451,7 @@ html.tx1 .rf, html.tx1 .cf-card { zoom: 1.08; max-height: calc((100dvh - 32px) /
             <!-- Per-drug data table (qty + expiry, or verify checklist in Stage 2) -->
             <div style="margin-bottom: 18px;">
               <label style="display: block; font-size: 12.5px; font-weight: 600; color: #4A5C6A; margin-bottom: 10px;">{{ regDrugTableLabel }} <span style="font-weight: 400; color: #667886;">(<span style="color:#C2410C; font-weight:600;">HAD</span> = High Alert Drug)</span></label>
-              <div style="border: 1px solid #E7EEF3; border-radius: 14px; overflow: hidden;">{{ regDrugTableEl }}</div>
+              {{ regDraftEl }}<div style="border: 1px solid #E7EEF3; border-radius: 14px; overflow: hidden; overflow: clip;">{{ regDrugTableEl }}</div>
             </div>
 
             <!-- Auto-detected near drug + return date -->
@@ -3305,7 +3321,7 @@ class Component extends DCLogic {
   // and daysLeft shown in the alert banner could differ by ±1 from what
   // register/detail screens compute for the very same lot.
   // Must equal sw.js's CACHE_NAME suffix — .github/scripts/check-syntax.js fails the deploy if they differ.
-  get APP_VERSION() { return '2.82.0'; }
+  get APP_VERSION() { return '2.83.0'; }
   // Worked out once a minute: a single render asks for it hundreds of times, and
   // toLocaleString made that 85% of all the time spent drawing a screen.
   get TODAY() {
@@ -3386,6 +3402,49 @@ class Component extends DCLogic {
     const h = React.createElement;
     return top.length ? h('div', { className: 'xp', key: 'xp' }, h('span', null, 'วันที่มีในกล่องอื่น'),
       ...top.map(x => h('button', { key: x, type: 'button', title: 'เทียบกับวันที่บนซองยาก่อนกด', onClick: () => set(x) }, this.fmtISO(x), ' ', h('small', null, `${n[x]} กล่อง`)))) : null;
+  }
+  // why this lot cannot be saved yet: '' = fine
+  _lotBad(l) {
+    if (!l.expiry) return 'ยังไม่ใส่วันหมดอายุ';
+    const t = this.isoOf(this.TODAY);
+    return l.expiry < t ? 'หมดอายุแล้ว' : l.expiry > this.isoOf(this.addDays(t, 3652)) ? 'วันหมดอายุไกลเกินไป' : '';
+  }
+  // Where on the form the thing a validateForm() message asks for is. '' = nothing to jump to.
+  _missSel(err) {
+    return /พิมพ์ใบกล่อง/.test(err) ? '#f-print' : /วันหมดอายุ|ยาหมดอายุ/.test(err) && !/วันผลิต/.test(err) ? '.dl-d.bad' : /ผลิต/.test(err) ? '#f-mfg'
+      : /ยา HAD/.test(err) ? '#f-had' : /ติ๊กตรวจสอบ/.test(err) ? '.drug-row [role=checkbox][aria-checked="false"]' : /หน่วยงานที่เบิก/.test(err) ? '#f-dept' : '';
+  }
+  _goMiss(err) {
+    const sel = this._missSel(err), el = sel && document.querySelector(sel); if (!el) return false;
+    el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    el.classList.remove('f-here'); void el.offsetWidth; el.classList.add('f-here');
+    setTimeout(() => { try { el.focus({ preventScroll: true }); } catch (_) {} el.classList.remove('f-here'); }, 1400);
+    return true;
+  }
+  // ===== Stage 1 draft: a reload, a flat battery or the idle logout must not cost
+  // ten drugs of typing. Kept on this device, for the same person and the same round
+  // of the same box; offered, never filled in by itself. No patient data in it.
+  _draftKey(b) { return [b.stdAt, b.retDate, b.rejectedAt, b.preparedAt, b.registeredAt].map(x => x || '').join('|'); }
+  _draftGet() {
+    if (this._draft === undefined) { try { this._draft = JSON.parse(localStorage.getItem('eb_draft') || 'null'); } catch (_) { this._draft = null; } }
+    const d = this._draft, st = this.state, b = d && this.BOXES.find(x => x.id === d.eb);
+    return b && st.currentUser && d.u === st.currentUser.username && Date.now() - d.at < 2 * 864e5 && this._regStage(b) === 'none' && d.k === this._draftKey(b)
+      && Array.isArray(d.drugs) && this._stdSig(d.drugs) === this._stdSig((this.BOX_DRUGS || {})[d.eb] || []) ? d : null;
+  }
+  _draftClear() { clearTimeout(this._draftT); this._draftT = null; this._draft = null; try { localStorage.removeItem('eb_draft'); } catch (_) {} }
+  _draftWatch() {
+    const st = this.state, b = st.screen === 'entry' && st.formMode === 'register' && !st.regLanding && this._regTouched && !st.submitting && this.BOXES.find(x => x.id === st.regEB);
+    if (!b || this._regStage(b) !== 'none') return;
+    const drugs = (st.boxDrugs || {})[st.regEB]; if (!drugs || (this._draftSeen === drugs && this._draftMfg === st.regMfg)) return;
+    this._draftSeen = drugs; this._draftMfg = st.regMfg;
+    clearTimeout(this._draftT);
+    const d = { u: st.currentUser.username, eb: st.regEB, k: this._draftKey(b), at: Date.now(), time: this.nowTime(), mfg: st.regMfg, drugs };
+    this._draftT = setTimeout(() => { this._draft = d; try { localStorage.setItem('eb_draft', JSON.stringify(d)); } catch (_) {} }, 500);
+  }
+  _draftUse() {
+    const d = this._draftGet(); if (!d || d.eb !== this.state.regEB) return;
+    this._regTouched = true;
+    this.setState(s => ({ regMfg: d.mfg, regPrinted: false, boxDrugs: { ...(s.boxDrugs || this.BOX_DRUGS), [d.eb]: this.withHad(d.drugs.map(x => ({ ...x, lots: (x.lots || []).map(l => ({ ...l })) }))) } }));
   }
   _ceYearBadge(iso) {
     if (!iso) return null;
@@ -4345,6 +4404,9 @@ class Component extends DCLogic {
   }
   componentDidUpdate() {
     this._syncDialogFocus();
+    // another screen, or another box opened: start at its top, not where the last one was scrolled to
+    const st = this.state, m = st.formMode, at = st.screen + (st.screen === 'entry' ? m + (m === 'register' ? st.regLanding : m === 'dispense' ? st.dispLanding : st.retLanding) : '');
+    if (at !== this._scrollAt) { this._scrollAt = at; const el = !st.highlightAlert && document.querySelector('.page-content'); if (el) el.scrollTop = 0; }
     const n = this._badgeN || 0;
     if (!this.state.publicView && n !== this._badgeShown) {
       this._badgeShown = n;
@@ -4352,6 +4414,7 @@ class Component extends DCLogic {
       try { if (navigator.setAppBadge) (n ? navigator.setAppBadge(n) : navigator.clearAppBadge()).catch(() => {}); } catch (_) {}
     }
     if (!this.state.authed || !this.state.currentUser) return;
+    this._draftWatch();
     const me = (this.state.users || []).find(u => u.username === this.state.currentUser.username);
     if (!me) {
       // logout() clears every toast, so say why on the login form itself
@@ -5932,6 +5995,7 @@ class Component extends DCLogic {
     // logged in and doing this action right now (see doLogin/go2), never a
     // stale name left over from a previous person's Stage 1/2 submission.
     if (_selBox && _selBox.mfg) _upd.regMfg = _selBox.mfg;
+    else if (!this._regTouched && st.regMfg && id !== st.regEB && (this.BOXES.find(b => b.id === st.regEB) || {}).mfg === st.regMfg) _upd.regMfg = ''; // the last box's own date, nobody typed it
     const _u = st.currentUser;
     if (_u) { _upd.regPreparer = _u.name; _upd.regChecker = _u.name; }
     _upd.boxDrugs = { ...(st.boxDrugs || this.BOX_DRUGS || {}), [id]: _existBD.map(d => ({ ...d, lots: (d.lots || []).map(l => ({ ...l })) })) };
@@ -7618,7 +7682,10 @@ footer{margin-top:26px;display:flex;gap:40px;font-size:14px}@media print{button{
     if (this._isOffline()) return;
     const errs = this.validateForm();
     if (errs.length) {
-      this.flash('กรอกไม่ครบ: ' + errs.join(' · '));
+      // go to the first of them on the page; the whole list stands above the button
+      const y = (x) => { const s = this._missSel(x), e = s && document.querySelector(s); return e ? e.getBoundingClientRect().top : Infinity; };
+      const first = errs.slice().sort((a, b) => (y(a) > y(b)) - (y(a) < y(b)))[0];
+      this.flash('กรอกไม่ครบ: ' + (this._goMiss(first) ? first + (errs.length > 1 ? ` และอีก ${errs.length - 1} อย่าง` : '') : errs.join(' · ')));
       this.setState(s => ({ shakeCount: s.shakeCount + 1 }));
       return;
     }
@@ -7835,6 +7902,7 @@ footer{margin-top:26px;display:flex;gap:40px;font-size:14px}@media print{button{
         const prepOk = await this._boxTx(box, { mfg: this.state.regMfg, preparer: regPreparer, preparedAt: this.isoOf(this.TODAY), checker: '', registeredAt: '', rejectedReason: '', rejectedAt: '', dispense: '', dispenser: '', receiver: '', retDate: '', openedAt: '', prepStartedAt: '' },
           (BD[regEB] || []).map(d => ({ ...d, verified: false, lots: (d.lots || []).map(({ depleted, ...l }) => l) })));
         if (!prepOk) { this.setState({ submitting: false }); return; }
+        this._draftClear();
         msg = `จัดเตรียมกล่อง ${regEB} เรียบร้อย · รอเภสัชกรตรวจสอบก่อนจึงจะพร้อมจ่าย`;
         regSub = 'บันทึกแล้ว · ขั้นต่อไป: เภสัชกรตรวจสอบ';
         this.logAction({ cat: 'register', action: 'จัดเตรียมกล่อง', eb: regEB, dept: '—', drug: `จพ.จัดยาเข้ากล่อง รอเภสัชกรตรวจสอบ` });
@@ -9881,7 +9949,7 @@ td.l{text-align:left;padding-left:4px}
     const formErrs = this.validateForm();
     const formValid = formErrs.length === 0;
     const isSubmitting = st.submitting;
-    vals.submitEl = h('button', {
+    const submitBtn = h('button', {
       key: 'submit_' + mode + (formValid ? '_ok' : '_no_' + st.shakeCount),
       className: formValid && !isSubmitting ? 'btn-primary' : 'form-shake-el',
       onClick: () => this.trySubmit(),
@@ -9889,7 +9957,10 @@ td.l{text-align:left;padding-left:4px}
       title: formValid ? (isSubmitting ? 'กำลังบันทึก...' : '') : 'ต้องกรอก: ' + formErrs.join(' · '),
       style: { display: 'flex', alignItems: 'center', gap: 9, height: 50, padding: '0 26px', border: 'none', borderRadius: 13, fontFamily: 'inherit', fontSize: 14.5, fontWeight: 600, cursor: isSubmitting ? 'not-allowed' : 'pointer', color: '#fff', background: isSubmitting ? '#7BA8C8' : (formValid ? theme.accent : '#AEBDC8'), boxShadow: formValid && !isSubmitting ? `0 8px 24px ${theme.shadow}` : 'none', transition: 'all .25s cubic-bezier(.34,1.56,.64,1)', opacity: isSubmitting ? 0.75 : 1 },
     }, ic(isSubmitting ? ICONS.clock : ICONS.check, 18), h('span', null, isSubmitting ? 'กำลังบันทึก...' : submitLabels[mode]),
-       !isSubmitting && !formValid ? h('span', { style: { fontSize: 12, fontWeight: 600, marginLeft: 2 } }, `· ขาด ${formErrs.length} ช่อง`) : null);
+       null);
+    // what is still missing, each a tap away from the field itself
+    vals.submitEl = h(React.Fragment, null, formValid || isSubmitting ? null : h('div', { className: 'fm', key: 'fm' }, h('b', null, `ยังขาด ${formErrs.length} อย่าง`),
+      ...formErrs.map(x => { const t = x.replace(/ \(กดปุ่ม.*/, ''); return this._missSel(x) ? h('button', { key: x, type: 'button', onClick: () => this._goMiss(x) }, t) : h('span', { key: x }, t); })), submitBtn);
 
     // reusable select builder (kept for swap EB only)
     const chevron = "url(\"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='14' height='14' fill='none'><path d='M3 5l4 4 4-4' stroke='%235F7180' stroke-width='1.8' stroke-linecap='round'/></svg>\")";
@@ -9903,13 +9974,15 @@ td.l{text-align:left;padding-left:4px}
     // statusMap: optional { [id]: statusObj } for expiry dot per chip
     const mkEBChips = (value, onChange, ids, accent, statusMap) => {
       if (!ids.length) return h('div', { style: { fontSize: 12.5, color: '#E03E3E', padding: '10px 14px', background: '#FCEDED', borderRadius: 10, border: '1px solid #F4C9C9' } }, '— ไม่มีกล่อง —');
-      return h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 2 } },
+      return h('div', { className: 'ebs', style: { display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 2 } },
         ...ids.map(id => {
           const on = value === id || (!value && id === ids[0]);
           const dotColor = statusMap && statusMap[id] ? statusMap[id].color : null;
           const dotVisible = dotColor && statusMap[id].key !== 'ok';
           return h('button', {
-            key: id, type: 'button',
+            key: id, type: 'button', 'aria-pressed': on,
+            // on a phone the boxes are one sliding row: bring the chosen one into it, once
+            ref: on ? (el) => { const k = mode + id; if (el && this._chipAt !== k) { this._chipAt = k; const b = el.parentElement, r = el.getBoundingClientRect(), q = b.getBoundingClientRect(); if (r.right > q.right - 40 || r.left < q.left) b.scrollLeft += r.left - q.left - 60; } } : undefined,
             onClick: () => onChange(id),
             style: {
               height: 40, padding: '0 13px', borderRadius: 10, display: 'flex', alignItems: 'center', gap: 6,
@@ -10101,11 +10174,12 @@ td.l{text-align:left;padding-left:4px}
       ? h(React.Fragment, null,
           h('label', { style: { display: 'block', fontSize: 12.5, fontWeight: 600, color: '#4A5C6A', marginBottom: 7 } }, 'วันที่ผลิต (Lot)'),
           h('input', {
-            type: 'date', value: st.regMfg,
+            type: 'date', id: 'f-mfg', 'aria-label': 'วันที่ผลิต', value: st.regMfg,
             onChange: (e) => { this._regTouched = true; this.setState({ regMfg: e.target.value, regPrinted: false }); },
             style: { width: '100%', height: 46, border: '1.5px solid #DBE4EB', borderRadius: 11, padding: '0 14px', fontSize: 14, color: '#15242E', background: '#fff' },
           }),
-          this._ceYearBadge(st.regMfg) ? h('div', { style: { marginTop: 5 } }, this._ceYearBadge(st.regMfg)) : null,
+          st.regMfg ? h('div', { style: { marginTop: 5 } }, this._ceYearBadge(st.regMfg))
+            : h('div', { className: 'xp', style: { padding: 0, marginTop: 6 } }, h('button', { type: 'button', onClick: () => { this._regTouched = true; this.setState({ regMfg: this.isoOf(this.TODAY), regPrinted: false }); } }, 'ใช้วันนี้ ' + this.fmtISO(this.isoOf(this.TODAY)))),
         )
       : h(React.Fragment, null,
           h('label', { style: { display: 'block', fontSize: 12.5, fontWeight: 600, color: '#4A5C6A', marginBottom: 7 } }, 'วันที่ผลิต (Lot) · ผู้จัดเตรียม'),
@@ -10132,6 +10206,18 @@ td.l{text-align:left;padding-left:4px}
       });
     };
 
+    // one lot while editing: the register form and Detail's editor share it
+    const lotEdit = (id, d, i, lot, li) => h('div', { key: li, className: 'dl-e' },
+          (d.lots || []).length > 1 ? h('small', null, 'Lot ' + (li + 1)) : null,
+          h('div', { className: 'dl-q' },
+            h('button', { type: 'button', 'aria-label': `ลด ${d.name}`, onClick: () => this.setLotField(id, i, li, 'qty', Math.max(0, (lot.qty || 0) - 1)) }, '−'),
+            h('input', { type: 'number', min: 0, inputMode: 'numeric', 'aria-label': `จำนวน ${d.name}`, value: lot.qty, onChange: (e) => this.setLotField(id, i, li, 'qty', Math.max(0, parseInt(e.target.value || '0', 10) || 0)) }),
+            h('button', { type: 'button', 'aria-label': `เพิ่ม ${d.name}`, onClick: () => this.setLotField(id, i, li, 'qty', (lot.qty || 0) + 1) }, '+')),
+          h('input', { type: 'date', className: 'dl-d' + (this._lotBad(lot) ? ' bad' + (lot.expiry ? ' past' : '') : ''), 'aria-label': `วันหมดอายุ ${d.name}`, value: lot.expiry, onChange: (e) => this.setLotField(id, i, li, 'expiry', e.target.value) }),
+          this._ceYearBadge(lot.expiry),
+          (d.lots || []).length > 1 ? h('button', { type: 'button', className: 'dl-x', 'aria-label': `ลบ Lot ${li + 1} ของ ${d.name}`, onClick: () => this.removeLot(id, i, li) }, '×') : null,
+          this._expPicks(d.name, lot.expiry, (x) => this.setLotField(id, i, li, 'expiry', x)));
+
     // per-drug editable table for the selected EB (edits boxDrugs directly — single source of truth)
     const regBD = BDdash;
     const regList = regBD[st.regEB] || [];
@@ -10141,6 +10227,7 @@ td.l{text-align:left;padding-left:4px}
     // + per-drug verify checkbox in Stage 2 (เภสัชกร/admin), fully read-only when locked
     const warnIco = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none"><path d="M12 3.5l9 16H3l9-16z" fill="#EE8A2B"/><path d="M12 10v3.5M12 16.3v.1" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></svg>';
     const checkSmallSVG = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    const rowDone = (d) => vals.regIsVerifyStep ? !!d.verified : vals.regIsEditable && (d.lots || []).length > 0 && d.lots.every(l => !this._lotBad(l));
     const rRows = regList.map((d, i) => {
       const dExp = this.drugMinExp(d);
       const isNear = !!dExp && dExp === regNearISO;
@@ -10157,29 +10244,16 @@ td.l{text-align:left;padding-left:4px}
             h('span', { style: { fontSize: 13, fontWeight: _isPast || lotIsMin ? 600 : 400, color: _isPast ? '#B91C1C' : lotIsMin ? '#C2410C' : '#4A5C6A' } }, this.fmtISO(lot.expiry) || '— ไม่มีวันหมดอายุ'),
           );
         }
-        return h('div', { key: li, style: { display: 'flex', alignItems: 'center', gap: 8, marginTop: li > 0 ? 6 : 0, flexWrap: 'wrap', rowGap: 4 } },
-          h('span', { style: { fontSize: 10.5, color: '#667886', fontWeight: 600, width: 42, textAlign: 'right', flexShrink: 0 } }, `Lot ${li + 1}`),
-          h('div', { style: { display: 'flex', alignItems: 'center', gap: 2, background: '#F7FAFC', border: '1.5px solid #DBE4EB', borderRadius: 9, overflow: 'hidden', height: 38 } },
-            h('button', { onClick: () => this.setLotField(st.regEB, i, li, 'qty', Math.max(0, (lot.qty || 0) - 1)), style: { width: 32, height: '100%', border: 'none', background: 'transparent', cursor: 'pointer', fontSize: 18, fontWeight: 700, color: '#5F7180', display: 'flex', alignItems: 'center', justifyContent: 'center' } }, '−'),
-            h('input', { type: 'number', min: 0, value: lot.qty, onChange: (e) => this.setLotField(st.regEB, i, li, 'qty', Math.max(0, parseInt(e.target.value || '0', 10))),
-              style: { width: 44, height: '100%', border: 'none', borderLeft: '1px solid #E7EEF3', borderRight: '1px solid #E7EEF3', textAlign: 'center', fontFamily: "'IBM Plex Mono', monospace", fontSize: 14, fontWeight: 600, color: '#15242E', background: 'transparent', outline: 'none' } }),
-            h('button', { onClick: () => this.setLotField(st.regEB, i, li, 'qty', (lot.qty || 0) + 1), style: { width: 32, height: '100%', border: 'none', background: 'transparent', cursor: 'pointer', fontSize: 18, fontWeight: 700, color: '#1A6FA3', display: 'flex', alignItems: 'center', justifyContent: 'center' } }, '+'),
-          ),
-          h('input', { type: 'date', value: lot.expiry, onChange: (e) => this.setLotField(st.regEB, i, li, 'expiry', e.target.value),
-            style: (() => { const _today = this.isoOf(this.TODAY); const _isPast = lot.expiry && lot.expiry < _today; return { width: 152, height: 38, border: _isPast ? '1.5px solid #E03E3E' : lotIsMin ? '1.5px solid #EFB789' : '1.5px solid #DBE4EB', borderRadius: 9, padding: '0 10px', fontSize: 13, color: _isPast ? '#B91C1C' : lotIsMin ? '#C2410C' : '#15242E', fontWeight: _isPast || lotIsMin ? 600 : 400, background: _isPast ? '#FEF2F2' : lotIsMin ? '#FFFBF7' : '#fff', flexShrink: 0 }; })() }),
-          this._ceYearBadge(lot.expiry),
-          d.lots.length > 1 ? h('button', { onClick: () => this.removeLot(st.regEB, i, li), title: 'ลบ Lot นี้', style: { width: 30, height: 30, flexShrink: 0, border: 'none', borderRadius: 7, background: '#FCEDED', color: '#E03E3E', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 14, fontWeight: 700 } }, '×') : null,
-          this._expPicks(d.name, lot.expiry, (x) => this.setLotField(st.regEB, i, li, 'expiry', x)),
-        );
+        return lotEdit(st.regEB, d, i, lot, li);
       });
       const verifyCheckbox = vals.regIsVerifyStep ? h('button', {
         key: 'verifychk_' + i + '_' + d.verified,
         role: 'checkbox', 'aria-checked': !!d.verified, 'aria-label': `ตรวจสอบ ${d.name} แล้ว`,
-        onClick: () => this.toggleDrugVerified(st.regEB, i),
+        onClick: (e) => { e.stopPropagation(); this.toggleDrugVerified(st.regEB, i); },
         title: d.verified ? 'ตรวจสอบแล้ว' : 'ติ๊กเมื่อตรวจสอบยาตัวนี้แล้ว',
         style: { width: 26, height: 26, flexShrink: 0, borderRadius: 7, border: d.verified ? '1.5px solid #169C7F' : '1.5px solid #C4D0DA', background: d.verified ? '#169C7F' : '#fff', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', transition: 'all .18s cubic-bezier(.34,1.56,.64,1)', animation: d.verified ? 'chipPop .3s cubic-bezier(.34,1.56,.64,1) both' : 'none' },
       }, d.verified ? ic(checkSmallSVG, 14) : null) : null;
-      return h('div', { key: d.name, className: 'drug-row' + (d.had ? ' drug-row-had' : ''), style: { padding: '12px 16px', borderBottom: i < regList.length - 1 ? '1px solid #F0F4F7' : 'none', background: isNear ? '#FFF7F1' : (d.had ? undefined : (vals.regIsVerifyStep && d.verified ? '#F2FBF7' : '#fff')), animation: `rowIn .3s cubic-bezier(.34,1.56,.64,1) ${i * 40}ms both` } },
+      return h('div', { key: d.name, className: 'drug-row' + (d.had ? ' drug-row-had' : '') + (vals.regIsVerifyStep ? ' vf' : '') + (rowDone(d) ? ' dn' : ''), onClick: vals.regIsVerifyStep ? () => this.toggleDrugVerified(st.regEB, i) : undefined, style: { padding: '12px 16px', borderBottom: i < regList.length - 1 ? '1px solid #F0F4F7' : 'none', background: isNear ? '#FFF7F1' : (d.had ? undefined : (vals.regIsVerifyStep && d.verified ? '#F2FBF7' : '#fff')), animation: `rowIn .3s cubic-bezier(.34,1.56,.64,1) ${i * 40}ms both` } },
         // drug header row
         // (d.lots || []) — a manually-edited box_drugs doc (e.g. via Firebase
         // Console) missing the nested lots array must not crash this whole
@@ -10188,7 +10262,7 @@ td.l{text-align:left;padding-left:4px}
         h('div', { style: { display: 'flex', alignItems: 'center', gap: 10, marginBottom: (d.lots || []).length > 0 ? 8 : 0 } },
           verifyCheckbox,
           h('span', { style: { fontFamily: "'IBM Plex Mono', monospace", fontSize: 12, color: isNear ? '#C2410C' : '#B6C2CC', width: 22, textAlign: 'center', flexShrink: 0 } },
-            isNear ? h('span', { title: 'ใกล้หมดอายุที่สุด', style: { display: 'flex' }, dangerouslySetInnerHTML: { __html: warnIco } }) : String(i + 1).padStart(2, '0')),
+            vals.regIsEditable && rowDone(d) ? h('span', { className: 'dn-i', role: 'img', 'aria-label': 'ครบแล้ว' }) : isNear ? h('span', { title: 'ใกล้หมดอายุที่สุด', style: { display: 'flex' }, dangerouslySetInnerHTML: { __html: warnIco } }) : String(i + 1).padStart(2, '0')),
           h('div', { style: { display: 'flex', alignItems: 'baseline', gap: 7, flexWrap: 'wrap', minWidth: 0, flex: 1 } },
             h('span', { style: { fontSize: 13.5, fontWeight: 600, color: '#15242E' } }, d.name),
             d.had ? h('span', { style: { fontSize: 9.5, fontWeight: 700, color: '#C2410C', background: '#FCEEE3', borderRadius: 4, padding: '1px 5px' } }, 'HAD') : null),
@@ -10197,14 +10271,15 @@ td.l{text-align:left;padding-left:4px}
             vals.regIsEditable ? h('button', { onClick: () => this.addLot(st.regEB, i), title: 'เพิ่ม Lot (ยาคนละวันหมดอายุ)', style: { height: 30, padding: '0 10px', border: '1.5px dashed #C3DDEC', borderRadius: 8, background: '#F7FAFC', color: '#1A6FA3', fontSize: 11.5, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit', display: 'flex', alignItems: 'center', gap: 4 } }, '+ Lot') : null),
         ),
         // lot rows
-        h('div', { style: { paddingLeft: vals.regIsVerifyStep ? 68 : 32 } }, ...lotRows),
+        h('div', { className: 'lt', style: { paddingLeft: vals.regIsVerifyStep ? 68 : 32 } }, ...lotRows),
       );
     });
-    const rHeader = h('div', { style: { display: 'flex', alignItems: 'center', gap: 10, padding: '10px 16px', background: '#F6F9FB', borderBottom: '1px solid #E7EEF3', fontSize: 11.5, color: '#5F7180', fontWeight: 600 } },
-      h('span', { style: { width: 22, textAlign: 'center', flexShrink: 0 } }, '#'),
-      h('span', { style: { flex: 1 } }, 'ชื่อยา'),
-      h('span', { style: { width: 68, textAlign: 'center' } }, 'รวม/par'),
-      h('span', { style: { width: 42 } }, ''));
+    const rN = regList.filter(rowDone).length, rAll = regList.length;
+    const rHeader = vals.regIsEditable || vals.regIsVerifyStep ? h('div', { className: 'rp' + (rAll && rN === rAll ? ' all' : ''), role: 'status' },
+      h('b', null, `${vals.regIsVerifyStep ? 'ตรวจแล้ว' : 'ใส่ครบแล้ว'} ${rN}/${rAll} รายการ`), h('i', null, h('u', { style: { transform: `scaleX(${rAll ? rN / rAll : 0})` } }))) : null;
+    const _dr = vals.regIsEditable && !st.regLanding && !this._regTouched && this._draftGet();
+    vals.regDraftEl = _dr && _dr.eb === st.regEB ? h('div', { className: 'df', role: 'status' }, h('span', null, h('b', null, 'มีข้อมูลที่กรอกค้างไว้'), ` เมื่อ ${_dr.time} น. ใส่ครบแล้ว ${(_dr.drugs || []).filter(rowDone).length}/${rAll} รายการ`),
+      h('button', { type: 'button', className: 'df-y', onClick: () => this._draftUse() }, 'ใช้ต่อ'), h('button', { type: 'button', onClick: () => { this._draftClear(); this.forceUpdate ? this.forceUpdate() : this.setState({}); } }, 'ทิ้ง')) : null;
     vals.regDrugTableEl = h('div', null, rHeader, h('div', null, ...rRows));
 
     // auto-detect banner: nearest-expiry drug + box expiry + return date (live)
@@ -10229,7 +10304,7 @@ td.l{text-align:left;padding-left:4px}
     );
     const hadList = regList.filter(d => d.had).map(d => d.name);
     const hadRow = (vals.regIsVerifyStep && hadList.length) ? h('button', {
-      key: 'hadchk_' + st.regHadConfirm,
+      key: 'hadchk_' + st.regHadConfirm, id: 'f-had', role: 'checkbox', 'aria-checked': !!st.regHadConfirm,
       onClick: () => this.setState(s => ({ regHadConfirm: !s.regHadConfirm })),
       style: { display: 'flex', alignItems: 'center', gap: 11, width: '100%', marginTop: 10, padding: '12px 14px', borderRadius: 12, cursor: 'pointer', textAlign: 'left', fontFamily: 'inherit', background: st.regHadConfirm ? '#FBF0E8' : '#fff', border: st.regHadConfirm ? '1.5px solid #E8A06A' : '1.5px solid #F3D8C2' } },
       h('span', { style: { width: 24, height: 24, flexShrink: 0, borderRadius: 7, display: 'flex', alignItems: 'center', justifyContent: 'center', border: st.regHadConfirm ? '1.5px solid #C2410C' : '1.5px solid #E0A887', background: st.regHadConfirm ? '#C2410C' : '#fff' } },
@@ -10481,7 +10556,7 @@ td.l{text-align:left;padding-left:4px}
     );
 
     vals.resetForm = () => {
-      if (this._isFormDirty(st.formMode)) { this.askConfirm({ tone: 'warn', icon: 'warn', title: 'ล้างฟอร์ม?', body: 'ข้อมูลที่กรอกไว้จะหายทั้งหมด', yesLabel: 'ล้าง', noLabel: 'ยกเลิก', onYes: () => this.resetForm() }); } else { this.resetForm(); }
+      if (this._isFormDirty(st.formMode)) { this.askConfirm({ tone: 'warn', icon: 'warn', title: 'ล้างฟอร์ม?', body: 'ข้อมูลที่กรอกไว้จะหายทั้งหมด', yesLabel: 'ล้าง', noLabel: 'ยกเลิก', onYes: () => { if (st.formMode === 'register') this._draftClear(); this.resetForm(); } }); } else { this.resetForm(); }
     };
 
     // Print EB form buttons (register step only) — must print before save is allowed
@@ -10493,7 +10568,7 @@ td.l{text-align:left;padding-left:4px}
       ? { display: 'inline-flex', alignItems: 'center', gap: 7, height: 50, padding: '0 18px', border: '1.5px solid #A7DFC2', background: 'linear-gradient(135deg,#E8F7EE,#D4F0E2)', color: '#0E7D66', borderRadius: 13, fontFamily: 'inherit', fontSize: 13.5, fontWeight: 600, cursor: 'pointer', transition: 'all .22s', boxShadow: '0 2px 8px rgba(22,156,127,.15)' }
       : { display: 'inline-flex', alignItems: 'center', gap: 7, height: 50, padding: '0 18px', border: '1.5px solid #C3DDEC', background: 'linear-gradient(135deg,#EEF5FA,#E4F0F8)', color: '#1A6FA3', borderRadius: 13, fontFamily: 'inherit', fontSize: 13.5, fontWeight: 600, cursor: skipPrint ? 'default' : 'pointer', transition: 'all .22s', boxShadow: '0 2px 8px rgba(26,111,163,.1)', opacity: skipPrint ? .55 : 1 };
     vals.printEBFormBtn = h(React.Fragment, null,
-      h('button', { type: 'button', onClick: () => { if (!skipPrint) this.printEBFormPDF(); }, style: printBtnStyle },
+      h('button', { type: 'button', id: 'f-print', onClick: () => { if (!skipPrint) this.printEBFormPDF(); }, style: printBtnStyle },
         ic(printed ? checkSVG : printerSVG, 17),
         h('span', null, printed ? 'พิมพ์แล้ว ✓' : 'พิมพ์ใบกล่อง', printed ? null : h('span', { style: { fontSize: 11, opacity: .72, fontWeight: 500 } }, ' (A4 นอน — A5 ✂)'))),
       (!printed && !skipPrint) ? h('span', { style: { fontSize: 12, color: '#95600C', fontWeight: 600, display: 'flex', alignItems: 'center', gap: 4 } }, '⚠ พิมพ์ก่อนบันทึก') : null,
@@ -10625,16 +10700,7 @@ td.l{text-align:left;padding-left:4px}
       const lotEls = (d.lots || []).map((lot, li) => {
         const lotIsMin = lot.expiry === dExp && isNearDrug;
         const status = lot.expiry ? this.statusOf(lot.expiry) : null;
-        if (editing) return h('div', { key: li, className: 'dl-e' },
-          h('small', null, 'Lot ' + (li + 1)),
-          h('div', { className: 'dl-q' },
-            h('button', { type: 'button', 'aria-label': `ลด ${d.name}`, onClick: () => this.setLotField(box.id, i, li, 'qty', Math.max(0, (lot.qty || 0) - 1)) }, '−'),
-            h('input', { type: 'number', min: 0, inputMode: 'numeric', 'aria-label': `จำนวน ${d.name}`, value: lot.qty, onChange: (e) => this.setLotField(box.id, i, li, 'qty', Math.max(0, parseInt(e.target.value || '0', 10) || 0)) }),
-            h('button', { type: 'button', 'aria-label': `เพิ่ม ${d.name}`, onClick: () => this.setLotField(box.id, i, li, 'qty', (lot.qty || 0) + 1) }, '+')),
-          h('input', { type: 'date', className: 'dl-d', 'aria-label': `วันหมดอายุ ${d.name}`, value: lot.expiry, onChange: (e) => this.setLotField(box.id, i, li, 'expiry', e.target.value) }),
-          this._ceYearBadge(lot.expiry),
-          d.lots.length > 1 ? h('button', { type: 'button', className: 'dl-x', 'aria-label': `ลบ Lot ${li + 1} ของ ${d.name}`, onClick: () => this.removeLot(box.id, i, li) }, '×') : null,
-          this._expPicks(d.name, lot.expiry, (x) => this.setLotField(box.id, i, li, 'expiry', x)));
+        if (editing) return lotEdit(box.id, d, i, lot, li);
         return h('div', { key: li, className: 'dl-v' + (lotIsMin ? ' min' : '') },
           h('b', null, lot.qty || 0), h('span', null, 'หน่วย'),
           h('span', { className: 'dl-exp' }, lot.expiry ? `หมดอายุ ${this.fmtISO(lot.expiry)}` : 'ยังไม่ใส่วันหมดอายุ'),
