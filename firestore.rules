@@ -39,6 +39,14 @@ service cloud.firestore {
       allow read, create: if isAuth();
       allow update, delete: if false;
     }
+    // box_sheets: the electronic box sheet of every finished round, filed in the same
+    // transaction as the return (the paper that used to go into the folder). Nothing
+    // on a filed sheet can be changed; taking a return back only adds the `void` mark.
+    match /box_sheets/{sheetId} {
+      allow read, create: if isAuth();
+      allow update: if isAuth() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['void']);
+      allow delete: if false;
+    }
     // users legitimately supports delete (admin "remove account" feature).
     match /users/{userId} {
       allow read, write: if isAuth();

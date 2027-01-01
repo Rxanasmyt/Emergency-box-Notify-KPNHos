@@ -74,6 +74,9 @@ jobs:
           # and broke every deploy on 2026-12-23. Same version as the rules step below.
           firebaseToolsVersion: '15.28.1'
 
+      # Must stay AFTER the hosting step: the auth step writes the service account key
+      # into this folder, and hosting would upload it. So a new collection needs its
+      # rules pushed and deployed in an earlier commit than the code that writes to it.
       # Firestore security rules only — this NEVER touches/deletes any document
       # data. Rules only control who is allowed to read/write/delete going
       # forward; existing boxes/box_drugs/audit_log/users records are untouched.

@@ -39,6 +39,7 @@ async function main() {
   await clearCollection('boxes');
   await clearCollection('box_drugs');
   await clearCollection('usage_log');
+  await clearCollection('box_sheets');
 
   // users — ลบเฉพาะที่ไม่ใช่ admin
   // Chunked the same way clearCollection() batches everything else — a
