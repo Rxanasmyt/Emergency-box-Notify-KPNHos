@@ -403,7 +403,7 @@ function listenBoxDrugs(){
 // used to take the whole screen down: such fields are dropped on the way in.
 // Fields every screen treats as text. A number or true in one of them (typed in the
 // console) made the register crash for everybody.
-const TEXT=new Set('date time action person eb dept drug cat on out from text who boxId drugName hn patientName recordedAt recordedTime givenAt expiry cycle source by voidOf voidSource reason voidedAt voidedTime status ackBy ackAt note resolvedBy resolvedAt readyAt openedAt openedTime firstSeenAt type'.split(' '));
+const TEXT=new Set('date time action person eb dept drug cat on out from less of text who boxId drugName hn patientName recordedAt recordedTime givenAt expiry cycle source by voidOf voidSource reason voidedAt voidedTime status ackBy ackAt note resolvedBy resolvedAt readyAt openedAt openedTime firstSeenAt type'.split(' '));
 function _row(d){const o={};Object.keys(d||{}).forEach(k=>{const v=d[k];if(TEXT.has(k))o[k]=typeof v==='string'?v:typeof v==='number'?String(v):'';else if(v===null||typeof v!=='object'||typeof v.toMillis==='function'||k==='createdAt')o[k]=v;});return o;}
 // one usage_log row; a row damaged in the console still shows a name and a number
 function _use(doc){const u={id:doc.id,..._row(doc.data())};u.drugName=typeof u.drugName==='string'&&u.drugName?u.drugName:'ไม่ระบุชื่อยา';u.qty=Number.isFinite(+u.qty)?+u.qty:0;return u;}
@@ -768,10 +768,11 @@ function undoTx(boxId,kind,info,seen){
     }
     const u=b.undoRet,ids=u.rows||[],actRef=u.was.openedAt?db.collection(C.boxOpenActions).doc(_boxOpenActionId(boxId,u.was.openedAt)):null;
     return Promise.all([actRef?tx.get(actRef):null,...ids.flatMap(id=>[tx.get(use(id)),tx.get(use('void_'+id))])]).then(([act,...r])=>{
-      const ts=firebase.firestore.FieldValue.serverTimestamp(),f={...u.was,undoRet:null},a=act&&act.exists?act.data():null;
+      const ts=firebase.firestore.FieldValue.serverTimestamp(),f={...u.was,undoRet:null},a=act&&act.exists?act.data():null,less=[];
       ids.forEach((id,i)=>{
         const row=r[i*2].exists?r[i*2].data():null;
         if(!row||r[i*2+1].exists)return; // already cancelled on its own
+        less.push(`${row.drugName} ใช้ ${row.qty}`);
         tx.set(use('void_'+id),{boxId,dept:row.dept||'',drugName:row.drugName||'',qty:-row.qty,hn:row.hn||'',patientName:row.patientName||'',source:'void',voidSource:'return',voidOf:id,cycle:'',by:info.by||'',reason:'ยกเลิกการรับคืน: '+(info.reason||''),voidedAt:info.date,voidedTime:info.time,restored:true,recordedAt:row.recordedAt,recordedTime:row.recordedTime||'',createdAt:ts});
       });
       tx.set(drugsRef,{boxId,drugs:u.drugs||[],updatedAt:ts},{merge:true});
@@ -779,7 +780,7 @@ function undoTx(boxId,kind,info,seen){
       if(a&&a.status==='resolved'&&RETURNED.includes(a.action)&&(a.cycle||'')===(u.was.cycle||b.cycle||''))tx.update(actRef,{status:'acknowledged',action:'',resolvedBy:'',resolvedAt:'',...(a.ackBy?{}:{ackBy:info.by||'',ackAt:`${info.date} ${info.time}`}),updatedAt:ts});
       if(u.sheet)tx.update(db.collection(C.boxSheets).doc(u.sheet),{void:{by:info.by||'',reason:info.reason||'',date:info.date||'',time:info.time||''}});
       tx.update(boxRef,f);
-      return{box:f,drugs:u.drugs||[],retDay:u.date||''};
+      return{box:f,drugs:u.drugs||[],retDay:u.date||'',less:less.join(', ')};
     });
   }),{sig:'undo|'+JSON.stringify([boxId,kind,seen,info.dept||''])}).catch(err=>{if(err.code!=='BOX_CHANGED')console.error('[Sync] undoTx failed:',err.message);throw err;});
 }

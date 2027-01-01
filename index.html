@@ -3470,7 +3470,7 @@ class Component extends DCLogic {
   // and daysLeft shown in the alert banner could differ by ±1 from what
   // register/detail screens compute for the very same lot.
   // Must equal sw.js's CACHE_NAME suffix — .github/scripts/check-syntax.js fails the deploy if they differ.
-  get APP_VERSION() { return '3.2.1'; }
+  get APP_VERSION() { return '3.2.2'; }
   // Worked out once a minute: a single render asks for it hundreds of times, and
   // toLocaleString made that 85% of all the time spent drawing a screen.
   get TODAY() {
@@ -5314,13 +5314,15 @@ class Component extends DCLogic {
         const x = last[eb];
         if (!x) continue;
         if (r.action === 'ยกเลิกการจ่าย' && open[eb]) { open[eb] = null; last[eb] = x.prev; x.state = 'void'; x.backBy = r.person || ''; }
-        else if (r.action === 'ยกเลิกการรับคืน' && x.state === 'back') { add(x, x.atRet || [], -1); x.atRet = null; x.back = x.backBy = x.backAt = ''; x.state = 'open'; open[eb] = x; }
+        else if (r.action === 'ยกเลิกการรับคืน' && x.state === 'back') { add(x, typeof r.less === 'string' ? pick(r.less, /^(.*) ใช้ (\d+)$/) : x.atRet || [], -1); // `less` = what was still entered; the rest had been cancelled before
+          x.atRet = null; x.back = x.backBy = x.backAt = ''; x.state = 'open'; open[eb] = x; }
         else if (r.action === 'แก้หน่วยงานที่จ่าย' && open[eb]) x.dept = r.dept || x.dept;
       } else if (r.cat === 'usage') {
         const t = r.drug || '';
         if (r.action === 'ยกเลิกรายการใช้ยา') {
           const m = /^(.*) จำนวน (\d+) \(/.exec(t);
-          if (m) add(all.filter(x => x.eb === eb && x.used[m[1]] >= +m[2]).pop(), [[m[1], +m[2]]], -1);
+          const has = m ? all.filter(x => x.eb === eb && x.used[m[1]] >= +m[2]) : [], of = r.of || ''; // `of` = when the cancelled entry was written down
+          if (m) add((of && has.find(x => of.slice(0, 10) >= x.out && (!x.backAt || of <= x.backAt))) || has[has.length - 1], [[m[1], +m[2]]], -1);
         } else if (/^(ขอแก้|ยืนยันว่า)รายการใช้ยา/.test(r.action || '')) continue; // says something about an entry, is not one
         else add(open[eb] || start(eb, { dept: r.dept || '—' }), pick(t.split(' · HN ')[0], /^(.*) จำนวน (\d+)$/), 1), open[eb] = last[eb];
       } else if (r.cat === 'boxhist' && /^บันทึกยาที่ใช้: /.test(r.action || '')) {
@@ -5452,11 +5454,14 @@ class Component extends DCLogic {
       if (undone || hit) continue; // never really happened
       const at = `${r.date || ''} ${/^\d\d:\d\d/.test(r.time || '') ? r.time.slice(0, 5) : '00:00'}`;
       if (v.reset) Object.values(by).forEach(l => l.push({ at, s: { k: 'none' }, who: r.person }));
-      else if (v.to && by[box]) by[box].push({ at: r.on && r.on < r.date ? `${r.on} 12:00` : at, s: dept ? { ...v.to, d: dept } : v.to, who: r.person });
+      else if (v.to && by[box]) {
+        // a date entered afterwards moves an event back, never past the one before it
+        const l = by[box], t = r.on && r.on < r.date ? `${r.on} 12:00` : at, prev = l.length ? l[l.length - 1].at : '';
+        l.push({ at: t < prev ? prev : t, s: dept ? { ...v.to, d: dept } : v.to, who: r.person });
+      }
     }
     this.BOXES.forEach(b => {
       const l = by[b.id], cur = this._boxState(b);
-      l.sort((x, y) => x.at < y.at ? -1 : x.at > y.at ? 1 : 0);
       const e = l[l.length - 1];
       if (!e || e.s.k !== cur.k || (e.s.d || '') !== (cur.d || '')) {
         const day = { open: b.openedAt, out: b.dispense, ready: b.registeredAt, prep: b.preparedAt, reject: b.rejectedAt, none: b.retDate }[cur.k];
@@ -7518,7 +7523,7 @@ footer{margin-top:26px;display:flex;gap:40px;font-size:14px}@media print{button{
       if (res.drugs) this.BOX_DRUGS = { ...(this.BOX_DRUGS || {}), [m.id]: this.withHad(res.drugs) };
       const act = { dispense: 'ยกเลิกการจ่าย', dept: 'แก้หน่วยงานที่จ่าย', return: 'ยกเลิกการรับคืน' }[m.k];
       const what = m.k === 'dept' ? `จาก ${dept} เป็น ${m.dept}` : m.k === 'dispense' ? `จ่ายให้ ${dept} วันที่ ${this.fmtISO(m.seen.dispense)} โดย ${b.dispenser || '-'}` : `รับคืนวันที่ ${this.fmtISO(b.retDate)} โดย ${m.seen.receiver}`;
-      this.logAction({ cat: 'undo', action: act, eb: m.id, dept: m.k === 'dept' ? m.dept : dept, drug: `${what} · เหตุผล: ${reason}`, ...(m.k === 'dept' ? { from: dept } : {}), ...(m.k === 'return' && res.box.openedAt ? { open: 1 } : {}) });
+      this.logAction({ cat: 'undo', action: act, eb: m.id, dept: m.k === 'dept' ? m.dept : dept, drug: `${what} · เหตุผล: ${reason}`, ...(m.k === 'dept' ? { from: dept } : {}), ...(m.k === 'return' ? { less: res.less || '', ...(res.box.openedAt ? { open: 1 } : {}) } : {}) });
       this.logBoxHist(m.id, `${act} (${what}) เหตุผล: ${reason}`);
       if (m.k === 'return') {
         if (res.retDay) window.EB_Sync.logKpiEvent({ type: 'return_undo', date: res.retDay, boxId: m.id }).catch(() => {});
@@ -7550,7 +7555,7 @@ footer{margin-top:26px;display:flex;gap:40px;font-size:14px}@media print{button{
       const res = await window.EB_Sync.voidUsageTx(u.id, { by, reason, date: this.isoOf(this.TODAY), time: this.nowTime() });
       if (res.drugs) this.BOX_DRUGS = { ...(this.BOX_DRUGS || {}), [u.boxId]: this.withHad(res.drugs) };
       const text = `${u.drugName} จำนวน ${u.qty} (บันทึกไว้ ${this.fmtISO(u.recordedAt)} ${u.recordedTime || ''}) · เหตุผล: ${reason} · ${res.restored ? 'คืนจำนวนเข้ากล่องแล้ว' : 'ไม่ได้ปรับจำนวนยาในกล่อง'}`;
-      this.logAction({ cat: 'usage', action: 'ยกเลิกรายการใช้ยา', eb: u.boxId, dept: u.dept || '—', drug: text });
+      this.logAction({ cat: 'usage', action: 'ยกเลิกรายการใช้ยา', eb: u.boxId, dept: u.dept || '—', drug: text, of: `${u.recordedAt || ''} ${u.recordedTime || ''}`.trim() });
       this.logBoxHist(u.boxId, `ยกเลิกรายการใช้ยา: ${text}`);
       this.setState(s => ({ voidUse: null, ...(res.drugs && !s.editDrugs ? { boxDrugs: { ...(s.boxDrugs || {}), [u.boxId]: this.BOX_DRUGS[u.boxId] } } : {}) }));
       this.flash(res.restored ? `ยกเลิกรายการแล้ว คืน ${u.drugName} ${u.qty} หน่วยเข้ากล่อง` : '⚠️ ยกเลิกรายการแล้ว จำนวนยาในกล่องไม่ได้ปรับ กรุณาตรวจนับยาในกล่องด้วย');
