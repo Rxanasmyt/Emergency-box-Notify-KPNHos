@@ -1,11 +1,22 @@
 // "A box is back in the pharmacy", sent after the return is saved. With SWAP_BOX it
 // also says which box the ward took back, so one message covers the whole exchange.
+// BOX_ID "EB-1, EB-4" = several boxes returned together: USAGE then has one line per box.
 const L = require('./line');
 
 function build({ boxId, dept, receiver, retDate, usage, time, swapBox, ready }) {
   const used = usage ? usage.split(', ').join('\n') : 'ไม่ได้ใช้ยา', uri = L.link({ goto: 'register', boxId });
+  const many = boxId.split(', ').length;
   const left = !ready ? '' : ready.length ? `${ready.length} กล่อง (${L.readyText(ready)})` : 'ไม่เหลือ';
   const head = swapBox ? `แลกกล่องกับ ${dept || 'หน่วยงาน'} แล้ว` : 'รับคืนกล่องเข้าห้องยาแล้ว';
+  if (many > 1) return {
+    alt: `📥 รับคืน ${many} กล่องเข้าห้องยาแล้ว: ${boxId}`,
+    text: `📥 รับคืน ${many} กล่องเข้าห้องยาแล้ว\n${usage}\n${L.when(retDate, time)} · โดย ${receiver}${left ? `\nกล่องพร้อมจ่าย: ${left}` : ''}\nต่อไป: เติมยาทุกกล่อง แล้วให้เภสัชกรตรวจสอบ\n${L.link()}`,
+    card: L.eventCard({
+      color: '#14506E', title: 'รับคืนกล่องเข้าห้องยาแล้ว', boxId: `${many} กล่อง`, dept: dept && !dept.includes(',') ? dept : '', lead: boxId,
+      rows: [...usage.split('\n').filter(Boolean).map(l => { const i = l.indexOf(': '); return L.row(l.slice(0, i), l.slice(i + 2).split(', ').join('\n')); }), L.row('ผู้รับคืน', receiver), L.row('เวลา', L.when(retDate, time)), left && L.row('พร้อมจ่าย', left)],
+      note: 'ต่อไป: เติมยาทุกกล่อง แล้วให้เภสัชกรตรวจสอบ', noteColor: L.TONE.warn, label: 'เปิดแอป', uri: L.link(),
+    }),
+  };
   return {
     alt: `📥 ${head}: รับ ${boxId}${swapBox ? ` จ่าย ${swapBox}` : dept ? ` จาก ${dept}` : ''} · ${usage || 'ไม่ได้ใช้ยา'}`,
     text: `📥 ${head}\nรับ ${boxId}${dept ? ` จาก ${dept}` : ''}${swapBox ? ` · จ่าย ${swapBox} ไปแทน` : ''}\n${L.when(retDate, time)} · โดย ${receiver}\nยาที่ใช้: ${used}${left ? `\nกล่องพร้อมจ่าย: ${left}` : ''}\nต่อไป: เติมยา แล้วให้เภสัชกรตรวจสอบ\n${uri}`,

@@ -51,6 +51,7 @@ function samples() {
     out[`problem ${qty} ${r && r.length}`] = B('problem-alert')({ ...who, problem: 'ซีลขาด', by: qty === '0' ? '' : 'ผู้ตรวจ', ready: r });
     out[`return ${qty} ${r && r.length}`] = B('return-alert')({ boxId: 'EB-1', dept: 'ER', receiver: 'ผู้รับ', retDate: t, usage: qty === '0' ? '' : 'A ใช้ 2, B ใช้ 1', time: '10:15', swapBox: qty === '0' ? '' : 'EB-5', ready: r });
   }
+  out['return, several'] = B('return-alert')({ boxId: 'EB-1, EB-4, รถพยาบาล 1', dept: 'ER, WARD', receiver: 'ผู้รับ', retDate: t, usage: 'EB-1 (ER): A ใช้ 2, B ใช้ 1\nEB-4 (ER): ไม่ได้ใช้ยา\nรถพยาบาล 1 (WARD): ไม่ได้ใช้ยา', time: '10:15', swapBox: '', ready });
   for (const kind of ['expiry', 'boxopen', 'verify', 'reject']) for (const x of ['', 'ข้อความ']) out[`${kind} ${x}`] = B('resolution-alert')({ kind, boxId: 'EB-1', detail: x, action: x, note: x, resolvedBy: 'ผู้ทำ', date: t, time: '10:40' });
   return out;
 }

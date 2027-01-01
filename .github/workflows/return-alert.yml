@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
     inputs:
       boxId:
-        description: 'Box ID (e.g. EB-1)'
+        description: 'Box ID (e.g. EB-1), or several: EB-1, EB-4'
         required: true
         type: string
       dept:

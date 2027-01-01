@@ -884,3 +884,11 @@ Direct request, after the admin shared a screenshot of a different hospital app'
   6. Return and swap forms take HN/name next to the usage (`state.utWho`, tied to one box, optional) and store them in the `source: 'return'` rows. They stay out of audit text and LINE.
   7. `logUsageListTx` refuses when the box has moved to another department.
   8. The 09:00 LINE message says when an opened box still has no usage written down (`noUsage`).
+- **v2.89.0 — several boxes returned or dispensed at once.** Where this disagrees with older notes above, this wins:
+  1. Real use (21 returns in December): boxes come back two or three together, mostly unused or with one drug used, and each took the whole form. **`state.multi`** (`openMulti('return'|'dispense')`, `saveMulti()`, `vals.multiEl`, `.mb-*`; buttons on both pickers and in quick search, not for nurses): tick boxes, add used drugs only where there were any, one summary, one save. Each box is still its own transaction; the saved ones leave the list, the others stay ticked with the reason, and a lost connection stops the run.
+  2. **`_returnOne()` and `_dispenseOne()` are the one place that saves and logs a return/dispense** (single form and several boxes; only the swap return has its own text). Change them there.
+  3. An opened box can not be returned this way: the single form shows what the ward logged by QR and its open correction requests. `m.snap` holds the lots that were on screen and is sent as `expectDrugs`.
+  4. One LINE card for all: `return-alert.yml` gets `boxId` "EB-1, EB-4" and one `usage` line per box (`EB-1 (ER): …`).
+  5. The confirm dialog is z-index 1250: at 300 it was hidden behind every dialog that comes later in the page and could not be answered. Below it: the task list (1200); above: toasts (1300), idle warning (1400).
+  6. `.app-toast` sets its own width; on phones the success message was squeezed to half the screen.
+  7. `listenAllUsageLog` starts again after an error, like the per-box listener.

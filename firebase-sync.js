@@ -893,12 +893,18 @@ function listenUsageLog(boxId,cb,cycle=''){
 // reasoning; capped and sorted client-side, newest first.
 function listenAllUsageLog(cb){
   if(!db)return ()=>{};
-  return db.collection(C.usageLog).orderBy('recordedAt','desc').limit(1000)
-    .onSnapshot(snap=>{
+  let unsub=null,timer=0,stopped=false,wait=3000;
+  const go=()=>{
+    if(stopped)return;
+    unsub=db.collection(C.usageLog).orderBy('recordedAt','desc').limit(1000).onSnapshot(snap=>{
+      wait=3000;
       const rows=[];snap.forEach(doc=>rows.push({id:doc.id,..._row(doc.data())}));
       rows.sort((a,b)=>{const ka=(a.recordedAt||'')+' '+(a.recordedTime||''),kb=(b.recordedAt||'')+' '+(b.recordedTime||'');return kb<ka?-1:kb>ka?1:0;});
       cb(rows);
-    },err=>console.warn('[Sync] AllUsageLog error:',err.message));
+    },err=>{console.warn('[Sync] AllUsageLog error:',err.message);if(!stopped){timer=setTimeout(go,wait);wait=Math.min(60000,wait*2);}});
+  };
+  go();
+  return ()=>{stopped=true;clearTimeout(timer);if(unsub)unsub();};
 }
 // One-time (non-realtime) range query — the live listenAudit() listener is
 // deliberately capped at the 500 most-recent docs to keep the real-time
