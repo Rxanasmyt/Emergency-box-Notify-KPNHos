@@ -1212,7 +1212,11 @@ function listenBoxOpenActions(cb){
 function getDeptPins(){
   if(!db)return Promise.reject(new Error('no-db'));
   return db.collection(C.appSettings).doc('dept_pins').get()
-    .then(doc=>doc.exists?doc.data():{})
+    .then(doc=>{
+      // No signal and nothing stored on this phone: "does not exist" is not an answer.
+      if(!doc.exists&&doc.metadata&&doc.metadata.fromCache)throw new Error('offline');
+      return doc.exists?doc.data():{};
+    })
     .catch(err=>{console.warn('[Sync] getDeptPins failed:',err.message);throw err;});
 }
 function syncDeptPins(pins){

@@ -3413,7 +3413,7 @@ class Component extends DCLogic {
   // and daysLeft shown in the alert banner could differ by ±1 from what
   // register/detail screens compute for the very same lot.
   // Must equal sw.js's CACHE_NAME suffix — .github/scripts/check-syntax.js fails the deploy if they differ.
-  get APP_VERSION() { return '2.92.2'; }
+  get APP_VERSION() { return '2.92.3'; }
   // Worked out once a minute: a single render asks for it hundreds of times, and
   // toLocaleString made that 85% of all the time spent drawing a screen.
   get TODAY() {
@@ -3630,6 +3630,13 @@ class Component extends DCLogic {
     if (!inStock.includes(this.state.regEB)) {
       patch.regPrinted = false;
       if (!this._regTouched) patch.regEB = inStock[0] || '';
+    }
+    // The box of the form on screen has left: back to the picker, never on to another
+    // box in the same form.
+    const st = this.state, m = st.formMode, [k, land] = { register: ['regEB', 'regLanding'], dispense: ['dispEB', 'dispLanding'], return: ['retEB', 'retLanding'] }[m] || [];
+    if (k && patch[k] !== undefined && st.authed && st.screen === 'entry' && !st[land] && !st.submitting && st[k]) {
+      patch[land] = true;
+      this.flash(m === 'return' ? `${st[k]} ถูกรับคืนไปแล้วจากเครื่องอื่น` : `${st[k]} ไม่ได้อยู่ในห้องยาแล้ว กรุณาเลือกกล่องใหม่`);
     }
     if (Object.keys(patch).length) this.setState(patch);
   }
@@ -4876,9 +4883,9 @@ class Component extends DCLogic {
     this.setState({ tasksOpen: true, tasksViaBell: true, tasksAcked: {}, tasksSkip: false, tasksBusy: false });
   }
   _maybeOpenTasks(force) {
-    if (this._tasksChecked) return;
     const st = this.state;
     if (!st.authed || !st.currentUser) return;
+    if (this._tasksChecked) { if (st.loginIntent && st.boxesSynced && !st.tasksOpen) this._applyLoginIntent(); return; } // a link opened in a tab that stayed logged in
     if (force) this._tasksLate = true; // waited long enough for the acknowledgements, never for the boxes themselves
     // the list is built once: not from what this device remembers from yesterday while the server is answering
     if (!(st.boxesSynced && st.boxDrugsSynced) || (!this._tasksLate && !(this._dataFresh && st.expiryActionsSynced && st.boxOpenActionsSynced))) return;
@@ -4942,7 +4949,7 @@ class Component extends DCLogic {
   // it is tapped the box may be further on, then its page is shown instead.
   _openWork(id) {
     const b = this.BOXES.find(x => x.id === id);
-    if (!b) return;
+    if (!b) { if (id) this._quickOpenBox(id); return; } // renamed or not in use any more
     const g = this._regStage(b), mine = (this.state.currentUser || {}).role !== 'nurse' && !(b.dispense && !b.receiver) && (g === 'none' || (g === 'prepared' && this._canVerifyReg()));
     if (mine) this._openEntry('register', () => this.selectRegBox(id, { force: true }));
     else this.go('detail', () => this.setState({ selectedEB: id }));
@@ -4954,6 +4961,8 @@ class Component extends DCLogic {
     if (!k) return;
     this.setState({ loginIntent: '' });
     if (k.startsWith('box:')) { this._openWork(k.slice(4)); return; }
+    if (k.startsWith('see:')) { this._quickOpenBox(k.slice(4)); return; }
+    if (k.startsWith('hl:')) { this._armHighlightAlert(k.slice(3), this._linkParams); return; }
     if (k === 'usage') { this.openUsageSum('prev'); return; }
     const group = { open: 'open', overdue: 'expiry', rejected: 'rejected', pending: 'pending' }[k];
     const t = (this._tasks || []).find(x => x.group === group);
@@ -6710,10 +6719,10 @@ class Component extends DCLogic {
     // instead of making the reader hunt for it among every other alert.
     const _sc = this.state._deepLinkGoto;
     if (_sc === 'dispense' || _sc === 'return') this.go('entry', () => this.go2(_sc));
-    else if (_sc === 'usage') this.setState({ loginIntent: 'usage' });
-    else if (_sc === 'register') this.setState({ loginIntent: 'box:' + (this.state._deepLinkParams.boxId || '') });
-    else if (_sc === 'problem' || _sc === 'box') { const id = this.state._deepLinkParams.boxId; if (this.BOXES.some(b => b.id === id)) this.setState({ screen: 'detail', selectedEB: id }); }
-    else if (this.state._deepLinkGoto) this._armHighlightAlert(this.state._deepLinkGoto, this.state._deepLinkParams);
+    else if (_sc) { // followed once the boxes are here and the task list is closed, see _applyLoginIntent()
+      const p = this._linkParams = this.state._deepLinkParams || {}, id = p.boxId || '';
+      this.setState({ loginIntent: _sc === 'usage' ? 'usage' : _sc === 'register' ? 'box:' + id : _sc === 'problem' || _sc === 'box' ? 'see:' + id : 'hl:' + _sc });
+    }
     if (this.state._deepLinkGoto) this.setState({ _deepLinkGoto: '' }); // once: not again for the next person on this device
     // load lastSentDate + thresholdDays from Firestore so notify screen shows
     // accurate last-sent info and the current near-expiry alert window
@@ -8561,6 +8570,11 @@ footer{margin-top:26px;display:flex;gap:40px;font-size:14px}@media print{button{
       const { retDate, retDrugUsage } = this.state;
       const retReceiver = (this.state.retReceiver || '').trim();
       const _effRetEB = this._resolveRetEB();
+      if (expectedId !== undefined && expectedId !== _effRetEB) { // returned on another device while the summary was open
+        this.setState({ submitting: false });
+        this.flash(`กล่อง ${expectedId} ถูกรับคืนไปแล้วจากเครื่องอื่น ยังไม่ได้บันทึกอะไรเพิ่ม`);
+        return;
+      }
       if (_effRetEB && this.state.retEB && _effRetEB !== this.state.retEB) {
         this.setState({ submitting: false });
         this.flash(`กล่อง ${this.state.retEB} ไม่ได้อยู่ในสถานะ "จ่ายออก" — กรุณารีเฟรชและเลือกกล่องใหม่`);
@@ -10903,13 +10917,13 @@ td.l{text-align:left;padding-left:4px}
 
     // auto-detect banner: nearest-expiry drug + box expiry + return date (live)
     // filter out drugs with no expiry first — '' < any-date-string is true in JS, which would incorrectly pick unexpired drugs
-    const regNearDrug = (() => { const withExp = regList.filter(d => this.drugMinExp(d)); if (!withExp.length) return null; return withExp.reduce((m, d) => this.drugMinExp(d) < this.drugMinExp(m) ? d : m, withExp[0]); })();
+    const regNearDrug = regNearISO ? this.nearDrugOf(st.regEB, regBD) : ''; // every drug with that date
     const detectBanner = h('div', { className: 'detect-banner', style: { display: 'flex', alignItems: 'stretch', gap: 0, borderRadius: 14, overflow: 'hidden', border: '1px solid #CBE3EE' } },
       h('div', { style: { flex: 1, background: 'linear-gradient(120deg, #FFF4EC, #FDEEE4)', padding: '15px 18px', display: 'flex', alignItems: 'center', gap: 13 } },
         h('span', { style: { width: 40, height: 40, flexShrink: 0, borderRadius: 11, background: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 2px 8px rgba(238,138,43,.2)' }, dangerouslySetInnerHTML: { __html: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M12 3.5l9 16H3l9-16z" stroke="#EE8A2B" stroke-width="1.9" stroke-linejoin="round"/><path d="M12 10v4M12 16.5v.2" stroke="#EE8A2B" stroke-width="2" stroke-linecap="round"/></svg>' } }),
         h('div', { style: { minWidth: 0 } },
           h('div', { style: { fontSize: 11.5, color: '#9A5B33', fontWeight: 600, display: 'flex', alignItems: 'center', gap: 6 } }, h('span', { style: { width: 6, height: 6, borderRadius: '50%', background: '#EE8A2B', animation: 'blinkDot 1s infinite' } }), 'ตรวจจับอัตโนมัติ · ยาที่ใกล้หมดอายุที่สุด'),
-          h('div', { style: { fontSize: 15, fontWeight: 700, color: '#15242E', marginTop: 3 } }, regNearDrug ? regNearDrug.name : '—'),
+          h('div', { style: { fontSize: 15, fontWeight: 700, color: '#15242E', marginTop: 3 } }, regNearDrug || '—'),
           h('div', { style: { fontSize: 12, color: '#9A5B33', marginTop: 1 } }, regNearISO ? `หมดอายุ ${this.fmtISO(regNearISO)} · ${this.daysText(regNearISO)}` : '—'),
         ),
       ),
@@ -10998,7 +11012,7 @@ td.l{text-align:left;padding-left:4px}
     vals.dispDate = st.dispDate;
     vals.dispenser = st.dispenser;
     vals.setDispDate = (e) => this.setState({ dispDate: e.target.value });
-    const dispBox = this.BOXES.find(b => b.id === (inStockIds.includes(st.dispEB) ? st.dispEB : inStockIds[0]));
+    const dispBox = this.BOXES.find(b => b.id === (inStockIds.includes(st.dispEB) ? st.dispEB : st.dispEB ? '' : inStockIds[0])); // gone meanwhile: show no other box in its place
     let dispWarn = null;
     if (dispBox) {
       const dexp = this.boxExpiryISO(dispBox.id, BDdash);
@@ -11011,7 +11025,7 @@ td.l{text-align:left;padding-left:4px}
         dispWarn = hint(`กล่องอาจไม่ครบ — มียาต่ำกว่ามาตรฐาน ${low.length} รายการ ตรวจสอบก่อนจ่าย`, '#B5740F', '#FBF1E0', '#F0DDB8', '#EE8A2B');
       }
     }
-    vals.dispBoxInfoEl = h(React.Fragment, null, boxInfoCard(dispBox, '#1A6FA3', regBD), dispWarn);
+    vals.dispBoxInfoEl = h(React.Fragment, null, dispBox || !st.dispEB ? boxInfoCard(dispBox, '#1A6FA3', regBD) : hint(`${st.dispEB} จ่ายไม่ได้แล้ว สถานะเปลี่ยนจากเครื่องอื่น กรุณาเลือกกล่องใหม่`, '#B42121', '#FCEDED', '#F4C9C9', '#D13434'), dispWarn);
 
     vals.deptChipsEl = h(React.Fragment, null, ...['ER', 'WARD', 'LR'].map(id => { const p = this.deptPlace(id), on = st.formDept === id; return h('button', {
       key: id, type: 'button', className: 'dp p-' + p.k, 'aria-pressed': on ? 'true' : 'false',
@@ -11064,7 +11078,7 @@ td.l{text-align:left;padding-left:4px}
       usageTable(st.swapEB, _swapDrugsU, st.swapRetDrugUsage, (d, l, q) => this.setSwapRetDrugUsage(d, l, q))
     ) : null;
     // the ward's QR entries of the box being taken back, live
-    const _cycId = !st.authed || screen !== 'entry' ? '' : st.formMode === 'return' ? (st.retLanding ? '' : outIds.includes(st.retEB) ? st.retEB : outIds[0]) : st.formMode === 'dispense' && st.swapReturn && _swapEBStillValid ? st.swapEB : '';
+    const _cycId = !st.authed || screen !== 'entry' ? '' : st.formMode === 'return' ? (st.retLanding ? '' : outIds.includes(st.retEB) ? st.retEB : '') : st.formMode === 'dispense' && st.swapReturn && _swapEBStillValid ? st.swapEB : '';
     this._watchCycle(_cycId && (this.BOXES.find(b => b.id === _cycId) || {}).openedAt ? _cycId : '');
     // ===== STEP 3: RETURN =====
     // Landing: overview grid of every EB box for the return action — only a
@@ -11122,9 +11136,10 @@ td.l{text-align:left;padding-left:4px}
     vals.retDate = st.retDate;
     vals.retReceiver = st.retReceiver;
     vals.setRetDate = (e) => this.setState({ retDate: e.target.value });
-    vals.retBoxInfoEl = boxInfoCard(this.BOXES.find(b => b.id === (outIds.includes(st.retEB) ? st.retEB : outIds[0])), '#169C7F', regBD);
+    const _retId = outIds.includes(st.retEB) ? st.retEB : st.retEB ? '' : outIds[0]; // gone meanwhile: show no other box in its place
+    vals.retBoxInfoEl = _retId || !st.retEB ? boxInfoCard(this.BOXES.find(b => b.id === _retId), '#169C7F', regBD) : hint(`${st.retEB} ถูกรับคืนไปแล้วจากเครื่องอื่น กรุณาเลือกกล่องใหม่`, '#B42121', '#FCEDED', '#F4C9C9', '#D13434');
 
-    const effRetBox = this.BOXES.find(b => b.id === (outIds.includes(st.retEB) ? st.retEB : outIds[0]));
+    const effRetBox = this.BOXES.find(b => b.id === _retId);
     const _retDispDate = effRetBox && effRetBox.dispense ? this.parse(effRetBox.dispense) : null;
     const retDaysOut = _retDispDate ? Math.round((this.TODAY - _retDispDate) / 86400000) : 0;
     vals.retDaysOut = retDaysOut;
@@ -11135,7 +11150,7 @@ td.l{text-align:left;padding-left:4px}
     vals.retDaysOutBorder = retDaysOut > 30 ? '#FCD34D' : retDaysOut > 15 ? '#F4DEC2' : '#C4E7DB';
 
     // drug usage table for return form
-    const _retEBU = outIds.includes(st.retEB) ? st.retEB : outIds[0];
+    const _retEBU = _retId;
     const _retDrugsU = _retEBU ? (BDdash[_retEBU] || []) : [];
     vals.retDrugUsageEl = _retDrugsU.length > 0 ? h('div', { style: { margin: '20px 0' } },
       this._isOpened(this.BOXES.find(b => b.id === _retEBU)) && this._bestBox(1, _retEBU) ? h('div', { className: 'rt-sw' }, h('span', null, 'หน่วยงานมารับกล่องใหม่ด้วยใช่ไหม'), h('button', { type: 'button', className: 'sw-btn', onClick: () => this.openSwap(_retEBU) }, 'แลกกล่องใหม่')) : null,
