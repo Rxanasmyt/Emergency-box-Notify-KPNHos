@@ -3470,7 +3470,7 @@ class Component extends DCLogic {
   // and daysLeft shown in the alert banner could differ by ±1 from what
   // register/detail screens compute for the very same lot.
   // Must equal sw.js's CACHE_NAME suffix — .github/scripts/check-syntax.js fails the deploy if they differ.
-  get APP_VERSION() { return '3.2.2'; }
+  get APP_VERSION() { return '3.2.3'; }
   // Worked out once a minute: a single render asks for it hundreds of times, and
   // toLocaleString made that 85% of all the time spent drawing a screen.
   get TODAY() {
@@ -5276,7 +5276,37 @@ class Component extends DCLogic {
           () => { if (this._auditFullSig === sig) this.setState({ auditFull: { sig, error: true } }); });
     }
     if (full && full.sig === sig) return full.error ? { rows: this._auditMerge(null), error: true } : { rows: this._auditMerge(full.rows) };
-    return { rows: this._auditMerge(null), loading: true };
+    return { rows: this._auditMerge(full && full.rows), loading: true };
+  }
+  // A round can begin before the chosen period, end after it, and be corrected later
+  // still. With only the period loaded its dispense, drugs and return were missing, and
+  // the register said that nothing had been used. So rounds are read up to today, and
+  // from the earliest dispense that is missing: returns that date, '' = nothing missing.
+  _roundsFrom(rows, range, from) {
+    const a = this._roundsIn(rows, range, '', '').filter(x => x.cut).map(x => x.out || this.isoOf(this.addDays(range.from, -60))).sort()[0];
+    return a && a < from ? a : '';
+  }
+  _roundsForScreen(preset, range) {
+    const o = this._auditOldest(), all = !range.from && !range.to;
+    if (!o || (!range.from && (range.to || this.state.histAll))) return { ...this._auditForScreen(preset, range), range };
+    const R = all ? { from: o, to: '', open: true } : range, x = this._histExt && this._histExt.key === `${all}${R.from}|${R.to}` ? this._histExt : null; // 'all' not loaded yet: what the live list covers
+    const get = from => from ? this._auditForScreen('custom', { from, to: o }) : { rows: this._auditMerge(null) };
+    const from = x ? x.from : this._auditCovers(R.from) || all ? '' : R.from, h = get(from);
+    const more = h.loading || h.error ? '' : this._roundsFrom(h.rows, R, from || o);
+    if (more) this._histExt = { key: `${all}${R.from}|${R.to}`, from: more };
+    return { ...(more ? get(more) : h), range: R, capped: all };
+  }
+  async _fetchRounds(preset, range) {
+    const o = this._auditOldest();
+    if (!o || !range.from) return this._fetchCompleteAuditRows(preset, range);
+    let from = this._auditCovers(range.from) ? '' : range.from, rows;
+    for (let i = 0; i < 6; i++) {
+      rows = from ? await this._fetchCompleteAuditRows('custom', { from, to: o }) : this._auditMerge(null);
+      const more = this._roundsFrom(rows, range, from || o);
+      if (!more) break;
+      from = more;
+    }
+    return rows;
   }
   async _fetchCompleteAuditRows(preset, dateRange) {
     if (this._auditCovers(dateRange.from) || !window.EB_Sync || !window.EB_Sync.fetchAuditRange) return this._auditMerge(null);
@@ -5297,7 +5327,7 @@ class Component extends DCLogic {
   }
   _rounds(rows) {
     const all = [], open = {}, last = {}; // open/last round per box
-    const start = (eb, o) => { const r = { eb, dept: '—', out: '', outBy: '', back: '', backBy: '', used: {}, state: 'open', prev: last[eb], ...o }; all.push(r); last[eb] = r; return r; };
+    const start = (eb, o) => { const r = { eb, dept: '—', out: '', outBy: '', back: '', backBy: '', used: {}, state: 'open', prev: last[eb], cut: true, ...o }; all.push(r); last[eb] = r; return r; };
     const add = (r, list, sign) => { if (r) list.forEach(([n, q]) => { r.used[n] = (r.used[n] || 0) + sign * q; }); };
     const pick = (text, re) => String(text).split(', ').map(x => re.exec(x.trim())).filter(Boolean).map(m => [m[1], +m[2]]);
     for (let i = rows.length - 1; i >= 0; i--) {
@@ -5305,9 +5335,10 @@ class Component extends DCLogic {
       if (!eb) continue;
       if (r.cat === 'dispense') {
         if (open[eb]) open[eb].state = 'lost';
-        open[eb] = start(eb, { dept: r.dept || '—', out: this._auditDay(r), outBy: r.person || '' });
+        open[eb] = start(eb, { dept: r.dept || '—', out: this._auditDay(r), outBy: r.person || '', cut: false });
       } else if (r.cat === 'return') {
         const x = open[eb] || start(eb, { dept: r.dept || '—', out: r.out || '' });
+        if (!x.out) x.out = r.out || '';
         x.back = this._auditDay(r); x.backAt = `${r.date || ''} ${r.time || ''}`.trim(); x.backBy = r.person || ''; x.state = 'back';
         open[eb] = null;
       } else if (r.cat === 'undo') {
@@ -5322,7 +5353,7 @@ class Component extends DCLogic {
         if (r.action === 'ยกเลิกรายการใช้ยา') {
           const m = /^(.*) จำนวน (\d+) \(/.exec(t);
           const has = m ? all.filter(x => x.eb === eb && x.used[m[1]] >= +m[2]) : [], of = r.of || ''; // `of` = when the cancelled entry was written down
-          if (m) add((of && has.find(x => of.slice(0, 10) >= x.out && (!x.backAt || of <= x.backAt))) || has[has.length - 1], [[m[1], +m[2]]], -1);
+          if (m) add(of ? has.find(x => of.slice(0, 10) >= x.out && (!x.backAt || of <= x.backAt)) : has[has.length - 1], [[m[1], +m[2]]], -1); // none: its round is not loaded
         } else if (/^(ขอแก้|ยืนยันว่า)รายการใช้ยา/.test(r.action || '')) continue; // says something about an entry, is not one
         else add(open[eb] || start(eb, { dept: r.dept || '—' }), pick(t.split(' · HN ')[0], /^(.*) จำนวน (\d+)$/), 1), open[eb] = last[eb];
       } else if (r.cat === 'boxhist' && /^บันทึกยาที่ใช้: /.test(r.action || '')) {
@@ -5351,7 +5382,7 @@ class Component extends DCLogic {
   }
   _roundsIn(rows, range, dept, q) {
     const inR = d => !!d && (!range.from || d >= range.from) && (!range.to || d <= range.to);
-    return this._rounds(rows).filter(x => (!range.from && !range.to || inR(x.out) || inR(x.back))
+    return this._rounds(rows).filter(x => (!range.from && !range.to || inR(x.out) || inR(x.back) || (range.open && x.state === 'open'))
       && (!dept || x.dept === dept)
       && (!q || [x.eb, x.dept, x.outBy, x.backBy, ...x.use.map(u => u[0])].some(t => (t || '').toLowerCase().includes(q))));
   }
@@ -11830,7 +11861,7 @@ td.l{text-align:left;padding-left:4px}
     vals.setFiscalYear       = (e) => this.setState({ fiscalYear: parseInt(e.target.value, 10) });
     vals.dateRangeLabel      = _mkDRLabel(st.datePreset, st.fiscalYear, _dateRange);
     const q = (st.query || '').trim().toLowerCase();
-    const _hist = screen === 'history' ? this._auditForScreen(st.datePreset, _dateRange) : { rows: [] };
+    const _hist = screen === 'history' && (st.histView === 'line' || st.histView === 'item') ? this._auditForScreen(st.datePreset, _dateRange) : { rows: [] };
     const filtered = _hist.rows.filter(r => {
       if (r.cat !== 'dispense' && r.cat !== 'return' && r.cat !== 'undo') return false; // dispense, return and their corrections
       if (_dateRange.from && (r.date||'') < _dateRange.from) return false;
@@ -11848,8 +11879,9 @@ td.l{text-align:left;padding-left:4px}
     } else vals.histItemsEl = _byLine && screen === 'history' ? this._timeline(_hist.rows, _dateRange) : null;
     if (_byLine) vals.histFootEl = h('div', { className: 'hist-foot' }, h('span', null, _dateRange.from ? 'แสดงตามช่วงเวลาที่เลือก' : 'แสดง 30 วันล่าสุด เลือกช่วงเวลาด้านบนเพื่อดูย้อนไปไกลกว่านี้'),
       _hist.loading ? h('span', { className: 'hist-load' }, 'กำลังโหลดข้อมูลย้อนหลัง…') : null, _hist.error ? h('span', { className: 'hist-warn' }, 'โหลดข้อมูลย้อนหลังไม่สำเร็จ เส้นเวลาอาจไม่ครบ') : null);
-    const _rounds = screen === 'history' ? this._roundsIn(_hist.rows, _dateRange, st.histDept, q) : [];
-    if (_byRound) vals.histFootEl = this._histFoot(_rounds.length, _hist);
+    const _rh = screen === 'history' && _byRound ? this._roundsForScreen(st.datePreset, _dateRange) : _hist;
+    const _rounds = screen === 'history' ? this._roundsIn(_rh.rows, _rh.range || _dateRange, st.histDept, q) : [];
+    if (_byRound) vals.histFootEl = this._histFoot(_rounds.length, _rh);
     vals.isRounds = _byRound;
     vals.histViewEl = h('div', { className: 'rg-seg', role: 'group', 'aria-label': 'รูปแบบทะเบียน' },
       ...[['round', 'ตามรอบกล่อง'], ['item', 'ตามรายการ'], ['line', 'เส้นเวลา']].map(([k, l]) => h('button', { key: k, type: 'button', 'aria-pressed': (_byRound ? 'round' : _byLine ? 'line' : 'item') === k ? 'true' : 'false', onClick: () => this.setState({ histView: k, histShow: 100, histAt: null }) }, l)));
@@ -11862,7 +11894,7 @@ td.l{text-align:left;padding-left:4px}
       const nOpen = _rounds.filter(x => x.state === 'open').length, nUse = _rounds.filter(x => x.use.length).length;
       const cell = (l, n, u, t) => h('div', { key: l, className: 'rg-c' }, h('span', null, l), h('b', null, n, u ? h('small', null, u) : null), h('em', null, t));
       vals.auditSummaryEl = h('div', { className: 'rg-sum' },
-        cell('จ่ายออกทั้งหมด', String(nAll), 'รอบ', _hist.capped ? 'ในข้อมูลที่โหลด' : 'ในช่วงที่เลือก'),
+        cell('จ่ายออกทั้งหมด', String(nAll), 'รอบ', _rh.capped ? 'ในข้อมูลที่โหลด' : 'ในช่วงที่เลือก'),
         cell('ยังไม่คืน', String(nOpen), 'กล่อง', nOpen ? 'อยู่ที่หน่วยงานตอนนี้' : 'คืนครบแล้ว'),
         cell('อยู่หน่วยงานนาน', med == null ? '—' : String(med), med == null ? '' : 'วัน', med == null ? 'ยังไม่มีรอบที่คืนแล้ว' : `ค่ากลางจาก ${done.length} รอบที่คืนแล้ว`),
         cell('เปิดใช้ยา', String(nUse), 'รอบ', nAll ? `${Math.round(nUse / nAll * 100)}% ของรอบทั้งหมด` : 'ยังไม่มีรอบ'));
@@ -11875,14 +11907,14 @@ td.l{text-align:left;padding-left:4px}
         h('span', { role: 'cell', 'data-l': 'จ่ายออก' }, h('b', null, x.out ? this.fmtISO(x.out) : this._auditOldest() ? 'ก่อนช่วงที่โหลด' : 'ไม่พบบันทึกจ่าย'), h('small', null, x.outBy)),
         h('span', { role: 'cell', 'data-l': 'รับคืน', className: x.state === 'open' ? 'wait' : x.back ? '' : 'miss' }, h('b', null, this._roundBack(x)), h('small', null, x.backBy)),
         h('span', { role: 'cell', className: 'rg-n' + (x.state === 'open' && x.days > 30 ? ' long' : '') }, x.days == null ? '—' : h(React.Fragment, null, h('b', null, x.days === 0 ? 'ในวันเดียว' : `${x.days} วัน`), h('i', { 'aria-hidden': 'true' }, h('i', { style: { width: Math.min(100, Math.max(4, x.days / 30 * 100)) + '%' } })))),
-        h('span', { role: 'cell', className: 'rg-u' }, x.use.length ? x.use.map(u => h('span', { key: u[0] }, u[0], h('b', null, ` × ${u[1]}`))) : h('small', null, x.state === 'open' ? 'ยังไม่มีบันทึกการใช้' : x.state === 'void' ? 'กล่องไม่ได้ออกจากห้องยา' : 'ไม่มีบันทึกการใช้'),
+        h('span', { role: 'cell', className: 'rg-u' }, x.use.length ? x.use.map(u => h('span', { key: u[0] }, u[0], h('b', null, ` × ${u[1]}`))) : h('small', null, x.state === 'open' && !(x.cut && (_rh.loading || _rh.error)) ? 'ยังไม่มีบันทึกการใช้' : x.state === 'void' ? 'กล่องไม่ได้ออกจากห้องยา' : x.cut && (_rh.loading || _rh.error) ? 'ข้อมูลยังโหลดไม่ครบ' : 'ไม่มีบันทึกการใช้'),
           (x.state === 'back' || x.state === 'open') && x.out && st.currentUser.role !== 'nurse' ? h('button', { type: 'button', className: 'rg-sh', 'aria-label': `เปิดใบกล่อง ${x.eb} รอบที่จ่าย ${this.fmtISO(x.out)}`, onClick: () => this.openSheet(x.eb, { out: x.out, back: x.back, dept: x.dept, at: x.backAt }) }, 'ดูใบกล่อง') : null))),
       _rounds.length ? null : h('div', { className: 'rg-none' }, h('b', null, q || st.histDept ? 'ไม่พบรอบที่ตรงกับการค้นหา' : 'ยังไม่มีการจ่ายกล่องในช่วงนี้'), h('span', null, 'ลองเปลี่ยนช่วงเวลาหรือคำค้น'))) : null;
     vals.canPrintReg = _byRound && !!st.currentUser && st.currentUser.role !== 'nurse';
     const _printReg = (go) => {
-      if (_hist.loading) { this.flash('⚠️ กำลังโหลดข้อมูลย้อนหลัง รอสักครู่แล้วพิมพ์อีกครั้ง'); return; }
-      const lab = vals.dateRangeLabel ? 'ช่วงวันที่ ' + vals.dateRangeLabel : _hist.capped ? `ข้อมูลตั้งแต่ ${this.fmtISO(this._auditOldest())}` : 'ทั้งหมด';
-      go(_rounds, lab + (st.histDept ? ` · หน่วยงาน ${st.histDept}` : '') + (q ? ` · ค้นหา "${st.query.trim()}"` : '') + (_hist.error ? ' · ข้อมูลย้อนหลังโหลดไม่สำเร็จ อาจไม่ครบ' : ''));
+      if (_rh.loading) { this.flash('⚠️ กำลังโหลดข้อมูลย้อนหลัง รอสักครู่แล้วพิมพ์อีกครั้ง'); return; }
+      const lab = vals.dateRangeLabel ? 'ช่วงวันที่ ' + vals.dateRangeLabel : _rh.capped ? `ข้อมูลตั้งแต่ ${this.fmtISO(this._auditOldest())}` : 'ทั้งหมด';
+      go(_rounds, lab + (st.histDept ? ` · หน่วยงาน ${st.histDept}` : '') + (q ? ` · ค้นหา "${st.query.trim()}"` : '') + (_rh.error ? ' · ข้อมูลย้อนหลังโหลดไม่สำเร็จ อาจไม่ครบ' : ''));
     };
     vals.printRegister = () => _printReg((l, t) => this.printRegister(l, t));
     vals.printSheets = () => _printReg((l, t) => this.printSheets(l, t));
@@ -11893,7 +11925,7 @@ td.l{text-align:left;padding-left:4px}
     vals.canExportCSV = !!(st.currentUser && st.currentUser.role === 'admin');
     vals.exportCSV = async () => {
       if (!vals.canExportCSV) return; // defense in depth — button is already hidden for non-admin
-      const _rows = await this._fetchCompleteAuditRows(st.datePreset, _dateRange);
+      const _rows = _byRound ? await this._fetchRounds(st.datePreset, _dateRange) : await this._fetchCompleteAuditRows(st.datePreset, _dateRange);
       const esc = (v) => { let s = String(v == null ? '' : v); if (s.length > 0 && '=+-@\t\r'.includes(s[0])) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; };
       if (_byRound) {
         const list = this._roundsIn(_rows, _dateRange, st.histDept, q);
