@@ -1388,17 +1388,7 @@ button.run-late { display: block; width: 100%; font-family: inherit; font-weight
 .pb-card { margin-bottom: 14px; padding: 18px; border-radius: 18px; background: #fff; box-shadow: 0 1px 2px rgba(20,55,78,.06), 0 8px 24px rgba(20,55,78,.07); }
 .pb-card h2 { margin: 0 0 10px; font-size: 16px; font-weight: 700; display: flex; align-items: baseline; justify-content: space-between; } .pb-card h2 small { font-size: 13px; font-weight: 500; color: #52636F; }
 .pb-cap { margin: 0 0 4px; font-size: 13px; font-weight: 600; color: #52636F; }
-.pb-ret { display: flex; align-items: center; justify-content: space-between; gap: 12px; } .pb-ret strong { font-size: 23px; line-height: 1.25; }
-.pb-ret > span { flex-shrink: 0; padding: 7px 14px; border-radius: 20px; font-size: 14px; font-weight: 700; background: #E1F3EC; color: #0A5C49; }
-.pb-ret.warning > span { background: #FCEBCB; color: #7A4700; } .pb-ret.critical > span { background: #FBDFDF; color: #A01B1B; } .pb-ret.critical strong { color: #A01B1B; }
 .pb-note { margin-bottom: 14px; padding: 13px 16px; border-radius: 14px; font-size: 14px; line-height: 1.6; background: #E4F0F8; color: #123F5A; } .pb-note.warn { background: #FFF1DA; color: #6B4300; }
-.pb-drug { display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 9px 8px; margin: 0 -8px; color: inherit; text-decoration: none; transition: background .16s; } .pb-drug + .pb-drug { border-top: 1px solid #E9EFF3; }
-a.pb-drug:hover, a.pb-drug:active { background: #F1F7FB; } .pb-go { margin-left: -4px; font-size: 20px; color: #7C919F; }
-.pb-dot { width: 9px; height: 9px; flex-shrink: 0; border-radius: 50%; background: #B7C5CF; } .pb-dot.ok { background: #169C7F; } .pb-dot.warning { background: #E08A1E; } .pb-dot.critical { background: #D93636; }
-.pb-dn { flex: 1; min-width: 0; font-size: 15px; line-height: 1.4; } .pb-dn b { font-weight: 600; } .pb-dn em { margin-left: 7px; padding: 1px 6px; border-radius: 5px; font-size: 11px; font-style: normal; font-weight: 700; background: #FCEEE3; color: #A83A0A; }
-.pb-dn small { display: block; font-size: 13px; color: #52636F; } .pb-dn small.warning { color: #8A5000; font-weight: 600; } .pb-dn small.critical { color: #B42121; font-weight: 600; }
-.pb-dq { flex-shrink: 0; font-size: 13px; color: #52636F; } .pb-dq b { font-size: 17px; color: #15242E; } .pb-dq.low b { color: #B42121; }
-.pb dl { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 0; } .pb dt { font-size: 13px; color: #52636F; } .pb dd { margin: 1px 0 0; font-size: 14.5px; font-weight: 600; }
 .pb footer { padding: 8px 0 28px; text-align: center; font-size: 13px; color: #52636F; } .pb footer p { margin: 0 0 6px; } .pb footer a { display: inline-block; padding: 10px 18px; font-weight: 600; color: #165C88; } .pb-by { margin-top: 12px !important; line-height: 1.6; } .pb-by b { color: #15242E; }
 .pb-cta { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; padding: 14px 16px calc(16px + env(safe-area-inset-bottom, 0px)); background: linear-gradient(to top, #EEF3F7 72%, rgba(238,243,247,0)); } .pb-cta .pb-btn { display: block; max-width: 588px; margin: 0 auto; box-shadow: 0 8px 22px rgba(20,80,110,.28); }
 .pb-btn { width: 100%; min-height: 52px; padding: 0 14px; border: 0; border-radius: 14px; background: #165C88; color: #fff; font-family: inherit; font-size: 16px; font-weight: 700; cursor: pointer; transition: background .16s, transform .12s; }
@@ -1412,12 +1402,8 @@ a.pb-drug:hover, a.pb-drug:active { background: #F1F7FB; } .pb-go { margin-left:
 .pb-body input:focus { outline: none; border-color: #1A6FA3; box-shadow: 0 0 0 3px rgba(26,111,163,.18); } .pb-body .pb-pin { height: 60px; font-size: 26px; letter-spacing: 10px; text-align: center; }
 .pb-two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; } .pb-hint { margin: 0; font-size: 14px; line-height: 1.6; color: #52636F; }
 .pb-msg { margin-bottom: 14px; padding: 11px 14px; border-radius: 12px; font-size: 14px; font-weight: 600; line-height: 1.55; background: #FDEAEA; color: #A01B1B; } .pb-body .pb-msg { margin-bottom: 0; }
-.pb-pick { display: flex; align-items: center; gap: 10px; padding: 9px 10px; margin: 0 -10px; border-radius: 12px; transition: background .18s; } .pb-pick.on { background: #E6F2FA; } .pb-pick + .pb-pick { margin-top: 2px; }
-.pb-step { display: flex; align-items: center; gap: 4px; flex-shrink: 0; } .pb-step button { width: 44px; height: 44px; border: 1.5px solid #BFD3E0; border-radius: 12px; background: #fff; color: #165C88; font-family: inherit; font-size: 22px; line-height: 1; cursor: pointer; transition: background .14s; } .pb-step button:active { background: #D6E8F3; } .pb-step button:disabled { color: #A9B8C2; border-color: #E3EAEF; cursor: default; }
-.pb-body .pb-step input { width: 44px; height: 44px; padding: 0; border-color: transparent; background: transparent; text-align: center; font-size: 18px; font-weight: 700; } .pb-pick:not(.on) .pb-step input { color: #7C919F; }
-.pb-foot { padding: 12px 18px calc(16px + env(safe-area-inset-bottom, 0px)); border-top: 1px solid #E5ECF1; }
 .pb-who { display: flex; flex-wrap: wrap; gap: 4px 16px; padding: 12px 14px; border-radius: 12px; background: #EEF3F7; font-size: 15px; } .pb-list { list-style: none; margin: 0; padding: 0; } .pb-list li { display: flex; justify-content: space-between; gap: 12px; padding: 11px 2px; font-size: 15.5px; border-bottom: 1px solid #E9EFF3; } .pb-list b { font-size: 17px; white-space: nowrap; }
-.pb-log > div { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 2px 12px; padding: 8px 0; font-size: 14px; border-top: 1px solid #EDF2F5; } .pb-log small { font-size: 13px; color: #52636F; }
+.pb-log small { font-size: 13px; color: #52636F; }
 .pb-ok { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 4px 0; font-size: 16px; font-weight: 600; color: #0A5C49; } .pb-ok svg { width: 68px; height: 68px; fill: none; stroke: #169C7F; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; } .pb-ok circle { fill: #E1F3EC; stroke: none; } .pb-ok path { stroke-dasharray: 40; animation: pbTick .45s .12s ease-out both; }
 @keyframes pbTick { from { stroke-dashoffset: 40; } to { stroke-dashoffset: 0; } }
 @media (min-width: 700px) { .pb-ov { align-items: center; padding: 20px; } .pb-sheet { border-radius: 22px; } }
@@ -1793,7 +1779,7 @@ html.tx1 .rf, html.tx1 .cf-card { zoom: 1.08; max-height: calc((100dvh - 32px) /
 .pb-sheet { box-shadow: inset 0 6px 0 var(--p, #14506E); } .pb-sh { padding-top: 24px; } .pb-lead { margin: 0; font-size: 21px; font-weight: 700; } .pb-btn.am { background: #A85B00; } .pb-btn.am:hover { background: #8C4B00; } .pb-btn.am:disabled { background: #C5D0D8; }
 .pb-opn .ot { margin: 6px -8px 14px; } .pb-opn .pb-hint b.warn { color: #8A4B00; } .pb-opn .pb-hint b.good { font-size: 15.5px; color: #0A5C49; } .pb-opn > .pb-btn { margin-top: 14px; } .pb-opn > div h2 { margin-bottom: 2px; }
 .pb-prog { list-style: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 0; padding: 0 18px 14px; } .pb-prog li { padding-top: 7px; border-top: 4px solid #DCE5EB; font-size: 13px; color: #5C6D7B; transition: border-color .25s; } .pb-prog li.on { border-color: #169C7F; color: #15242E; font-weight: 600; }
-.pb-body input.bad, .pb-body input.bad:focus { border-color: #C93030; background: #FFF6F6; box-shadow: 0 0 0 3px rgba(201,48,48,.16); } .pb-tap { display: block; min-height: 48px; padding: 2px 0; border: 0; background: none; color: inherit; font-family: inherit; text-align: left; cursor: pointer; } .pb-tap:disabled { cursor: default; color: inherit; } .pb-tap:focus-visible { outline: 3px solid #1A6FA3; outline-offset: 2px; border-radius: 8px; } .pb-dn em.first { background: #E1F3EC; color: #0A5C49; }
+.pb-body input.bad, .pb-body input.bad:focus { border-color: #C93030; background: #FFF6F6; box-shadow: 0 0 0 3px rgba(201,48,48,.16); }
 @media (max-width: 480px) { .ot b { font-size: 12px; } .ot span { font-size: 12px; } }
 @media (max-width: 768px) { .ob-bar { padding: 8px 10px 8px 16px; gap: 6px; } .oc { padding: 16px; } .oc-a > button { flex: 1 1 auto; min-height: 44px; } .td-r > .ot { padding-top: 8px; } .td-r > .ot ~ *, .td-r:has(> .ot) .td-a { order: 1; } }
 /* ===== v2.79: audit trail and time line ================================ */
@@ -1912,7 +1898,6 @@ html:has(.app-wrap), html:has(.app-wrap) body { overscroll-behavior: none; } /* 
 .pb-pts button { min-height: 40px; padding: 0 14px; border: 1.5px solid #BFD3E0; border-radius: 20px; background: #F1F7FB; color: #165C88; font: 600 14px/1 'IBM Plex Sans Thai', sans-serif; cursor: pointer; transition: background .16s; } .pb-pts button:active { background: #D6E8F3; }
 .pb-when { display: flex; align-items: center; justify-content: space-between; gap: 14px; } .pb-when label { margin: 0; } .pb-when small { display: block; font-size: 13px; font-weight: 400; color: #52636F; } .pb-body .pb-when input { width: 148px; flex: none; } .pb-body input.bad { border-color: #C93434; }
 .pb-twice { display: flex; flex-direction: column; gap: 2px; padding: 12px 14px; border-radius: 12px; background: #FFF1DC; color: #6B4304; font-size: 14px; line-height: 1.55; animation: ckIn .3s cubic-bezier(.2,.8,.2,1) both; }
-.pb-log > div { align-items: center; } .pb-log > div > span { flex: 1 1 55%; } .pb-log > div > small { order: 3; flex: 1 1 100%; } .pb-log > div > em { order: 4; flex: 1 1 100%; font-style: normal; font-size: 13px; font-weight: 600; color: #8A5000; } .pb-log > div > em.ok { color: #0A5C49; }
 .pb-ask { min-height: 40px; padding: 0 12px; border: 0; border-radius: 10px; background: transparent; color: #165C88; font-family: inherit; font-size: 14px; font-weight: 600; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; } .pb-ask.c { display: block; margin: 8px auto 0; }
 .pb-fix { order: 4; flex: 1 1 100%; display: flex; flex-wrap: wrap; gap: 8px; padding: 6px 0 4px; animation: ckIn .22s ease both; } .pb-fix button { min-height: 42px; padding: 0 14px; border: 1.5px solid #E5C48F; border-radius: 11px; background: #FFF8EC; color: #6B4304; font-family: inherit; font-size: 14px; font-weight: 600; cursor: pointer; } .pb-fix button:disabled { opacity: .55; } .pb-fix .no { border-color: #D5DFE6; background: #fff; color: #4A5C6A; } .pb-fix p { flex: 1 1 100%; margin: 0; font-size: 13.5px; font-weight: 600; color: #A01B1B; }
 .ul-a { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; flex: none; } .ul-x.keep { color: #0B7560; } .ul-x.keep:hover { background: #EFF9F5; border-color: #A9DCCB; } .ul-q { margin-top: 3px; font-size: 12.5px; font-weight: 600; color: #8A5000; }
@@ -2025,6 +2010,29 @@ html:has(.app-wrap), html:has(.app-wrap) body { overscroll-behavior: none; } /* 
 .pp-sg.ok small { display: inline-block; white-space: nowrap; }
 .esh-w { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; padding: 9px 11px; border-bottom: 1px solid #55636E; } .esh-w:last-child { border-bottom: 0; } .esh-w > small { grid-column: 1 / -1; font-size: 13.5px; color: #52636F; } .esh-w > span { text-align: right; } .esh-w.bad > span { color: #951D1D; font-weight: 700; } .esh-u > p.esh-g { margin-top: 8px; font-size: 14px; }
 @container (min-width: 800px) { .esh-w { grid-template-columns: 170px 1fr auto; } .esh-w > span { text-align: left; } .esh-w > small { grid-column: auto; } }
+/* v3.0: the ward writes on the box sheet (QR page) */
+.pu-p { margin: 0 -6px 14px; padding: 18px 14px 20px; } .pu-p .plc { font-size: 15px; } .pu, .pu-f, .pb-log { scroll-margin-top: 14px; }
+.pu h3 { margin-top: 2px; } .pu-tip { margin: 2px 0 10px; text-align: center; font-size: 14px; color: #52636F; } .pu h3:last-of-type + .pu-t { margin-top: 8px; }
+.pu-t { border: 1px solid #33424D; } .pu-h { display: flex; justify-content: space-between; padding: 7px 10px; background: #D5DBDF; border-bottom: 1px solid #33424D; font-size: 14px; font-weight: 700; } .pu-h span:last-child { width: 64px; text-align: center; }
+.pu-r { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; column-gap: 8px; align-items: center; padding: 9px 10px 9px 8px; border-bottom: 1px solid #55636E; transition: background .18s ease; } .pu-r:last-child { border-bottom: 0; } .pu-r.on { background: #E3F1FA; }
+.pu-i { align-self: start; padding-top: 2px; font-style: normal; text-align: center; font-variant-numeric: tabular-nums; } .pu-n { min-width: 0; font-size: 15.5px; line-height: 1.4; overflow-wrap: anywhere; } .pu-n a { display: inline-block; padding: 2px 0; color: #0F4A70; text-decoration: underline; text-decoration-color: #A9C6D8; text-underline-offset: 4px; } .pu-n small { display: block; font-size: 13px; }
+.pu-n em, .pu-x em { display: inline-block; white-space: nowrap; padding: 1px 6px; border-radius: 4px; background: #FCE5D8; color: #9C3408; font-style: normal; font-size: 11.5px; font-weight: 700; } .pu-x em { background: #DDF3EA; color: #0B5F4D; font-size: 12.5px; }
+.pu-l { display: contents; } .pu-x { grid-column: 2; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 9px; font-size: 14px; font-variant-numeric: tabular-nums; } .pu-x .warning { color: #8A4B00; font-weight: 600; } .pu-x .critical, .pu-x > b { color: #B42121; font-weight: 700; } .pu-x small { font-size: 14px; color: #52636F; white-space: nowrap; } .pu-x small.low { color: #8A4B00; font-weight: 600; } .pu-f .pb-msg { margin: 0 0 12px; }
+.pu-q, .pu-v { grid-column: 3; grid-row: 1 / span 2; } .pu-r.many { row-gap: 8px; } .pu-r.many .pu-n { grid-column: 2 / -1; } .pu-r.many .pu-q, .pu-r.many .pu-v { grid-row: auto; }
+.pu-v { min-width: 50px; text-align: center; color: #52636F; } .pu-v b { font-size: 18px; color: #111C24; } .pu-v.low b { color: #B42121; }
+.pu-q { display: flex; align-items: center; gap: 2px; } .pu-q button { padding: 0; font-family: inherit; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; } .pu-q button:focus-visible { outline: 3px solid #1A6FA3; outline-offset: 2px; }
+.pu-m { width: 44px; height: 50px; border: 0; background: none; color: #165C88; font-size: 25px; } .pu-m:disabled { visibility: hidden; }
+.pu-c { width: 64px; height: 50px; border: 1.5px solid #33424D; border-radius: 6px; background: #fff; color: #5B7C92; font-size: 23px; line-height: 1; transition: background .14s ease, border-color .14s ease; } .pu-c:active { background: #CFE4F1; } .pu-c span { display: block; animation: puN .2s cubic-bezier(.2,.8,.2,1) both; } .pu-r.on .pu-m:not(:disabled) + .pu-c { border-color: #165C88; background: #165C88; color: #fff; font-weight: 700; }
+@keyframes puN { from { transform: scale(.7); opacity: .3; } }
+.pu-sg { display: grid; gap: 12px; margin-top: 18px; } .pu-sg .pp-sg > b { min-width: 84px; } .pu-sg .pp-sg small { display: block; margin: 0; white-space: normal; }
+.pu-f { margin-top: 22px; padding-top: 16px; border-top: 2px dashed #8D9BA5; } .pu-f h3 { text-align: left; margin: 0 0 10px; }
+.pu-k { display: flex; flex-wrap: wrap; align-items: center; gap: 0 10px; margin-bottom: 8px; } .pu-k label { width: 92px; flex: none; font-weight: 700; } .pu-k input { flex: 1; min-width: 0; height: 48px; box-sizing: border-box; padding: 0 10px; border: 0; border-bottom: 1.5px solid #33424D; border-radius: 4px 4px 0 0; background: #F4F9FC; color: #111C24; font: 600 17px 'IBM Plex Sans Thai', sans-serif; } .pu-k input[type=time] { flex: none; width: 132px; } .pu-k small { font-size: 13px; color: #52636F; }
+.pu-k input:focus { outline: none; border-color: #165C88; background: #E3F1FA; box-shadow: 0 1.5px 0 #165C88; } .pu-k input.bad { border-color: #C93030; background: #FFF1F1; } .pu-k input::placeholder { color: #61727E; font-weight: 400; } .pu-f .pb-pts { margin: 0 0 10px !important; }
+.pu-w { margin: 14px 0; } .pu-w .pb-list li { border-bottom-color: #55636E; } .pu-f .pb-log { margin-top: 20px; } .pb-log h4 { display: flex; flex-wrap: wrap; gap: 0 12px; margin: 0; padding: 8px 10px; background: #E8EDF1; border-bottom: 1px solid #55636E; font-size: 15px; } .pb-log h4 span { font-weight: 500; } .pb-log section { margin-bottom: 12px; border: 1px solid #55636E; }
+.pb-log section > div { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 2px 12px; padding: 7px 10px; font-size: 15px; border-top: 1px solid #D3DBE0; } .pb-log section > h4 + div { border-top: 0; } .pb-log section > div > span { flex: 1 1 55%; } .pb-log section > div > small { order: 3; flex: 1 1 100%; } .pb-log section > div > em { order: 4; flex: 1 1 100%; font-style: normal; font-size: 13px; font-weight: 600; color: #8A5000; } .pb-log section > div > em.ok { color: #0A5C49; }
+.pu-pin { display: grid; gap: 2px; width: 100%; min-height: 62px; padding: 10px 14px; border: 1.5px dashed #6E96AE; border-radius: 6px; background: #F4F9FC; color: #165C88; text-align: left; font-family: inherit; font-size: 15.5px; cursor: pointer; } .pu-pin span { font-size: 14px; color: #52636F; } .pu-pin:active { background: #E3F1FA; }
+.pb-cta .pb-btn.go { background: #0B7560; } .pb-cta .pb-btn.go:hover { background: #095E4D; }
+@media (max-width: 350px) { .pb-cta .pb-btn { padding: 0 6px; font-size: 14.5px; } .pu-m { width: 34px; } .pu-c { width: 56px; } }
 </style>
 </helmet>
 
@@ -2318,6 +2326,21 @@ html:has(.app-wrap), html:has(.app-wrap) body { overscroll-behavior: none; } /* 
 <sc-if value="{{ publicView }}" hint-placeholder-val="{{ false }}">
 {{ publicViewEl }}
 </sc-if>
+
+  <!-- Outside the app block: the QR page has no login and needs these messages too.
+       Action message toast (flash()) — positioned ABOVE the success toast's
+       spot (bottom:96px vs the success toast's bottom:30px), not the exact
+       same coordinates, so a background flash() (e.g. a fire-and-forget
+       logAudit() failure) can never render directly on top of and hide a
+       still-visible submit-success toast; both can be read if they overlap
+       in time. Also carries the app-toast class so it gets the same
+       above-bottom-nav offset on mobile the success toast already has. -->
+  <sc-if value="{{ showActionMsg }}" hint-placeholder-val="{{ false }}">
+    <div class="flash-toast {{ actionBad ? 'bad' : '' }}" role="status" style="position: fixed; bottom: 96px; left: 50%; transform: translateX(-50%); background: rgba(21,36,46,.92); backdrop-filter: blur(16px) saturate(1.6); -webkit-backdrop-filter: blur(16px) saturate(1.6); color: #fff; border-radius: 16px; padding: 13px 20px; display: flex; align-items: center; gap: 11px; box-shadow: 0 16px 48px rgba(20,40,55,.35), 0 4px 12px rgba(20,40,55,.15); animation: toastIn .5s cubic-bezier(.34,1.56,.64,1) both; z-index: 1300;">
+      {{ actionIconEl }}
+      <span style="font-size: 13.5px; font-weight: 600;">{{ actionMsg }}</span>
+    </div>
+  </sc-if>
 
 <!-- ===================== APP ===================== -->
 <sc-if value="{{ authed }}" hint-placeholder-val="{{ false }}">
@@ -3194,20 +3217,6 @@ html:has(.app-wrap), html:has(.app-wrap) body { overscroll-behavior: none; } /* 
     </div>
   </sc-if>
 
-  <!-- Action message toast (flash()) — positioned ABOVE the success toast's
-       spot (bottom:96px vs the success toast's bottom:30px), not the exact
-       same coordinates, so a background flash() (e.g. a fire-and-forget
-       logAudit() failure) can never render directly on top of and hide a
-       still-visible submit-success toast; both can be read if they overlap
-       in time. Also carries the app-toast class so it gets the same
-       above-bottom-nav offset on mobile the success toast already has. -->
-  <sc-if value="{{ showActionMsg }}" hint-placeholder-val="{{ false }}">
-    <div class="flash-toast {{ actionBad ? 'bad' : '' }}" role="status" style="position: fixed; bottom: 96px; left: 50%; transform: translateX(-50%); background: rgba(21,36,46,.92); backdrop-filter: blur(16px) saturate(1.6); -webkit-backdrop-filter: blur(16px) saturate(1.6); color: #fff; border-radius: 16px; padding: 13px 20px; display: flex; align-items: center; gap: 11px; box-shadow: 0 16px 48px rgba(20,40,55,.35), 0 4px 12px rgba(20,40,55,.15); animation: toastIn .5s cubic-bezier(.34,1.56,.64,1) both; z-index: 1300;">
-      {{ actionIconEl }}
-      <span style="font-size: 13.5px; font-weight: 600;">{{ actionMsg }}</span>
-    </div>
-  </sc-if>
-
   <!-- Change-password modal (React-rendered) -->
   {{ changePwModalEl }}
 
@@ -3457,7 +3466,7 @@ class Component extends DCLogic {
   // and daysLeft shown in the alert banner could differ by ±1 from what
   // register/detail screens compute for the very same lot.
   // Must equal sw.js's CACHE_NAME suffix — .github/scripts/check-syntax.js fails the deploy if they differ.
-  get APP_VERSION() { return '2.99.0'; }
+  get APP_VERSION() { return '3.0.0'; }
   // Worked out once a minute: a single render asks for it hundreds of times, and
   // toLocaleString made that 85% of all the time spent drawing a screen.
   get TODAY() {
@@ -3852,9 +3861,40 @@ class Component extends DCLogic {
   }
   ackText(c) { return c.ack ? `ห้องยารับทราบแล้ว โดย ${c.ack.by} ${this.checkWhen(c.ack)}` : 'ห้องยายังไม่รับทราบ'; }
   checkText(c) { return [(c.why || []).filter(x => x !== 'อื่นๆ' || !c.note).join(', '), c.note].filter(Boolean).join(' · '); }
+  // Which step the QR page is in. 'pick' is the box sheet on the page itself, every
+  // other step is a dialog over it (shown while pubOpenFlow is set).
+  _pubStep() {
+    const s = this.state, b = this.BOXES.find(x => x.id === s.publicBoxId) || {}, out = !!b.dispense && !b.receiver;
+    if (!b.dept || s.pubPinVerified !== b.dept) return 'pin';
+    if (s.pubMode === 'open') return !out ? 'back' : b.openedAt && !s.pubUsageBusy ? 'opened' : 'open';
+    if (s.pubMode === 'check') return s.pubChkDone ? 'chkdone' : !out ? 'back' : 'check';
+    return s.pubUsageDone ? 'done' : !out ? 'back' : s.pubUsageConfirmOpen ? 'review' : 'pick';
+  }
+  _pubTo(sel) { setTimeout(() => { const e = document.querySelector(sel); if (e) e.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); }, 60); }
+  // focus inside the tap itself, or a phone does not open its keyboard
+  _pubAskHn() { const e = document.getElementById('pbHn'); if (e) e.focus({ preventScroll: true }); this._pubTo('.pu-f'); }
+  // start writing on the sheet: asks for the PIN first if it has not been entered
+  pubWrite() { this.openPubUsageFlow(); if (this._pubStep() === 'pick') this._pubTo('.pu'); }
+  // the "ใช้ไป" cell of one lot; a tap before the PIN counts once the PIN is right
+  pubTap(di, li, name, expiry, max, by) {
+    if (this._pubStep() === 'pin' || this.state.pubMode !== 'use') this.openPubUsageFlow();
+    if (this._pubStep() === 'pin') { this._pubWant = [di, li, name, expiry, max, by]; return; }
+    this.setPubUse(di, li, name, expiry, max, (((this.state.pubUse || {})[di + '_' + li] || {}).qty || 0) + by);
+  }
+  // Patient data goes back behind the PIN: on request, or after 10 minutes without a
+  // touch. Chosen drugs stay; nothing is locked while an entry waits for a signal.
+  pubLock() {
+    const s = this.state;
+    if (!s.pubPinVerified || s.pubUsageBusy || Object.keys(s.pubWait || {}).length) return;
+    try { sessionStorage.removeItem('eb_pub'); } catch (_) {}
+    if (s.pubOpenFlow) this.closePubUsageFlow();
+    this.setState({ pubPinVerified: '', pubPinInput: '', pubFix: null, pubUsageMsg: '', pubUsageLog: [], pubMode: 'use' });
+  }
+  _pubIdle() { if (this.state.pubPinVerified && Date.now() - (this._pubAt || 0) > (window.__ebPubIdle || 600000)) this.pubLock(); }
   openPubUsageFlow() {
     const box = this.BOXES.find(b => b.id === this.state.publicBoxId);
     const dept = box ? box.dept : '';
+    this._pubWant = null; this._pubAt = Date.now();
     this._pubResume();
     this.setState({ pubOpenFlow: true, pubMode: 'use', pubPinInput: '', pubPinError: '', pubUsageMsg: '', pubFix: null, ...this._loadPubPinLockStateFor(dept) });
   }
@@ -3935,7 +3975,7 @@ class Component extends DCLogic {
   }
   closePubUsageFlow() {
     if (this.state.pubUsageBusy) return;
-    clearTimeout(this._pubPinLockT); clearInterval(this._pubPinLockCountI);
+    clearTimeout(this._pubPinLockT); clearInterval(this._pubPinLockCountI); this._pubWant = null;
     this.setState(s => ({ pubOpenFlow: false, pubUsageConfirmOpen: false, ...(s.pubUsageDone ? { pubUsageDone: null, pubUsageHN: '', pubUsagePatient: '' } : {}) }));
   }
   setPubPinInput(v) { this.setState({ pubPinInput: String(v).replace(/\D/g, ''), pubPinError: '' }); }
@@ -4023,8 +4063,10 @@ class Component extends DCLogic {
     try { sessionStorage.removeItem(this._pubPinLockKey(dept)); sessionStorage.removeItem(this._pubPinAttemptsKey(dept)); } catch (_) {}
     // tied to the department: if the box moves to another one while this page
     // stays open, that department's PIN is needed
-    this.setState({ pubPinVerified: dept, pubPinError: '', pubPinAttempts: 0 });
+    this.setState({ pubPinVerified: dept, pubPinError: '', pubPinAttempts: 0, pubPinInput: '' });
     this._pubKeep();
+    const w = this._pubWant; this._pubWant = null;
+    if (w) this.pubTap(...w); else if (this._pubStep() === 'pick') this._pubTo('.pu');
   }
   // what was confirmed is being changed: it is a new entry, nothing may be saved by itself
   _pubEdited() { this._pubTry = ''; if ((this.state.pubWait || {}).use) this._pubDrop('use'); }
@@ -4034,7 +4076,7 @@ class Component extends DCLogic {
     this.setState(s => {
       const u = { ...s.pubUse };
       if (n) u[k] = { drugIdx, lotIdx, qty: n, name, expiry: expiry || '' }; else delete u[k];
-      return { pubUse: u, pubUsageMsg: '' };
+      return { pubUse: u, pubUsageMsg: '', pubOpenFlow: true, pubMode: 'use' };
     });
     this._pubKeep();
   }
@@ -4046,7 +4088,7 @@ class Component extends DCLogic {
   // screen; logUsageListTx checks the same against the server.
   _pubUsageValid() {
     const items = this._pubUseItems(), live = (this.BOX_DRUGS || {})[this.state.publicBoxId] || [];
-    const no = (m, x) => { this.setState({ pubUsageMsg: m, pubUsageMsgOk: false, pubUsageConfirmOpen: false, ...(x || {}) }); return false; };
+    const no = (m, x) => { this.setState({ pubUsageMsg: m, pubUsageMsgOk: false, pubUsageConfirmOpen: false, ...(x || {}) }); this._pubTo('.pu-f'); return false; };
     if (!items.length) return no('กรุณาเลือกยาที่ใช้อย่างน้อย 1 รายการ');
     if (!(this.state.pubUsageHN || '').trim()) return no('กรุณากรอก HN ผู้ป่วย');
     if (this._pubGivenAt() === null) return no('เวลาที่ใช้ยาต้องไม่เกินเวลาปัจจุบัน และไม่ก่อนวันที่รับกล่อง');
@@ -4057,12 +4099,12 @@ class Component extends DCLogic {
     return true;
   }
   openPubUsageConfirm() {
-    if (this._pubUsageValid()) this.setState({ pubUsageConfirmOpen: true, pubUsageMsg: '' });
+    if (this._pubUsageValid()) this.setState({ pubOpenFlow: true, pubMode: 'use', pubUsageConfirmOpen: true, pubUsageMsg: '' });
     else if (!(this.state.pubUsageHN || '').trim()) { const el = document.getElementById('pbHn'); if (el) el.focus(); }
   }
   cancelPubUsageConfirm() { if ((this.state.pubWait || {}).use) this._pubDrop('use'); this.setState({ pubUsageConfirmOpen: false, pubUsageMsg: '' }); }
   // after a save: another entry for the same patient keeps the HN, a new patient clears it
-  nextPubUsage(samePatient) { this.setState({ pubUsageDone: null, pubUsageMsg: '', pubGiven: '', ...(samePatient ? {} : { pubUsageHN: '', pubUsagePatient: '' }) }); }
+  nextPubUsage(samePatient, to = '.pu') { this._pubTo(to); this.setState({ pubUsageDone: null, pubUsageMsg: '', pubGiven: '', ...(samePatient ? {} : { pubUsageHN: '', pubUsagePatient: '' }) }); }
   async submitPubUsage(held) {
     if (this.state.pubUsageBusy) return;
     if (!this._pubUsageValid()) { if (held) this._pubTell('use', held, this.state.pubUsageMsg); return; }
@@ -4098,7 +4140,7 @@ class Component extends DCLogic {
       const known = ['BAD_QTY', 'NOT_OUT', 'NOT_FOUND', 'INSUFFICIENT_QTY'].includes(err && err.code);
       if (!known && this._pubNoAnswer(err)) { this._pubHold('use', at); return; }
       if (held) this._pubTell('use', held, known ? err.message : 'บันทึกไม่สำเร็จ กรุณาลองใหม่');
-      this.setState({ pubUsageBusy: false, pubUsageMsg: known ? err.message : 'บันทึกไม่สำเร็จ กรุณาลองใหม่', pubUsageMsgOk: false, ...(err && err.code === 'NOT_FOUND' ? { pubUse: {}, pubUsageConfirmOpen: false } : {}) });
+      this.setState({ pubUsageBusy: false, pubUsageMsg: known ? err.message : 'บันทึกไม่สำเร็จ กรุณาลองใหม่', pubUsageMsgOk: false, pubOpenFlow: true, ...(err && err.code === 'NOT_FOUND' ? { pubUse: {}, pubUsageConfirmOpen: false } : {}) });
     }
   }
   // ---- LINE messages: every one starts a GitHub Actions workflow, because the
@@ -4566,6 +4608,12 @@ class Component extends DCLogic {
   _onBack() {
     if (history.state && history.state.eb) return; // forward again, onto our own entry
     const s = this.state, arm = () => this._armBack();
+    // the sheet is the page itself: leaving it with drugs chosen takes a second press
+    if (s.publicView && s.pubOpenFlow && this._pubStep() === 'pick') {
+      this.setState({ pubOpenFlow: false });
+      if (this._pubUseItems().length) { this.flash('⚠️ ยังไม่ได้บันทึกยาที่เลือกไว้ กดย้อนกลับอีกครั้งเพื่อออก'); return; }
+      history.back(); return;
+    }
     if (this._closeTop()) return arm();
     if (!s.authed) { history.back(); return; } // nothing of ours to go back to
     const v = this._lastGoodVals || {}, form = s.screen === 'entry' && { register: !s.regLanding && v.regBackToLanding, dispense: !s.dispLanding && v.dispBackToLanding, return: !s.retLanding && v.retBackToLanding }[s.formMode];
@@ -4652,7 +4700,7 @@ class Component extends DCLogic {
     this._onPageHide = () => this._saveSession();
     window.addEventListener('pagehide', this._onPageHide);
     this._newDay();
-    this._dayI = setInterval(() => this._newDay(), 30000);
+    this._dayI = setInterval(() => { this._newDay(); this._pubIdle(); }, 30000);
     this._syncChipStates();
     // periodic expiry re-check every hour while session is active
     this._openTick = setInterval(() => { if (!document.hidden && this.BOXES.some(b => this._isOpened(b)) && (this.state.publicView || ['dashboard', 'detail'].includes(this.state.screen))) this.setState({ _tick: Date.now() }); }, 60000);
@@ -4824,7 +4872,11 @@ class Component extends DCLogic {
   }
   componentDidUpdate() {
     this._syncDialogFocus();
-    if (this.state.publicView) this._pubWatchLog();
+    if (this.state.publicView) {
+      // a reloaded page picks up what was being written, once box and drugs are there
+      if (!this._pubBack && this.state._publicSynced && this.state.boxDrugs) { this._pubBack = true; this._pubAt = Date.now(); this._pubResume(); }
+      this._pubWatchLog();
+    }
     // another screen, or another box opened: start at its top, not where the last one was scrolled to
     const st = this.state, m = st.formMode, at = st.screen + (st.screen === 'entry' ? m + (m === 'register' ? st.regLanding : m === 'dispense' ? st.dispLanding : st.retLanding) : '');
     if (at !== this._scrollAt) { this._scrollAt = at; const el = !st.highlightAlert && document.querySelector('.page-content'); if (el) el.scrollTop = 0; }
@@ -5097,6 +5149,7 @@ class Component extends DCLogic {
     this.setState({ loginError: 'ออกจากระบบอัตโนมัติ เพราะไม่มีการใช้งานเกิน 5 นาที กรุณาเข้าสู่ระบบใหม่' });
   }
   bumpIdle() {
+    if (this.state.publicView) { this._pubIdle(); this._pubAt = Date.now(); }
     if (!this.state.authed) return;
     const now = Date.now(), was = this._lastActive;
     this._lastActive = now;
@@ -10495,32 +10548,14 @@ td.l{text-align:left;padding-left:4px}
         vals.publicViewEl = h('div', { className: 'pb-wait' }, h('b', null, `${pubBoxId} พักใช้อยู่`), h('p', null, 'กล่องนี้ไม่ได้ใช้งานในตอนนี้ ห้ามนำไปใช้กับผู้ป่วย กรุณาติดต่อห้องยา'));
       } else {
         const pubExpiry = this.boxExpiryISO(pubBoxId, st.boxDrugs);
-        const pubStatus = this.statusOf(pubExpiry);
-        const pubRetISO = this.returnDateISO(pubExpiry);
         const isOut = !!pubBox.dispense && !pubBox.receiver;
         const pubStage = this._regStage(pubBox);
         const place = isOut ? `อยู่ที่ ${pubBox.dept || 'หน่วยงาน'}` : 'อยู่ในห้องยา';
         const [stageText, stageKey] = pubStage === 'verified' ? [isOut ? 'เภสัชกรตรวจสอบแล้ว' : 'ตรวจสอบแล้ว พร้อมจ่าย', 'ok']
           : pubStage === 'prepared' ? ['รอเภสัชกรตรวจสอบ ยังไม่พร้อมจ่าย', 'wait'] : ['ยังไม่ได้จัดเตรียม ยังไม่พร้อมจ่าย', 'wait'];
         const pubShort = pubStage === 'none' && !isOut ? [] : this._shortDrugs(pubBD);
-        const fld = (k, v) => v ? h('div', { key: k }, h('dt', null, k), h('dd', null, v)) : null;
-
-        const drugRows = pubBD.map((d, i) => {
-          const minExp = this.drugMinExp(d), qty = this.drugQty(d), sKey = minExp ? this.statusOf(minExp).key : 'none';
-          const gone = minExp && this.daysBetween(this.parse(minExp)) < 0;
-          const id = this.drugNameToId(d.name);
-          const body = [
-            h('i', { key: 'd', className: 'pb-dot ' + (qty ? sKey : 'critical') }),
-            h('span', { key: 'n', className: 'pb-dn' }, h('b', null, d.name), d.had ? h('em', null, 'HAD') : null,
-              h('small', { className: qty && sKey !== 'none' ? sKey : '' }, !qty ? 'ใช้หมดแล้ว' : !minExp ? 'ไม่มีวันหมดอายุ' : `${gone ? 'หมดอายุแล้ว' : 'หมดอายุ'} ${this.fmtISO(minExp)}`)),
-            h('span', { key: 'q', className: 'pb-dq' + (qty === 0 || qty < d.par ? ' low' : '') }, h('b', null, qty), d.par ? '/' + d.par : ''),
-            id ? h('span', { key: 'a', className: 'pb-go', 'aria-hidden': 'true' }, '›') : null,
-          ];
-          return id ? h('a', { key: d.name + i, className: 'pb-drug', href: `./drug.html?id=${id}`, target: '_blank', rel: 'noopener', title: 'ดูข้อมูลยา' }, ...body) : h('div', { key: d.name + i, className: 'pb-drug' }, ...body);
-        });
-
-        // ----- usage sheet: PIN -> pick drugs -> review -> saved -----
-        const items = this._pubUseItems(), total = items.reduce((n, it) => n + it.qty, 0);
+        // ----- writing: on the box sheet itself; PIN, review and "saved" are dialogs over it -----
+        const items = this._pubUseItems();
         const verified = !!pubBox.dept && st.pubPinVerified === pubBox.dept;
         const msg = st.pubUsageMsg ? h('div', { className: 'pb-msg', role: 'alert' }, st.pubUsageMsg) : null;
         const itemList = list => h('ul', { className: 'pb-list' }, ...list.map(it => h('li', { key: it.drugIdx + '_' + it.lotIdx }, h('span', null, it.name), h('b', null, `× ${it.qty}`))));
@@ -10529,20 +10564,17 @@ td.l{text-align:left;padding-left:4px}
         const log = pubBox.openedAt ? this._usageView(st.pubUsageLog).filter(u => u.source !== 'return' && (u.recordedAt || '') >= pubBox.openedAt && u.dept === pubBox.dept) : [];
         const chk = this.boxCheck(pubBox), cf = st.pubChk;
         const opened = isOut && !!pubBox.openedAt, act = opened ? this._openAct(pubBox, st.pubOpenAct) : null;
-        const step = !verified ? 'pin' : st.pubMode === 'open' ? (!isOut ? 'back' : opened && !st.pubUsageBusy ? 'opened' : 'open') : st.pubMode === 'check' ? (st.pubChkDone ? 'chkdone' : !isOut ? 'back' : 'check') : st.pubUsageDone ? 'done' : !isOut ? 'back' : st.pubUsageConfirmOpen ? 'review' : 'pick';
-        // the lot to use first comes first; di/li keep pointing at its real position
-        const lots = pubBD.flatMap((d, di) => (d.lots || []).map((l, li) => ({ d, di, li, l, n: d.lots.length })).filter(x => x.l.qty > 0)
-          .sort((a, b) => String(a.l.expiry || '9999').localeCompare(String(b.l.expiry || '9999'))).map((x, i, all) => ({ ...x, first: i === 0 && all.length > 1 })));
+        const step = this._pubStep();
         const twice = step === 'review' ? this._pubTwice(log) : [];
         const pts = []; log.forEach(u => { if (u.hn && !u.voided && pts.length < 3 && !pts.some(x => x.hn === u.hn)) pts.push(u); });
         const asked = {}; this._fixReqs(pubBox, true).forEach(x => { asked[x.id] = x; });
-        const noHn = /^กรุณากรอก HN/.test(st.pubUsageMsg || ''), prog = { pick: 1, review: 2, done: 3 }[step];
+        const noHn = /^กรุณากรอก HN/.test(st.pubUsageMsg || ''), prog = { review: 2, done: 3 }[step], today = this.isoOf(this.TODAY);
         const tick = t => h('div', { className: 'pb-ok', role: 'status' }, h('svg', { viewBox: '0 0 52 52', 'aria-hidden': 'true' }, h('circle', { cx: 26, cy: 26, r: 24 }), h('path', { d: 'M15 27l8 8 15-17' })), t);
         const held = st.pubWait || {}, waits = [held.open && 'แจ้งเปิดกล่อง', held.use && `บันทึกยา ${items.length} รายการ`, held.check && 'บันทึกผลตรวจ'].filter(Boolean);
         const waitEl = !waits.length ? null : h('div', { className: 'pb-hold', role: 'status' }, h('i', { 'aria-hidden': 'true' }),
           h('div', null, h('b', null, 'รอสัญญาณ ยังไม่ได้บันทึก'), h('span', null, `จะ${waits.join(' และ')}ให้เองเมื่อสัญญาณกลับมา อย่าปิดหน้านี้${held.open || (held.check && cf.ok === false) ? ' ถ้าด่วน กรุณาโทรแจ้งห้องยา' : ''}`)),
           h('button', { type: 'button', disabled: st.pubUsageBusy, onClick: () => this._pubDrop() }, 'ยกเลิก'));
-        const sheet = !st.pubOpenFlow ? null : h('div', { className: 'pb-ov', onClick: () => this.closePubUsageFlow() },
+        const sheet = !st.pubOpenFlow || step === 'pick' ? null : h('div', { className: 'pb-ov', onClick: () => this.closePubUsageFlow() },
           h('div', { className: 'pb-sheet p-' + this.placeOf(pubBox).k, role: 'dialog', 'aria-modal': 'true', 'aria-label': `${st.pubMode === 'check' ? 'ตรวจเช็กกล่อง' : st.pubMode === 'open' ? 'แจ้งเปิดกล่อง' : 'บันทึกการใช้ยา'} ${pubBox.id}`, onClick: e => e.stopPropagation() },
             h('div', { className: 'pb-sh' },
               h('div', null, h('h2', null, { pin: 'ยืนยันหน่วยงาน', done: 'บันทึกแล้ว', review: 'ตรวจสอบก่อนบันทึก', check: 'ตรวจเช็กกล่อง', chkdone: 'บันทึกแล้ว', open: 'แจ้งเปิดกล่อง', opened: 'แจ้งเปิดกล่องแล้ว' }[step] || 'บันทึกการใช้ยา'), h('p', null, `กล่อง ${pubBox.id} · ${pubBox.dept || ''}`)),
@@ -10559,12 +10591,12 @@ td.l{text-align:left;padding-left:4px}
               h('p', { className: 'pb-lead' }, `เปิดซีล ${pubBox.id} แล้วใช่ไหม`),
               h('p', { className: 'pb-hint' }, 'ห้องยาจะเห็นทันทีและเตรียมกล่องใหม่ที่ตรวจสอบแล้วไว้ให้ ดูแลผู้ป่วยก่อนได้ แล้วค่อยบันทึกยาที่ใช้'), msg,
               h('button', { className: 'pb-btn am', disabled: st.pubUsageBusy, onClick: () => this.submitPubOpen(held.open) }, st.pubUsageBusy ? 'กำลังแจ้ง…' : held.open ? 'ลองแจ้งอีกครั้งตอนนี้' : 'ใช่ เปิดกล่องแล้ว'),
-              held.open ? h('button', { className: 'pb-btn ghost', disabled: st.pubUsageBusy, onClick: () => this.setState({ pubMode: 'use', pubUsageMsg: '' }) }, 'เลือกยาที่ใช้ไว้ก่อน')
+              held.open ? h('button', { className: 'pb-btn ghost', disabled: st.pubUsageBusy, onClick: () => this.pubWrite() }, 'เลือกยาที่ใช้ไว้ก่อน')
               : h('button', { className: 'pb-btn ghost', disabled: st.pubUsageBusy, onClick: () => this.closePubUsageFlow() }, 'ยังไม่ได้เปิด'))
             : step === 'opened' ? h('div', { key: 'opened', className: 'pb-body' },
               tick(pubBox.openedTime ? `ห้องยาได้รับข้อมูลแล้ว · เปิดเวลา ${pubBox.openedTime} น.` : 'ห้องยาได้รับข้อมูลแล้ว'),
               h('p', { className: 'pb-hint' }, 'ใช้เสร็จแล้ว นำกล่องนี้มาแลกกล่องใหม่ที่ห้องยา'),
-              h('button', { className: 'pb-btn', onClick: () => this.setState({ pubMode: 'use', pubUsageMsg: '' }) }, 'บันทึกยาที่ใช้ตอนนี้'),
+              h('button', { className: 'pb-btn', onClick: () => this.pubWrite() }, 'บันทึกยาที่ใช้ตอนนี้'),
               h('button', { className: 'pb-btn ghost', onClick: () => this.closePubUsageFlow() }, 'บันทึกทีหลัง'))
             : step === 'chkdone' ? h('div', { key: 'cd', className: 'pb-body' },
               tick(`บันทึกเวลา ${st.pubChkDone.time} น.`),
@@ -10588,7 +10620,7 @@ td.l{text-align:left;padding-left:4px}
               h('div', { className: 'pb-two' },
                 h('button', { className: 'pb-btn ghost', onClick: () => this.nextPubUsage(true) }, 'เพิ่มยา ผู้ป่วยเดิม'),
                 h('button', { className: 'pb-btn ghost', onClick: () => this.nextPubUsage(false) }, 'ผู้ป่วยรายใหม่')),
-              h('button', { type: 'button', className: 'pb-ask c', onClick: () => { this.nextPubUsage(false); setTimeout(() => { const el = document.querySelector('.pb-log'); if (el) el.scrollIntoView({ block: 'start', behavior: 'smooth' }); }, 80); } }, 'บันทึกผิด แจ้งแก้รายการ'))
+              h('button', { type: 'button', className: 'pb-ask c', onClick: () => this.nextPubUsage(false, '.pb-log') }, 'บันทึกผิด แจ้งแก้รายการ'))
             : step === 'review' ? h('div', { key: 'rev', className: 'pb-body' },
               who(st.pubUsageHN.replace(/\s/g, ''), (st.pubUsagePatient || '').trim(), this._pubGivenAt()), itemList(items),
               twice.length && !st.pubUsageBusy ? h('div', { className: 'pb-twice', role: 'alert' }, h('b', null, 'อาจบันทึกซ้ำ'), h('span', null, `HN นี้มี ${twice.map(u => `${u.drugName} × ${u.qty} เวลา ${u.recordedTime} น.`).join(', ')} อยู่แล้ว ถ้าเป็นยาคนละหลอดกดยืนยันได้`)) : null,
@@ -10596,37 +10628,65 @@ td.l{text-align:left;padding-left:4px}
               h('div', { className: 'pb-two' },
                 h('button', { className: 'pb-btn ghost', disabled: st.pubUsageBusy, onClick: () => this.cancelPubUsageConfirm() }, 'กลับไปแก้ไข'),
                 h('button', { className: 'pb-btn', disabled: st.pubUsageBusy, onClick: () => this.submitPubUsage(held.use) }, st.pubUsageBusy ? 'กำลังบันทึก…' : held.use ? 'ลองอีกครั้งตอนนี้' : 'ยืนยันบันทึก')))
-            : h(React.Fragment, { key: 'pick' },
-              h('div', { className: 'pb-body' },
-                st.pubOffline ? h('div', { className: 'pb-msg' }, 'ไม่มีสัญญาณอินเทอร์เน็ต เลือกยาและกดยืนยันได้เลย ระบบจะบันทึกให้เองเมื่อสัญญาณกลับมา') : null,
-                h('div', { className: 'pb-two' },
-                  h('div', null, h('label', { htmlFor: 'pbHn' }, 'HN ผู้ป่วย'), h('input', { id: 'pbHn', className: noHn ? 'bad' : '', 'aria-invalid': noHn, inputMode: 'numeric', autoComplete: 'off', value: st.pubUsageHN, onChange: e => this.setPubUsageHN(e.target.value) })),
-                  h('div', null, h('label', { htmlFor: 'pbPt' }, 'ชื่อผู้ป่วย (ถ้ามี)'), h('input', { id: 'pbPt', autoComplete: 'off', value: st.pubUsagePatient, onChange: e => this.setPubUsagePatient(e.target.value) }))),
-                pts.length && !st.pubUsageHN ? h('div', { className: 'pb-pts', role: 'group', 'aria-label': 'ผู้ป่วยที่บันทึกไว้แล้วในรอบนี้' }, h('span', null, 'ผู้ป่วยเดิม'), ...pts.map(u => h('button', { key: u.hn, type: 'button', onClick: () => { this._pubEdited(); this.setState({ pubUsageHN: u.hn, pubUsagePatient: u.patientName || '', pubUsageMsg: '' }); } }, `HN ${u.hn}`))) : null,
-                h('div', { className: 'pb-when' }, h('label', { htmlFor: 'pbWhen' }, 'เวลาที่ใช้ยา', h('small', null, 'เว้นว่างได้ถ้าเพิ่งใช้')), h('input', { id: 'pbWhen', type: 'time', className: /^เวลาที่ใช้ยา/.test(st.pubUsageMsg || '') ? 'bad' : '', value: st.pubGiven, onChange: e => { this._pubEdited(); this.setState({ pubGiven: e.target.value, pubUsageMsg: '' }); } })),
-                h('p', { className: 'pb-cap' }, 'แตะยาที่ใช้ แตะซ้ำเพื่อเพิ่มจำนวน'),
-                lots.length ? h('div', null, ...lots.map(({ d, di, li, l, n, first }) => {
-                  const q = ((st.pubUse || {})[di + '_' + li] || {}).qty || 0, set = v => this.setPubUse(di, li, d.name, l.expiry, l.qty, v), nm = d.name + (n > 1 ? ` (Lot\u00a0${li + 1})` : '');
-                  return h('div', { key: di + '_' + li, className: 'pb-pick' + (q ? ' on' : '') },
-                    h('button', { type: 'button', className: 'pb-dn pb-tap', 'aria-label': `เลือก ${nm}`, disabled: q >= l.qty, onClick: () => set(q + 1) }, h('b', null, nm), first ? h('em', { className: 'first' }, 'ใช้ก่อน') : null,
-                      h('small', { className: l.expiry && l.expiry < this.isoOf(this.TODAY) ? 'critical' : '' }, `เหลือ ${Math.max(0, l.qty - q)} · ${l.expiry && l.expiry < this.isoOf(this.TODAY) ? 'หมดอายุแล้ว' : 'หมดอายุ'} ${l.expiry ? this.fmtISO(l.expiry) : '—'}`)),
-                    h('span', { className: 'pb-step' },
-                      h('button', { 'aria-label': `ลด ${nm}`, disabled: !q, onClick: () => set(q - 1) }, '−'),
-                      h('input', { 'aria-label': `จำนวน ${nm}`, inputMode: 'numeric', value: q, onFocus: e => e.target.select(), onChange: e => set(e.target.value) }),
-                      h('button', { 'aria-label': `เพิ่ม ${nm}`, disabled: q >= l.qty, onClick: () => set(q + 1) }, '+')));
-                })) : h('p', { className: 'pb-hint' }, 'ไม่มียาคงเหลือในกล่องนี้'),
-                log.length ? h('div', { className: 'pb-log' }, h('p', { className: 'pb-cap' }, 'บันทึกแล้วในรอบนี้'),
-                  ...log.slice(0, 20).map(u => {
-                    const x = asked[u.id], f = st.pubFix && st.pubFix.id === u.id ? st.pubFix : null;
-                    return h('div', { key: u.id, className: u.voided ? 'off' : '' }, h('span', null, `${u.drugName} × ${u.qty}`),
-                      h('small', null, u.voided ? 'ห้องยายกเลิกแล้ว' : `${this.fmtISO(u.recordedAt)} ${u.recordedTime || ''} · HN ${u.hn || '-'}${u.givenAt ? ' · ' + this._givenText(u) : ''}`),
-                      u.voided ? null : x ? h('em', { className: x.ok ? 'ok' : '' }, x.ok ? 'ห้องยาตรวจแล้ว รายการถูกต้อง' : `แจ้งห้องยาแล้ว รอแก้ไข (${x.why})`)
-                      : f ? h('div', { className: 'pb-fix', role: 'group', 'aria-label': 'ผิดตรงไหน' }, ...this.VOID_WHY.slice(0, 4).map(w => h('button', { key: w, type: 'button', disabled: f.busy, onClick: () => this.askPubFix(w) }, w)), h('button', { type: 'button', className: 'no', disabled: f.busy, onClick: () => this.setState({ pubFix: null }) }, 'ไม่แจ้ง'), f.err ? h('p', { role: 'alert' }, f.err) : null)
-                      : h('button', { type: 'button', className: 'pb-ask', 'aria-label': `แจ้งแก้ ${u.drugName} × ${u.qty}`, onClick: () => this.setState({ pubFix: { id: u.id, drug: u.drugName, qty: u.qty, err: '' } }) }, 'แจ้งแก้'));
-                  }),
-                  h('p', { className: 'pb-hint' }, 'บันทึกผิดกด "แจ้งแก้" เภสัชกรจะเห็นทันทีและแก้ให้ จากนั้นบันทึกรายการที่ถูกต้องได้เลย')) : null),
-              h('div', { className: 'pb-foot' }, msg,
-                h('button', { className: 'pb-btn', disabled: !items.length, onClick: () => this.openPubUsageConfirm() }, items.length ? `ตรวจสอบ ${items.length} รายการ (${total} หน่วย)` : 'เลือกยาที่ใช้ก่อน')))));
+            : null));
+
+        // ----- the box sheet: laid out like the paper label, filled in on the phone -----
+        const done = {}; log.forEach(u => { if (!u.voided) done[u.drugName] = (done[u.drugName] || 0) + (+u.qty || 0); });
+        const useRow = (d, di) => {
+          const nm = this._drugParts(d.name), par = d.par || 0, qty = this.drugQty(d), id = this.drugNameToId(d.name);
+          // the lot to use first comes first; li keeps pointing at its real position
+          const lots = (d.lots || []).map((l, li) => ({ l, li })).filter(x => x.l.qty > 0).sort((a, b) => String(a.l.expiry || '9999').localeCompare(String(b.l.expiry || '9999')));
+          const picked = lots.some(x => (st.pubUse || {})[di + '_' + x.li]);
+          const name = [h('b', { key: 'n' }, nm.drug), ' ', h('span', { key: 's' }, nm.strength), ' ', d.had ? h('em', { key: 'h' }, 'HAD') : null];
+          return h('div', { key: d.name + di, className: 'pu-r' + (lots.length > 1 ? ' many' : '') + (picked ? ' on' : '') },
+            h('i', { className: 'pu-i' }, String(di + 1)),
+            h('div', { className: 'pu-n' }, id ? h('a', { href: `./drug.html?id=${id}`, target: '_blank', rel: 'noopener', title: 'ดูขนาดและวิธีใช้ยา' }, ...name) : h('div', null, ...name),
+              done[d.name] ? h('small', { className: 'esh-n' }, `บันทึกแล้ว ${done[d.name]}`) : null),
+            ...(lots.length ? lots.map(({ l, li }, i) => {
+              const q = ((st.pubUse || {})[di + '_' + li] || {}).qty || 0, k = l.expiry ? this.statusOf(l.expiry).key : 'warning', past = l.expiry && l.expiry < today;
+              const label = d.name + (lots.length > 1 ? ` (Lot\u00a0${li + 1})` : ''), tap = by => this.pubTap(di, li, d.name, l.expiry, l.qty, by);
+              return h('div', { key: li, className: 'pu-l' },
+                h('div', { className: 'pu-x' }, h('span', { className: k }, `EXP ${l.expiry ? this._dNum(l.expiry) : 'ไม่ระบุ'}`), past ? h('b', null, 'หมดอายุแล้ว') : i === 0 && lots.length > 1 ? h('em', null, 'ใช้ก่อน') : null,
+                  isOut ? h('small', { className: qty < par ? 'low' : '' }, `เหลือ ${Math.max(0, l.qty - q)}`) : null),
+                isOut ? h('div', { className: 'pu-q' },
+                  h('button', { type: 'button', className: 'pu-m', 'aria-label': `ลด ${label}`, disabled: !q, onClick: () => tap(-1) }, '−'),
+                  h('button', { type: 'button', className: 'pu-c', 'aria-label': `เพิ่ม ${label}${q ? ` เลือกไว้ ${q}` : ''}`, disabled: q >= l.qty, onClick: () => tap(1) }, h('span', { key: q }, q || '+')))
+                : h('div', { className: 'pu-v' + (qty < par ? ' low' : '') }, h('b', null, l.qty), lots.length === 1 && par ? `/${par}` : ''));
+            }) : [h('div', { key: 'x', className: 'pu-l' }, h('div', { className: 'pu-x' }, h('span', { className: 'critical' }, (d.lots || []).some(l => l.depleted) ? 'ใช้หมดแล้ว' : 'ไม่มียา')), h('div', { className: 'pu-v low' }, h('b', null, '0'), par ? `/${par}` : ''))]));
+        };
+        const byPt = []; log.forEach(u => { const k = (u.hn || '-') + '|' + (u.patientName || ''); let g = byPt.find(x => x.k === k); if (!g) byPt.push(g = { k, hn: u.hn || '-', name: u.patientName || '', rows: [] }); g.rows.push(u); });
+        const logRow = u => {
+          const x = asked[u.id], f = st.pubFix && st.pubFix.id === u.id ? st.pubFix : null;
+          return h('div', { key: u.id, className: u.voided ? 'off' : '' }, h('span', null, `${u.drugName} × ${u.qty}`),
+            h('small', null, u.voided ? 'ห้องยายกเลิกแล้ว' : `${this.fmtISO(u.recordedAt)} ${u.recordedTime || ''}${u.givenAt ? ' · ' + this._givenText(u) : ''}`),
+            u.voided ? null : x ? h('em', { className: x.ok ? 'ok' : '' }, x.ok ? 'ห้องยาตรวจแล้ว รายการถูกต้อง' : `แจ้งห้องยาแล้ว รอแก้ไข (${x.why})`)
+            : f ? h('div', { className: 'pb-fix', role: 'group', 'aria-label': 'ผิดตรงไหน' }, ...this.VOID_WHY.slice(0, 4).map(w => h('button', { key: w, type: 'button', disabled: f.busy, onClick: () => this.askPubFix(w) }, w)), h('button', { type: 'button', className: 'no', disabled: f.busy, onClick: () => this.setState({ pubFix: null }) }, 'ไม่แจ้ง'), f.err ? h('p', { role: 'alert' }, f.err) : null)
+            : h('button', { type: 'button', className: 'pb-ask', 'aria-label': `แจ้งแก้ ${u.drugName} × ${u.qty}`, onClick: () => this.setState({ pubFix: { id: u.id, drug: u.drugName, qty: u.qty, err: '' } }) }, 'แจ้งแก้'));
+        };
+        const paper = h('section', { className: 'pp pu-p', 'aria-label': `ใบกล่อง ${pubBox.id}` },
+          h('header', null, h('div', { className: 'pp-id' }, h('span', null, 'Emergency box'), h('b', null, pubBox.id)),
+            h('div', { className: 'pp-hd' }, h('div', null, h('span', null, 'หน่วยเบิก'), isOut ? this._placeChip(pubBox.dept) : h('small', null, 'อยู่ในห้องยา')),
+              h('div', null, h('span', null, 'วันที่ผลิต'), h('b', null, pubBox.mfg ? this._dNum(pubBox.mfg, 543) : '—')))),
+          h('div', { className: 'pu' }, h('h3', null, 'รายการยา'), isOut ? h('p', { className: 'pu-tip' }, 'แตะช่อง "ใช้ไป" ที่ยาที่ใช้ แตะซ้ำเพื่อเพิ่มจำนวน') : null,
+            pubBD.length ? h('div', { className: 'pu-t' }, h('div', { className: 'pu-h', 'aria-hidden': true }, h('span', null, 'ยา และวันหมดอายุ (ค.ศ.)'), h('span', null, isOut ? 'ใช้ไป' : 'จำนวน')), ...pubBD.map(useRow))
+            : h('p', { className: 'pb-hint' }, 'ยังไม่มีข้อมูลยา')),
+          this._ppDue(pubExpiry ? this.nearDrugOf(pubBoxId, { [pubBoxId]: pubBD }) : '', pubExpiry),
+          h('div', { className: 'pu-sg' }, ...[['ผู้จัด', pubBox.preparedAt || isOut ? pubBox.preparer : '', this._ppAt(pubBox.preparedAt, pubBox.preparedTime), 'ยังไม่จัดเตรียม'],
+            ['ผู้ตรวจสอบ', pubBox.registeredAt ? pubBox.checker : '', this._ppAt(pubBox.registeredAt, pubBox.verifiedTime), 'รอเภสัชกรตรวจสอบ'], isOut ? ['ผู้จ่าย', pubBox.dispenser, this._ppAt(pubBox.dispense), ''] : null].filter(Boolean).map(g => this._ppSign(g[0], g[1], g[1] ? g[2] : '', g[3]))),
+          !isOut ? null : h('div', { className: 'pu-f' }, h('h3', null, 'บันทึกการใช้ยา'),
+            !verified ? h('button', { type: 'button', className: 'pu-pin', onClick: () => this.pubWrite() }, h('b', null, `ใส่ PIN ของ ${pubBox.dept || 'หน่วยงาน'}`), h('span', null, 'เพื่อกรอก HN และดูรายการที่บันทึกไว้'))
+            : h(React.Fragment, null,
+              h('div', { className: 'pu-k' }, h('label', { htmlFor: 'pbHn' }, 'HN ผู้ป่วย'), h('input', { id: 'pbHn', className: noHn ? 'bad' : '', 'aria-invalid': noHn, inputMode: 'numeric', autoComplete: 'off', value: st.pubUsageHN, onChange: e => this.setPubUsageHN(e.target.value) })),
+              noHn ? msg : null,
+              pts.length && !st.pubUsageHN ? h('div', { className: 'pb-pts', role: 'group', 'aria-label': 'ผู้ป่วยที่บันทึกไว้แล้วในรอบนี้' }, h('span', null, 'ผู้ป่วยเดิม'), ...pts.map(u => h('button', { key: u.hn, type: 'button', onClick: () => { this._pubEdited(); this.setState({ pubUsageHN: u.hn, pubUsagePatient: u.patientName || '', pubUsageMsg: '' }); } }, `HN ${u.hn}`))) : null,
+              h('div', { className: 'pu-k' }, h('label', { htmlFor: 'pbPt' }, 'ชื่อผู้ป่วย'), h('input', { id: 'pbPt', placeholder: 'ถ้ามี', autoComplete: 'off', value: st.pubUsagePatient, onChange: e => this.setPubUsagePatient(e.target.value) })),
+              h('div', { className: 'pu-k' }, h('label', { htmlFor: 'pbWhen' }, 'เวลาที่ใช้ยา'), h('input', { id: 'pbWhen', type: 'time', className: /^เวลาที่ใช้ยา/.test(st.pubUsageMsg || '') ? 'bad' : '', value: st.pubGiven, onChange: e => { this._pubEdited(); this.setState({ pubGiven: e.target.value, pubUsageMsg: '' }); } }), h('small', null, 'เว้นว่างได้ถ้าเพิ่งใช้')),
+              h('div', { className: 'pu-w' }, h('b', null, 'ยาที่ใช้'), items.length ? itemList(items) : h('p', { className: 'pb-hint' }, 'ยังไม่ได้เลือกยา แตะช่อง "ใช้ไป" ในตารางด้านบน')),
+              step === 'pick' && !noHn ? msg : null,
+              log.length ? h('div', { className: 'pb-log' }, h('h3', null, 'บันทึกแล้วในรอบนี้'),
+                ...byPt.map(g => h('section', { key: g.k }, h('h4', null, `HN ${g.hn}`, g.name ? h('span', null, g.name) : null), ...g.rows.map(logRow))),
+                h('p', { className: 'pb-hint' }, 'บันทึกผิดกด "แจ้งแก้" เภสัชกรจะเห็นทันทีและแก้ให้ จากนั้นบันทึกรายการที่ถูกต้องได้เลย')) : null,
+              Object.keys(held).length ? null : h('button', { type: 'button', className: 'pb-ask c', onClick: () => this.pubLock() }, 'ซ่อนข้อมูลผู้ป่วย'))));
 
         vals.publicViewEl = h(React.Fragment, null, h('div', { className: 'pb' + (isOut ? ' has-cta' : '') },
           h('header', { className: 'pb-top' }, h('div', { className: 'pb-in' },
@@ -10634,31 +10694,21 @@ td.l{text-align:left;padding-left:4px}
             h('h1', null, pubBox.id),
             h('div', { className: 'pb-tags' }, h('span', { className: isOut ? 'place p-' + this.placeOf(pubBox).k : 'place' }, isOut ? `${place} ${this.placeOf(pubBox).th}`.trim() : place), h('span', { className: stageKey }, stageText)))),
           h('main', { className: 'pb-in' },
-            waitEl || (st.pubOffline ? h('div', { className: 'pb-msg', role: 'status' }, 'ไม่มีสัญญาณอินเทอร์เน็ต ข้อมูลที่เห็นอาจไม่ใช่ล่าสุด') : null),
+            waitEl || (st.pubOffline ? h('div', { className: 'pb-msg', role: 'status' }, isOut ? 'ไม่มีสัญญาณอินเทอร์เน็ต ข้อมูลที่เห็นอาจไม่ใช่ล่าสุด เลือกยาและกดยืนยันได้เลย ระบบจะบันทึกให้เองเมื่อสัญญาณกลับมา' : 'ไม่มีสัญญาณอินเทอร์เน็ต ข้อมูลที่เห็นอาจไม่ใช่ล่าสุด') : null),
             opened ? h('section', { className: 'pb-card pb-opn ob-' + this._openStage(pubBox, act).k, 'aria-label': 'การเปิดใช้กล่อง' },
               h('div', { className: 'pb-st', role: 'status', key: this._openStage(pubBox, act).k }, this._openStage(pubBox, act).t),
               h('h2', null, 'เปิดใช้แล้ว', h('small', null, this._since(pubBox.openedAt, pubBox.openedTime) || this.fmtISO(pubBox.openedAt))), act && act.ackAt ? null : this._lineText(pubBox, 'lineOpen'), this._openTrack(pubBox, act),
               h('p', { className: 'pb-hint' }, pubBox.openedTime && !pubBox.usedAt ? h('b', { className: 'warn' }, 'ยังไม่ได้บันทึกยาที่ใช้ ') : null, act && act.readyAt ? h('b', { className: 'good' }, 'กล่องใหม่พร้อมแล้ว นำกล่องนี้มาแลกที่ห้องยาได้เลย') : 'ใช้เสร็จแล้ว นำกล่องนี้มาคืนที่ห้องยา และรับกล่องใหม่ที่ตรวจสอบแล้วกลับไป'))
             : isOut ? h('section', { className: 'pb-card pb-opn' }, h('div', null, h('h2', null, 'เปิดกล่องใช้กับผู้ป่วย?'), h('p', { className: 'pb-hint' }, 'แจ้งก่อนได้เลย ห้องยาจะเตรียมกล่องใหม่ไว้ให้แลก')),
               h('button', { type: 'button', className: 'pb-btn am', onClick: () => this.openPubOpen() }, 'แจ้งเปิดกล่อง')) : null,
-            h('section', { className: 'pb-card pb-ret ' + pubStatus.key },
-              h('div', null, h('p', { className: 'pb-cap' }, 'ส่งคืนห้องยาภายใน'), h('strong', null, pubRetISO ? this.fmtISO(pubRetISO) : 'ยังไม่มีวันหมดอายุ')),
-              pubRetISO ? h('span', null, this.daysText(pubExpiry)) : null),
             chk ? h('div', { className: 'pb-note' + (chk.ok ? ' good' : ' warn') }, h('b', null, chk.ok ? 'ตรวจเช็กล่าสุด: ปกติ' : `พบปัญหา: ${this.checkText(chk)}`), ` · ${this.checkWhen(chk)}`, chk.ok ? null : h('div', { className: 'pb-ack' + (chk.ack ? ' on' : '') }, this.ackText(chk)), chk.ok || chk.ack ? null : this._lineText(pubBox, 'lineBad')) : null,
-            pubShort.length ? h('div', { className: 'pb-note warn' }, h('b', null, `ยาไม่ครบ ${pubShort.length} รายการ`), ' ', pubShort.map(d => `${d.name} (เหลือ ${d.qty}/${d.par})`).join(', ')) : null,
-            h('section', { className: 'pb-card' }, h('h2', null, 'ยาในกล่อง', h('small', null, `${pubBD.length} รายการ`)),
-              pubBD.length ? h('div', { className: 'pb-drugs' }, ...drugRows) : h('p', { className: 'pb-hint' }, 'ยังไม่มีข้อมูลยา')),
-            h('section', { className: 'pb-card' }, h('h2', null, 'ประวัติกล่องรอบนี้'),
-              h('dl', null,
-                fld('วันที่ผลิต', pubBox.mfg && this.fmtISO(pubBox.mfg)), fld('ผู้จัดเตรียม', pubBox.preparer),
-                fld('เภสัชกรผู้ตรวจสอบ', pubBox.checker), fld('ตรวจสอบเมื่อ', pubBox.registeredAt && this.fmtISO(pubBox.registeredAt)),
-                isOut ? fld('จ่ายเมื่อ', this.fmtISO(pubBox.dispense)) : null, isOut ? fld('ผู้จ่าย', pubBox.dispenser) : null,
-                pubBox.mfg || isOut ? null : h('div', null, h('dd', null, 'ยังไม่มีข้อมูล')))),
+            pubShort.length && !opened ? h('div', { className: 'pb-note warn' }, h('b', null, `ยาไม่ครบ ${pubShort.length} รายการ`), ' ', pubShort.map(d => `${d.name} (เหลือ ${d.qty}/${d.par})`).join(', ')) : null,
+            paper,
             h('footer', null, h('p', null, `ข้อมูลปัจจุบัน · ${this.fmt(this.TODAY)}`),
               h('a', { href: window.location.href.split('?')[0] }, 'เปิดระบบเต็ม (ต้องเข้าสู่ระบบ)'),
               h('a', { className: 'pb-app', href: `./?goto=box&boxId=${encodeURIComponent(st.publicBoxId || '')}` }, 'เจ้าหน้าที่ห้องยา: เปิดกล่องนี้ในแอป'),
               h('p', { className: 'pb-by' }, h('b', null, 'จัดทำโดย ภก.อนัส มะยีแต'), h('br'), 'เภสัชกร โรงพยาบาลกรงปินัง'))),
-          isOut ? h('div', { className: 'pb-cta' }, h('div', null, h('button', { type: 'button', className: 'pb-btn ghost', onClick: () => this.openPubCheck() }, 'ตรวจเช็กกล่อง'), h('button', { type: 'button', className: 'pb-btn', onClick: () => this.openPubUsageFlow() }, 'บันทึกการใช้ยา'))) : null,
+          isOut ? h('div', { className: 'pb-cta' }, h('div', null, h('button', { type: 'button', className: 'pb-btn ghost', onClick: () => this.openPubCheck() }, 'ตรวจเช็กกล่อง'), h('button', { type: 'button', className: 'pb-btn' + (items.length ? ' go' : ''), onClick: () => !items.length || !verified ? this.pubWrite() : !st.pubUsageHN.trim() ? this._pubAskHn() : this.openPubUsageConfirm() }, !items.length ? 'บันทึกการใช้ยา' : verified && !st.pubUsageHN.trim() ? `เลือก ${items.length} รายการ · กรอก HN` : `ตรวจสอบ ${items.length} รายการ`))) : null,
         ), sheet);
       }
     } else {
