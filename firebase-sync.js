@@ -2,7 +2,7 @@
 let db=null,component=null,unsubscribers=[],_usersUnsub=null,_publicListening=false,_loginBoxesUnsub=null,_loginBoxesGen=0;
 // EB-1 … EB-10 first, then any other name ("Trauma 1", "Trauma 2") in natural order
 function _boxOrder(a,b){const e=x=>/^EB-\d+$/i.test(x.id)?0:1;return e(a)-e(b)||a.id.localeCompare(b.id,'th',{numeric:true});}
-const C={boxes:'boxes',audit:'audit_log',users:'users',boxDrugs:'box_drugs',usageLog:'usage_log',appSettings:'app_settings',kpiEvents:'kpi_events',kpiInvestigations:'kpi_investigations',expiryActions:'expiry_actions',boxOpenActions:'box_open_actions'};
+const C={boxes:'boxes',audit:'audit_log',users:'users',boxDrugs:'box_drugs',usageLog:'usage_log',appSettings:'app_settings',kpiEvents:'kpi_events',kpiInvestigations:'kpi_investigations',expiryActions:'expiry_actions',boxOpenActions:'box_open_actions',boxSheets:'box_sheets'};
 
 // Called from componentDidMount — signs in anonymously and starts users listener
 // so login can authenticate against ALL users in Firestore from any device
@@ -602,6 +602,7 @@ function boxTx(boxId,expect,boxFields,drugs,expectDrugs){
     tx.set(boxRef,boxFields,{merge:true});
   }),{sig:'box|'+JSON.stringify([boxId,{...boxFields,preparedTime:0,verifiedTime:0},drugs||0])}).catch(err=>{if(err.code!=='BOX_CHANGED'&&err.code!=='DRUGS_CHANGED')console.error('[Sync] boxTx failed:',err.message);throw err;});
 }
+const SHEET_FIELDS=['dept','mfg','preparer','preparedAt','preparedTime','checker','registeredAt','verifiedTime','dispense','dispenser','openedAt','openedTime','cycle'];
 // expectDrugs (optional): the lots the user recorded usage against. Usage is
 // addressed by array position, so if someone edited the box meanwhile the same
 // position can be a different lot; that is refused instead of guessed.
@@ -611,7 +612,7 @@ function returnBoxAndDrugsTx(boxId,boxFields,usageMap,expectDrugs,log){
   if(!db)return Promise.reject(new Error('no-db'));
   const boxRef=db.collection(C.boxes).doc(boxId);
   const drugsRef=db.collection(C.boxDrugs).doc(boxId);
-  return _runTx(boxRef,tx=>Promise.all([tx.get(boxRef),tx.get(drugsRef)]).then(([boxSnap,drugsSnap])=>{
+  return _runTx(boxRef,(tx,op)=>Promise.all([tx.get(boxRef),tx.get(drugsRef)]).then(([boxSnap,drugsSnap])=>{
     const boxData=boxSnap.exists?boxSnap.data():{};
     const isOut=!!(boxData.dispense&&!boxData.receiver);
     if(!isOut){const err=new Error('กล่องนี้ไม่ได้อยู่ในสถานะจ่ายออกแล้ว (อาจถูกรับคืนไปแล้วโดยผู้อื่น)');err.code='NOT_OUT';throw err;}
@@ -632,7 +633,14 @@ function returnBoxAndDrugsTx(boxId,boxFields,usageMap,expectDrugs,log){
       const row=db.collection(C.usageLog).doc();rows.push(row.id);
       tx.set(row,{boxId,dept:boxData.dept||'',drugName:d.name,qty,hn:log.hn||'',patientName:log.patient||'',source:'return',by:log.by||'',recordedAt:log.date,recordedTime:log.time,createdAt:firebase.firestore.FieldValue.serverTimestamp()});
     });
-    tx.update(boxRef,{...boxFields,undoRet:{was,drugs,rows,date:(log&&log.date)||''}});
+    // the finished sheet goes into the folder (box_sheets) in the same transaction, so a
+    // round can never be returned without it. No HN or names: `rows` point to usage_log.
+    // `drugs` = before the usage entered here, `used` = that usage by drug and lot position.
+    const used={};Object.keys(usageMap||{}).forEach(di=>{const m={};Object.keys(usageMap[di]||{}).forEach(li=>{if(usageMap[di][li]>0)m[li]=usageMap[di][li];});if(Object.keys(m).length)used[di]=m;});
+    const sheet={boxId,receiver:boxFields.receiver||'',retDate:boxFields.retDate||'',drugs,used,rows,filedBy:(log&&log.by)||'',filedAt:log?`${log.date} ${log.time}`:'',createdAt:firebase.firestore.FieldValue.serverTimestamp()};
+    SHEET_FIELDS.forEach(k=>{sheet[k]=typeof boxData[k]==='string'?boxData[k]:'';});
+    tx.set(db.collection(C.boxSheets).doc(op),sheet);
+    tx.update(boxRef,{...boxFields,undoRet:{was,drugs,used,rows,sheet:op,date:(log&&log.date)||''}});
     let updatedDrugs=null;
     if(drugs.length>0){
       // every returned box needs จพ. to restock/re-check and a pharmacist to
@@ -760,6 +768,7 @@ function undoTx(boxId,kind,info,seen){
       tx.set(drugsRef,{boxId,drugs:u.drugs||[],updatedAt:ts},{merge:true});
       // the opening is not dealt with after all
       if(a&&a.status==='resolved'&&a.action===RETURNED&&(a.cycle||'')===(u.was.cycle||b.cycle||''))tx.update(actRef,{status:'acknowledged',action:'',resolvedBy:'',resolvedAt:'',...(a.ackBy?{}:{ackBy:info.by||'',ackAt:`${info.date} ${info.time}`}),updatedAt:ts});
+      if(u.sheet)tx.update(db.collection(C.boxSheets).doc(u.sheet),{void:{by:info.by||'',reason:info.reason||'',date:info.date||'',time:info.time||''}});
       tx.update(boxRef,f);
       return{box:f,drugs:u.drugs||[],retDay:u.date||''};
     });
@@ -1051,6 +1060,16 @@ function fetchUsageLogRange(fromISO,toISO){
     return rows;
   }).catch(err=>{console.warn('[Sync] fetchUsageLogRange failed:',err.message);throw err;});
 }
+// The folder of finished sheets of one box (ids: its present and earlier names) with the
+// usage rows they refer to. Newest first. Rejects when the server cannot be reached.
+function fetchSheets(ids){
+  if(!db)return Promise.reject(new Error('no-db'));
+  const all=(name,f)=>Promise.all(ids.map(id=>db.collection(name).where('boxId','==',id).get({source:'server'}))).then(l=>l.flatMap(s=>s.docs.map(f)));
+  return Promise.all([all(C.boxSheets,d=>({...d.data(),id:d.id})),all(C.usageLog,d=>({id:d.id,..._row(d.data())}))]).then(([sheets,use])=>{
+    const ms=x=>x.createdAt&&x.createdAt.toMillis?x.createdAt.toMillis():0;
+    return{sheets:sheets.sort((a,b)=>ms(b)-ms(a)),use};
+  });
+}
 // KPI instrumentation — append-only event log feeding the admin-only KPI
 // dashboard. `entry.type` distinguishes what kind of event this is
 // ('expiry_incident' from the daily check-expiry.js Action, 'reg_timing' from
@@ -1286,5 +1305,5 @@ function fetchBackup(){
     return [name,rows];
   }))).then(Object.fromEntries);
 }
-window.EB_Sync={fetchBackup,startLoginBoxes,stopLoginBoxes,whenAuthReady,initUsersOnly,initFirebaseSync,startPublicSync,stopSync,stopAll,logAudit,syncBoxes,syncUsers,patchUser,deleteUser,guardedAdminChangeTx,boxTx,syncBoxDrugs,resetBoxesBatch,returnBoxAndDrugsTx,undoInfo,undoTx,saveEditDrugsTx,saveBoxStdTx,setBoxRetiredTx,renameBoxTx,lineTx,remindTx,openBoxTx,logUsageListTx,voidUsageTx,askFixTx,keepFixTx,logBoxCheckTx,ackBoxCheckTx,listenUsageLog,listenAllUsageLog,getDeptPins,syncDeptPins,fetchAuditRange,fetchUsageLogRange,fetchBoxHistory,logKpiEvent,fetchKpiEvents,listenKpiEvents,logKpiInvestigation,fetchKpiInvestigations,listenKpiInvestigations,syncExpiryAction,listenExpiryActions,syncBoxOpenAction,listenBoxOpenActions};
+window.EB_Sync={fetchBackup,startLoginBoxes,stopLoginBoxes,whenAuthReady,initUsersOnly,initFirebaseSync,startPublicSync,stopSync,stopAll,logAudit,syncBoxes,syncUsers,patchUser,deleteUser,guardedAdminChangeTx,boxTx,syncBoxDrugs,resetBoxesBatch,returnBoxAndDrugsTx,undoInfo,undoTx,saveEditDrugsTx,saveBoxStdTx,setBoxRetiredTx,renameBoxTx,lineTx,remindTx,openBoxTx,logUsageListTx,voidUsageTx,askFixTx,keepFixTx,logBoxCheckTx,ackBoxCheckTx,listenUsageLog,listenAllUsageLog,getDeptPins,syncDeptPins,fetchAuditRange,fetchUsageLogRange,fetchBoxHistory,fetchSheets,logKpiEvent,fetchKpiEvents,listenKpiEvents,logKpiInvestigation,fetchKpiInvestigations,listenKpiInvestigations,syncExpiryAction,listenExpiryActions,syncBoxOpenAction,listenBoxOpenActions};
 })();

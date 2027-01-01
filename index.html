@@ -2014,6 +2014,13 @@ html:has(.app-wrap), html:has(.app-wrap) body { overscroll-behavior: none; } /* 
 .esh-u { margin-top: 22px; } .esh-u h3 { margin-bottom: 8px; text-align: left; } .esh-u p { margin: 0; color: #52636F; } .esh-u > div { border: 1px solid #33424D; } .esh-r { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; padding: 9px 11px; border-bottom: 1px solid #55636E; } .esh-r:last-child { border-bottom: 0; } .esh-r > span:first-child { color: #52636F; font-size: 14px; } .esh-r > b { text-align: right; } .esh-r > span:nth-child(2) { text-align: right; } 
 @container (min-width: 800px) { .pp.vf .pp-r { grid-template-columns: 52px minmax(0, 1fr) 112px 66px 250px 128px; } .pp.vf .pp-r > .pp-l { grid-column: auto; } .pp.vf .pp-r > .pp-c { grid-row: auto; align-self: stretch; } .pp-r > .pp-c { display: flex; flex-wrap: nowrap; gap: 8px; } .esh-r { grid-template-columns: 170px 1fr 1.3fr 60px; } .esh-r > span:nth-child(2) { text-align: left; } .pp-r > .pp-why { padding: 9px 14px 9px 62px; } }
 @media (max-width: 768px) { .esh .rf-body { padding: 10px; } .esh .pp-w { margin: 0; } .esh-t img { width: 72px; height: 72px; } .esh-b { flex-wrap: wrap; gap: 2px 10px; } .esh-b small { flex-basis: 100%; } .pp-c .pp-no { height: 38px; } }
+/* ===== v2.96: folder of finished sheets ===== */
+.esh-rd { display: flex; align-items: stretch; gap: 8px; flex: none; padding: 10px 18px; overflow-x: auto; border-bottom: 1px solid #DCE5EB; background: #fff; scrollbar-width: thin; }
+.esh-rd > button { flex: none; display: grid; gap: 2px; align-content: center; min-height: 50px; padding: 6px 14px; border: 1px solid #D3DEE6; border-radius: 10px; background: #fff; color: #22333F; text-align: left; font-family: inherit; cursor: pointer; transition: border-color .15s ease, background .15s ease; } .esh-rd > button:hover { border-color: #7FA6C0; } .esh-rd > button.on { border-color: #165C88; background: #E8F2F9; box-shadow: inset 0 0 0 1px #165C88; } .esh-rd b { font-size: 14px; } .esh-rd small { font-size: 12.5px; color: #52636F; white-space: nowrap; } .esh-rd .off small { text-decoration: line-through; }
+.esh-rd > span { align-self: center; font-size: 13.5px; color: #52636F; white-space: nowrap; } .esh-re { min-height: 36px; padding: 0 12px; border: 1px solid #165C88; border-radius: 9px; background: #fff; color: #165C88; font: 600 13px 'IBM Plex Sans Thai', sans-serif; cursor: pointer; }
+.esh-miss { margin: 0 0 12px; padding: 12px 15px; border-radius: 8px; background: #FFF3D9; color: #5E3F00; font-size: 14px; line-height: 1.6; } .pp-d small.esh-n { color: #154A6B; font-weight: 700; } .pp.old { background: #FDFCF8; } .esh .pp-w { animation: fadeUp .22s ease both; }
+.rg-sh { display: inline-flex; align-items: center; min-height: 32px; margin: 4px 0 0; padding: 0 11px; border: 1px solid #BFD3E0; border-radius: 8px; background: #fff; color: #165C88; font: 600 13px 'IBM Plex Sans Thai', sans-serif; cursor: pointer; } .rg-sh:hover { background: #EDF5FA; border-color: #165C88; }
+@media (max-width: 768px) { .esh-rd { padding: 9px 12px; } .rg-sh { min-height: 38px; } }
 </style>
 </helmet>
 
@@ -3345,7 +3352,7 @@ class Component extends DCLogic {
     // history (dispense+return register — all users)
     query: '',
     datePreset: 'all', histShow: 100, histView: 'round', histDept: '', aBox: '', histAt: null, histAll: false, auditFull: null, alertsAll: false, showRefill: false,
-    qsOpen: false, qsQ: '', qsI: 0, showHandover: false, placeHi: '', planSel: '', usSum: null, voidUse: null, undo: null, sheet: '', multi: null,
+    qsOpen: false, qsQ: '', qsI: 0, showHandover: false, placeHi: '', planSel: '', usSum: null, voidUse: null, undo: null, sheet: '', sheetSel: '', sheetPast: null, multi: null,
     fiscalYear: 0,
     dateFrom: '',
     dateTo: '',
@@ -3443,7 +3450,7 @@ class Component extends DCLogic {
   // and daysLeft shown in the alert banner could differ by ±1 from what
   // register/detail screens compute for the very same lot.
   // Must equal sw.js's CACHE_NAME suffix — .github/scripts/check-syntax.js fails the deploy if they differ.
-  get APP_VERSION() { return '2.95.0'; }
+  get APP_VERSION() { return '2.96.0'; }
   // Worked out once a minute: a single render asks for it hundreds of times, and
   // toLocaleString made that 85% of all the time spent drawing a screen.
   get TODAY() {
@@ -4510,7 +4517,7 @@ class Component extends DCLogic {
     else if (s.showHandover) this.setState({ showHandover: false });
     else if (s.voidUse) this.closeVoidUse();
     else if (s.undo) this.closeUndo();
-    else if (s.sheet) this.setState({ sheet: '' });
+    else if (s.sheet) this.closeSheet();
     else if (s.multi) this.closeMulti();
     else if (s.usSum) this.closeUsageSum();
     else if (s.boxEd) this.closeBoxEd();
@@ -6527,10 +6534,10 @@ class Component extends DCLogic {
     return h('div', { className: 'pp-r pp-th', 'aria-hidden': true }, h('div', { className: 'pp-n' }, 'ลำดับ'), h('div', { className: 'pp-d' }, 'ยา'), h('div', { className: 'pp-s' }, 'ความแรง'), h('div', { className: 'pp-h' }, 'ประเภท'),
       h('div', { className: 'pp-l' + (ed ? ' ed' : '') }, h('div', { className: 'pp-v' }, h('b', null, 'จำนวน'), h('span', null, 'EXP.date (ค.ศ.)'))), last ? h('div', { className: 'pp-c' }, last) : null);
   }
-  _ppDue(names, iso) {
+  _ppDue(names, iso, back) {
     const h = this._h;
     return h(React.Fragment, null, h('div', { className: 'pp-near' }, h('b', null, 'ยาที่ Exp เร็วที่สุด'), h('span', null, iso ? `${names}  ${this._dNum(iso)}` : '')),
-      h('div', { className: 'pp-ret' }, h('b', null, 'ส่งคืนห้องยาก่อน exp 15 วัน'), h('div', null, 'กำหนดส่งคืนภายใน ', h('u', null, iso ? this._dNum(this.returnDateISO(iso), 543) : '—'), iso ? h('small', null, this.daysText(iso)) : null)));
+      h('div', { className: 'pp-ret' }, h('b', null, 'ส่งคืนห้องยาก่อน exp 15 วัน'), h('div', null, 'กำหนดส่งคืนภายใน ', h('u', null, iso ? this._dNum(this.returnDateISO(iso), 543) : '—'), iso && !back ? h('small', null, this.daysText(iso)) : null)));
   }
   // one signature line; `at` = when the system recorded it, `note` = who still has to sign
   _ppSign(label, name, at, note) {
@@ -6540,32 +6547,58 @@ class Component extends DCLogic {
   _ppAt(iso, time) { return iso ? this._dNum(iso, 543) + (time ? ` ${time} น.` : '') : ''; }
   // Everything that happened to a box in its present round, for the full sheet. A box
   // just returned keeps showing that round until Stage 1 starts the next one.
-  _sheetOf(id) {
-    const b = this.BOXES.find(x => x.id === id); if (!b) return null;
+  _sheetOf(id, sel) {
+    const P = this.state.sheetPast, past = sel && P && P.id === id ? (P.sheets || []).find(x => x.id === sel) : null;
+    if (sel && !past) return null;
+    // a filed sheet is read like a box that has just come back
+    const b = past ? this.cleanBox({ ...past, id: past.boxId, preparedAt: '', registeredAt: '', checker: '', openedAt: '', undoRet: { was: this.cleanBox({ preparedAt: past.preparedAt, registeredAt: past.registeredAt, checker: past.checker, openedAt: past.openedAt }), drugs: Array.isArray(past.drugs) ? past.drugs : [], used: past.used, rows: past.rows } })
+      : this.BOXES.find(x => x.id === id);
+    if (!b) return null;
     const back = !!(b.dispense && b.receiver), w = back && b.undoRet ? { ...b, ...b.undoRet.was, receiver: b.receiver, retDate: b.retDate } : b, out = !!(b.dispense && !b.receiver), stage = this._regStage(b);
-    const drugs = (back && b.undoRet ? this.withHad(b.undoRet.drugs) : (this.BOX_DRUGS || {})[id]) || [];
+    const full = (back && b.undoRet ? this.withHad(b.undoRet.drugs) : (this.BOX_DRUGS || {})[id]) || [], used = (back && b.undoRet && b.undoRet.used) || {};
+    const drugs = full.map((d, di) => ({ ...d, lots: (d.lots || []).map((l, li) => ({ ...l, qty: Math.max(0, (l.qty || 0) - (((used[di] || {})[li]) || 0)) })) })); // what was left when it came back
     // only this round: a box returned and dispensed again the same day must not show the round before
     const rows = back && b.undoRet && Array.isArray(b.undoRet.rows) ? b.undoRet.rows : null;
     const mine = (u) => u.source === 'return' ? back && (!rows || rows.includes(u.id)) : !!(w.openedAt || (back && !b.undoRet)) && (u.cycle || '') === (b.cycle || '');
-    const use = b.dispense && this._detailUsageLogBoxId === id ? this._usageView(this.state.detailUsageLog).filter(u => !u.voided && !u.voidOf && u.qty > 0 && u.dept === b.dept && (u.recordedAt || '') >= b.dispense && mine(u)).sort((x, y) => `${x.recordedAt} ${x.recordedTime}`.localeCompare(`${y.recordedAt} ${y.recordedTime}`)) : [];
+    const log = past ? P.use.filter(u => u.boxId === past.boxId) : this._detailUsageLogBoxId === id ? this.state.detailUsageLog : P && P.id === id ? P.use.filter(u => u.boxId === id) : []; // opened from the register: no listener there
+    const use = b.dispense ? this._usageView(log).filter(u => !u.voided && !u.voidOf && u.qty > 0 && u.dept === b.dept && (u.recordedAt || '') >= b.dispense && mine(u)).sort((x, y) => `${x.recordedAt} ${x.recordedTime}`.localeCompare(`${y.recordedAt} ${y.recordedTime}`)) : [];
     const signs = [['ผู้จัด', w.preparedAt || b.dispense ? w.preparer : '', this._ppAt(w.preparedAt, b.preparedTime), 'ยังไม่จัดเตรียม'], ['ผู้ตรวจสอบ', w.registeredAt ? w.checker : '', this._ppAt(w.registeredAt, b.verifiedTime), back ? 'ไม่มีข้อมูลในระบบ' : 'เภสัชกรยังไม่ตรวจสอบ'],
       ['ผู้จ่าย', b.dispense ? b.dispenser : '', this._ppAt(b.dispense), 'ยังไม่จ่ายออก'], ['ผู้รับคืน', back ? b.receiver : '', back ? this._ppAt(b.retDate) : '', out ? `กล่องอยู่ที่ ${b.dept || 'หน่วยงาน'}` : '']];
-    const iso = this.boxExpiryISO(id, { [id]: drugs }) || '';
-    return { b, drugs, use, out, back, signs, iso, names: iso ? this.nearDrugOf(id, { [id]: drugs }) : '', dept: b.dispense ? b.dept || '' : '', label: stage === 'verified' && !back, mfg: w.mfg,
-      st: out ? (b.openedAt ? ['bad', `${b.dept} เปิดใช้แล้ว`] : ['out', `อยู่ที่ ${b.dept}`]) : back && stage === 'none' ? ['none', 'รับคืนแล้ว'] : { none: ['none', b.rejectedAt ? 'ถูกตีกลับ' : 'รอจัดเตรียม'], prepared: ['wait', 'รอเภสัชกรตรวจสอบ'], verified: ['ok', 'พร้อมจ่าย'] }[stage] };
+    const iso = this.boxExpiryISO(b.id, { [b.id]: full }) || '', sum = {};
+    use.forEach(u => { sum[u.drugName] = (sum[u.drugName] || 0) + u.qty; });
+    return { id: b.id, b, drugs, use, sum, out, back, past, signs, iso, near: full.map(d => !!iso && this.drugMinExp(d) === iso), names: iso ? this.nearDrugOf(b.id, { [b.id]: full }) : '', dept: b.dispense ? b.dept || '' : '', label: stage === 'verified' && !back, mfg: w.mfg,
+      st: past && past.void ? ['bad', 'ยกเลิกการรับคืนแล้ว'] : out ? (b.openedAt ? ['bad', `${b.dept} เปิดใช้แล้ว`] : ['out', `อยู่ที่ ${b.dept}`]) : back && stage === 'none' ? ['none', 'รับคืนแล้ว'] : { none: ['none', b.rejectedAt ? 'ถูกตีกลับ' : 'รอจัดเตรียม'], prepared: ['wait', 'รอเภสัชกรตรวจสอบ'], verified: ['ok', 'พร้อมจ่าย'] }[stage] };
   }
-  openSheet(id) {
-    this.setState({ sheet: id });
+  // want = {out, back}: from the register, open the sheet of that round
+  openSheet(id, want) {
+    this.setState({ sheet: id, sheetSel: '', sheetPast: null });
     this._loadQr().then(() => this.setState({})).catch(() => {}); // the sheet is complete without the QR
+    this._loadSheets(id, want);
+  }
+  closeSheet() { this._sheetRun = (this._sheetRun || 0) + 1; this.setState({ sheet: '', sheetSel: '', sheetPast: null }); }
+  // earlier rounds of a box, under its earlier names too. Not for nurses: other wards' patients.
+  _loadSheets(id, want) {
+    if ((this.state.currentUser || {}).role === 'nurse' || !window.EB_Sync) return;
+    const run = this._sheetRun = (this._sheetRun || 0) + 1, ids = [id];
+    for (let i = 0; i < ids.length; i++) this.RETIRED.forEach(b => { if (b.renamedTo === ids[i] && !ids.includes(b.id)) ids.push(b.id); });
+    this.setState({ sheetPast: { id, want, loading: true, sheets: [], use: [] } });
+    const late = new Promise((_, no) => setTimeout(no, 15000)); // a hanging network is an answer too
+    Promise.race([window.EB_Sync.fetchSheets(ids), late]).then(({ sheets, use }) => {
+      if (run !== this._sheetRun || this.state.sheet !== id) return; // closed or logged out meanwhile
+      const live = this.BOXES.find(b => b.id === id), now = live && live.receiver && live.undoRet ? live.undoRet.sheet : '';
+      const list = sheets.filter(x => x.id !== now && x.dispense), same = (x) => x.dispense === want.out && x.retDate === want.back;
+      const hit = !want || (live && live.receiver && same(live)) ? null : list.find(x => same(x) && !x.void);
+      this.setState({ sheetPast: { id, want, sheets: list, use, miss: !!want && !hit && !(live && live.receiver && same(live)) }, sheetSel: hit ? hit.id : '' });
+    }).catch(() => { if (run === this._sheetRun && this.state.sheet === id) this.setState({ sheetPast: { id, want, err: true, sheets: [], use: [] } }); });
   }
   _boxUrl(id) { return window.location.href.split('?')[0].split('#')[0] + '?view=box&id=' + encodeURIComponent(id); }
   // full record of the round on A4, patient lines included: for the file, not for the box
-  printSheetFull(id) {
-    const x = this._sheetOf(id), e = (t) => this._esc(t); if (!x || (this.state.currentUser || {}).role === 'nurse') return;
+  printSheetFull(id, sel) {
+    const x = this._sheetOf(id, sel), e = (t) => this._esc(t); if (!x || (this.state.currentUser || {}).role === 'nurse') return;
     const qr = window.qrcode ? `<img alt="" style="width:92px;height:92px" src="${this._qrSrc(this._boxUrl(id))}">` : '';
-    this._printSheet(`ใบกล่องยาฉุกเฉิน ${id}`, `<style>.inf{display:flex;gap:20px;align-items:flex-start;margin-bottom:10px}.inf div{flex:1;line-height:1.8}.hi td{background:#ffe082;-webkit-print-color-adjust:exact;print-color-adjust:exact}td,th{padding:4px 8px}h2{font-size:16px;margin:16px 0 6px}.sg{display:grid;grid-template-columns:1fr 1fr;gap:10px 26px;margin-top:16px}.sg div{border-bottom:1px solid #444;padding-bottom:2px}.sg small{color:#444}</style>
+    this._printSheet(`ใบกล่องยาฉุกเฉิน ${x.id}`, `<style>.inf{display:flex;gap:20px;align-items:flex-start;margin-bottom:10px}.inf div{flex:1;line-height:1.8}.hi td{background:#ffe082;-webkit-print-color-adjust:exact;print-color-adjust:exact}td,th{padding:4px 8px}h2{font-size:16px;margin:16px 0 6px}.sg{display:grid;grid-template-columns:1fr 1fr;gap:10px 26px;margin-top:16px}.sg div{border-bottom:1px solid #444;padding-bottom:2px}.sg small{color:#444}</style>
 <div class="inf"><div>สถานะ <b>${e(x.st[1])}</b><br>หน่วยเบิก <b>${e(x.dept || '—')}</b><br>วันที่ผลิต <b>${this._dNum(x.mfg, 543)}</b><br>กำหนดส่งคืนภายใน <b>${x.iso ? this._dNum(this.returnDateISO(x.iso), 543) : '—'}</b></div>${qr}</div>
-<table><thead><tr><th class="n">ลำดับ</th><th>ยา</th><th class="n">ประเภท</th><th class="n">มาตรฐาน</th><th class="n">จำนวน</th><th class="n">EXP.date (ค.ศ.)</th></tr></thead><tbody>${x.drugs.map((d, i) => `<tr${x.iso && this.drugMinExp(d) === x.iso ? ' class="hi"' : ''}><td class="n">${i + 1}</td><td>${e(d.name)}</td><td class="n">${d.had ? 'HAD' : ''}</td><td class="n">${d.par || 0}</td><td class="n">${(d.lots || []).map(l => l.qty || 0).join('<br>') || 0}</td><td class="n">${(d.lots || []).map(l => this._dNum(l.expiry)).join('<br>') || '—'}</td></tr>`).join('')}</tbody></table>
+<table><thead><tr><th class="n">ลำดับ</th><th>ยา</th><th class="n">ประเภท</th><th class="n">มาตรฐาน</th>${x.b.dispense ? '<th class="n">ใช้ไป</th>' : ''}<th class="n">${x.b.dispense ? 'คงเหลือ' : 'จำนวน'}</th><th class="n">EXP.date (ค.ศ.)</th></tr></thead><tbody>${x.drugs.map((d, i) => `<tr${x.near[i] ? ' class="hi"' : ''}><td class="n">${i + 1}</td><td>${e(d.name)}</td><td class="n">${d.had ? 'HAD' : ''}</td><td class="n">${d.par || 0}</td>${x.b.dispense ? `<td class="n">${x.sum[d.name] || ''}</td>` : ''}<td class="n">${(d.lots || []).map(l => l.qty || 0).join('<br>') || 0}</td><td class="n">${(d.lots || []).map(l => this._dNum(l.expiry)).join('<br>') || '—'}</td></tr>`).join('')}</tbody></table>
 <div class="sg">${x.signs.map(g => `<div><b>${g[0]}</b> ${e(g[1] || '')} <small>${e(g[1] && g[2] ? 'ลงชื่อในระบบ ' + g[2] : '')}</small></div>`).join('')}</div>
 ${x.b.dispense ? `<h2>การใช้ยา</h2>${x.use.length ? `<table><thead><tr><th>วันเวลา</th><th>HN</th><th>ชื่อผู้ป่วย</th><th>ยาที่ใช้</th><th class="n">จำนวน</th><th>บันทึกโดย</th></tr></thead><tbody>${x.use.map(u => `<tr><td>${e(this._useAt(u))}</td><td>${e(u.hn || '—')}</td><td>${e(u.patientName || '—')}</td><td>${e(u.drugName)}</td><td class="n">${u.qty}</td><td>${e(u.source === 'return' ? `${u.by || '—'} (ตอนรับคืน)` : `${u.dept} (สแกน QR)`)}</td></tr>`).join('')}</tbody></table>` : '<p>ไม่มีบันทึกการใช้ยา</p>'}` : ''}`);
   }
@@ -7603,7 +7636,7 @@ footer{margin-top:26px;display:flex;gap:40px;font-size:14px}@media print{button{
       confirm: null, ghTrigger: 'idle', ghPAT: '', notifyThresholdDays: '', sidebarOpen: false, _fsLastSentDate: '',
       histAll: false, auditFull: null, alertsAll: false, showRefill: false, _kpiAuditPending: false,
       scan: null, bkBusy: false, bkMsg: '',
-      qsOpen: false, qsQ: '', qsI: 0, showHandover: false, placeHi: '', planSel: '', usSum: null, voidUse: null, undo: null, sheet: '', multi: null,
+      qsOpen: false, qsQ: '', qsI: 0, showHandover: false, placeHi: '', planSel: '', usSum: null, voidUse: null, undo: null, sheet: '', sheetSel: '', sheetPast: null, multi: null,
       query: '', datePreset: 'all', fiscalYear: 0, dateFrom: '', dateTo: '',
       aBox: '', histAt: null, aFilter: 'all', aQuery: '', aDatePreset: 'all', aFiscalYear: 0, aDateFrom: '', aDateTo: '',
       boxHist: {},
@@ -9661,22 +9694,28 @@ td.l{text-align:left;padding-left:4px}
         h('div', { className: 'rf-foot ho-foot' }, h('button', { type: 'button', className: 'rf-print vu-go', disabled: m.busy, onClick: () => this.saveVoidUse() }, m.busy ? 'กำลังบันทึก' : 'ยกเลิกรายการนี้'), h('button', { type: 'button', className: 'rf-print ghost', disabled: m.busy, onClick: close }, 'ไม่ยกเลิก'))));
     })();
     vals.sheetEl = !(st.sheet && st.authed) ? null : (() => {
-      const x = this._sheetOf(st.sheet), close = () => this.setState({ sheet: '' }), id = st.sheet, mine = st.currentUser.role !== 'nurse';
-      if (!x) return null;
+      const id = st.sheet, sel = st.sheetSel, P = st.sheetPast, close = () => this.closeSheet(), mine = st.currentUser.role !== 'nurse', live = this._sheetOf(id), wait = P && P.want && !sel && (P.loading || P.err), x = wait ? null : this._sheetOf(id, sel) || live;
+      const pick = (k) => { this.setState({ sheetSel: k }); setTimeout(() => { const e = document.querySelector('.esh .rf-body'); if (e) e.scrollTop = 0; }, 0); };
+      const tab = (k, name, when, dept, off) => h('button', { key: k || 'now', type: 'button', 'aria-pressed': sel === k, className: (sel === k ? 'on' : '') + (off ? ' off' : ''), onClick: () => pick(k) }, h('b', null, name, dept ? this._placeChip(dept) : null), h('small', null, when));
+      const bar = !mine || !P ? null : h('div', { className: 'esh-rd', role: 'group', 'aria-label': 'รอบของกล่อง' }, live ? tab('', 'รอบนี้', live.st[1]) : null,
+        ...P.sheets.map(s => tab(s.id, '', `${this._dNum(s.dispense, 543)} ถึง ${this._dNum(s.retDate, 543)}${s.void ? ' (ยกเลิก)' : ''}`, s.dept || '—', s.void)),
+        P.loading ? h('span', { role: 'status' }, 'กำลังโหลดรอบก่อน') : P.err ? h('span', { role: 'alert' }, 'โหลดรอบก่อนไม่ได้ ', h('button', { type: 'button', className: 'esh-re', onClick: () => this._loadSheets(id, P.want) }, 'ลองใหม่')) : !P.sheets.length ? h('span', null, 'ยังไม่มีใบของรอบก่อน เริ่มเก็บเมื่อรับคืนครั้งต่อไป') : null);
+      const miss = P && P.miss && !sel ? h('p', { className: 'esh-miss', role: 'status' }, `ไม่มีใบของรอบ ${this._dNum(P.want.out, 543)} ถึง ${this._dNum(P.want.back, 543)} ในแฟ้ม เพราะรับคืนก่อนเริ่มเก็บใบ`) : null;
       return h('div', { className: 'rf-ov', onClick: close }, h('div', { className: 'rf esh', role: 'dialog', 'aria-modal': 'true', 'aria-label': `ใบกล่องอิเล็กทรอนิกส์ ${id}`, onClick: (e) => e.stopPropagation() },
-        h('div', { className: 'rf-head' }, h('div', null, h('h2', null, 'ใบกล่องอิเล็กทรอนิกส์'), h('p', null, 'ข้อมูลสดของรอบนี้ ตั้งแต่จัดเตรียมจนรับคืน')), h('button', { type: 'button', 'aria-label': 'ปิด', className: 'rf-x', onClick: close }, '×')),
-        h('div', { className: 'rf-body' }, h('div', { className: 'pp-w' }, h('section', { className: 'pp' },
-          h('header', null, h('div', { className: 'pp-id' }, h('span', null, 'รหัส'), h('b', null, id), h('i', { className: 'esh-st ' + x.st[0] }, x.st[1])),
+        h('div', { className: 'rf-head' }, h('div', null, h('h2', null, 'ใบกล่องอิเล็กทรอนิกส์'), h('p', null, x && x.past ? 'ใบที่เก็บไว้ตอนรับคืน แก้ไขไม่ได้' : 'ข้อมูลสดของรอบนี้ ตั้งแต่จัดเตรียมจนรับคืน')), h('button', { type: 'button', 'aria-label': 'ปิด', className: 'rf-x', onClick: close }, '×')),
+        bar, h('div', { className: 'rf-body' }, miss, !x ? h('p', { className: 'esh-miss', role: 'status' }, P && P.loading ? 'กำลังโหลดใบกล่อง' : P && P.err ? 'โหลดใบของรอบนี้ไม่ได้ ตรวจสอบสัญญาณแล้วกดลองใหม่' : 'ไม่พบใบของกล่องนี้') : h('div', { className: 'pp-w', key: sel || 'now' }, h('section', { className: 'pp' + (x.past ? ' old' : '') },
+          h('header', null, h('div', { className: 'pp-id' }, h('span', null, 'รหัส'), h('b', null, x.id), h('i', { className: 'esh-st ' + x.st[0] }, x.st[1])),
             h('div', { className: 'esh-t' }, h('div', { className: 'pp-hd' }, h('div', null, h('span', null, 'หน่วยเบิก'), x.dept ? this._placeChip(x.dept) : h('small', null, 'ยังไม่จ่ายออก')), h('div', null, h('span', null, 'วันที่ผลิต'), h('b', null, this._dNum(x.mfg, 543)))),
-              window.qrcode ? h('img', { src: this._qrSrc(this._boxUrl(id)), alt: `QR ของ ${id}` }) : null),
+              window.qrcode && !x.past ? h('img', { src: this._qrSrc(this._boxUrl(id)), alt: `QR ของ ${id}` }) : null),
             h('h3', null, 'Emergency drugs list')),
-          h('div', { className: 'pp-t' }, this._ppHead(), ...x.drugs.map((d, i) => this._ppRow(d, i, { cls: x.iso && this.drugMinExp(d) === x.iso ? ' near' : '' }))),
-          this._ppDue(x.names, x.iso),
+          h('div', { className: 'pp-t' }, this._ppHead(), ...x.drugs.map((d, i) => this._ppRow(d, i, { cls: x.near[i] ? ' near' : '', note: x.sum[d.name] ? h('small', { className: 'esh-n' }, `ใช้ไป ${x.sum[d.name]}`) : null }))),
+          this._ppDue(x.names, x.iso, x.back),
+          x.past && x.past.void ? h('p', { className: 'esh-miss' }, `การรับคืนนี้ถูกยกเลิกโดย ${x.past.void.by || '—'} เหตุผล: ${x.past.void.reason || '—'} กล่องกลับไปอยู่ที่หน่วยงานต่อ`) : null,
           h('footer', null, ...x.signs.map(g => this._ppSign(g[0], g[1], g[1] ? g[2] : '', g[3]))),
           x.b.dispense ? h('div', { className: 'esh-u' }, h('h3', null, 'การใช้ยา'), x.use.length ? h('div', null, ...x.use.map((u, i) => h('div', { key: u.id || i, className: 'esh-r' },
             h('span', null, this._useAt(u)), h('span', null, h('b', null, `HN ${u.hn || '—'}`), u.patientName ? ` ${u.patientName}` : ''), h('span', null, u.drugName), h('b', null, `× ${u.qty}`)))) : h('p', null, x.b.openedAt ? 'เปิดกล่องแล้ว แต่ยังไม่มีบันทึกการใช้ยา' : 'ไม่มีบันทึกการใช้ยาในรอบนี้')) : null))),
-        h('div', { className: 'rf-foot ho-foot' }, mine ? h('button', { type: 'button', className: 'rf-print', onClick: () => this.printSheetFull(id) }, 'พิมพ์ฉบับเต็ม') : null,
-          mine && x.label ? h('button', { type: 'button', className: 'rf-print ghost', onClick: () => this.printSheetLabel(id) }, 'พิมพ์ใบติดกล่อง') : h('button', { type: 'button', className: 'rf-print ghost', onClick: close }, 'ปิด'))));
+        h('div', { className: 'rf-foot ho-foot' }, mine && x ? h('button', { type: 'button', className: 'rf-print', onClick: () => this.printSheetFull(id, sel) }, 'พิมพ์ฉบับเต็ม') : null,
+          mine && x && x.label ? h('button', { type: 'button', className: 'rf-print ghost', onClick: () => this.printSheetLabel(id) }, 'พิมพ์ใบติดกล่อง') : h('button', { type: 'button', className: 'rf-print ghost', onClick: close }, 'ปิด'))));
     })();
     vals.undoEl = !(st.undo && st.authed) ? null : (() => {
       const m = st.undo, b = this.BOXES.find(x => x.id === m.id) || { id: m.id }, can = this._undoInfo(b), set = (p) => this.setState({ undo: { ...m, ...p, err: '' } }), close = () => this.closeUndo();
@@ -11630,7 +11669,8 @@ td.l{text-align:left;padding-left:4px}
         h('span', { role: 'cell', 'data-l': 'จ่ายออก' }, h('b', null, x.out ? this.fmtISO(x.out) : this._auditOldest() ? 'ก่อนช่วงที่โหลด' : 'ไม่พบบันทึกจ่าย'), h('small', null, x.outBy)),
         h('span', { role: 'cell', 'data-l': 'รับคืน', className: x.state === 'open' ? 'wait' : x.back ? '' : 'miss' }, h('b', null, this._roundBack(x)), h('small', null, x.backBy)),
         h('span', { role: 'cell', className: 'rg-n' + (x.state === 'open' && x.days > 30 ? ' long' : '') }, x.days == null ? '—' : h(React.Fragment, null, h('b', null, x.days === 0 ? 'ในวันเดียว' : `${x.days} วัน`), h('i', { 'aria-hidden': 'true' }, h('i', { style: { width: Math.min(100, Math.max(4, x.days / 30 * 100)) + '%' } })))),
-        h('span', { role: 'cell', className: 'rg-u' }, x.use.length ? x.use.map(u => h('span', { key: u[0] }, u[0], h('b', null, ` × ${u[1]}`))) : h('small', null, x.state === 'open' ? 'ยังไม่มีบันทึกการใช้' : x.state === 'void' ? 'กล่องไม่ได้ออกจากห้องยา' : 'ไม่มีบันทึกการใช้')))),
+        h('span', { role: 'cell', className: 'rg-u' }, x.use.length ? x.use.map(u => h('span', { key: u[0] }, u[0], h('b', null, ` × ${u[1]}`))) : h('small', null, x.state === 'open' ? 'ยังไม่มีบันทึกการใช้' : x.state === 'void' ? 'กล่องไม่ได้ออกจากห้องยา' : 'ไม่มีบันทึกการใช้'),
+          x.state === 'back' && x.out && st.currentUser.role !== 'nurse' ? h('button', { type: 'button', className: 'rg-sh', 'aria-label': `เปิดใบกล่อง ${x.eb} รอบที่จ่าย ${this.fmtISO(x.out)}`, onClick: () => this.openSheet(x.eb, { out: x.out, back: x.back }) }, 'ดูใบกล่อง') : null))),
       _rounds.length ? null : h('div', { className: 'rg-none' }, h('b', null, q || st.histDept ? 'ไม่พบรอบที่ตรงกับการค้นหา' : 'ยังไม่มีการจ่ายกล่องในช่วงนี้'), h('span', null, 'ลองเปลี่ยนช่วงเวลาหรือคำค้น'))) : null;
     vals.canPrintReg = _byRound && !!st.currentUser && st.currentUser.role !== 'nurse';
     vals.printRegister = () => {
