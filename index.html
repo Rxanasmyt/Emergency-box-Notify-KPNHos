@@ -3470,7 +3470,7 @@ class Component extends DCLogic {
   // and daysLeft shown in the alert banner could differ by ±1 from what
   // register/detail screens compute for the very same lot.
   // Must equal sw.js's CACHE_NAME suffix — .github/scripts/check-syntax.js fails the deploy if they differ.
-  get APP_VERSION() { return '3.2.0'; }
+  get APP_VERSION() { return '3.2.1'; }
   // Worked out once a minute: a single render asks for it hundreds of times, and
   // toLocaleString made that 85% of all the time spent drawing a screen.
   get TODAY() {
@@ -4326,7 +4326,7 @@ class Component extends DCLogic {
     return (Array.isArray(drugs) ? drugs : []).map(d0 => {
       let d = d0 && typeof d0 === 'object' && !Array.isArray(d0) ? d0 : {};
       if (typeof d.name !== 'string' || !d.name) d = { ...d, name: 'ไม่ทราบชื่อยา (ข้อมูลเสีย)' };
-      if (d.par !== undefined && typeof d.par !== 'number') d = { ...d, par: num(d.par) };
+      if (typeof d.par !== 'number') d = { ...d, par: num(d.par) };
       if (!Array.isArray(d.lots)) d = { ...d, lots: [] };
       if (d.lots.some(l => !l || typeof l !== 'object' || (l.qty !== undefined && l.qty !== '' && !(typeof l.qty === 'number' && l.qty >= 0)) || (l.expiry && !this.parse(l.expiry)))) {
         d = { ...d, lots: d.lots.map(l => { const o = l && typeof l === 'object' && !Array.isArray(l) ? l : {}; return { ...o, qty: num(o.qty), expiry: this.parse(o.expiry) ? o.expiry : '' }; }) };
@@ -4340,11 +4340,13 @@ class Component extends DCLogic {
     ['dept', 'mfg', 'expiry', 'nearDrug', 'dispense', 'dispenser', 'receiver', 'retDate', 'preparer', 'checker', 'preparedAt', 'registeredAt', 'rejectedAt', 'rejectedReason', 'openedAt', 'openedTime', 'usedAt', 'cycle', 'stdAt', 'preparedTime', 'verifiedTime', 'dispensedTime', 'retTime']
       .forEach(k => { if (o[k] !== undefined && typeof o[k] !== 'string') o[k] = ''; });
     ['mfg', 'expiry'].forEach(k => { if (o[k] && !this.parse(o[k])) o[k] = ''; });
-    if (o.check && typeof o.check !== 'object') o.check = null;
-    if (o.noUse) o.noUse = typeof o.noUse === 'object' && !Array.isArray(o.noUse) ? { k: String(o.noUse.k || ''), by: String(o.noUse.by || ''), date: String(o.noUse.date || ''), time: String(o.noUse.time || '') } : null;
+    const obj = x => !!x && typeof x === 'object' && !Array.isArray(x), str = x => typeof x === 'string' ? x : typeof x === 'number' ? String(x) : '', num = x => +x > 0 ? +x : 0;
+    if (o.check) o.check = !obj(o.check) || typeof o.check.date !== 'string' ? null : { ...o.check, time: str(o.check.time), by: str(o.check.by), note: str(o.check.note), why: (Array.isArray(o.check.why) ? o.check.why : []).filter(x => typeof x === 'string'), ack: obj(o.check.ack) && o.check.ack.by ? { by: str(o.check.ack.by), date: str(o.check.ack.date), time: str(o.check.ack.time) } : null };
+    ['lineOpen', 'lineBad'].forEach(k => { if (o[k]) o[k] = obj(o[k]) ? { ...o[k], k: str(o[k].k), s: str(o[k].s), n: num(o[k].n), ms: num(o[k].ms), at: num(o[k].at) } : null; });
+    if (o.noUse) o.noUse = typeof o.noUse === 'object' && !Array.isArray(o.noUse) ? { k: str(o.noUse.k), by: str(o.noUse.by), date: str(o.noUse.date), time: str(o.noUse.time) } : null;
     if (o.undoRet && !(typeof o.undoRet === 'object' && o.undoRet.was && typeof o.undoRet.was === 'object' && Array.isArray(o.undoRet.drugs))) o.undoRet = null;
     if (o.rejectedItems !== undefined) o.rejectedItems = (Array.isArray(o.rejectedItems) ? o.rejectedItems : []).filter(x => x && typeof x === 'object' && x.name).map(x => ({ name: String(x.name), why: String(x.why || '') }));
-    if (o.fix !== undefined) o.fix = (Array.isArray(o.fix) ? o.fix : []).filter(x => x && typeof x === 'object' && typeof x.id === 'string').map(x => ({ id: x.id, drug: String(x.drug || ''), qty: +x.qty || 0, why: String(x.why || ''), date: String(x.date || ''), time: String(x.time || ''), k: String(x.k || ''), ok: x.ok ? String(x.ok) : '' }));
+    if (o.fix !== undefined) o.fix = (Array.isArray(o.fix) ? o.fix : []).filter(x => obj(x) && typeof x.id === 'string').map(x => ({ id: x.id, drug: str(x.drug), qty: +x.qty || 0, why: str(x.why), date: str(x.date), time: str(x.time), k: str(x.k), ok: x.ok === true ? '-' : str(x.ok) }));
     return o;
   }
   buildBoxDrugs() {

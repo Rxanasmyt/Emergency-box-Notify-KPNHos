@@ -144,17 +144,48 @@ function statusLabel(days) {
 }
 
 // ── Read Firestore ─────────────────────────────────────────────
+// One damaged document (a field changed by hand in the console) used to stop the whole
+// morning run: no LINE and no email about any box. Every read goes through these two, the
+// same idea as cleanBox()/withHad() in index.html. What could not be read is kept in
+// BROKEN and reported, because that drug's expiry is no longer being watched.
+const BROKEN = new Set();
+const isObj = x => !!x && typeof x === 'object' && !Array.isArray(x);
+const txt = x => typeof x === 'string' ? x : typeof x === 'number' ? String(x) : '';
+const iso = x => typeof x === 'string' && isValidISODate(x) ? x : '';
+async function readAll(name, clean) {
+  const snap = await db.collection(name).get(), docs = [];
+  snap.forEach(d => docs.push({ id: d.id, data: clean(d.id, isObj(d.data()) ? d.data() : {}) }));
+  return { size: snap.size, forEach: f => docs.forEach(d => f({ id: d.id, data: () => d.data })) };
+}
+const readBoxes = () => readAll('boxes', (id, b) => {
+  const o = { ...b };
+  ['dept', 'receiver', 'registeredAt', 'preparedAt', 'rejectedAt', 'rejectedReason', 'openedTime', 'usedAt', 'cycle'].forEach(k => { o[k] = txt(o[k]); });
+  ['dispense', 'openedAt', 'retDate'].forEach(k => { o[k] = iso(o[k]); });
+  const c = o.check;
+  o.check = isObj(c) && iso(c.date) ? { ...c, time: txt(c.time), by: txt(c.by), note: txt(c.note), why: (Array.isArray(c.why) ? c.why : []).map(txt).filter(Boolean) } : null;
+  o.noUse = isObj(o.noUse) ? { ...o.noUse, k: txt(o.noUse.k) } : null;
+  o.fix = (Array.isArray(o.fix) ? o.fix : []).filter(isObj).map(x => ({ ...x, drug: txt(x.drug), qty: Number(x.qty) || 0, why: txt(x.why), k: txt(x.k) }));
+  return o;
+});
+const readDrugs = () => readAll('box_drugs', (id, d) => {
+  const list = (v, ok) => { const a = Array.isArray(v) ? v.filter(ok) : []; if (v !== undefined && v !== null && !(Array.isArray(v) && a.length === v.length)) BROKEN.add(id); return a; };
+  return { ...d, drugs: list(d.drugs, isObj).map(x => ({ ...x, name: txt(x.name), lots: list(x.lots, isObj).map(l => {
+    if (l.expiry && !iso(l.expiry)) BROKEN.add(id);
+    return { ...l, expiry: iso(l.expiry), qty: Number(l.qty) > 0 ? Number(l.qty) : 0, lot: txt(l.lot) };
+  }) })) };
+});
+
 async function fetchExpiringDrugs() {
   const alerts = [];
 
   // Get all boxes
-  const boxSnap = await db.collection('boxes').get();
+  const boxSnap = await readBoxes();
   const boxes = {};
   boxSnap.forEach(doc => { boxes[doc.id] = doc.data(); });
   console.log(`📦 boxes collection: ${boxSnap.size} documents`);
 
   // Get all box_drugs
-  const bdSnap = await db.collection('box_drugs').get();
+  const bdSnap = await readDrugs();
   console.log(`💊 box_drugs collection: ${bdSnap.size} documents`);
   bdSnap.forEach(doc => {
     const data = doc.data();
@@ -285,8 +316,8 @@ async function logKpiReadiness(summaries) {
 // drugs found, but the admin/pharmacist still wants to see each box's
 // current state at a glance rather than just a bare count) ────────────────
 async function fetchBoxSummaries() {
-  const boxSnap = await db.collection('boxes').get();
-  const bdSnap = await db.collection('box_drugs').get();
+  const boxSnap = await readBoxes();
+  const bdSnap = await readDrugs();
   const bd = {};
   bdSnap.forEach(doc => { bd[doc.id] = (doc.data() && doc.data().drugs) || []; });
 
@@ -373,10 +404,10 @@ async function fetchUnresolvedReminders(alerts) {
   const [expActSnap, boxOpenActSnap, boxSnap] = await Promise.all([
     db.collection('expiry_actions').get(),
     db.collection('box_open_actions').get(),
-    db.collection('boxes').get(),
+    readBoxes(),
   ]);
   const expActions = {};
-  expActSnap.forEach(d => { expActions[d.id] = d.data(); });
+  expActSnap.forEach(d => { const a = d.data() || {}; expActions[d.id] = { ...a, status: txt(a.status) || 'none', firstSeenAt: iso(a.firstSeenAt), resolvedAt: txt(a.resolvedAt), resolvedBy: txt(a.resolvedBy), ackBy: txt(a.ackBy), action: txt(a.action), note: txt(a.note) }; });
   const boxOpenActions = {};
   boxOpenActSnap.forEach(d => { boxOpenActions[d.id] = d.data(); });
 
@@ -719,7 +750,7 @@ async function main() {
     console.error('❌ fetchUnresolvedReminders error:', err.message);
     return { expiryUnresolved: alerts.map(a => ({ ...a, actionStatus: 'none', daysUnresolved: 0 })), boxOpenUnresolved: [], problems: [] };
   });
-  const rows = todo({ expiry: open.expiryUnresolved, opened: open.boxOpenUnresolved, problems: open.problems, fixes: open.fixes, summaries, daysUntil });
+  const rows = todo({ expiry: open.expiryUnresolved, opened: open.boxOpenUnresolved, problems: open.problems, fixes: open.fixes, broken: [...BROKEN].filter(id => summaries.some(s => s.boxId === id)), summaries, daysUntil });
   // a lot somebody has dealt with is not reported again, by LINE or email
   const left = [...open.expiryUnresolved].sort((a, b) => a.daysLeft - b.daysLeft);
   const urgentAlerts = left.filter(a => a.status === 'expired' || a.status === 'critical');

@@ -12,7 +12,7 @@ const returnText = (n, out) => n < 0 ? `เกินกำหนดส่งค�
 // One entry per box, the most urgent first; a box can have several things to do.
 // push = worth a message on an ordinary day. A box that has simply been standing
 // empty for a while, or out for over a month, waits for Monday's report.
-function todo({ expiry, opened, problems, fixes = [], summaries, daysUntil }) {
+function todo({ expiry, opened, problems, fixes = [], broken = [], summaries, daysUntil }) {
   const m = new Map(), info = new Map(summaries.map(s => [s.boxId, s]));
   const add = (boxId, rank, tone, title, detail, params, push = true) => {
     const s = info.get(boxId) || {};
@@ -22,6 +22,7 @@ function todo({ expiry, opened, problems, fixes = [], summaries, daysUntil }) {
   problems.forEach(p => add(p.boxId, 0, 'bad', 'หน่วยงานแจ้งปัญหา', join(p.text, seen(p.actionStatus), days(p.daysUnresolved)), { goto: 'problem' }));
   opened.forEach(o => add(o.boxId, 1, o.actionStatus === 'none' ? 'bad' : 'warn', 'เปิดใช้แล้ว รอแลกกล่อง', join(`เปิดเมื่อ ${L.thaiDate(o.openedAt)}`, seen(o.actionStatus), days(o.daysUnresolved)) + (o.noUsage ? '\nหน่วยงานยังไม่บันทึกยาที่ใช้' : ''), { goto: 'boxopen', openedAt: o.openedAt }));
   fixes.forEach(f => add(f.boxId, 1.5, 'warn', 'หน่วยงานขอแก้รายการใช้ยา', f.text, { goto: 'box' }));
+  broken.forEach(id => add(id, 0.5, 'bad', 'ข้อมูลยาในระบบผิดปกติ', 'อ่านรายการยาบางส่วนไม่ได้ จึงเตือนวันหมดอายุได้ไม่ครบ ตรวจกล่องแล้วแก้รายการยาในแอป', { goto: 'box' }));
   const by = new Map();
   expiry.forEach(a => by.set(a.boxId, [...(by.get(a.boxId) || []), a]));
   by.forEach((list, id) => {

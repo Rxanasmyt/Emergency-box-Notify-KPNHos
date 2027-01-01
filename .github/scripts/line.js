@@ -121,14 +121,15 @@ async function readAll(names) {
 // Same rule as _bestBox(1, like) in index.html: in the pharmacy, verified, nothing
 // missing, return deadline not reached, same standard list as the opened box.
 function pickReady(boxes, drugs, like, today) {
-  const list = id => (drugs[id] && drugs[id].drugs || []).filter(Boolean);
+  const arr = x => Array.isArray(x) ? x.filter(y => y && typeof y === 'object') : []; // a damaged box must not hide the others
+  const list = id => arr(drugs[id] && drugs[id].drugs).map(d => ({ ...d, lots: arr(d.lots) }));
   const sig = id => list(id).map(d => `${d.name}|${d.par || 0}`).sort().join('\n');
   const soon = new Date(Date.parse(today + 'T00:00:00Z') + 15 * 864e5).toISOString().slice(0, 10);
   return Object.keys(boxes).filter(id => {
     const b = boxes[id];
     return id !== like && !b.retired && b.registeredAt && !(b.dispense && !b.receiver) && list(id).length && (!list(like).length || sig(id) === sig(like));
   }).map(id => {
-    const lots = list(id).flatMap(d => (d.lots || []).filter(l => l && l.expiry && !(l.depleted && !(l.qty > 0))));
+    const lots = list(id).flatMap(d => (d.lots || []).filter(l => typeof l.expiry === 'string' && l.expiry && !(l.depleted && !(l.qty > 0))));
     const short = list(id).some(d => { const q = (d.lots || []).reduce((a, l) => a + (l && Number(l.qty) || 0), 0); return q <= 0 || q < (d.par || 0); });
     return { id, exp: lots.map(l => l.expiry).sort()[0] || '', short };
   }).filter(x => x.exp > soon && !x.short).sort((a, b) => a.exp < b.exp ? -1 : a.exp > b.exp ? 1 : a.id.localeCompare(b.id, 'th', { numeric: true }));

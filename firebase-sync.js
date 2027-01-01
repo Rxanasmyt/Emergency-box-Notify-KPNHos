@@ -401,7 +401,12 @@ function listenBoxDrugs(){
 // department lost the whole entry without the warning a failed write gives.
 // One audit/usage field saved as an object or list by a hand edit in the console
 // used to take the whole screen down: such fields are dropped on the way in.
-function _row(d){const o={};Object.keys(d||{}).forEach(k=>{const v=d[k];if(v===null||typeof v!=='object'||typeof v.toMillis==='function'||k==='createdAt')o[k]=v;});return o;}
+// Fields every screen treats as text. A number or true in one of them (typed in the
+// console) made the register crash for everybody.
+const TEXT=new Set('date time action person eb dept drug cat on out from text who boxId drugName hn patientName recordedAt recordedTime givenAt expiry cycle source by voidOf voidSource reason voidedAt voidedTime status ackBy ackAt note resolvedBy resolvedAt readyAt openedAt openedTime firstSeenAt type'.split(' '));
+function _row(d){const o={};Object.keys(d||{}).forEach(k=>{const v=d[k];if(TEXT.has(k))o[k]=typeof v==='string'?v:typeof v==='number'?String(v):'';else if(v===null||typeof v!=='object'||typeof v.toMillis==='function'||k==='createdAt')o[k]=v;});return o;}
+// one usage_log row; a row damaged in the console still shows a name and a number
+function _use(doc){const u={id:doc.id,..._row(doc.data())};u.drugName=typeof u.drugName==='string'&&u.drugName?u.drugName:'ไม่ระบุชื่อยา';u.qty=Number.isFinite(+u.qty)?+u.qty:0;return u;}
 function _defined(o){return Object.fromEntries(Object.entries(o).filter(([,v])=>v!==undefined));}
 function logAudit(entry){
   // reject (not resolve) when Firebase never initialized — mirrors
@@ -997,7 +1002,7 @@ function listenUsageLog(boxId,cb,cycle=''){
     // which is not the same as "no usage" (metadata changes: told once it answers)
     unsub=q.onSnapshot({includeMetadataChanges:true},snap=>{
       wait=3000;
-      const rows=[];snap.forEach(doc=>rows.push({id:doc.id,..._row(doc.data())}));
+      const rows=[];snap.forEach(doc=>rows.push(_use(doc)));
       rows.sort((a,b)=>{const ka=(a.recordedAt||'')+' '+(a.recordedTime||''),kb=(b.recordedAt||'')+' '+(b.recordedTime||'');return kb<ka?-1:kb>ka?1:0;});
       cb(rows,snap.metadata.fromCache&&snap.empty);
     },err=>{console.warn('[Sync] UsageLog error:',err.message);if(!stopped){timer=setTimeout(go,wait);wait=Math.min(60000,wait*2);}});
@@ -1015,7 +1020,7 @@ function listenAllUsageLog(cb){
     if(stopped)return;
     unsub=db.collection(C.usageLog).orderBy('recordedAt','desc').limit(1000).onSnapshot(snap=>{
       wait=3000;
-      const rows=[];snap.forEach(doc=>rows.push({id:doc.id,..._row(doc.data())}));
+      const rows=[];snap.forEach(doc=>rows.push(_use(doc)));
       rows.sort((a,b)=>{const ka=(a.recordedAt||'')+' '+(a.recordedTime||''),kb=(b.recordedAt||'')+' '+(b.recordedTime||'');return kb<ka?-1:kb>ka?1:0;});
       cb(rows);
     },err=>{console.warn('[Sync] AllUsageLog error:',err.message);if(!stopped){timer=setTimeout(go,wait);wait=Math.min(60000,wait*2);}});
@@ -1077,7 +1082,7 @@ function fetchUsageLogRange(fromISO,toISO){
   if(toISO)q=q.where('recordedAt','<=',toISO);
   // source:'server' — see fetchAuditRange's comment above for why
   return q.get({source:'server'}).then(snap=>{
-    const rows=[];snap.forEach(doc=>rows.push({id:doc.id,..._row(doc.data())}));
+    const rows=[];snap.forEach(doc=>rows.push(_use(doc)));
     rows.sort((a,b)=>{const ka=(a.recordedAt||'')+' '+(a.recordedTime||''),kb=(b.recordedAt||'')+' '+(b.recordedTime||'');return kb<ka?-1:kb>ka?1:0;});
     return rows;
   }).catch(err=>{console.warn('[Sync] fetchUsageLogRange failed:',err.message);throw err;});
@@ -1087,7 +1092,7 @@ function fetchUsageLogRange(fromISO,toISO){
 function fetchSheets(ids){
   if(!db)return Promise.reject(new Error('no-db'));
   const all=(name,f)=>Promise.all(ids.map(id=>db.collection(name).where('boxId','==',id).get({source:'server'}))).then(l=>l.flatMap(s=>s.docs.map(f)));
-  return Promise.all([all(C.boxSheets,d=>({...d.data(),id:d.id})),all(C.usageLog,d=>({id:d.id,..._row(d.data())}))]).then(([sheets,use])=>{
+  return Promise.all([all(C.boxSheets,d=>({...d.data(),id:d.id})),all(C.usageLog,_use)]).then(([sheets,use])=>{
     const ms=x=>x.createdAt&&x.createdAt.toMillis?x.createdAt.toMillis():0;
     return{sheets:sheets.sort((a,b)=>ms(b)-ms(a)),use};
   });
