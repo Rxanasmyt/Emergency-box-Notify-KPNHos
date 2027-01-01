@@ -151,8 +151,12 @@
     const rootName = rootNameForDocument(doc, location);
     runtime.markFetched(rootName);
     runtime.adoptParsed(rootName, parsed);
+    const ownLogic = doc.querySelector("script[data-dc-script]")?.textContent || "";
     fetch(location.href).then((res) => res.ok ? res.text() : "").then((t) => {
-      const raw = t ? parseDcText(t) : null;
+      // a new version may have gone live since this page was loaded: its template
+      // does not fit the script that is already running
+      if (!t || (ownLogic && !t.replace(/\r\n?/g, "\n").includes(ownLogic))) return;
+      const raw = parseDcText(t);
       if (raw?.template) runtime.updateHtml(rootName, raw.template);
     }).catch(() => {
     });
@@ -976,7 +980,7 @@
               h("b", { style: { display: "block", fontSize: 19 } }, "\u0e41\u0e2a\u0e14\u0e07\u0e2b\u0e19\u0e49\u0e32\u0e19\u0e35\u0e49\u0e44\u0e21\u0e48\u0e44\u0e14\u0e49"),
               h("p", { style: { margin: "6px 0 18px", fontSize: 14.5, color: "#52636F" } }, "\u0e02\u0e49\u0e2d\u0e21\u0e39\u0e25\u0e17\u0e35\u0e48\u0e1a\u0e31\u0e19\u0e17\u0e36\u0e01\u0e41\u0e25\u0e49\u0e27\u0e44\u0e21\u0e48\u0e2b\u0e32\u0e22 \u0e01\u0e14\u0e42\u0e2b\u0e25\u0e14\u0e43\u0e2b\u0e21\u0e48\u0e40\u0e1e\u0e37\u0e48\u0e2d\u0e43\u0e0a\u0e49\u0e07\u0e32\u0e19\u0e15\u0e48\u0e2d"),
               h("button", { type: "button", onClick: () => window.location.reload(), style: { minHeight: 46, padding: "0 26px", border: 0, borderRadius: 12, background: "#165C88", color: "#fff", font: "600 15px 'IBM Plex Sans Thai',sans-serif", cursor: "pointer" } }, "\u0e42\u0e2b\u0e25\u0e14\u0e43\u0e2b\u0e21\u0e48"),
-              h("small", { style: { display: "block", marginTop: 16, fontSize: 12, color: "#667886", overflowWrap: "anywhere" } }, String(this.state.__err))
+              h("small", { style: { display: "block", marginTop: 16, fontSize: 12, color: "#5C6D7B", overflowWrap: "anywhere" } }, String(this.state.__err))
             )
           );
         }
@@ -1569,8 +1573,16 @@
       StreamableLogic: runtime.StreamableLogic
     };
     Object.assign(window, api);
-    if (document.readyState !== "loading") api.__dcBoot();
-    else document.addEventListener("DOMContentLoaded", () => api.__dcBoot());
+    // Deferred scripts run while readyState is already "interactive", before
+    // DOMContentLoaded. Booting right then started the app without the scripts
+    // that come after this one whenever they were still downloading.
+    let booted = false;
+    const go = () => { if (!booted) { booted = true; api.__dcBoot(); } };
+    if (document.readyState === "complete") go();
+    else {
+      document.addEventListener("DOMContentLoaded", go);
+      window.addEventListener("load", go);
+    }
   }
   hideRawTemplate();
   loadReactUmd().then(init).catch((err) => {

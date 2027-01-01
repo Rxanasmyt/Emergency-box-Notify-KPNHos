@@ -74,7 +74,7 @@ function _startUsersListener(){
         const u={uid:doc.id,...doc.data()};
         if(u.username&&!seen.has(u.username)){seen.add(u.username);users.push(u);}
       });
-      component.setState({users});
+      component.setState({users,usersSynced:true});
     },bad));
   });
 }
