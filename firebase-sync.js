@@ -600,7 +600,7 @@ function boxTx(boxId,expect,boxFields,drugs,expectDrugs){
       tx.set(drugsRef,{boxId,drugs,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
     }
     tx.set(boxRef,boxFields,{merge:true});
-  }),{sig:'box|'+JSON.stringify([boxId,boxFields,drugs||0])}).catch(err=>{if(err.code!=='BOX_CHANGED'&&err.code!=='DRUGS_CHANGED')console.error('[Sync] boxTx failed:',err.message);throw err;});
+  }),{sig:'box|'+JSON.stringify([boxId,{...boxFields,preparedTime:0,verifiedTime:0},drugs||0])}).catch(err=>{if(err.code!=='BOX_CHANGED'&&err.code!=='DRUGS_CHANGED')console.error('[Sync] boxTx failed:',err.message);throw err;});
 }
 // expectDrugs (optional): the lots the user recorded usage against. Usage is
 // addressed by array position, so if someone edited the box meanwhile the same
@@ -705,7 +705,7 @@ function setBoxRetiredTx(boxId,retired){
   return _runTx(ref,tx=>tx.get(ref).then(s=>{
     if(!s.exists)throw _txErr('BOX_GONE','box missing');
     const b=s.data();if(b.dispense&&!b.receiver)throw _txErr('BOX_OUT','box is out');
-    tx.update(ref,{retired:!!retired,preparedAt:'',registeredAt:'',checker:'',prepStartedAt:'',verifyStartedAt:'',rejectedAt:'',rejectedReason:''});
+    tx.update(ref,{retired:!!retired,preparedAt:'',registeredAt:'',checker:'',prepStartedAt:'',verifyStartedAt:'',rejectedAt:'',rejectedReason:'',rejectedItems:[]});
   }));
 }
 // The name is the record id, so a new name is a new record: box and drugs are
