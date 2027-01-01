@@ -3470,7 +3470,7 @@ class Component extends DCLogic {
   // and daysLeft shown in the alert banner could differ by ±1 from what
   // register/detail screens compute for the very same lot.
   // Must equal sw.js's CACHE_NAME suffix — .github/scripts/check-syntax.js fails the deploy if they differ.
-  get APP_VERSION() { return '3.2.4'; }
+  get APP_VERSION() { return '3.2.5'; }
   // Worked out once a minute: a single render asks for it hundreds of times, and
   // toLocaleString made that 85% of all the time spent drawing a screen.
   get TODAY() {
@@ -5371,7 +5371,7 @@ class Component extends DCLogic {
     }
     // the boxes themselves say what is out right now
     const oldest = this._auditOldest();
-    this.BOXES.forEach(b => {
+    [...this.BOXES, ...this.RETIRED].forEach(b => {
       const out = b.dispense && !b.receiver, x = open[b.id];
       if (out && !x) start(b.id, { dept: b.dept || '—', out: b.dispense, outBy: b.dispenser || '' });
       else if (out) { x.out = b.dispense; x.dept = b.dept || x.dept; }
@@ -5463,15 +5463,20 @@ class Component extends DCLogic {
   _auditRead(rows) {
     if (this._arRows === rows && this._arN === rows.length) return this._arOut;
     const at = {}; // latest dispense/return of each box, marked when it is taken back later
-    const st = {}, out = new Array(rows.length), min = r => { const [a, b] = String(r.time || '0:0').split(':'); return +a * 60 + +b; }, seen = {};
+    const st = {}, named = {}, out = new Array(rows.length), min = r => { const [a, b] = String(r.time || '0:0').split(':'); return +a * 60 + +b; }, seen = {};
     rows.forEach(r => { if (r.cat !== 'boxhist' && r.eb) (seen[r.eb + r.date] = seen[r.eb + r.date] || []).push(min(r)); });
     for (let i = rows.length - 1; i >= 0; i--) {
       const r = rows[i], v = this._auditView(r), box = r.eb && r.eb !== '—' ? r.eb : '';
       if (v.reset) this.BOXES.forEach(b => { st[b.id] = { k: 'none' }; });
-      const was = box ? st[box] : null;
-      if (box && v.to) st[box] = v.to;
+      const was = box ? st[box] : null, act = String(r.action || '');
+      // a box that was sent back stays so through a new standard list or a new name
+      let to = v.to;
+      if (r.cat === 'register' && was && was.k === 'reject' && /^แก้รายการยามาตรฐาน/.test(act)) to = was;
+      if (r.cat === 'register' && /^เปลี่ยนชื่อเป็น /.test(act)) named[act.slice(15)] = was;
+      if (r.cat === 'register' && /^เปลี่ยนชื่อมาจาก /.test(act) && (named[box] || {}).k === 'reject') to = named[box];
+      if (box && to) st[box] = to;
       const now = box ? st[box] : null;
-      out[i] = { r, v, box, st: now, moved: !!(v.to && (!was || was.k !== now.k || was.d !== now.d)), dup: !!v.twin && (seen[r.eb + r.date] || []).some(m => Math.abs(m - min(r)) < 3) };
+      out[i] = { r, v, to, box, st: now, moved: !!(to && (!was || was.k !== now.k || was.d !== now.d)), dup: !!v.twin && (seen[r.eb + r.date] || []).some(m => Math.abs(m - min(r)) < 3) };
       if (box && (r.cat === 'dispense' || r.cat === 'return')) at[box + r.cat] = out[i];
       if (r.cat === 'undo') {
         const x = at[box + (r.action === 'ยกเลิกการรับคืน' ? 'return' : 'dispense')];
@@ -5488,14 +5493,14 @@ class Component extends DCLogic {
     const by = {}, now = `${this.isoOf(this.TODAY)} ${this.nowTime()}`, read = this._auditRead(rows);
     this.BOXES.forEach(b => { by[b.id] = []; });
     for (let i = read.length - 1; i >= 0; i--) {
-      const { r, v, box, undone, hit, dept } = read[i];
+      const { r, v, to, box, undone, hit, dept } = read[i];
       if (undone || hit) continue; // never really happened
       const at = `${r.date || ''} ${/^\d\d:\d\d/.test(r.time || '') ? r.time.slice(0, 5) : '00:00'}`;
       if (v.reset) Object.values(by).forEach(l => l.push({ at, s: { k: 'none' }, who: r.person }));
-      else if (v.to && by[box]) {
+      else if (to && by[box]) {
         // a date entered afterwards moves an event back, never past the one before it
         const l = by[box], t = r.on && r.on < r.date ? `${r.on} 12:00` : at, prev = l.length ? l[l.length - 1].at : '';
-        l.push({ at: t < prev ? prev : t, s: dept ? { ...v.to, d: dept } : v.to, who: r.person });
+        l.push({ at: t < prev ? prev : t, s: dept ? { ...to, d: dept } : to, who: r.person });
       }
     }
     this.BOXES.forEach(b => {
@@ -6941,8 +6946,28 @@ ${x.b.dispense ? `<h2>การใช้ยา</h2>${x.use.length ? `<table><the
       },
     });
   }
+  // Usage is addressed by position. `_utExp` remembers which lot (expiry) was at that
+  // position when the quantity was typed: if the lots were edited on another device
+  // meanwhile, the same position can be another lot, and that one would be reduced.
+  _utNote(boxId, d, l) {
+    const lot = ((((this.BOX_DRUGS || {})[boxId] || [])[d] || {}).lots || [])[l];
+    if (!this._utExp || this._utExp.box !== boxId) this._utExp = { box: boxId };
+    this._utExp[d + '_' + l] = (lot && lot.expiry) || '';
+  }
+  // the usage without the entries whose lot is no longer there, or null when all still fit
+  _utMoved(boxId, usage, drugs) {
+    const n = this._utExp && this._utExp.box === boxId ? this._utExp : {}, keep = {};
+    let moved = false;
+    Object.keys(usage || {}).forEach(d => Object.keys(usage[d] || {}).forEach(l => {
+      const q = usage[d][l], lot = ((drugs[d] || {}).lots || [])[l], k = d + '_' + l;
+      if (q > 0 && (!lot || (k in n && n[k] !== (lot.expiry || '')))) { moved = true; return; }
+      (keep[d] = keep[d] || {})[l] = q;
+    }));
+    return moved ? keep : null;
+  }
   setRetDrugUsage(drugIdx, lotIdx, qty) {
     const safeQty = isNaN(qty) || qty === '' ? 0 : Math.max(0, parseInt(qty, 10) || 0);
+    this._utNote(this._resolveRetEB(), drugIdx, lotIdx);
     this.setState(s => {
       const u = { ...s.retDrugUsage };
       u[drugIdx] = { ...(u[drugIdx] || {}), [lotIdx]: safeQty };
@@ -6951,6 +6976,7 @@ ${x.b.dispense ? `<h2>การใช้ยา</h2>${x.use.length ? `<table><the
   }
   setSwapRetDrugUsage(drugIdx, lotIdx, qty) {
     const safeQty = isNaN(qty) || qty === '' ? 0 : Math.max(0, parseInt(qty, 10) || 0);
+    this._utNote(this.state.swapEB, drugIdx, lotIdx);
     this.setState(s => {
       const u = { ...s.swapRetDrugUsage };
       u[drugIdx] = { ...(u[drugIdx] || {}), [lotIdx]: safeQty };
@@ -8690,6 +8716,7 @@ footer{margin-top:26px;display:flex;gap:40px;font-size:14px}@media print{button{
   }
   // Dispense one box: save, then log. The single form and "several boxes" use the same.
   async _dispenseOne(box, dept, date, by) {
+    if (!this._multiCan('dispense', box)) { this.flash(`⚠️ ${box.id} ไม่ได้อยู่ในสถานะพร้อมจ่ายแล้ว ยังไม่ได้บันทึก`); return false; }
     if (!await this._boxTx(box, { dept, dispense: date, dispenser: by, dispensedTime: `${this.isoOf(this.TODAY)} ${this.nowTime()}`, receiver: '', retDate: '', openedAt: '', openedTime: '', cycle: '', usedAt: '', check: null })) return false;
     this.logAction({ cat: 'dispense', action: 'จ่าย', eb: box.id, dept, drug: this.nearDrugOf(box.id), on: date });
     this.logBoxHist(box.id, `จ่ายให้ ${dept} (โดย ${by || '-'})`);
@@ -8931,8 +8958,10 @@ footer{margin-top:26px;display:flex;gap:40px;font-size:14px}@media print{button{
     }
     else if (m === 'dispense') {
       const { formDept, swapReturn, swapEB, swapReturnDate, dispDate } = this.state;
-      const dispEB = this._resolveDispEB() || this.state.dispEB;
-      if (!dispEB) { this.setState({ submitting: false }); this.flash('ข้อผิดพลาด: ไม่พบกล่องยาที่เลือก'); return; }
+      // never fall back to state.dispEB here: with no other ready box left, that was the
+      // very box another device had just dispensed, and it went out a second time
+      const dispEB = this._resolveDispEB();
+      if (!dispEB) { const was = expectedId || this.state.dispEB; this.setState({ submitting: false }); this.flash(was ? `⚠️ ${was} ไม่ได้อยู่ในสถานะพร้อมจ่ายแล้ว (เปลี่ยนจากเครื่องอื่น) ยังไม่ได้บันทึกอะไรเพิ่ม` : 'ข้อผิดพลาด: ไม่พบกล่องยาที่เลือก'); return; }
       if (expectedId !== undefined && expectedId !== dispEB) {
         this.setState({ submitting: false });
         this.flash(`กล่องที่จะจ่ายเปลี่ยนเป็น ${dispEB} แล้ว — กรุณาตรวจสอบข้อมูลและกดจ่ายอีกครั้ง`);
@@ -8964,6 +8993,12 @@ footer{margin-top:26px;display:flex;gap:40px;font-size:14px}@media print{button{
         // silently deleted, losing its expiry record entirely
         _swPrevDrugsCheck = (this.BOX_DRUGS || {})[resolvedSwapEB] || [];
         _swUsageCheck = this.state.swapRetDrugUsage || {};
+        const _swKeep = this._utMoved(resolvedSwapEB, _swUsageCheck, _swPrevDrugsCheck);
+        if (_swKeep) {
+          this.setState({ submitting: false, swapRetDrugUsage: _swKeep });
+          this.flash(`⚠️ ล็อตยาใน ${resolvedSwapEB} เพิ่งถูกแก้จากเครื่องอื่น ยังไม่ได้บันทึก กรุณาใส่จำนวนที่ใช้อีกครั้ง`);
+          return;
+        }
         const _swStale = _swPrevDrugsCheck.some((drug, di) => (drug.lots || []).some((lot, li) =>
           ((_swUsageCheck[di] || {})[li] || 0) > (lot.qty || 0)));
         if (_swStale) {
@@ -9046,6 +9081,12 @@ footer{margin-top:26px;display:flex;gap:40px;font-size:14px}@media print{button{
       // re-validate recorded usage against the CURRENT box_drugs snapshot right
       // before writing — see the identical check in the swap-return branch above
       const _prevDrugsCheck = (this.BOX_DRUGS || {})[retEB] || [];
+      const _retKeep = this._utMoved(retEB, retDrugUsage, _prevDrugsCheck);
+      if (_retKeep) {
+        this.setState({ submitting: false, retDrugUsage: _retKeep });
+        this.flash(`⚠️ ล็อตยาใน ${retEB} เพิ่งถูกแก้จากเครื่องอื่น ยังไม่ได้บันทึก กรุณาใส่จำนวนที่ใช้อีกครั้ง`);
+        return;
+      }
       const _retStale = _prevDrugsCheck.some((drug, di) => (drug.lots || []).some((lot, li) =>
         ((retDrugUsage[di] || {})[li] || 0) > (lot.qty || 0)));
       if (_retStale) {
