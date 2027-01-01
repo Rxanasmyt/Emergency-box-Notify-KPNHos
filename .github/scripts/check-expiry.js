@@ -438,7 +438,7 @@ async function fetchUnresolvedReminders(alerts) {
       if (actionStatus !== 'resolved') {
         // openedAt IS the "since when" timestamp already — no extra write needed.
         const daysUnresolved = Math.max(0, -daysUntil(box.openedAt));
-        boxOpenUnresolved.push({ boxId: doc.id, dept: box.dept || '—', openedAt: box.openedAt, actionStatus, ackBy: act ? act.ackBy : '', daysUnresolved, noUsage: !!box.openedTime && !box.usedAt });
+        boxOpenUnresolved.push({ boxId: doc.id, dept: box.dept || '—', openedAt: box.openedAt, actionStatus, ackBy: act ? act.ackBy : '', daysUnresolved, noUsage: !!box.openedTime && !box.usedAt && !(box.noUse && (box.noUse.k || '') === (box.cycle || '')) });
       }
     }
   });

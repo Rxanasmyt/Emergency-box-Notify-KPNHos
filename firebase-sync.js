@@ -642,6 +642,7 @@ function returnBoxAndDrugsTx(boxId,boxFields,usageMap,expectDrugs,log){
     if(!sheet.openedAt)sheet.openedTime=sheet.cycle=''; // left over from an earlier round
     // the ward's own check of this box, as it stood when the box came back
     const c=boxData.check;if(c&&typeof c==='object'&&(c.date||'')>=(boxData.dispense||''))sheet.check=c;
+    const nu=boxData.noUse;if(nu&&typeof nu==='object'&&sheet.openedAt&&(nu.k||'')===(boxData.cycle||''))sheet.noUse=nu;
     tx.set(db.collection(C.boxSheets).doc(op),sheet);
     tx.update(boxRef,{...boxFields,retTime:log?`${log.date} ${log.time}`:'',undoRet:{was,drugs,used,rows,sheet:op,date:(log&&log.date)||''}});
     let updatedDrugs=null;
@@ -844,7 +845,7 @@ function openBoxTx(boxId,dept,date,time){
 }
 // givenAt ('YYYY-MM-DD HH:MM', '' = now): when the drug was given, if it is written
 // down later. recordedAt stays the time of writing, every report goes by that.
-function logUsageListTx(boxId,dept,items,hn,patientName,recordedAt,recordedTime,givenAt='',sig=''){
+function logUsageListTx(boxId,dept,items,hn,patientName,recordedAt,recordedTime,givenAt='',sig='',by=''){
   if(!db)return Promise.reject(new Error('no-db'));
   if(!items||!items.length||items.some(it=>!(it.qty>0)))return Promise.reject(_txErr('BAD_QTY','จำนวนต้องมากกว่า 0'));
   const boxRef=db.collection(C.boxes).doc(boxId);
@@ -870,9 +871,9 @@ function logUsageListTx(boxId,dept,items,hn,patientName,recordedAt,recordedTime,
     // while the box is still in the same cycle (voidUsageTx)
     const cycle=boxData.openedAt?(boxData.cycle||''):row(op,0).id;
     const usedAt=recordedAt+' '+recordedTime;
-    const box={..._nearOf(boxId,boxData.expiry,drugs),...(boxData.openedAt?{usedAt}:{openedAt:recordedAt,openedTime:recordedTime,cycle,usedAt,lineOpen:_lineNew(cycle)})};
+    const box={..._nearOf(boxId,boxData.expiry,drugs),...(boxData.noUse?{noUse:null}:{}),...(boxData.openedAt?{usedAt}:{openedAt:recordedAt,openedTime:recordedTime,cycle,usedAt,lineOpen:_lineNew(cycle)})};
     tx.update(boxRef,box);
-    items.forEach((it,i)=>tx.set(row(op,i),{boxId,dept:dept||boxData.dept||'',drugName:it.name,expiry:it.expiry||'',cycle,qty:it.qty,hn:hn||'',patientName:patientName||'',recordedAt,recordedTime,...(givenAt?{givenAt}:{}),createdAt:ts}));
+    items.forEach((it,i)=>tx.set(row(op,i),{boxId,dept:dept||boxData.dept||'',drugName:it.name,expiry:it.expiry||'',cycle,qty:it.qty,hn:hn||'',patientName:patientName||'',recordedAt,recordedTime,...(givenAt?{givenAt}:{}),...(by?{by}:{}),createdAt:ts}));
     return {drugs,openedNow:!boxData.openedAt,box:{...boxData,...box}};
   }),{sig:sig&&'use|'+sig,done:(tx,op)=>tx.get(row(op,0)).then(s=>s.exists)}).catch(err=>{if(!err.code)console.error('[Sync] logUsageListTx failed:',err.message);throw err;});
 }
@@ -922,6 +923,22 @@ function askFixTx(boxId,dept,req){
     tx.update(ref,{fix:next});
     return {fix:next,already:false};
   }));
+}
+// The ward opened the box but gave no drug: box.noUse = {k: cycle, by, date, time}. Tied
+// to this opening and wiped by the next usage entry. usedAt = what the screen knew, so an
+// entry a colleague saved a moment ago is not contradicted.
+function noUseTx(boxId,dept,info,usedAt){
+  if(!db)return Promise.reject(new Error('no-db'));
+  const ref=db.collection(C.boxes).doc(boxId);
+  return _runTx(ref,tx=>tx.get(ref).then(s=>{
+    const b=s.exists?s.data():{};
+    if(!(b.dispense&&!b.receiver)||(b.dept||'')!==dept||!b.openedAt)throw _txErr('NOT_OUT','กล่องนี้ไม่ได้อยู่ที่หน่วยงานนี้แล้ว — รีเฟรชหน้าแล้วลองใหม่');
+    if((b.usedAt||'')!==(usedAt||''))throw _txErr('USED','มีคนบันทึกการใช้ยาของกล่องนี้แล้ว');
+    if(b.noUse&&(b.noUse.k||'')===(b.cycle||''))return {noUse:b.noUse,already:true};
+    const noUse={k:b.cycle||'',by:info.by||'',date:info.date,time:info.time};
+    tx.update(ref,{noUse});
+    return {noUse,already:false};
+  }),{sig:'nouse|'+boxId+'|'+info.date});
 }
 // Pharmacy: the entry is right as it is. The ward sees the answer.
 function keepFixTx(boxId,id,by){
@@ -1323,5 +1340,5 @@ function fetchBackup(){
     return [name,rows];
   }))).then(Object.fromEntries);
 }
-window.EB_Sync={fetchBackup,startLoginBoxes,stopLoginBoxes,whenAuthReady,initUsersOnly,initFirebaseSync,startPublicSync,stopSync,stopAll,logAudit,syncBoxes,syncUsers,patchUser,deleteUser,guardedAdminChangeTx,boxTx,syncBoxDrugs,resetBoxesBatch,returnBoxAndDrugsTx,undoInfo,undoTx,saveEditDrugsTx,saveBoxStdTx,setBoxRetiredTx,renameBoxTx,lineTx,remindTx,openBoxTx,logUsageListTx,voidUsageTx,askFixTx,keepFixTx,logBoxCheckTx,ackBoxCheckTx,listenUsageLog,listenAllUsageLog,getDeptPins,syncDeptPins,fetchAuditRange,fetchUsageLogRange,fetchBoxHistory,fetchSheets,logKpiEvent,fetchKpiEvents,listenKpiEvents,logKpiInvestigation,fetchKpiInvestigations,listenKpiInvestigations,syncExpiryAction,listenExpiryActions,syncBoxOpenAction,listenBoxOpenActions};
+window.EB_Sync={fetchBackup,startLoginBoxes,stopLoginBoxes,whenAuthReady,initUsersOnly,initFirebaseSync,startPublicSync,stopSync,stopAll,logAudit,syncBoxes,syncUsers,patchUser,deleteUser,guardedAdminChangeTx,boxTx,syncBoxDrugs,resetBoxesBatch,returnBoxAndDrugsTx,undoInfo,undoTx,saveEditDrugsTx,saveBoxStdTx,setBoxRetiredTx,renameBoxTx,lineTx,remindTx,openBoxTx,logUsageListTx,voidUsageTx,noUseTx,askFixTx,keepFixTx,logBoxCheckTx,ackBoxCheckTx,listenUsageLog,listenAllUsageLog,getDeptPins,syncDeptPins,fetchAuditRange,fetchUsageLogRange,fetchBoxHistory,fetchSheets,logKpiEvent,fetchKpiEvents,listenKpiEvents,logKpiInvestigation,fetchKpiInvestigations,listenKpiInvestigations,syncExpiryAction,listenExpiryActions,syncBoxOpenAction,listenBoxOpenActions};
 })();
