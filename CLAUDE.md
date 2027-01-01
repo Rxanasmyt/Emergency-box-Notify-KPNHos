@@ -979,3 +979,4 @@ Direct request, after the admin shared a screenshot of a different hospital app'
   4. Changing an entry that waits for a signal says that it will no longer be saved by itself (`_pubUnhold`).
   5. After a reload the PIN counts for 10 minutes like on an open page, the chosen drugs for 30.
   6. Review step: EXP under every drug, red warning for an expired lot (does not block, the drug may have been given already). "ใช้ก่อน" never sits on an expired lot. Toasts on the QR page are at the top.
+- **v3.1.1 — the recorder's name stays optional (decided by the pharmacist), the department is always shown.** It comes from the PIN. Print who wrote a usage entry with `_useBy(u)`, so an entry without a name still reads "บันทึกโดย ER".
