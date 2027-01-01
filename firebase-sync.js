@@ -600,9 +600,9 @@ function boxTx(boxId,expect,boxFields,drugs,expectDrugs){
       tx.set(drugsRef,{boxId,drugs,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
     }
     tx.set(boxRef,boxFields,{merge:true});
-  }),{sig:'box|'+JSON.stringify([boxId,{...boxFields,preparedTime:0,verifiedTime:0},drugs||0])}).catch(err=>{if(err.code!=='BOX_CHANGED'&&err.code!=='DRUGS_CHANGED')console.error('[Sync] boxTx failed:',err.message);throw err;});
+  }),{sig:'box|'+JSON.stringify([boxId,{...boxFields,preparedTime:0,verifiedTime:0,dispensedTime:0},drugs||0])}).catch(err=>{if(err.code!=='BOX_CHANGED'&&err.code!=='DRUGS_CHANGED')console.error('[Sync] boxTx failed:',err.message);throw err;});
 }
-const SHEET_FIELDS=['dept','mfg','preparer','preparedAt','preparedTime','checker','registeredAt','verifiedTime','dispense','dispenser','openedAt','openedTime','cycle'];
+const SHEET_FIELDS=['dept','mfg','preparer','preparedAt','preparedTime','checker','registeredAt','verifiedTime','dispense','dispenser','dispensedTime','openedAt','openedTime','cycle'];
 // expectDrugs (optional): the lots the user recorded usage against. Usage is
 // addressed by array position, so if someone edited the box meanwhile the same
 // position can be a different lot; that is refused instead of guessed.
@@ -639,8 +639,11 @@ function returnBoxAndDrugsTx(boxId,boxFields,usageMap,expectDrugs,log){
     const used={};Object.keys(usageMap||{}).forEach(di=>{const m={};Object.keys(usageMap[di]||{}).forEach(li=>{if(usageMap[di][li]>0)m[li]=usageMap[di][li];});if(Object.keys(m).length)used[di]=m;});
     const sheet={boxId,receiver:boxFields.receiver||'',retDate:boxFields.retDate||'',drugs,used,rows,filedBy:(log&&log.by)||'',filedAt:log?`${log.date} ${log.time}`:'',createdAt:firebase.firestore.FieldValue.serverTimestamp()};
     SHEET_FIELDS.forEach(k=>{sheet[k]=typeof boxData[k]==='string'?boxData[k]:'';});
+    if(!sheet.openedAt)sheet.openedTime=sheet.cycle=''; // left over from an earlier round
+    // the ward's own check of this box, as it stood when the box came back
+    const c=boxData.check;if(c&&typeof c==='object'&&(c.date||'')>=(boxData.dispense||''))sheet.check=c;
     tx.set(db.collection(C.boxSheets).doc(op),sheet);
-    tx.update(boxRef,{...boxFields,undoRet:{was,drugs,used,rows,sheet:op,date:(log&&log.date)||''}});
+    tx.update(boxRef,{...boxFields,retTime:log?`${log.date} ${log.time}`:'',undoRet:{was,drugs,used,rows,sheet:op,date:(log&&log.date)||''}});
     let updatedDrugs=null;
     if(drugs.length>0){
       // every returned box needs จพ. to restock/re-check and a pharmacist to
@@ -1129,15 +1132,31 @@ function fetchKpiEvents(fromISO,toISO){
 // general-purpose log, so there's no equivalent 500-doc-cap concern.
 // Callback receives (rows, null) on each snapshot, or (null, err) on a
 // terminal listener error — caller decides how to surface that.
+// Starts again after an error: until now the dashboard stopped being live until the
+// user pressed refresh. cb(rows,null) after the restart also clears the error note.
+function _again(label,q,cb){
+  let unsub=null,timer=0,stopped=false,wait=3000;
+  const go=()=>{
+    if(stopped)return;
+    unsub=q.onSnapshot(snap=>{
+      wait=3000;
+      const rows=[];snap.forEach(doc=>rows.push({id:doc.id,..._row(doc.data())}));
+      cb(rows,null);
+    },err=>{
+      if(stopped)return;
+      console.warn(`[Sync] ${label} error:`,err.message);cb(null,err);
+      timer=setTimeout(()=>_signIn().then(go,()=>{if(!stopped)timer=setTimeout(go,15000);}),wait);wait=Math.min(60000,wait*2);
+    });
+  };
+  go();
+  return()=>{stopped=true;clearTimeout(timer);if(unsub)unsub();};
+}
 function listenKpiEvents(fromISO,toISO,cb){
   if(!db)return ()=>{};
   let q=db.collection(C.kpiEvents);
   if(fromISO)q=q.where('date','>=',fromISO);
   if(toISO)q=q.where('date','<=',toISO);
-  return q.onSnapshot(snap=>{
-    const rows=[];snap.forEach(doc=>rows.push({id:doc.id,..._row(doc.data())}));
-    cb(rows,null);
-  },err=>{console.warn('[Sync] listenKpiEvents error:',err.message);cb(null,err);});
+  return _again('KPI events',q,cb);
 }
 // Admin's manual log of audit-trail investigations (KPI 4.2 — a system
 // cannot auto-detect whether an investigation was "successful", so this is a
@@ -1167,10 +1186,7 @@ function listenKpiInvestigations(fromISO,toISO,cb){
   let q=db.collection(C.kpiInvestigations);
   if(fromISO)q=q.where('date','>=',fromISO);
   if(toISO)q=q.where('date','<=',toISO);
-  return q.onSnapshot(snap=>{
-    const rows=[];snap.forEach(doc=>rows.push({id:doc.id,..._row(doc.data())}));
-    cb(rows,null);
-  },err=>{console.warn('[Sync] listenKpiInvestigations error:',err.message);cb(null,err);});
+  return _again('KPI investigations',q,cb);
 }
 // One-time (non-realtime) per-box fetch — the Detail screen's box-history
 // panel reads from the live listenAudit() array (capped at 500 most-recent

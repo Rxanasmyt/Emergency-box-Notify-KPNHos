@@ -2022,6 +2022,9 @@ html:has(.app-wrap), html:has(.app-wrap) body { overscroll-behavior: none; } /* 
 .rg-sh { display: inline-flex; align-items: center; min-height: 32px; margin: 4px 0 0; padding: 0 11px; border: 1px solid #BFD3E0; border-radius: 8px; background: #fff; color: #165C88; font: 600 13px 'IBM Plex Sans Thai', sans-serif; cursor: pointer; } .rg-sh:hover { background: #EDF5FA; border-color: #165C88; }
 .esh-rd > button.more { color: #165C88; font-weight: 600; font-size: 13.5px; } .rf-print:disabled { opacity: .5; cursor: default; }
 @media (max-width: 768px) { .esh-rd { padding: 9px 12px; } .rg-sh { min-height: 38px; } }
+.pp-sg.ok small { display: inline-block; white-space: nowrap; }
+.esh-w { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; padding: 9px 11px; border-bottom: 1px solid #55636E; } .esh-w:last-child { border-bottom: 0; } .esh-w > small { grid-column: 1 / -1; font-size: 13.5px; color: #52636F; } .esh-w > span { text-align: right; } .esh-w.bad > span { color: #951D1D; font-weight: 700; } .esh-u > p.esh-g { margin-top: 8px; font-size: 14px; }
+@container (min-width: 800px) { .esh-w { grid-template-columns: 170px 1fr auto; } .esh-w > span { text-align: left; } .esh-w > small { grid-column: auto; } }
 </style>
 </helmet>
 
@@ -3454,7 +3457,7 @@ class Component extends DCLogic {
   // and daysLeft shown in the alert banner could differ by ±1 from what
   // register/detail screens compute for the very same lot.
   // Must equal sw.js's CACHE_NAME suffix — .github/scripts/check-syntax.js fails the deploy if they differ.
-  get APP_VERSION() { return '2.98.0'; }
+  get APP_VERSION() { return '2.99.0'; }
   // Worked out once a minute: a single render asks for it hundreds of times, and
   // toLocaleString made that 85% of all the time spent drawing a screen.
   get TODAY() {
@@ -4243,7 +4246,7 @@ class Component extends DCLogic {
   }
   cleanBox(b) {
     const o = { ...b };
-    ['dept', 'mfg', 'expiry', 'nearDrug', 'dispense', 'dispenser', 'receiver', 'retDate', 'preparer', 'checker', 'preparedAt', 'registeredAt', 'rejectedAt', 'rejectedReason', 'openedAt', 'openedTime', 'usedAt', 'cycle', 'stdAt', 'preparedTime', 'verifiedTime']
+    ['dept', 'mfg', 'expiry', 'nearDrug', 'dispense', 'dispenser', 'receiver', 'retDate', 'preparer', 'checker', 'preparedAt', 'registeredAt', 'rejectedAt', 'rejectedReason', 'openedAt', 'openedTime', 'usedAt', 'cycle', 'stdAt', 'preparedTime', 'verifiedTime', 'dispensedTime', 'retTime']
       .forEach(k => { if (o[k] !== undefined && typeof o[k] !== 'string') o[k] = ''; });
     ['mfg', 'expiry'].forEach(k => { if (o[k] && !this.parse(o[k])) o[k] = ''; });
     if (o.check && typeof o.check !== 'object') o.check = null;
@@ -5226,6 +5229,8 @@ class Component extends DCLogic {
       const out = b.dispense && !b.receiver, x = open[b.id];
       if (out && !x) start(b.id, { dept: b.dept || '—', out: b.dispense, outBy: b.dispenser || '' });
       else if (out) { x.out = b.dispense; x.dept = b.dept || x.dept; }
+      // its return entry never reached the log (connection lost): the box itself knows
+      else if (x && b.receiver && b.retDate && b.dispense === x.out) { x.back = b.retDate; x.backAt = b.retTime || ''; x.backBy = b.receiver; x.state = 'back'; }
       else if (x) x.state = oldest && x.out <= oldest ? 'outside' : 'lost';
     });
     const today = this.isoOf(this.TODAY);
@@ -5698,15 +5703,17 @@ class Component extends DCLogic {
     this.setState({ kpiLoading: true, kpiLoadError: false, _kpiAuditComplete: null, _kpiAuditPending: needAudit, _kpiPrev: null });
     let gotEvents = false, gotInv = false;
     const maybeLoaded = () => { if (gotEvents && gotInv) this.setState({ kpiLoading: false, kpiLoaded: true }); };
+    let bad = false; // the listeners start again by themselves; their error note goes away with them
+    const back = () => { if (bad) { bad = false; this.setState({ kpiLoadError: false }); } };
     this._kpiEventsUnsub = window.EB_Sync.listenKpiEvents(from, to, (rows, err) => {
-      if (err) { this.setState({ kpiLoading: false, kpiLoadError: true }); return; }
-      gotEvents = true;
+      if (err) { bad = true; this.setState({ kpiLoading: false, kpiLoadError: true }); return; }
+      gotEvents = true; back();
       this.setState({ kpiEvents: rows || [] });
       maybeLoaded();
     });
     this._kpiInvUnsub = window.EB_Sync.listenKpiInvestigations(from, to, (rows, err) => {
-      if (err) { this.setState({ kpiLoading: false, kpiLoadError: true }); return; }
-      gotInv = true;
+      if (err) { bad = true; this.setState({ kpiLoading: false, kpiLoadError: true }); return; }
+      gotInv = true; back();
       this.setState({ kpiInvestigations: rows || [] });
       maybeLoaded();
     });
@@ -6564,8 +6571,8 @@ class Component extends DCLogic {
     const past = sel && P && P.id === id ? (P.sheets || []).find(x => x.id === sel) : null;
     if (sel && !past) return null;
     // a filed sheet is read like a box that has just come back
-    const b = past ? this.cleanBox({ ...past, id: past.boxId, preparedAt: '', registeredAt: '', checker: '', openedAt: '', undoRet: { was: this.cleanBox({ preparedAt: past.preparedAt, registeredAt: past.registeredAt, checker: past.checker, openedAt: past.openedAt }), drugs: Array.isArray(past.drugs) ? past.drugs : [], used: past.used, rows: past.rows } })
-      : this.BOXES.find(x => x.id === id);
+    const b = past ? this.cleanBox({ ...past, id: past.boxId, preparedAt: '', registeredAt: '', checker: '', openedAt: '', undoRet: { was: this.cleanBox({ preparedAt: past.preparedAt, registeredAt: past.registeredAt, checker: past.checker, openedAt: past.openedAt, check: past.check || null }), drugs: Array.isArray(past.drugs) ? past.drugs : [], used: past.used, rows: past.rows } })
+      : this._sheetBox(this.BOXES.find(x => x.id === id));
     if (!b) return null;
     const back = !!past || !!(b.dispense && b.receiver), w = back && b.undoRet ? { ...b, ...b.undoRet.was, receiver: b.receiver, retDate: b.retDate } : b, out = !past && !!(b.dispense && !b.receiver), stage = this._regStage(b);
     const full = (back && b.undoRet ? this.withHad(b.undoRet.drugs) : (this.BOX_DRUGS || {})[id]) || [], used = (back && b.undoRet && b.undoRet.used) || {};
@@ -6578,15 +6585,25 @@ class Component extends DCLogic {
     const heard = this._detailUsageLogBoxId === id && this._detailUsageKnown, got = !!P && P.id === id && !P.loading && !P.err, known = !!past || heard || got || !b.dispense;
     const log = past ? P.use.filter(u => u.boxId === past.boxId) : heard ? this.state.detailUsageLog : got ? P.use.filter(u => u.boxId === id) : [];
     const use = b.dispense ? this._usageView(log).filter(u => !u.voided && !u.voidOf && u.qty > 0 && u.dept === b.dept && (u.recordedAt || '') >= b.dispense && mine(u)).sort((x, y) => `${x.recordedAt} ${x.recordedTime}`.localeCompare(`${y.recordedAt} ${y.recordedTime}`)) : [];
+    const gone = b.dispense ? this._usageView(log).filter(u => u.voided && u.dept === b.dept && (u.recordedAt || '') >= b.dispense && mine(u)).map(u => `${u.drugName} ${u.qty}`) : [];
+    const ck = out ? this.boxCheck(b) : back && w.check && (w.check.date || '') >= b.dispense ? w.check : null, when = (t, day) => t && t.slice(0, 10) === day ? t.slice(11) : ''; // a day entered afterwards has no time
+    const ward = [ck ? ['ตรวจกล่อง', ck.ok === false ? `พบปัญหา: ${[...(Array.isArray(ck.why) ? ck.why : []), ck.note].filter(Boolean).join(', ') || 'ไม่ระบุ'}` : 'ปกติ', `${this._ppAt(ck.date, ck.time)}${ck.by ? ` โดย ${ck.by}` : ''}`, ck.ok === false] : null,
+      w.openedAt && b.dispense ? ['เปิดใช้กล่อง', b.dept || '', this._ppAt(w.openedAt, b.openedTime)] : null].filter(Boolean);
     const signs = [['ผู้จัด', w.preparedAt || b.dispense ? w.preparer : '', this._ppAt(w.preparedAt, b.preparedTime), 'ยังไม่จัดเตรียม'], ['ผู้ตรวจสอบ', w.registeredAt ? w.checker : '', this._ppAt(w.registeredAt, b.verifiedTime), back ? 'ไม่มีข้อมูลในระบบ' : 'เภสัชกรยังไม่ตรวจสอบ'],
-      ['ผู้จ่าย', b.dispense ? b.dispenser : '', this._ppAt(b.dispense), 'ยังไม่จ่ายออก'], ['ผู้รับคืน', back ? b.receiver : '', back ? this._ppAt(b.retDate) : '', out ? `กล่องอยู่ที่ ${b.dept || 'หน่วยงาน'}` : '']];
+      ['ผู้จ่าย', b.dispense ? b.dispenser : '', this._ppAt(b.dispense, when(b.dispensedTime, b.dispense)), 'ยังไม่จ่ายออก'], ['ผู้รับคืน', back ? b.receiver : '', back ? this._ppAt(b.retDate, when(past ? past.filedAt : b.retTime, b.retDate)) : '', out ? `กล่องอยู่ที่ ${b.dept || 'หน่วยงาน'}` : '']];
     const iso = this.boxExpiryISO(b.id, { [b.id]: full }) || '', sum = {};
     use.forEach(u => { sum[u.drugName] = (sum[u.drugName] || 0) + u.qty; });
-    return { id: b.id, b, drugs, use, known, sum, out, back, past, signs, iso, near: full.map(d => !!iso && this.drugMinExp(d) === iso), names: iso ? this.nearDrugOf(b.id, { [b.id]: full }) : '', dept: b.dispense ? b.dept || '' : '', label: stage === 'verified' && !back, mfg: w.mfg,
+    return { id: b.id, b, drugs, use, gone, ward, known, sum, out, back, past, signs, iso, near: full.map(d => !!iso && this.drugMinExp(d) === iso), names: iso ? this.nearDrugOf(b.id, { [b.id]: full }) : '', dept: b.dispense ? b.dept || '' : '', label: stage === 'verified' && !back, mfg: w.mfg,
       st: past && past.void ? ['bad', 'ยกเลิกการรับคืนแล้ว'] : out ? (b.openedAt ? ['bad', `${b.dept} เปิดใช้แล้ว`] : ['out', `อยู่ที่ ${b.dept}`]) : back && stage === 'none' ? ['none', 'รับคืนแล้ว'] : { none: ['none', b.rejectedAt ? 'ถูกตีกลับ' : 'รอจัดเตรียม'], prepared: ['wait', 'รอเภสัชกรตรวจสอบ'], verified: ['ok', 'พร้อมจ่าย'] }[stage] };
   }
   // The filed sheet of one register line. A box can go out and come back twice on one
   // day, so the department and the time of the return decide between equal dates.
+  // The drugs were changed after the return (edited, new standard list, new name): what is
+  // in the box no longer belongs to that round, and its usage may be filed under the old
+  // name. The finished round is in the folder; this is the box as it stands now.
+  _sheetBox(b) {
+    return b && b.dispense && b.receiver && b.undoRet === null ? { ...b, dispense: '', dispenser: '', receiver: '', retDate: '' } : b;
+  }
   _sheetFor(sheets, want) {
     const ms = (t) => { const d = new Date(String(t || '').replace(' ', 'T')); return isNaN(d) ? 0 : d.getTime(); }, at = ms(want.at);
     const gap = (x) => (want.dept && x.dept !== want.dept ? 1e13 : 0) + (at ? Math.abs(ms(x.filedAt) - at) : 0);
@@ -6612,7 +6629,7 @@ class Component extends DCLogic {
       const live = this.BOXES.find(b => b.id === id), now = live && live.receiver && live.undoRet ? live.undoRet.sheet : '';
       const list = sheets.filter(x => x.id !== now && x.dispense), old = !!want && !!want.back;
       // the filed sheet comes first: the live one may have been restocked since
-      const hit = old ? this._sheetFor(sheets, want) : null, isNow = old && !hit && !!(live && live.receiver && live.dispense === want.out && live.retDate === want.back);
+      const hit = old ? this._sheetFor(sheets, want) : null, isNow = old && !hit && !!(live && live.receiver && live.undoRet !== null && live.dispense === want.out && live.retDate === want.back);
       this.setState({ sheetPast: { id, want, sheets: list, use, miss: old && !hit && !isNow }, sheetSel: hit && hit.id !== now ? hit.id : '' });
       setTimeout(() => { const e = document.querySelector('.esh-rd > .on'); if (e) e.scrollIntoView({ inline: 'center', block: 'nearest' }); }, 0);
     }).catch(() => { if (run === this._sheetRun && this.state.sheet === id) this.setState({ sheetPast: { id, want, err: true, sheets: [], use: [] } }); });
@@ -6639,6 +6656,7 @@ class Component extends DCLogic {
       await this._loadQr().catch(() => {});
       const late = new Promise((_, no) => setTimeout(() => no(new Error('timeout')), 20000));
       const { sheets, use } = await Promise.race([window.EB_Sync.fetchSheets([...new Set(list.map(r => r.eb))]), late]);
+      if (win.closed) return; // the user gave up
       if (!this.state.authed) { win.close(); return; } // logged out meanwhile
       const taken = new Set(), e = (t) => this._esc(t || '—');
       const got = list.map(r => {
@@ -6662,7 +6680,8 @@ class Component extends DCLogic {
     return `<div class="inf"><div>สถานะ <b>${e(x.st[1])}</b><br>หน่วยเบิก <b>${e(x.dept || '—')}</b><br>วันที่ผลิต <b>${this._dNum(x.mfg, 543)}</b><br>กำหนดส่งคืนภายใน <b>${x.iso ? this._dNum(this.returnDateISO(x.iso), 543) : '—'}</b></div>${qr}</div>
 <table><thead><tr><th class="n">ลำดับ</th><th>ยา</th><th class="n">ประเภท</th><th class="n">มาตรฐาน</th>${x.b.dispense ? '<th class="n">ใช้ไป</th>' : ''}<th class="n">${x.b.dispense ? 'คงเหลือ' : 'จำนวน'}</th><th class="n">EXP.date (ค.ศ.)</th></tr></thead><tbody>${x.drugs.map((d, i) => `<tr${x.near[i] ? ' class="hi"' : ''}><td class="n">${i + 1}</td><td>${e(d.name)}</td><td class="n">${d.had ? 'HAD' : ''}</td><td class="n">${d.par || 0}</td>${x.b.dispense ? `<td class="n">${x.sum[d.name] || ''}</td>` : ''}<td class="n">${(d.lots || []).map(l => l.qty || 0).join('<br>') || 0}</td><td class="n">${(d.lots || []).map(l => this._dNum(l.expiry)).join('<br>') || '—'}</td></tr>`).join('')}</tbody></table>
 <div class="sg">${x.signs.map(g => `<div><b>${g[0]}</b> ${e(g[1] || '')} <small>${e(g[1] && g[2] ? 'ลงชื่อในระบบ ' + g[2] : '')}</small></div>`).join('')}</div>
-${x.b.dispense ? `<h2>การใช้ยา</h2>${x.use.length ? `<table><thead><tr><th>วันเวลา</th><th>HN</th><th>ชื่อผู้ป่วย</th><th>ยาที่ใช้</th><th class="n">จำนวน</th><th>บันทึกโดย</th></tr></thead><tbody>${x.use.map(u => `<tr><td>${e(this._useAt(u))}</td><td>${e(u.hn || '—')}</td><td>${e(u.patientName || '—')}</td><td>${e(u.drugName)}</td><td class="n">${u.qty}</td><td>${e(u.source === 'return' ? `${u.by || '—'} (ตอนรับคืน)` : `${u.dept} (สแกน QR)`)}</td></tr>`).join('')}</tbody></table>` : '<p>ไม่มีบันทึกการใช้ยา</p>'}` : ''}`;
+${x.ward.length ? `<h2>ที่หน่วยงาน</h2><div class="sg">${x.ward.map(g => `<div><b>${g[0]}</b> ${e(g[1])} <small>${e(g[2])}</small></div>`).join('')}</div>` : ''}
+${x.b.dispense ? `<h2>การใช้ยา</h2>${x.use.length ? `<table><thead><tr><th>วันเวลา</th><th>HN</th><th>ชื่อผู้ป่วย</th><th>ยาที่ใช้</th><th class="n">จำนวน</th><th>บันทึกโดย</th></tr></thead><tbody>${x.use.map(u => `<tr><td>${e(this._useAt(u))}</td><td>${e(u.hn || '—')}</td><td>${e(u.patientName || '—')}</td><td>${e(u.drugName)}</td><td class="n">${u.qty}</td><td>${e(u.source === 'return' ? `${u.by || '—'} (ตอนรับคืน)` : `${u.dept} (สแกน QR)`)}</td></tr>`).join('')}</tbody></table>` : '<p>ไม่มีบันทึกการใช้ยา</p>'}${x.gone.length ? `<p>รายการที่ยกเลิกแล้ว ไม่นับรวม: ${e(x.gone.join(', '))}</p>` : ''}` : ''}`;
   }
   _useAt(u) { return u.givenAt ? `${this._dNum(u.givenAt.slice(0, 10), 543)} ${u.givenAt.slice(11)} น.` : `${this._dNum(u.recordedAt, 543)} ${u.recordedTime || ''} น.`; }
   // the label for the box again, now with the names the system already has
@@ -8516,7 +8535,7 @@ footer{margin-top:26px;display:flex;gap:40px;font-size:14px}@media print{button{
   }
   // Dispense one box: save, then log. The single form and "several boxes" use the same.
   async _dispenseOne(box, dept, date, by) {
-    if (!await this._boxTx(box, { dept, dispense: date, dispenser: by, receiver: '', retDate: '', openedAt: '', check: null })) return false;
+    if (!await this._boxTx(box, { dept, dispense: date, dispenser: by, dispensedTime: `${this.isoOf(this.TODAY)} ${this.nowTime()}`, receiver: '', retDate: '', openedAt: '', openedTime: '', cycle: '', usedAt: '', check: null })) return false;
     this.logAction({ cat: 'dispense', action: 'จ่าย', eb: box.id, dept, drug: this.nearDrugOf(box.id), on: date });
     this.logBoxHist(box.id, `จ่ายให้ ${dept} (โดย ${by || '-'})`);
     return true;
@@ -9775,8 +9794,9 @@ td.l{text-align:left;padding-left:4px}
           this._ppDue(x.names, x.iso, x.back),
           x.past && x.past.void ? h('p', { className: 'esh-miss' }, `การรับคืนนี้ถูกยกเลิกโดย ${x.past.void.by || '—'} เหตุผล: ${x.past.void.reason || '—'} กล่องกลับไปอยู่ที่หน่วยงานต่อ`) : null,
           h('footer', null, ...x.signs.map(g => this._ppSign(g[0], g[1], g[1] ? g[2] : '', g[3]))),
+          x.ward.length ? h('div', { className: 'esh-u' }, h('h3', null, 'ที่หน่วยงาน'), h('div', null, ...x.ward.map(g => h('div', { key: g[0], className: 'esh-w' + (g[3] ? ' bad' : '') }, h('b', null, g[0]), h('span', null, g[1]), h('small', null, g[2]))))) : null,
           x.b.dispense ? h('div', { className: 'esh-u' }, h('h3', null, 'การใช้ยา'), x.use.length ? h('div', null, ...x.use.map((u, i) => h('div', { key: u.id || i, className: 'esh-r' },
-            h('span', null, this._useAt(u)), h('span', null, h('b', null, `HN ${u.hn || '—'}`), u.patientName ? ` ${u.patientName}` : ''), h('span', null, u.drugName), h('b', null, `× ${u.qty}`)))) : h('p', { role: 'status' }, !x.known ? (P && !P.err ? 'กำลังโหลดบันทึกการใช้ยา' : 'ยังโหลดบันทึกการใช้ยาไม่ได้ ตรวจสอบสัญญาณ') : x.b.openedAt ? 'เปิดกล่องแล้ว แต่ยังไม่มีบันทึกการใช้ยา' : 'ไม่มีบันทึกการใช้ยาในรอบนี้')) : null))),
+            h('span', null, this._useAt(u)), h('span', null, h('b', null, `HN ${u.hn || '—'}`), u.patientName ? ` ${u.patientName}` : ''), h('span', null, u.drugName), h('b', null, `× ${u.qty}`)))) : h('p', { role: 'status' }, !x.known ? (P && !P.err ? 'กำลังโหลดบันทึกการใช้ยา' : 'ยังโหลดบันทึกการใช้ยาไม่ได้ ตรวจสอบสัญญาณ') : x.b.openedAt ? 'เปิดกล่องแล้ว แต่ยังไม่มีบันทึกการใช้ยา' : 'ไม่มีบันทึกการใช้ยาในรอบนี้'), x.gone.length ? h('p', { className: 'esh-g' }, `รายการที่ยกเลิกแล้ว ไม่นับรวม: ${x.gone.join(', ')}`) : null) : null))),
         h('div', { className: 'rf-foot ho-foot' }, mine && x ? h('button', { type: 'button', className: 'rf-print', disabled: !x.known, onClick: () => this.printSheetFull(id, sel) }, 'พิมพ์ฉบับเต็ม') : null,
           mine && x && x.label ? h('button', { type: 'button', className: 'rf-print ghost', onClick: () => this.printSheetLabel(id) }, 'พิมพ์ใบติดกล่อง') : h('button', { type: 'button', className: 'rf-print ghost', onClick: close }, 'ปิด'))));
     })();
