@@ -3,7 +3,19 @@
 // BOX_ID "EB-1, EB-4" = several boxes returned together: USAGE then has one line per box.
 const L = require('./line');
 
-function build({ boxId, dept, receiver, retDate, usage, time, swapBox, ready }) {
+function build({ boxId, dept, receiver, retDate, usage, time, swapBox, ready, cancel }) {
+  if (cancel) { // the return was entered for the wrong box
+    const uri = L.link({ goto: 'box', boxId }), at = dept || 'หน่วยงาน';
+    return {
+      alt: `↩️ ยกเลิกการรับคืน ${boxId}: กล่องยังอยู่ที่ ${at}`,
+      text: `↩️ ยกเลิกการรับคืน ${boxId}\nบันทึกผิด กล่องยังอยู่ที่ ${at}\nเหตุผล: ${cancel}\n${L.when(retDate, time)} · โดย ${receiver}\n${uri}`,
+      card: L.eventCard({
+        color: '#5C6D7B', title: 'ยกเลิกการรับคืน', boxId, dept, lead: `บันทึกผิด กล่องยังอยู่ที่ ${at}`,
+        rows: [L.row('เหตุผล', cancel), L.row('ผู้แก้ไข', receiver), L.row('เวลา', L.when(retDate, time))],
+        note: 'ข้อความรับคืนก่อนหน้านี้ของกล่องนี้ใช้ไม่ได้แล้ว', label: 'ดูกล่องนี้', uri,
+      }),
+    };
+  }
   const used = usage ? usage.split(', ').join('\n') : 'ไม่ได้ใช้ยา', uri = L.link({ goto: 'register', boxId });
   const many = boxId.split(', ').length;
   const left = !ready ? '' : ready.length ? `${ready.length} กล่อง (${L.readyText(ready)})` : 'ไม่เหลือ';
@@ -31,6 +43,6 @@ function build({ boxId, dept, receiver, retDate, usage, time, swapBox, ready }) 
   };
 }
 if (require.main === module) L.run(async env => build({
-  boxId: env('BOX_ID') || '—', dept: env('DEPT'), receiver: env('RECEIVER') || '—', retDate: env('RET_DATE'), usage: env('USAGE'), time: env('TIME'), swapBox: env('SWAP_BOX'), ready: await L.readyBoxes(''),
+  boxId: env('BOX_ID') || '—', dept: env('DEPT'), receiver: env('RECEIVER') || '—', retDate: env('RET_DATE'), usage: env('USAGE'), time: env('TIME'), swapBox: env('SWAP_BOX'), cancel: env('CANCEL'), ready: env('CANCEL') ? null : await L.readyBoxes(''),
 }));
 module.exports = { build };

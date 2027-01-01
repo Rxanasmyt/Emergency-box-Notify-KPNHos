@@ -21,11 +21,15 @@ function monthData({ use, log, ready }) {
   const by = {}, out = {};
   use.concat(usageFromLog(log, use)).forEach(u => { const q = Number(u.qty) || 0; if (q) by[u.drugName || '—'] = (by[u.drugName || '—'] || 0) + q; }); // a cancelled entry has a negative twin
   log.filter(r => r.cat === 'dispense').forEach(r => { const d = r.dept || '—'; out[d] = (out[d] || 0) + 1; });
+  // entered for the wrong box or ward and put right later
+  const undo = a => log.filter(r => r.cat === 'undo' && r.action === a), less = d => { if (out[d] && !--out[d]) delete out[d]; };
+  undo('ยกเลิกการจ่าย').forEach(r => less(r.dept));
+  undo('แก้หน่วยงานที่จ่าย').forEach(r => { if (out[r.from]) { less(r.from); out[r.dept] = (out[r.dept] || 0) + 1; } });
   const pct = ready.map(r => Number(r.readyPct)).filter(n => isFinite(n));
   return {
     drugs: Object.entries(by).filter(x => x[1] > 0).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])),
     out: Object.entries(out).sort((a, b) => b[1] - a[1]),
-    back: log.filter(r => r.cat === 'return').length,
+    back: Math.max(0, log.filter(r => r.cat === 'return').length - undo('ยกเลิกการรับคืน').length),
     bad: log.filter(r => r.cat === 'check' && r.action === 'ตรวจพบปัญหา (QR)').length,
     ready: pct.length ? Math.round(pct.reduce((a, b) => a + b, 0) / pct.length) : null,
   };

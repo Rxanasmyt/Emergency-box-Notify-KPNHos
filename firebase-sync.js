@@ -622,11 +622,17 @@ function returnBoxAndDrugsTx(boxId,boxFields,usageMap,expectDrugs,log){
       const e=expectDrugs&&expectDrugs[di],el=e&&(e.lots||[])[li];
       if(!l||used>(l.qty||0)||(expectDrugs&&(!el||e.name!==d.name||(el.expiry||'')!==(l.expiry||''))))throw _txErr('DRUGS_CHANGED','drugs changed');
     }));
-    tx.update(boxRef,boxFields);
+    // what the box was like just before, so a return entered for the wrong box can be
+    // taken back (undoTx). Gone as soon as the drugs are edited; Stage 1 clears `receiver`.
+    const was={},rows=[];
+    Object.keys(boxFields).forEach(k=>{was[k]=boxData[k]===undefined?(k==='check'?null:''):boxData[k];});
     if(log)drugs.forEach((d,di)=>{
       const qty=Object.values((usageMap||{})[di]||{}).reduce((n,q)=>n+(q||0),0);
-      if(qty>0)tx.set(db.collection(C.usageLog).doc(),{boxId,dept:boxData.dept||'',drugName:d.name,qty,hn:log.hn||'',patientName:log.patient||'',source:'return',by:log.by||'',recordedAt:log.date,recordedTime:log.time,createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+      if(!(qty>0))return;
+      const row=db.collection(C.usageLog).doc();rows.push(row.id);
+      tx.set(row,{boxId,dept:boxData.dept||'',drugName:d.name,qty,hn:log.hn||'',patientName:log.patient||'',source:'return',by:log.by||'',recordedAt:log.date,recordedTime:log.time,createdAt:firebase.firestore.FieldValue.serverTimestamp()});
     });
+    tx.update(boxRef,{...boxFields,undoRet:{was,drugs,rows,date:(log&&log.date)||''}});
     let updatedDrugs=null;
     if(drugs.length>0){
       // every returned box needs จพ. to restock/re-check and a pharmacist to
@@ -669,7 +675,7 @@ function saveEditDrugsTx(boxId,expectedDrugs,newDrugs,boxFields,canVerify){
       const err=new Error('ข้อมูลยาของกล่องนี้เปลี่ยนไประหว่างที่คุณแก้ไข');err.code='CONCURRENT_CHANGE';throw err;
     }
     tx.set(drugsRef,{boxId,drugs:newDrugs,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
-    if(boxFields)tx.update(boxRef,boxFields);
+    tx.update(boxRef,{...boxFields,undoRet:null});
   }),{sig:'edit|'+JSON.stringify([boxId,newDrugs,boxFields||0])}).catch(err=>{if(err.code!=='CONCURRENT_CHANGE'&&err.code!=='BOX_VERIFIED')console.error('[Sync] saveEditDrugsTx failed:',err.message);throw err;});
 }
 // Admin: a new box, or the standard list (drugs + quantities) of an existing one.
@@ -688,7 +694,7 @@ function saveBoxStdTx(boxId,{create,expect,drugs,fields,had,others}){
       if(_canonDrugs((own.exists&&own.data().drugs)||[],true)!==_canonDrugs(expect,true))throw _txErr('DRUGS_CHANGED','drugs changed');
     }
     tx.set(dr(boxId),{boxId,drugs,updatedAt:at},{merge:true});
-    if(fields)tx.set(boxRef,fields,{merge:true});
+    if(fields||!create)tx.set(boxRef,{...fields,...(create?{}:{undoRet:null})},{merge:true});
     rest.forEach((s,i)=>{const l=s.exists&&s.data().drugs;if(Array.isArray(l))tx.set(dr(ids[i]),{drugs:l.map(d=>d&&Object.prototype.hasOwnProperty.call(had,d.name)?{...d,had:had[d.name]}:d),updatedAt:at},{merge:true});});
   })).catch(err=>{if(!err.code||!/^(BOX_|DRUGS_)/.test(err.code))console.error('[Sync] saveBoxStdTx failed:',err.message);throw err;});
 }
@@ -708,7 +714,7 @@ function setBoxRetiredTx(boxId,retired){
 function renameBoxTx(oldId,newId){
   if(!db)return Promise.reject(new Error('no-db'));
   const at=firebase.firestore.FieldValue.serverTimestamp(),b=id=>db.collection(C.boxes).doc(id),d=id=>db.collection(C.boxDrugs).doc(id);
-  const clear={preparedAt:'',registeredAt:'',checker:'',prepStartedAt:'',verifyStartedAt:''};
+  const clear={preparedAt:'',registeredAt:'',checker:'',prepStartedAt:'',verifyStartedAt:'',undoRet:null};
   return _runTx(b(oldId),tx=>Promise.all([tx.get(b(oldId)),tx.get(d(oldId)),tx.get(b(newId)),tx.get(d(newId))]).then(([ob,od,nb,nd])=>{
     if(nb.exists||nd.exists)throw _txErr('BOX_EXISTS','name in use');
     if(!ob.exists||ob.data().retired)throw _txErr('BOX_GONE','box missing');
@@ -717,6 +723,47 @@ function renameBoxTx(oldId,newId){
     tx.set(b(newId),{...o,...clear});tx.set(d(newId),{boxId:newId,drugs,updatedAt:at});
     tx.update(b(oldId),{...clear,retired:true,renamedTo:newId});
   }));
+}
+// Dispensed or returned the wrong box: which correction is possible now.
+// why: '' = possible, 'opened'/'checked' = the ward already has it in its hands,
+// 'gone' = no record of the state before the return any more.
+function undoInfo(b){
+  if(!b||b.retired)return null;
+  if(b.dispense&&!b.receiver)return{k:'out',why:b.openedAt?'opened':b.check?'checked':''};
+  if(!b.receiver||!b.dispense||b.preparedAt||b.registeredAt)return null; // Stage 1 clears dispense and receiver
+  return{k:'return',why:b.undoRet&&b.undoRet.was?'':'gone'};
+}
+const RETURNED='รับคืนกล่องเข้าห้องยาแล้ว'; // closes the "box opened" job at a return (index.html _closeOpened)
+// kind: 'dispense' (back to ready in the pharmacy), 'dept' (right box, wrong ward),
+// 'return' (out again as before, drugs and the usage entered at the return included).
+// Only the latest step of a box; seen = {dispense,receiver,dept} on the screen.
+function undoTx(boxId,kind,info,seen){
+  if(!db)return Promise.reject(new Error('no-db'));
+  const boxRef=db.collection(C.boxes).doc(boxId),drugsRef=db.collection(C.boxDrugs).doc(boxId),use=id=>db.collection(C.usageLog).doc(id);
+  return _runTx(boxRef,tx=>tx.get(boxRef).then(s=>{
+    const b=s.exists?s.data():{},can=undoInfo(b);
+    if(!can||can.why||(can.k==='return')!==(kind==='return')||['dispense','receiver','dept'].some(k=>(b[k]||'')!==(seen[k]||'')))throw _txErr('BOX_CHANGED','box changed');
+    if(kind==='dept'){tx.update(boxRef,{dept:info.dept});return{box:{dept:info.dept}};}
+    if(kind==='dispense'){
+      if(!b.registeredAt)throw _txErr('BOX_CHANGED','not verified');
+      const f={dispense:'',dispenser:'',receiver:'',retDate:''};
+      tx.update(boxRef,f);return{box:f};
+    }
+    const u=b.undoRet,ids=u.rows||[],actRef=u.was.openedAt?db.collection(C.boxOpenActions).doc(_boxOpenActionId(boxId,u.was.openedAt)):null;
+    return Promise.all([actRef?tx.get(actRef):null,...ids.flatMap(id=>[tx.get(use(id)),tx.get(use('void_'+id))])]).then(([act,...r])=>{
+      const ts=firebase.firestore.FieldValue.serverTimestamp(),f={...u.was,undoRet:null},a=act&&act.exists?act.data():null;
+      ids.forEach((id,i)=>{
+        const row=r[i*2].exists?r[i*2].data():null;
+        if(!row||r[i*2+1].exists)return; // already cancelled on its own
+        tx.set(use('void_'+id),{boxId,dept:row.dept||'',drugName:row.drugName||'',qty:-row.qty,hn:row.hn||'',patientName:row.patientName||'',source:'void',voidSource:'return',voidOf:id,cycle:'',by:info.by||'',reason:'ยกเลิกการรับคืน: '+(info.reason||''),voidedAt:info.date,voidedTime:info.time,restored:true,recordedAt:row.recordedAt,recordedTime:row.recordedTime||'',createdAt:ts});
+      });
+      tx.set(drugsRef,{boxId,drugs:u.drugs||[],updatedAt:ts},{merge:true});
+      // the opening is not dealt with after all
+      if(a&&a.status==='resolved'&&a.action===RETURNED&&(a.cycle||'')===(u.was.cycle||b.cycle||''))tx.update(actRef,{status:'acknowledged',action:'',resolvedBy:'',resolvedAt:'',...(a.ackBy?{}:{ackBy:info.by||'',ackAt:`${info.date} ${info.time}`}),updatedAt:ts});
+      tx.update(boxRef,f);
+      return{box:f,drugs:u.drugs||[],retDay:u.date||''};
+    });
+  }),{sig:'undo|'+JSON.stringify([boxId,kind,seen,info.dept||''])}).catch(err=>{if(err.code!=='BOX_CHANGED')console.error('[Sync] undoTx failed:',err.message);throw err;});
 }
 // Paperless usage logging: a ward scans the box QR and records what was used on
 // one patient, one or several drugs at a time. One transaction for the whole
@@ -1239,5 +1286,5 @@ function fetchBackup(){
     return [name,rows];
   }))).then(Object.fromEntries);
 }
-window.EB_Sync={fetchBackup,startLoginBoxes,stopLoginBoxes,whenAuthReady,initUsersOnly,initFirebaseSync,startPublicSync,stopSync,stopAll,logAudit,syncBoxes,syncUsers,patchUser,deleteUser,guardedAdminChangeTx,boxTx,syncBoxDrugs,resetBoxesBatch,returnBoxAndDrugsTx,saveEditDrugsTx,saveBoxStdTx,setBoxRetiredTx,renameBoxTx,lineTx,remindTx,openBoxTx,logUsageListTx,voidUsageTx,askFixTx,keepFixTx,logBoxCheckTx,ackBoxCheckTx,listenUsageLog,listenAllUsageLog,getDeptPins,syncDeptPins,fetchAuditRange,fetchUsageLogRange,fetchBoxHistory,logKpiEvent,fetchKpiEvents,listenKpiEvents,logKpiInvestigation,fetchKpiInvestigations,listenKpiInvestigations,syncExpiryAction,listenExpiryActions,syncBoxOpenAction,listenBoxOpenActions};
+window.EB_Sync={fetchBackup,startLoginBoxes,stopLoginBoxes,whenAuthReady,initUsersOnly,initFirebaseSync,startPublicSync,stopSync,stopAll,logAudit,syncBoxes,syncUsers,patchUser,deleteUser,guardedAdminChangeTx,boxTx,syncBoxDrugs,resetBoxesBatch,returnBoxAndDrugsTx,undoInfo,undoTx,saveEditDrugsTx,saveBoxStdTx,setBoxRetiredTx,renameBoxTx,lineTx,remindTx,openBoxTx,logUsageListTx,voidUsageTx,askFixTx,keepFixTx,logBoxCheckTx,ackBoxCheckTx,listenUsageLog,listenAllUsageLog,getDeptPins,syncDeptPins,fetchAuditRange,fetchUsageLogRange,fetchBoxHistory,logKpiEvent,fetchKpiEvents,listenKpiEvents,logKpiInvestigation,fetchKpiInvestigations,listenKpiInvestigations,syncExpiryAction,listenExpiryActions,syncBoxOpenAction,listenBoxOpenActions};
 })();

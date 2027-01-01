@@ -1,4 +1,4 @@
-const CACHE_NAME = 'eb-notify-v2.92.3';
+const CACHE_NAME = 'eb-notify-v2.93.0';
 // Libraries and fonts never change under the same name. They live in their own
 // cache, which a new version of the app does not throw away.
 const LIB_CACHE = 'eb-lib-1';

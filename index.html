@@ -1957,6 +1957,10 @@ html:has(.app-wrap), html:has(.app-wrap) body { overscroll-behavior: none; } /* 
 .pb-hold > i { flex: none; width: 20px; height: 20px; border: 3px solid #EBC98D; border-top-color: #95600C; border-radius: 50%; animation: sweep 1s linear infinite; }
 .pb-hold > div { flex: 1; min-width: 0; font-size: 14px; line-height: 1.55; } .pb-hold b { display: block; font-size: 15px; }
 .pb-hold > button { flex: none; min-height: 44px; padding: 0 12px; border: 1.5px solid #D9B36E; border-radius: 10px; background: #fff; color: #6B4304; font-family: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+.ud-btn { flex: 1 0 100%; min-height: 40px; border: 0; background: none; color: #52636F; font-family: inherit; font-size: 13.5px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; } .ud-btn:hover { color: #165C88; }
+.ud-sure { display: flex; align-items: center; gap: 11px; margin-top: 16px; padding: 12px 14px; border-radius: 12px; background: #FFF6E5; color: #5E3F00; font-size: 14px; font-weight: 600; line-height: 1.5; cursor: pointer; } .ud-sure input { flex: none; width: 21px; height: 21px; margin: 0; accent-color: #165C88; }
+.lg-r.void .lg-m b, .lg-r.void .lg-m p { text-decoration: line-through; color: #5C6D7B; } .lg-m em { padding: 1px 8px; border-radius: 6px; background: #E9EFF3; color: #3F5462; font-size: 12.5px; font-style: normal; font-weight: 600; }
+.rg-r.void .rg-d, .rg-r.void [data-l="จ่ายออก"] b { opacity: .6; text-decoration: line-through; }
 </style>
 </helmet>
 
@@ -3221,6 +3225,7 @@ html:has(.app-wrap), html:has(.app-wrap) body { overscroll-behavior: none; } /* 
   {{ multiEl }}
   {{ scanEl }}
   {{ voidUseEl }}
+  {{ undoEl }}
 
   <!-- Mobile bottom navigation bar -->
   {{ mobileBottomNavEl }}
@@ -3315,7 +3320,7 @@ class Component extends DCLogic {
     // history (dispense+return register — all users)
     query: '',
     datePreset: 'all', histShow: 100, histView: 'round', histDept: '', aBox: '', histAt: null, histAll: false, auditFull: null, alertsAll: false, showRefill: false,
-    qsOpen: false, qsQ: '', qsI: 0, showHandover: false, placeHi: '', planSel: '', usSum: null, voidUse: null, multi: null,
+    qsOpen: false, qsQ: '', qsI: 0, showHandover: false, placeHi: '', planSel: '', usSum: null, voidUse: null, undo: null, multi: null,
     fiscalYear: 0,
     dateFrom: '',
     dateTo: '',
@@ -3413,7 +3418,7 @@ class Component extends DCLogic {
   // and daysLeft shown in the alert banner could differ by ±1 from what
   // register/detail screens compute for the very same lot.
   // Must equal sw.js's CACHE_NAME suffix — .github/scripts/check-syntax.js fails the deploy if they differ.
-  get APP_VERSION() { return '2.92.3'; }
+  get APP_VERSION() { return '2.93.0'; }
   // Worked out once a minute: a single render asks for it hundreds of times, and
   // toLocaleString made that 85% of all the time spent drawing a screen.
   get TODAY() {
@@ -4201,6 +4206,7 @@ class Component extends DCLogic {
       .forEach(k => { if (o[k] !== undefined && typeof o[k] !== 'string') o[k] = ''; });
     ['mfg', 'expiry'].forEach(k => { if (o[k] && !this.parse(o[k])) o[k] = ''; });
     if (o.check && typeof o.check !== 'object') o.check = null;
+    if (o.undoRet && !(typeof o.undoRet === 'object' && o.undoRet.was && typeof o.undoRet.was === 'object' && Array.isArray(o.undoRet.drugs))) o.undoRet = null;
     if (o.fix !== undefined) o.fix = (Array.isArray(o.fix) ? o.fix : []).filter(x => x && typeof x === 'object' && typeof x.id === 'string').map(x => ({ id: x.id, drug: String(x.drug || ''), qty: +x.qty || 0, why: String(x.why || ''), date: String(x.date || ''), time: String(x.time || ''), k: String(x.k || ''), ok: x.ok ? String(x.ok) : '' }));
     return o;
   }
@@ -4472,6 +4478,7 @@ class Component extends DCLogic {
     else if (s.qsOpen) this.setState({ qsOpen: false });
     else if (s.showHandover) this.setState({ showHandover: false });
     else if (s.voidUse) this.closeVoidUse();
+    else if (s.undo) this.closeUndo();
     else if (s.multi) this.closeMulti();
     else if (s.usSum) this.closeUsageSum();
     else if (s.boxEd) this.closeBoxEd();
@@ -5131,7 +5138,7 @@ class Component extends DCLogic {
   }
   _rounds(rows) {
     const all = [], open = {}, last = {}; // open/last round per box
-    const start = (eb, o) => { const r = { eb, dept: '—', out: '', outBy: '', back: '', backBy: '', used: {}, state: 'open', ...o }; all.push(r); last[eb] = r; return r; };
+    const start = (eb, o) => { const r = { eb, dept: '—', out: '', outBy: '', back: '', backBy: '', used: {}, state: 'open', prev: last[eb], ...o }; all.push(r); last[eb] = r; return r; };
     const add = (r, list, sign) => { if (r) list.forEach(([n, q]) => { r.used[n] = (r.used[n] || 0) + sign * q; }); };
     const pick = (text, re) => String(text).split(', ').map(x => re.exec(x.trim())).filter(Boolean).map(m => [m[1], +m[2]]);
     for (let i = rows.length - 1; i >= 0; i--) {
@@ -5144,6 +5151,12 @@ class Component extends DCLogic {
         const x = open[eb] || start(eb, { dept: r.dept || '—', out: r.out || '' });
         x.back = this._auditDay(r); x.backBy = r.person || ''; x.state = 'back';
         open[eb] = null;
+      } else if (r.cat === 'undo') {
+        const x = last[eb];
+        if (!x) continue;
+        if (r.action === 'ยกเลิกการจ่าย' && open[eb]) { open[eb] = null; last[eb] = x.prev; x.state = 'void'; x.backBy = r.person || ''; }
+        else if (r.action === 'ยกเลิกการรับคืน' && x.state === 'back') { add(x, x.atRet || [], -1); x.atRet = null; x.back = x.backBy = ''; x.state = 'open'; open[eb] = x; }
+        else if (r.action === 'แก้หน่วยงานที่จ่าย' && open[eb]) x.dept = r.dept || x.dept;
       } else if (r.cat === 'usage') {
         const t = r.drug || '';
         if (r.action === 'ยกเลิกรายการใช้ยา') {
@@ -5152,7 +5165,9 @@ class Component extends DCLogic {
         } else if (/^(ขอแก้|ยืนยันว่า)รายการใช้ยา/.test(r.action || '')) continue; // says something about an entry, is not one
         else add(open[eb] || start(eb, { dept: r.dept || '—' }), pick(t.split(' · HN ')[0], /^(.*) จำนวน (\d+)$/), 1), open[eb] = last[eb];
       } else if (r.cat === 'boxhist' && /^บันทึกยาที่ใช้: /.test(r.action || '')) {
-        add(open[eb] || last[eb], pick(r.action.slice(16), /^(.*) ใช้ (\d+)$/), 1);
+        const x = open[eb] || last[eb], l = pick(r.action.slice(16), /^(.*) ใช้ (\d+)$/);
+        add(x, l, 1);
+        if (x) x.atRet = l;
       }
     }
     // the boxes themselves say what is out right now
@@ -5177,7 +5192,7 @@ class Component extends DCLogic {
       && (!dept || x.dept === dept)
       && (!q || [x.eb, x.dept, x.outBy, x.backBy, ...x.use.map(u => u[0])].some(t => (t || '').toLowerCase().includes(q))));
   }
-  _roundBack(x) { return x.back ? this.fmtISO(x.back) : x.state === 'open' ? 'ยังไม่คืน' : x.state === 'outside' ? 'คืนนอกช่วงที่เลือก' : 'ไม่พบบันทึกรับคืน'; }
+  _roundBack(x) { return x.back ? this.fmtISO(x.back) : x.state === 'open' ? 'ยังไม่คืน' : x.state === 'void' ? 'ยกเลิกการจ่าย' : x.state === 'outside' ? 'คืนนอกช่วงที่เลือก' : 'ไม่พบบันทึกรับคืน'; }
   printRegister(list, label) {
     if (!list.length) { this.flash('⚠️ ไม่มีรายการให้พิมพ์ในช่วงที่เลือก'); return; }
     const e = v => this._esc(v || '—');
@@ -5225,6 +5240,10 @@ class Component extends DCLogic {
         if (/^ขอแก้/.test(a)) return v('usage', 'pen', 'wait', 'หน่วยงานขอแก้รายการใช้ยา');
         if (/^ยืนยันว่า/.test(a)) return v('usage', 'shield', 'good', a);
         return v('usage', /^แจ้งเปิด/.test(a) ? 'open' : 'pill', 'open', /^แจ้งเปิด/.test(a) ? 'หน่วยงานแจ้งเปิดกล่อง' : 'บันทึกใช้ยา', /^แจ้งเปิด/.test(a) ? '' : undefined, { k: 'open', d: d || '—' });
+      case 'undo': // dispensed or returned the wrong box, put right afterwards
+        if (a === 'ยกเลิกการรับคืน') return v('return', 'undo', 'wait', a, undefined, { k: r.open ? 'open' : 'out', d: d || '—' });
+        if (a === 'ยกเลิกการจ่าย') return v('dispense', 'undo', 'wait', a, undefined, { k: 'ready' });
+        return v('dispense', 'pen', 'wait', a, undefined, { k: 'out', d: d || '—' });
       case 'check': return v('check', 'find', /พบปัญหา/.test(a) ? 'bad' : 'good', a);
       case 'edit': return v('edit', 'pen', 'plain', 'แก้ไขยาในกล่อง');
       case 'user': return /^รีเซ็ต Emergency Box/.test(t) ? { ...v('user', 'warn', 'bad', 'รีเซ็ตกล่องทั้งหมด'), reset: true } : v('user', 'key', 'sys', a);
@@ -5241,6 +5260,7 @@ class Component extends DCLogic {
   // second is marked `dup` when the first is really there, never otherwise.
   _auditRead(rows) {
     if (this._arRows === rows && this._arN === rows.length) return this._arOut;
+    const at = {}; // latest dispense/return of each box, marked when it is taken back later
     const st = {}, out = new Array(rows.length), min = r => { const [a, b] = String(r.time || '0:0').split(':'); return +a * 60 + +b; }, seen = {};
     rows.forEach(r => { if (r.cat !== 'boxhist' && r.eb) (seen[r.eb + r.date] = seen[r.eb + r.date] || []).push(min(r)); });
     for (let i = rows.length - 1; i >= 0; i--) {
@@ -5250,6 +5270,11 @@ class Component extends DCLogic {
       if (box && v.to) st[box] = v.to;
       const now = box ? st[box] : null;
       out[i] = { r, v, box, st: now, moved: !!(v.to && (!was || was.k !== now.k || was.d !== now.d)), dup: !!v.twin && (seen[r.eb + r.date] || []).some(m => Math.abs(m - min(r)) < 3) };
+      if (box && (r.cat === 'dispense' || r.cat === 'return')) at[box + r.cat] = out[i];
+      if (r.cat === 'undo') {
+        const x = at[box + (r.action === 'ยกเลิกการรับคืน' ? 'return' : 'dispense')];
+        if (x && !x.undone) { out[i].hit = true; if (r.action === 'แก้หน่วยงานที่จ่าย') x.dept = r.dept; else x.undone = r.person || '—'; }
+      }
     }
     this._arRows = rows; this._arN = rows.length; this._arOut = out;
     return out;
@@ -5261,9 +5286,11 @@ class Component extends DCLogic {
     const by = {}, now = `${this.isoOf(this.TODAY)} ${this.nowTime()}`, read = this._auditRead(rows);
     this.BOXES.forEach(b => { by[b.id] = []; });
     for (let i = read.length - 1; i >= 0; i--) {
-      const { r, v, box } = read[i], at = `${r.date || ''} ${/^\d\d:\d\d/.test(r.time || '') ? r.time.slice(0, 5) : '00:00'}`;
+      const { r, v, box, undone, hit, dept } = read[i];
+      if (undone || hit) continue; // never really happened
+      const at = `${r.date || ''} ${/^\d\d:\d\d/.test(r.time || '') ? r.time.slice(0, 5) : '00:00'}`;
       if (v.reset) Object.values(by).forEach(l => l.push({ at, s: { k: 'none' }, who: r.person }));
-      else if (v.to && by[box]) by[box].push({ at: r.on && r.on < r.date ? `${r.on} 12:00` : at, s: v.to, who: r.person });
+      else if (v.to && by[box]) by[box].push({ at: r.on && r.on < r.date ? `${r.on} 12:00` : at, s: dept ? { ...v.to, d: dept } : v.to, who: r.person });
     }
     this.BOXES.forEach(b => {
       const l = by[b.id], cur = this._boxState(b);
@@ -5317,9 +5344,9 @@ class Component extends DCLogic {
       const { r, v } = x, day = r.date || '';
       if (day !== last) { last = day; out.push(h('h4', { key: 'd' + day + i, className: 'lg-d' }, h('b', null, day === today ? 'วันนี้' : day === yest ? 'เมื่อวาน' : this.fmtISO(day)), day === today || day === yest ? h('span', null, this.fmtISO(day)) : null, h('em', null, `${cnt[r.date]} รายการ`))); }
       const c = v.tone === 'p' || v.tone === 'open' ? ' p-' + this.deptPlace(r.dept).k : '';
-      out.push(h('div', { key: i, className: `lg-r lt-${v.tone}${c}` },
+      out.push(h('div', { key: i, className: `lg-r lt-${v.tone}${c}${x.undone ? ' void' : ''}` },
         h('time', null, r.time || '—'), h('span', { className: 'lg-i', 'aria-hidden': 'true' }, h('i', { className: 'i i-' + v.ic })),
-        h('div', { className: 'lg-m' }, h('div', null, x.box ? h('button', { type: 'button', className: 'lg-b', onClick: () => pick(x.box) }, x.box) : null, h('b', null, v.title)),
+        h('div', { className: 'lg-m' }, h('div', null, x.box ? h('button', { type: 'button', className: 'lg-b', onClick: () => pick(x.box) }, x.box) : null, h('b', null, v.title), x.undone ? h('em', null, `ยกเลิกแล้วโดย ${x.undone}`) : x.dept ? h('em', null, `แก้เป็น ${x.dept} แล้ว`) : null),
           v.detail ? h('p', null, v.detail) : null, h('small', null, r.person || '—')),
         x.st ? h('div', { className: 'lg-s' + (x.moved ? '' : ' same'), title: x.moved ? 'สถานะกล่องหลังรายการนี้' : 'สถานะกล่องไม่เปลี่ยน' }, this._stChip(x.st)) : null));
     });
@@ -5878,7 +5905,7 @@ class Component extends DCLogic {
     // Stage 1, using the same date-only preparedAt the rest of the app
     // already stores — so "ค้าง" is measured in whole days, not exact hours
     const _stuckPrepared = this.BOXES.filter(b => b.preparedAt && !b.registeredAt && this.daysBetween(this.parse(b.preparedAt)) <= -1);
-    const _lateReturns = (st.kpiEvents || []).filter(e => e.type === 'return_lateness');
+    const _lateReturns = this._kpiReturns(st.kpiEvents);
     const _lateCount = _lateReturns.filter(e => e.wasLate).length;
     const _csvExports = (st.kpiEvents || []).filter(e => e.type === 'csv_export');
     const _qrViews = (st.kpiEvents || []).filter(e => e.type === 'qr_pageview');
@@ -5975,10 +6002,16 @@ class Component extends DCLogic {
     });
   }
   KPI_DIR = { '1.1': -1, 'HA-1': 1, 'HA-2': 1, '1.1ก': -1, '1.3': -1, '1.4': -1, '3.1': -1 };
+  // returns without the ones taken back later (undo of a wrong return)
+  _kpiReturns(events) {
+    const l = (events || []).filter(e => e.type === 'return_lateness'), off = new Set();
+    (events || []).filter(e => e.type === 'return_undo').forEach(u => { const x = l.find(e => !off.has(e) && e.boxId === u.boxId && e.date === u.date); if (x) off.add(x); });
+    return l.filter(e => !off.has(e));
+  }
   _kpiNums(events, from, to) {
     const of = (t) => (events || []).filter(e => e.type === t);
     const avg = (a, f) => a.length ? a.reduce((s, x) => s + (f(x) || 0), 0) / a.length : null;
-    const had = of('had_check'), late = of('return_lateness');
+    const had = of('had_check'), late = this._kpiReturns(events);
     return {
       '1.1': this._kpiIncidents(events).length,
       'HA-1': avg(had, e => e.hadConfirmed ? 100 : 0),
@@ -7118,6 +7151,47 @@ footer{margin-top:26px;display:flex;gap:40px;font-size:14px}@media print{button{
     (rows || []).forEach(u => { if (u.voidOf) v[u.voidOf] = u; });
     return (rows || []).filter(u => !(u.voidOf && ids.has(u.voidOf))).map(u => v[u.id] ? { ...u, voided: v[u.id] } : u);
   }
+  // ---- dispensed or returned the wrong box ----
+  get UNDO_WHY() { return ['เลือกกล่องผิด', 'เลือกหน่วยงานผิด', 'กดบันทึกโดยไม่ตั้งใจ', 'อื่นๆ']; }
+  _undoInfo(b) { const S = window.EB_Sync; return S && S.undoInfo ? S.undoInfo(b) : null; }
+  openUndo(id) {
+    const b = this.BOXES.find(x => x.id === id), can = this._undoInfo(b);
+    if (!can || !this._canVerifyReg()) return;
+    this.setState({ undo: { id, k: can.k === 'return' ? 'return' : '', dept: '', reason: '', note: '', sure: false, busy: false, err: '', seen: { dispense: b.dispense || '', receiver: b.receiver || '', dept: b.dept || '' } } });
+  }
+  closeUndo() { if (this.state.undo && !this.state.undo.busy) this.setState({ undo: null }); }
+  async saveUndo() {
+    const m = this.state.undo;
+    if (!m || m.busy || !this._canVerifyReg() || this._isOffline()) return;
+    const bad = (err) => this.setState({ undo: { ...m, busy: false, err } });
+    const reason = m.reason === 'อื่นๆ' ? m.note.trim() : [m.reason, m.note.trim()].filter(Boolean).join(' · ');
+    if (!m.k) return bad('กรุณาเลือกว่าจะแก้อะไร');
+    if (m.k === 'dept' && !m.dept) return bad('กรุณาเลือกหน่วยงานที่ถูกต้อง');
+    if (!reason) return bad(m.reason ? 'กรุณาระบุเหตุผล' : 'กรุณาเลือกเหตุผล');
+    if (!m.sure) return bad('กรุณายืนยันว่ากล่องจริงอยู่ที่ไหน');
+    if (this._undoing) return;
+    this._undoing = true;
+    this.setState({ undo: { ...m, busy: true, err: '' } });
+    const b = this.BOXES.find(x => x.id === m.id) || { id: m.id }, by = this.state.currentUser.name, today = this.isoOf(this.TODAY), time = this.nowTime(), dept = m.seen.dept || '—';
+    try {
+      const res = await window.EB_Sync.undoTx(m.id, m.k, { by, reason, date: today, time, dept: m.dept }, m.seen);
+      this.BOXES = this.BOXES.map(x => x.id === m.id ? this.cleanBox({ ...x, ...res.box }) : x);
+      if (res.drugs) this.BOX_DRUGS = { ...(this.BOX_DRUGS || {}), [m.id]: this.withHad(res.drugs) };
+      const act = { dispense: 'ยกเลิกการจ่าย', dept: 'แก้หน่วยงานที่จ่าย', return: 'ยกเลิกการรับคืน' }[m.k];
+      const what = m.k === 'dept' ? `จาก ${dept} เป็น ${m.dept}` : m.k === 'dispense' ? `จ่ายให้ ${dept} วันที่ ${this.fmtISO(m.seen.dispense)} โดย ${b.dispenser || '-'}` : `รับคืนวันที่ ${this.fmtISO(b.retDate)} โดย ${m.seen.receiver}`;
+      this.logAction({ cat: 'undo', action: act, eb: m.id, dept: m.k === 'dept' ? m.dept : dept, drug: `${what} · เหตุผล: ${reason}`, ...(m.k === 'dept' ? { from: dept } : {}), ...(m.k === 'return' && res.box.openedAt ? { open: 1 } : {}) });
+      this.logBoxHist(m.id, `${act} (${what}) เหตุผล: ${reason}`);
+      if (m.k === 'return') {
+        if (res.retDay) window.EB_Sync.logKpiEvent({ type: 'return_undo', date: res.retDay, boxId: m.id }).catch(() => {});
+        this._lineAfterSave('return-alert.yml', { boxId: m.id, dept: m.seen.dept, receiver: by, retDate: today, usage: '', time, swapBox: '', cancel: reason });
+      }
+      this.setState(s => ({ undo: null, ...(res.drugs && !s.editDrugs ? { boxDrugs: { ...(s.boxDrugs || {}), [m.id]: this.BOX_DRUGS[m.id] } } : {}) }));
+      this._syncChipStates();
+      this.flash(m.k === 'dept' ? `แก้แล้ว ${m.id} อยู่ที่ ${m.dept}` : m.k === 'dispense' ? `ยกเลิกการจ่ายแล้ว ${m.id} อยู่ห้องยา พร้อมจ่าย` : `ยกเลิกการรับคืนแล้ว ${m.id} อยู่ที่ ${dept}`);
+    } catch (e) {
+      bad(e && e.code === 'BOX_CHANGED' ? `${m.id} เพิ่งถูกเปลี่ยนจากเครื่องอื่น ยังไม่ได้แก้อะไร ปิดหน้าต่างนี้แล้วตรวจสอบสถานะล่าสุด` : 'บันทึกไม่สำเร็จ ตรวจสอบสัญญาณอินเทอร์เน็ตแล้วลองใหม่');
+    } finally { this._undoing = false; }
+  }
   get VOID_WHY() { return ['เลือกยาผิด', 'จำนวนผิด', 'HN หรือผู้ป่วยผิด', 'บันทึกซ้ำ', 'อื่นๆ']; }
   openVoidUse(u, why = '') {
     if (!this._canVerifyReg() || !u || !u.id || u.voided || u.voidOf) return;
@@ -7290,7 +7364,7 @@ footer{margin-top:26px;display:flex;gap:40px;font-size:14px}@media print{button{
   }
   openQuickSearch() {
     const s = this.state;
-    if (!s.authed || s.scan || s.tasksOpen || s.confirm || s.voidUse || s.expiryActionModal || s.boxOpenActionModal || s.showChangePw || s.showAddUser || s.showResetBoxes || s.boxEd || s.boxRn) return;
+    if (!s.authed || s.scan || s.tasksOpen || s.confirm || s.voidUse || s.undo || s.expiryActionModal || s.boxOpenActionModal || s.showChangePw || s.showAddUser || s.showResetBoxes || s.boxEd || s.boxRn) return;
     this.setState({ qsOpen: true, qsQ: '', qsI: 0, sidebarOpen: false, showRefill: false, showHandover: false, usSum: null });
   }
   _quickOpenBox(id) {
@@ -7414,7 +7488,7 @@ footer{margin-top:26px;display:flex;gap:40px;font-size:14px}@media print{button{
       confirm: null, ghTrigger: 'idle', ghPAT: '', notifyThresholdDays: '', sidebarOpen: false, _fsLastSentDate: '',
       histAll: false, auditFull: null, alertsAll: false, showRefill: false, _kpiAuditPending: false,
       scan: null, bkBusy: false, bkMsg: '',
-      qsOpen: false, qsQ: '', qsI: 0, showHandover: false, placeHi: '', planSel: '', usSum: null, voidUse: null, multi: null,
+      qsOpen: false, qsQ: '', qsI: 0, showHandover: false, placeHi: '', planSel: '', usSum: null, voidUse: null, undo: null, multi: null,
       query: '', datePreset: 'all', fiscalYear: 0, dateFrom: '', dateTo: '',
       aBox: '', histAt: null, aFilter: 'all', aQuery: '', aDatePreset: 'all', aFiscalYear: 0, aDateFrom: '', aDateTo: '',
       boxHist: {},
@@ -8261,7 +8335,7 @@ footer{margin-top:26px;display:flex;gap:40px;font-size:14px}@media print{button{
     this.logAction({ cat: 'return', action: 'รับคืน', eb: id, dept: box.dept || '—', drug: `รับคืน วันที่ ${this.fmtISO(date)} · โดย ${by || '-'}`, on: date, out: box.dispense || '' });
     this.logBoxHist(id, `รับคืนเข้าห้องยา วันที่ ${this.fmtISO(date)} (โดย ${by || '-'})`);
     this._logKpiReturnLateness(id, exp, date);
-    this._closeOpened(box, by, 'รับคืนกล่องเข้าห้องยาแล้ว');
+    this._closeOpened(box, by, 'รับคืนกล่องเข้าห้องยาแล้ว'); // undoTx looks for this text
     return used;
   }
   // The button in the success message: the same kind of work on the next box, so a
@@ -9492,6 +9566,32 @@ td.l{text-align:left;padding-left:4px}
           m.err ? h('div', { className: 'vu-err', role: 'alert' }, m.err) : null),
         h('div', { className: 'rf-foot ho-foot' }, h('button', { type: 'button', className: 'rf-print vu-go', disabled: m.busy, onClick: () => this.saveVoidUse() }, m.busy ? 'กำลังบันทึก' : 'ยกเลิกรายการนี้'), h('button', { type: 'button', className: 'rf-print ghost', disabled: m.busy, onClick: close }, 'ไม่ยกเลิก'))));
     })();
+    vals.undoEl = !(st.undo && st.authed) ? null : (() => {
+      const m = st.undo, b = this.BOXES.find(x => x.id === m.id) || { id: m.id }, can = this._undoInfo(b), set = (p) => this.setState({ undo: { ...m, ...p, err: '' } }), close = () => this.closeUndo();
+      const why = m.busy ? '' : !can || (can.k === 'return') !== !!m.seen.receiver ? 'สถานะของกล่องเปลี่ยนไปแล้ว จึงแก้จากหน้านี้ไม่ได้'
+        : can.why === 'opened' ? `${m.seen.dept} เปิดใช้กล่องนี้แล้ว จึงยกเลิกการจ่ายไม่ได้ เมื่อกล่องกลับมาให้รับคืนตามปกติ`
+        : can.why === 'checked' ? `${m.seen.dept} ตรวจกล่องนี้ที่หน่วยงานแล้ว จึงยกเลิกการจ่ายไม่ได้ เมื่อกล่องกลับมาให้รับคืนตามปกติ`
+        : can.why === 'gone' ? 'ไม่มีข้อมูลก่อนรับคืนให้ย้อนกลับ เพราะแก้รายการยาไปแล้ว หรือรับคืนไว้ก่อนมีปุ่มนี้ ให้นำกล่องจริงกลับมาจัดเตรียมและตรวจสอบ แล้วจ่ายใหม่' : '';
+      const radio = (on, label, pick) => h('button', { key: label, type: 'button', role: 'radio', 'aria-checked': on ? 'true' : 'false', className: on ? 'on' : '', disabled: m.busy, onClick: pick }, label);
+      const sure = m.k === 'dispense' ? `${m.id} ยังอยู่ในห้องยา ไม่ได้ออกไปที่หน่วยงาน` : m.k === 'dept' ? `${m.id} อยู่ที่ ${m.dept || 'หน่วยงานที่เลือก'} จริง` : `${m.id} ยังอยู่ที่ ${m.seen.dept || 'หน่วยงาน'} จริง ไม่ได้กลับมาห้องยา`;
+      return h('div', { className: 'rf-ov', onClick: close }, h('div', { className: 'rf vu', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'บันทึกผิดกล่อง', onClick: (e) => e.stopPropagation() },
+        h('div', { className: 'rf-head' }, h('div', null, h('h2', null, 'บันทึกผิดกล่อง'), h('p', null, 'รายการเดิมยังอยู่ในประวัติ และแสดงว่าแก้ไขแล้ว')), h('button', { type: 'button', 'aria-label': 'ปิด', className: 'rf-x', disabled: m.busy, onClick: close }, '×')),
+        h('div', { className: 'rf-body' },
+          h('div', { className: 'vu-item' }, h('b', null, m.id), h('span', null, m.seen.receiver ? `รับคืนจาก ${m.seen.dept || '—'} วันที่ ${this.fmtISO(b.retDate)} โดย ${m.seen.receiver}` : `จ่ายให้ ${m.seen.dept || '—'} วันที่ ${this.fmtISO(m.seen.dispense)} โดย ${b.dispenser || '—'}`)),
+          why ? h('p', { className: 'vu-hint' }, why) : h(React.Fragment, null,
+            m.seen.receiver ? h('p', { className: 'vu-hint' }, `กล่องจะกลับไปอยู่ที่ ${m.seen.dept || 'หน่วยงาน'} พร้อมวันที่จ่ายและจำนวนยาเดิม ยาที่กรอกไว้ตอนรับคืนจะถูกยกเลิกด้วย`) : h(React.Fragment, null,
+              h('div', { className: 'vu-lb', id: 'udK' }, 'ต้องการแก้อะไร'),
+              h('div', { className: 'vu-opts', role: 'radiogroup', 'aria-labelledby': 'udK' }, radio(m.k === 'dispense', 'ยกเลิกการจ่าย', () => set({ k: 'dispense', sure: false })), radio(m.k === 'dept', 'จ่ายถูกกล่อง แต่หน่วยงานผิด', () => set({ k: 'dept', sure: false }))),
+              m.k === 'dept' ? h(React.Fragment, null, h('div', { className: 'vu-lb', id: 'udD' }, 'หน่วยงานที่ถูกต้อง'),
+                h('div', { className: 'vu-opts', role: 'radiogroup', 'aria-labelledby': 'udD' }, ...['ER', 'WARD', 'LR'].filter(d => d !== m.seen.dept).map(d => radio(m.dept === d, d, () => set({ dept: d, sure: false }))))) : null),
+            h('div', { className: 'vu-lb', id: 'udW' }, 'เหตุผล'),
+            h('div', { className: 'vu-opts', role: 'radiogroup', 'aria-labelledby': 'udW' }, ...this.UNDO_WHY.map(x => radio(m.reason === x, x, () => set({ reason: x })))),
+            h('label', { className: 'vu-lb', htmlFor: 'udN' }, m.reason === 'อื่นๆ' ? 'ระบุเหตุผล' : 'หมายเหตุ (ถ้ามี)'),
+            h('input', { id: 'udN', className: 'vu-in', type: 'text', maxLength: 120, value: m.note, disabled: m.busy, onChange: e => set({ note: e.target.value }) }),
+            m.k ? h('label', { className: 'ud-sure' }, h('input', { type: 'checkbox', checked: m.sure, disabled: m.busy, onChange: e => set({ sure: e.target.checked }) }), h('span', null, sure)) : null,
+            m.err ? h('div', { className: 'vu-err', role: 'alert' }, m.err) : null)),
+        h('div', { className: 'rf-foot ho-foot' }, why ? null : h('button', { type: 'button', className: 'rf-print vu-go', disabled: m.busy, onClick: () => this.saveUndo() }, m.busy ? 'กำลังบันทึก' : m.k === 'dept' ? 'แก้หน่วยงาน' : m.k === 'return' ? 'ยกเลิกการรับคืน' : 'ยกเลิกการจ่าย'), h('button', { type: 'button', className: 'rf-print ghost', disabled: m.busy, onClick: close }, 'ปิด'))));
+    })();
     vals.usageSumEl = !(st.usSum && canRefill && st.authed) ? null : (() => {
       const s = st.usSum, t = this._usageTotals(s.rows), max = Math.max(1, ...t.drugs.map(g => g.total)), close = () => this.closeUsageSum();
       const DC = { ER: '#0A74BF', WARD: '#5B2FA8', LR: '#C92A80' };
@@ -10397,7 +10497,7 @@ td.l{text-align:left;padding-left:4px}
     vals.donutUnknown   = counts.none;
     vals.donutActionCount = counts.critical + counts.warning;
 
-    vals.recentTx = (st.auditLog || this.AUDIT.map(a => ({ ...a, cat: a.action === 'จ่าย' ? 'dispense' : (a.action === 'รับคืน' ? 'return' : 'other') }))).filter(t => t.cat === 'dispense' || t.cat === 'return').slice(0, 5).map(t => {
+    vals.recentTx = this._auditRead(st.auditLog || this.AUDIT).filter(x => !x.undone && (x.r.cat === 'dispense' || x.r.cat === 'return')).slice(0, 5).map(x => x.dept ? { ...x.r, dept: x.dept } : x.r).map(t => {
       const _hasBox = t.eb && t.eb !== '—' && this.BOXES.some(b => b.id === t.eb);
       return {
         eb: t.eb || '—', action: t.action || '—', dept: t.dept || '—', person: t.person || '—', drug: t.drug || '—',
@@ -11180,7 +11280,8 @@ td.l{text-align:left;padding-left:4px}
     // unsaved edits" pattern used everywhere else in the app).
     // opens the form for this very box (it used to stop at the box picker)
     const _quickAct = (mode) => { const id = st.selectedEB; this._openEntry(mode, () => mode === 'return' ? this.selectRetBox(id) : this.selectDispBox(id)); };
-    vals.detailQuickActionsEl = (st.currentUser && st.currentUser.role === 'nurse') || !(selBoxDispenseReady || selBoxOut) ? null : h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 14, paddingTop: 14, borderTop: '1px solid #EFF3F6' } },
+    const _undoBtn = selBox && !st.editDrugs && this._canVerifyReg() && !!this._undoInfo(selBox);
+    vals.detailQuickActionsEl = (st.currentUser && st.currentUser.role === 'nurse') || !(selBoxDispenseReady || selBoxOut || _undoBtn) ? null : h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 14, paddingTop: 14, borderTop: '1px solid #EFF3F6' } },
       selBoxDispenseReady ? h('button', {
         className: 'btn-primary quick-act-btn',
         onClick: () => _quickAct('dispense'),
@@ -11192,6 +11293,7 @@ td.l{text-align:left;padding-left:4px}
         style: { flex: 1, height: 44, borderRadius: 11, border: 'none', background: '#0B7560', color: '#fff', fontFamily: 'inherit', fontSize: 13.5, fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, transition: 'all .22s cubic-bezier(.34,1.56,.64,1)' },
       }, ic('<svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M20 12H7m0 0l5-5m-5 5l5 5" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',15), 'รับคืน EB นี้') : null,
       selBoxOut ? h('button', { type: 'button', className: 'sw-btn ghost', onClick: () => this.openSwap(selBox.id) }, 'แลกกล่องใหม่') : null,
+      _undoBtn ? h('button', { type: 'button', className: 'ud-btn', onClick: () => this.openUndo(selBox.id) }, selBoxOut ? 'จ่ายผิดกล่องหรือผิดหน่วยงาน?' : 'รับคืนผิดกล่อง?') : null,
     );
 
     vals.resetForm = () => {
@@ -11429,7 +11531,7 @@ td.l{text-align:left;padding-left:4px}
     const q = (st.query || '').trim().toLowerCase();
     const _hist = screen === 'history' ? this._auditForScreen(st.datePreset, _dateRange) : { rows: [] };
     const filtered = _hist.rows.filter(r => {
-      if (r.cat !== 'dispense' && r.cat !== 'return') return false; // always dispense+return only
+      if (r.cat !== 'dispense' && r.cat !== 'return' && r.cat !== 'undo') return false; // dispense, return and their corrections
       if (_dateRange.from && (r.date||'') < _dateRange.from) return false;
       if (_dateRange.to   && (r.date||'') > _dateRange.to)   return false;
       if (!q) return true;
@@ -11455,13 +11557,14 @@ td.l{text-align:left;padding-left:4px}
     {
       const done = _rounds.filter(x => x.state === 'back' && x.days != null).map(x => x.days).sort((a, b) => a - b);
       const med = done.length ? (done.length % 2 ? done[(done.length - 1) / 2] : (done[done.length / 2 - 1] + done[done.length / 2]) / 2) : null;
+      const nAll = _rounds.filter(x => x.state !== 'void').length;
       const nOpen = _rounds.filter(x => x.state === 'open').length, nUse = _rounds.filter(x => x.use.length).length;
       const cell = (l, n, u, t) => h('div', { key: l, className: 'rg-c' }, h('span', null, l), h('b', null, n, u ? h('small', null, u) : null), h('em', null, t));
       vals.auditSummaryEl = h('div', { className: 'rg-sum' },
-        cell('จ่ายออกทั้งหมด', String(_rounds.length), 'รอบ', _hist.capped ? 'ในข้อมูลที่โหลด' : 'ในช่วงที่เลือก'),
+        cell('จ่ายออกทั้งหมด', String(nAll), 'รอบ', _hist.capped ? 'ในข้อมูลที่โหลด' : 'ในช่วงที่เลือก'),
         cell('ยังไม่คืน', String(nOpen), 'กล่อง', nOpen ? 'อยู่ที่หน่วยงานตอนนี้' : 'คืนครบแล้ว'),
         cell('อยู่หน่วยงานนาน', med == null ? '—' : String(med), med == null ? '' : 'วัน', med == null ? 'ยังไม่มีรอบที่คืนแล้ว' : `ค่ากลางจาก ${done.length} รอบที่คืนแล้ว`),
-        cell('เปิดใช้ยา', String(nUse), 'รอบ', _rounds.length ? `${Math.round(nUse / _rounds.length * 100)}% ของรอบทั้งหมด` : 'ยังไม่มีรอบ'));
+        cell('เปิดใช้ยา', String(nUse), 'รอบ', nAll ? `${Math.round(nUse / nAll * 100)}% ของรอบทั้งหมด` : 'ยังไม่มีรอบ'));
     }
     vals.roundsEl = _byRound ? h('div', { className: 'rg', role: 'table', 'aria-label': 'ทะเบียนจ่าย-รับคืนตามรอบกล่อง' },
       h('div', { className: 'rg-r rg-h', role: 'row' }, ...['กล่อง', 'หน่วยงาน', 'จ่ายออก', 'รับคืน', 'อยู่หน่วยงาน', 'ยาที่ใช้'].map(t => h('span', { key: t, role: 'columnheader' }, t))),
@@ -11471,7 +11574,7 @@ td.l{text-align:left;padding-left:4px}
         h('span', { role: 'cell', 'data-l': 'จ่ายออก' }, h('b', null, x.out ? this.fmtISO(x.out) : this._auditOldest() ? 'ก่อนช่วงที่โหลด' : 'ไม่พบบันทึกจ่าย'), h('small', null, x.outBy)),
         h('span', { role: 'cell', 'data-l': 'รับคืน', className: x.state === 'open' ? 'wait' : x.back ? '' : 'miss' }, h('b', null, this._roundBack(x)), h('small', null, x.backBy)),
         h('span', { role: 'cell', className: 'rg-n' + (x.state === 'open' && x.days > 30 ? ' long' : '') }, x.days == null ? '—' : h(React.Fragment, null, h('b', null, x.days === 0 ? 'ในวันเดียว' : `${x.days} วัน`), h('i', { 'aria-hidden': 'true' }, h('i', { style: { width: Math.min(100, Math.max(4, x.days / 30 * 100)) + '%' } })))),
-        h('span', { role: 'cell', className: 'rg-u' }, x.use.length ? x.use.map(u => h('span', { key: u[0] }, u[0], h('b', null, ` × ${u[1]}`))) : h('small', null, x.state === 'open' ? 'ยังไม่มีบันทึกการใช้' : 'ไม่มีบันทึกการใช้')))),
+        h('span', { role: 'cell', className: 'rg-u' }, x.use.length ? x.use.map(u => h('span', { key: u[0] }, u[0], h('b', null, ` × ${u[1]}`))) : h('small', null, x.state === 'open' ? 'ยังไม่มีบันทึกการใช้' : x.state === 'void' ? 'กล่องไม่ได้ออกจากห้องยา' : 'ไม่มีบันทึกการใช้')))),
       _rounds.length ? null : h('div', { className: 'rg-none' }, h('b', null, q || st.histDept ? 'ไม่พบรอบที่ตรงกับการค้นหา' : 'ยังไม่มีการจ่ายกล่องในช่วงนี้'), h('span', null, 'ลองเปลี่ยนช่วงเวลาหรือคำค้น'))) : null;
     vals.canPrintReg = _byRound && !!st.currentUser && st.currentUser.role !== 'nurse';
     vals.printRegister = () => {
@@ -11757,7 +11860,7 @@ td.l{text-align:left;padding-left:4px}
       const hdr = ['ลำดับ','วันที่','เวลา','ประเภท','EB','หน่วยงาน','ผู้ทำรายการ','รายละเอียด','สถานะกล่องหลังรายการ'];
       const esc = (v) => { let s = String(v==null?'':v); if (s.length>0&&'=+-@\t\r'.includes(s[0])) s="'"+s; return '"'+s.replace(/"/g,'""')+'"'; };
       const lines = [hdr.map(esc).join('\t')];
-      _full.forEach(({ r, st: s },i) => lines.push([_full.length-i,r.date||'',r.time||'',r.action||'',r.eb||'',r.dept||'',r.person||'',r.drug||'',s ? this._stText(s) : ''].map(esc).join('\t')));
+      _full.forEach(({ r, st: s, undone, dept },i) => lines.push([_full.length-i,r.date||'',r.time||'',r.action||'',r.eb||'',r.dept||'',r.person||'',(r.drug||'')+(undone ? ` (ยกเลิกแล้วโดย ${undone})` : dept ? ` (แก้เป็น ${dept} แล้ว)` : ''),s ? this._stText(s) : ''].map(esc).join('\t')));
       this._downloadExcelText(lines.join('\r\n'), `EB_audit_log_${this.isoOf(this.TODAY)}.csv`);
       this._logKpiCsvExport('admin_audit');
     };

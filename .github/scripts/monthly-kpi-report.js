@@ -92,6 +92,8 @@ async function main() {
     const key = monthKey(r.date);
     if (r.cat === 'dispense' && r.action === 'จ่าย') m(key).dispense++;
     else if (r.cat === 'return' && r.action === 'รับคืน') m(key).return++;
+    else if (r.cat === 'undo' && r.action === 'ยกเลิกการจ่าย') m(key).dispense--;
+    else if (r.cat === 'undo' && r.action === 'ยกเลิกการรับคืน') m(key).return--;
     else if (r.cat === 'register' && r.action === 'ตีกลับให้แก้ไข') m(key).stage2Rejects++;
   }
 

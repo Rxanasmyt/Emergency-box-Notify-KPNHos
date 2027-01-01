@@ -36,6 +36,10 @@ on:
         description: 'Box handed out in exchange (empty = none)'
         required: false
         type: string
+      cancel:
+        description: 'Reason, when an earlier return is taken back (empty = a normal return)'
+        required: false
+        type: string
 
 jobs:
   notify:
@@ -65,3 +69,4 @@ jobs:
           USAGE:    ${{ inputs.usage }}
           TIME:     ${{ inputs.time }}
           SWAP_BOX: ${{ inputs.swapBox }}
+          CANCEL:   ${{ inputs.cancel }}
