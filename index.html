@@ -28,7 +28,7 @@
 #boot{position:fixed;inset:0;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;box-sizing:border-box;text-align:center;color:#fff;background:#14506E;font:600 16px/1.6 system-ui,'IBM Plex Sans Thai',sans-serif}
 #boot img{width:84px;height:84px}#boot i{display:block;width:150px;height:4px;border-radius:2px;overflow:hidden;background:rgba(255,255,255,.2)}#boot i::after{content:'';display:block;width:40%;height:100%;border-radius:2px;background:#6FE3C0;animation:bootbar 1.3s ease-in-out infinite}
 @keyframes bootbar{0%{transform:translateX(-100%)}100%{transform:translateX(250%)}}#boot p{margin:0;font-weight:400;font-size:15px}#boot button{min-height:46px;padding:0 24px;border:0;border-radius:12px;background:#fff;color:#14506E;font:inherit;cursor:pointer}#boot [hidden]{display:none}
-body:has(#dc-root) #boot{display:none}@media (prefers-reduced-motion:reduce){#boot i::after{width:100%;animation:none}}
+body:has(#dc-root) #boot{display:none}html.resuming body #boot{display:flex;z-index:2000}@media (prefers-reduced-motion:reduce){#boot i::after{width:100%;animation:none}}
 </style>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Emergency Box Management & Alert System</title>
@@ -1902,6 +1902,14 @@ html.tx1 .rf, html.tx1 .cf-card { zoom: 1.08; max-height: calc((100dvh - 32px) /
 .lk-s { flex: none; display: grid; place-items: center; width: 56px; height: 44px; margin-right: -6px; padding: 0; border: 0; background: none; cursor: pointer; } .lk-s:disabled { opacity: .55; cursor: wait; }
 .lk-s i { position: relative; width: 44px; height: 26px; border-radius: 13px; background: #8A9AA5; transition: background .18s ease; } .lk-s i::after { content: ''; position: absolute; left: 3px; top: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(16,42,58,.3); transition: transform .2s cubic-bezier(.2,.8,.2,1); }
 .lk-s.on i { background: #0B7560; } .lk-s.on i::after { transform: translateX(18px); }
+/* v2.87 */
+html:has(.app-wrap), html:has(.app-wrap) body { overscroll-behavior: none; } /* pulling down reloaded the page on Android */
+.page-content { overscroll-behavior: contain; }
+@media (max-width: 768px) {
+  .alert-banner-critical { padding: 12px 14px !important; gap: 10px 12px !important; margin-bottom: 14px !important; }
+  .alert-banner-critical > div:first-child { width: 38px !important; height: 38px !important; border-radius: 11px !important; }
+  .alert-banner-critical > button { padding: 10px 16px !important; box-shadow: none !important; }
+}
 </style>
 </helmet>
 
@@ -3355,7 +3363,7 @@ class Component extends DCLogic {
   // and daysLeft shown in the alert banner could differ by ±1 from what
   // register/detail screens compute for the very same lot.
   // Must equal sw.js's CACHE_NAME suffix — .github/scripts/check-syntax.js fails the deploy if they differ.
-  get APP_VERSION() { return '2.86.0'; }
+  get APP_VERSION() { return '2.87.0'; }
   // Worked out once a minute: a single render asks for it hundreds of times, and
   // toLocaleString made that 85% of all the time spent drawing a screen.
   get TODAY() {
@@ -4247,6 +4255,114 @@ class Component extends DCLogic {
     this.setState(patch);
   }
 
+  // Escape and the phone's back button close the same thing: whatever is on top.
+  // Returns whether there was something (also when it may not be closed right now).
+  _closeTop() {
+    const s = this.state;
+    if (s.idleWarn) this.staySignedIn(); else
+    if (s.confirm) this.closeConfirm();
+    else if (s.scan) this.closeScan();
+    else if (s.qsOpen) this.setState({ qsOpen: false });
+    else if (s.showHandover) this.setState({ showHandover: false });
+    else if (s.voidUse) this.closeVoidUse();
+    else if (s.usSum) this.closeUsageSum();
+    else if (s.boxEd) this.closeBoxEd();
+    else if (s.boxRn) { if (!s.boxRn.busy) this.setState({ boxRn: null }); }
+    else if (s.showResetBoxes) this.closeResetBoxes();
+    else if (s.pubUsageConfirmOpen) { if (!s.pubUsageBusy) this.cancelPubUsageConfirm(); }
+    else if (s.pubOpenFlow) this.closePubUsageFlow();
+    else if (s.showDrugQR) this.setState({ showDrugQR: null });
+    else if (s.showRefill) this.setState({ showRefill: false });
+    else if (s.expiryActionModal) this.closeExpiryActionModal();
+    else if (s.boxOpenActionModal) this.closeBoxOpenActionModal();
+    else if (s.showChangePw) this.setState({ showChangePw: false, changePwOld: '', changePwNew: '', changePwConfirm: '', changePwError: '', changePwShow: false });
+    else if (s.showAddUser) this.setState({ showAddUser: false, editUser: '', nu_name: '', nu_username: '', nu_role: 'technician', nu_dept: 'ห้องยา', nu_pass: '' });
+    else if (s.tasksOpen && s.tasksViaBell && !s.tasksBusy) this.finishTasks();
+    else if (s.tasksOpen) return true; // the login task list has its own way out
+    else if (s.sidebarOpen) this.setState({ sidebarOpen: false });
+    else return false;
+    return true;
+  }
+  // ---------- back button ----------
+  // The app is one page, so the back button (Android key, swipe, browser arrow) used
+  // to leave it at once: logged out and the form gone. One extra history entry catches
+  // it: close what is on top, else go back to the box picker, else to the screen
+  // before; on the dashboard a second press within 2.5 s leaves.
+  _armBack() {
+    const s = this.state;
+    if (this._leaving || !(s.authed || s.pubOpenFlow)) return;
+    try { if (!(history.state && history.state.eb)) history.pushState({ eb: 1 }, ''); } catch (_) {}
+  }
+  _onBack() {
+    if (history.state && history.state.eb) return; // forward again, onto our own entry
+    const s = this.state, arm = () => this._armBack();
+    if (this._closeTop()) return arm();
+    if (!s.authed) { history.back(); return; } // nothing of ours to go back to
+    const v = this._lastGoodVals || {}, form = s.screen === 'entry' && { register: !s.regLanding && v.regBackToLanding, dispense: !s.dispLanding && v.dispBackToLanding, return: !s.retLanding && v.retBackToLanding }[s.formMode];
+    if (form) { form(); return arm(); }
+    if (s.screen !== 'dashboard') { const t = this._trail || []; this.go(t[t.length - 2] || 'dashboard'); return arm(); }
+    this._leaving = true;
+    clearTimeout(this._leaveT);
+    this._leaveT = setTimeout(() => { this._leaving = false; arm(); }, 2500);
+    this.flash('กดย้อนกลับอีกครั้งเพื่อออกจากแอป');
+  }
+  // ---------- staying logged in when the page reloads ----------
+  // A reload (also the one after every new version) used to end in the login form.
+  // Kept for this tab only and only as long as the idle logout allows; the account
+  // is checked again against the live list (still there, active, same password).
+  _saveSession() {
+    const s = this.state;
+    if (s.publicView) return;
+    try {
+      if (!s.authed || !this._sessK) sessionStorage.removeItem('eb_session');
+      else sessionStorage.setItem('eb_session', JSON.stringify({ u: s.currentUser.username, k: this._sessK, at: this._lastActive, q: location.search, screen: s.screen, mode: s.formMode, eb: s.selectedEB, done: !!this._tasksChecked && !s.tasksOpen }));
+    } catch (_) {}
+  }
+  _loadSession() {
+    try {
+      const r = JSON.parse(sessionStorage.getItem('eb_session') || 'null');
+      sessionStorage.removeItem('eb_session');
+      if (!r || !r.u || !r.k || !(Date.now() - r.at < this.IDLE_WARN_MS + this.IDLE_OUT_MS)) return;
+      this._resume = r;
+      document.documentElement.classList.add('resuming');
+      this._resumeT = setTimeout(() => this._endResume(), 7000); // no account list: show the login form
+    } catch (_) {}
+  }
+  _endResume() { this._resume = null; clearTimeout(this._resumeT); document.documentElement.classList.remove('resuming'); }
+  async _doResume() {
+    const r = this._resume;
+    this._resume = null;
+    const ok = async u => !!u && u.status !== 'suspended' && await this._sessKey(u) === r.k;
+    try {
+      const find = () => this.state.users.find(x => x.username === r.u);
+      if (!this.state.authed && await ok(find())) {
+        if (location.search === r.q && this.state._deepLinkGoto) this.setState({ _deepLinkGoto: '' }); // that link was used before the reload
+        const deep = !!this.state._deepLinkGoto;
+        this._enter(find(), r);
+        if (!deep && r.screen !== 'dashboard') this.go(r.screen, r.screen === 'entry' ? () => this.go2(r.mode) : null);
+        if (!deep && r.eb) this.setState({ selectedEB: r.eb });
+      }
+    } catch (_) {}
+    this._endResume();
+  }
+  _sessKey(u) { return this.hashPw(`${u.username}|${u.password}`); }
+  _checkAlerts() {
+    if (!this.state.authed || !window.EB_Notify) return;
+    const a = window.EB_Notify.findExpiringDrugs(this, window.EB_Notify.loadSettings().thresholdDays);
+    this.setState({ expiryAlerts: a, ...(!a.length ? { showExpiryBanner: false } : this._hasNewUrgentAlerts(a) ? { showExpiryBanner: true } : {}) });
+  }
+  // Midnight with the app open: day counts, alerts and the dates filled in on the
+  // forms move on to the new day (a form then also looked "changed").
+  _newDay() {
+    const t = this.isoOf(this.TODAY), was = this._day;
+    this._day = t;
+    if (!was || was === t) return;
+    const p = { _tick: Date.now() };
+    ['dispDate', 'retDate', 'swapReturnDate'].forEach(k => { if (this.state[k] === was) p[k] = t; });
+    this.setState(p);
+    this._checkAlerts();
+  }
+
   componentDidMount() {
     const patch = {};
     if (!this.state.auditLog || !this.state.auditLog.length) patch.auditLog = this.AUDIT.map(a => ({ ...a, cat: a.action === 'จ่าย' ? 'dispense' : (a.action === 'รับคืน' ? 'return' : 'other') }));
@@ -4260,22 +4376,17 @@ class Component extends DCLogic {
     if (!this.state.retDate) patch.retDate = today;
     if (!this.state.swapReturnDate) patch.swapReturnDate = today;
     if (Object.keys(patch).length) this.setState(patch);
+    if (!this.state.publicView) this._loadSession();
+    this._onPop = () => this._onBack();
+    window.addEventListener('popstate', this._onPop);
+    this._onPageHide = () => this._saveSession();
+    window.addEventListener('pagehide', this._onPageHide);
+    this._newDay();
+    this._dayI = setInterval(() => this._newDay(), 30000);
     this._syncChipStates();
     // periodic expiry re-check every hour while session is active
     this._openTick = setInterval(() => { if (!document.hidden && this.BOXES.some(b => this._isOpened(b)) && (this.state.publicView || ['dashboard', 'detail'].includes(this.state.screen))) this.setState({ _tick: Date.now() }); }, 60000);
-    this._notifyInterval = setInterval(() => {
-      if (!this.state.authed || !window.EB_Notify) return;
-      window.EB_Notify.checkAndNotify(this, false).then(result => {
-        if (!this.state.authed) return;
-        const _p = { expiryAlerts: result.alerts };
-        if (!result.alerts.length) {
-          _p.showExpiryBanner = false;
-        } else if (this._hasNewUrgentAlerts(result.alerts)) {
-          _p.showExpiryBanner = true;
-        }
-        this.setState(_p);
-      }).catch(() => {});
-    }, 60 * 60 * 1000);
+    this._notifyInterval = setInterval(() => this._checkAlerts(), 60 * 60 * 1000);
     this._idleEvents = ['mousemove', 'keydown', 'click', 'touchstart'];
     this._resetIdle = () => this.bumpIdle();
     this._idleEvents.forEach(ev => window.addEventListener(ev, this._resetIdle, true));
@@ -4336,27 +4447,7 @@ class Component extends DCLogic {
         else if (i < 0 || (e.shiftKey ? i === 0 : i === f.length - 1)) { e.preventDefault(); f[e.shiftKey ? f.length - 1 : 0].focus(); }
         return;
       }
-      if (e.key !== 'Escape' || e.isComposing) return;
-      const s = this.state;
-      if (s.confirm) this.closeConfirm();
-      else if (s.scan) this.closeScan();
-      else if (s.qsOpen) this.setState({ qsOpen: false });
-      else if (s.showHandover) this.setState({ showHandover: false });
-      else if (s.voidUse) this.closeVoidUse();
-      else if (s.usSum) this.closeUsageSum();
-      else if (s.boxEd) this.closeBoxEd();
-      else if (s.boxRn) { if (!s.boxRn.busy) this.setState({ boxRn: null }); }
-      else if (s.showResetBoxes) this.closeResetBoxes();
-      else if (s.pubUsageConfirmOpen) { if (!s.pubUsageBusy) this.cancelPubUsageConfirm(); }
-      else if (s.pubOpenFlow) this.closePubUsageFlow();
-      else if (s.showDrugQR) this.setState({ showDrugQR: null });
-      else if (s.showRefill) this.setState({ showRefill: false });
-      else if (s.expiryActionModal) this.closeExpiryActionModal();
-      else if (s.boxOpenActionModal) this.closeBoxOpenActionModal();
-      else if (s.showChangePw) this.setState({ showChangePw: false, changePwOld: '', changePwNew: '', changePwConfirm: '', changePwError: '', changePwShow: false });
-      else if (s.showAddUser) this.setState({ showAddUser: false, editUser: '', nu_name: '', nu_username: '', nu_role: 'technician', nu_dept: 'ห้องยา', nu_pass: '' });
-      else if (s.tasksOpen && s.tasksViaBell && !s.tasksBusy) this.finishTasks();
-      else if (s.sidebarOpen) this.setState({ sidebarOpen: false });
+      if (e.key === 'Escape' && !e.isComposing) this._closeTop();
     };
     window.addEventListener('keydown', this._onEsc);
     this._onFocusIn = (e) => { if (!this._dlg) this._lastFocus = e.target; };
@@ -4465,6 +4556,9 @@ class Component extends DCLogic {
     // another screen, or another box opened: start at its top, not where the last one was scrolled to
     const st = this.state, m = st.formMode, at = st.screen + (st.screen === 'entry' ? m + (m === 'register' ? st.regLanding : m === 'dispense' ? st.dispLanding : st.retLanding) : '');
     if (at !== this._scrollAt) { this._scrollAt = at; const el = !st.highlightAlert && document.querySelector('.page-content'); if (el) el.scrollTop = 0; }
+    this._armBack();
+    if (st.authed) { const t = this._trail = this._trail || [], l = t.length; if (t[l - 1] !== st.screen) { if (t[l - 2] === st.screen) t.pop(); else t.push(st.screen); if (t.length > 12) t.shift(); } }
+    if (this._resume && st.usersSynced && !st.authed) this._doResume();
     const n = this._badgeN || 0;
     if (!this.state.publicView && n !== this._badgeShown) {
       this._badgeShown = n;
@@ -4661,6 +4755,8 @@ class Component extends DCLogic {
     if (this._onOffline) window.removeEventListener('offline', this._onOffline);
     if (this._onOnline) window.removeEventListener('online', this._onOnline);
     if (this._onEsc) window.removeEventListener('keydown', this._onEsc);
+    window.removeEventListener('popstate', this._onPop); window.removeEventListener('pagehide', this._onPageHide);
+    clearInterval(this._dayI); clearTimeout(this._leaveT); clearTimeout(this._resumeT);
     if (this._onFocusIn) document.removeEventListener('focusin', this._onFocusIn);
     if (this._onNotifySettings) window.removeEventListener('eb-notify-settings', this._onNotifySettings);
     if (this._onBeforeUnload) window.removeEventListener('beforeunload', this._onBeforeUnload);
@@ -6354,12 +6450,19 @@ class Component extends DCLogic {
       if (window.EB_Sync) window.EB_Sync.patchUser(u, { password: inputHash }, true).catch(() => console.warn('[Login] password-hash upgrade write failed'));
       u = upgraded;
     }
-    const lastLogin = `${this.fmt(this.TODAY)} ${this.nowTime()}`;
+    this._enter(u);
+  }
+  // Into the app: after a login, or (r set) after a reload of a tab that was logged in,
+  // which is not a new login: no audit entry, and no task list that was already closed.
+  _enter(u, r) {
+    const lastLogin = r ? u.lastLogin || '' : `${this.fmt(this.TODAY)} ${this.nowTime()}`;
     const updatedU = { ...u, lastLogin };
+    this._lastActive = Date.now(); this._trail = []; this._sessK = '';
+    this._sessKey(u).then(k => { if (this.state.authed && this.state.currentUser.username === u.username) this._sessK = k; }).catch(() => {});
     const _today = this.isoOf(this.TODAY);
     clearTimeout(this._lockT); clearInterval(this._lockCountI);
     try { sessionStorage.removeItem(this._lockKey(u.username)); sessionStorage.removeItem(this._attemptsKey(u.username)); } catch (_) {}
-    try {
+    if (!r) try {
       if (this.state.remember) localStorage.setItem('eb_remember_user', u.username);
       else localStorage.removeItem('eb_remember_user');
     } catch (_) {}
@@ -6379,11 +6482,11 @@ class Component extends DCLogic {
     // anon auth already started in componentDidMount — just start remaining Firestore sync
     if (window.EB_Sync) {
       if (window.EB_Sync.stopLoginBoxes) window.EB_Sync.stopLoginBoxes(); // authenticated listenBoxes() takes over
-      this._tasksChecked = false; this._tasks = [];
+      this._tasksChecked = !!(r && r.done); this._tasks = [];
       clearTimeout(this._tasksFallbackT);
-      this._tasksFallbackT = setTimeout(() => this._maybeOpenTasks(true), 8000);
+      if (!this._tasksChecked) this._tasksFallbackT = setTimeout(() => this._maybeOpenTasks(true), 8000);
       window.EB_Sync.initFirebaseSync(this);
-      this._syncT = setTimeout(() => { if (window.EB_Sync) window.EB_Sync.patchUser(updatedU, { lastLogin }, true).catch(() => console.warn('[Login] lastLogin write failed')); }, 1500);
+      if (!r) this._syncT = setTimeout(() => { if (window.EB_Sync) window.EB_Sync.patchUser(updatedU, { lastLogin }, true).catch(() => console.warn('[Login] lastLogin write failed')); }, 1500);
     }
     this._loggingIn = false;
     // Arrived via a LINE alert's deep link — land already on the dashboard
@@ -6413,19 +6516,7 @@ class Component extends DCLogic {
     }
     // restart hourly expiry check (logout clears it; must re-arm on every login)
     clearInterval(this._notifyInterval);
-    this._notifyInterval = setInterval(() => {
-      if (!this.state.authed || !window.EB_Notify) return;
-      window.EB_Notify.checkAndNotify(this, false).then(result => {
-        if (!this.state.authed) return;
-        const _p = { expiryAlerts: result.alerts };
-        if (!result.alerts.length) {
-          _p.showExpiryBanner = false;
-        } else if (this._hasNewUrgentAlerts(result.alerts)) {
-          _p.showExpiryBanner = true;
-        }
-        this.setState(_p);
-      }).catch(() => {});
-    }, 60 * 60 * 1000);
+    this._notifyInterval = setInterval(() => this._checkAlerts(), 60 * 60 * 1000);
     // restore GitHub PAT immediately (not inside the 500ms timeout) so the notify
     // screen field does not flash blank right after login
     if (window.EB_Notify) {
@@ -6436,16 +6527,9 @@ class Component extends DCLogic {
     if (updatedU.role === 'admin') this.loadDeptPinStatus();
     setTimeout(() => {
       if (!this.state.authed) return;
-      this.logAction({ cat: 'auth', action: 'เข้าระบบ', eb: '—', dept: u.dept || '—', drug: 'เข้าสู่ระบบสำเร็จ' });
+      if (!r) this.logAction({ cat: 'auth', action: 'เข้าระบบ', eb: '—', dept: u.dept || '—', drug: 'เข้าสู่ระบบสำเร็จ' });
       this.bumpIdle();
-      if (window.EB_Notify) {
-        window.EB_Notify.checkAndNotify(this, false).then(result => {
-          if (!this.state.authed) return;
-          const patch = {};
-          if (result.alerts.length) { patch.expiryAlerts = result.alerts; if (this._hasNewUrgentAlerts(result.alerts)) patch.showExpiryBanner = true; }
-          if (Object.keys(patch).length) this.setState(patch);
-        }).catch(err => console.warn('[Notify] checkAndNotify failed:', err));
-      }
+      this._checkAlerts();
     }, 500);
   }
   // QR images are drawn in the browser (vendor/qrcode.js). They used to come
@@ -7032,7 +7116,8 @@ footer{margin-top:26px;display:flex;gap:40px;font-size:14px}@media print{button{
   }
   logout() {
     this._watchCycle('');
-    this._scanStop(); this._lastActive = 0;
+    this._scanStop(); this._lastActive = 0; this._sessK = '';
+    try { sessionStorage.removeItem('eb_session'); } catch (_) {}
     this._auditFullSig = null;
     clearTimeout(this._idleT); clearTimeout(this._idleWarnT); clearTimeout(this._syncT);
     clearTimeout(this._lockT); clearTimeout(this._t); clearTimeout(this._a);

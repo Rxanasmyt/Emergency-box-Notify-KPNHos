@@ -102,6 +102,7 @@ function buildDaily({ rows, summaries, full, dateText }) {
     header: { type: 'box', layout: 'vertical', backgroundColor: '#14506E', paddingAll: '18px', contents: [L.text(`สถานะทุกกล่อง${pages.length > 1 ? ` (${i + 1}/${pages.length})` : ''}`, { size: 'lg', weight: 'bold', color: '#FFFFFF' })] },
     body: { type: 'box', layout: 'vertical', paddingAll: '16px', paddingTop: '6px', contents: p.flatMap((s, j) => [...(j ? [line] : []), boxRow(s)]) },
   }))];
+  while (bubbles.length > 1 && JSON.stringify(bubbles).length > 48000) bubbles.pop(); // LINE refuses a card over 50 KB
   const plain = [`${title} (${dateText})`, ...rows.map(r => `• ${r.boxId} (${r.place}): ${r.items.map(x => x.title + (x.detail ? ` (${x.detail.replace(/\n/g, ', ')})` : '')).join(' / ')}`), `กล่องพร้อมใช้งาน ${ready} จาก ${all}`, L.link()].join('\n');
   return {
     // what the phone shows before the chat is opened

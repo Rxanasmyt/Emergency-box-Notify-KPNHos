@@ -1,4 +1,4 @@
-const CACHE_NAME = 'eb-notify-v2.86.0';
+const CACHE_NAME = 'eb-notify-v2.87.0';
 // Libraries and fonts never change under the same name. They live in their own
 // cache, which a new version of the app does not throw away.
 const LIB_CACHE = 'eb-lib-1';
@@ -29,6 +29,9 @@ self.addEventListener('fetch', event => {
   // copy serves every ?id=, and a stalled network is given up on after 3 seconds.
   if (url.origin === location.origin && url.pathname.endsWith('/drug.html')) { event.respondWith(drugPage(event.request)); return; }
   if (url.origin === location.origin && /\.(js|svg|css|png|jpg|woff2?|ttf)$/i.test(url.pathname)) { event.respondWith(cacheFirst(event.request)); return; }
+  // The app is one page whatever the address says (?view=box, ?goto=…): one stored copy,
+  // not a megabyte for every box and every LINE link, and always checked for a new version.
+  if (url.origin === location.origin && /\/(index\.html)?$/.test(url.pathname)) { event.respondWith(networkFirst(event.request, { cache: 'no-cache' }, './index.html')); return; }
   event.respondWith(networkFirst(event.request));
 });
 async function cacheFirst(request, name) {
@@ -48,11 +51,11 @@ async function drugPage(request) {
 let stalledAt = 0;
 // A network that is connected but does not answer used to leave a white page for
 // as long as it hung: after 4 seconds the copy on the device is used instead.
-async function networkFirst(request, init) {
+async function networkFirst(request, init, key = request) {
   const html = request.mode === 'navigate' || (request.headers.get('accept') || '').includes('text/html');
-  const stored = async () => (await caches.match(request)) || (html && await caches.match('./index.html')) || null;
+  const stored = async () => (await caches.match(key)) || (html && await caches.match('./index.html')) || null;
   let done = false;
-  const net = fetch(request, init).then(async r => { done = true; if (r.ok) { const c = await caches.open(CACHE_NAME); c.put(request, r.clone()); } return r; });
+  const net = fetch(request, init).then(async r => { done = true; if (r.ok) { const c = await caches.open(CACHE_NAME); c.put(key, r.clone()); } return r; });
   net.catch(() => {});
   // the page has asked once and got no answer: its scripts need not wait as long again
   const slow = new Promise(ok => setTimeout(ok, Date.now() - stalledAt < 20000 ? 400 : 4000)).then(async () => { if (!done) stalledAt = Date.now(); return (await stored()) || net; });
