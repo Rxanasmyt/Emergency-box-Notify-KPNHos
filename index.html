@@ -3413,7 +3413,7 @@ class Component extends DCLogic {
   // and daysLeft shown in the alert banner could differ by ±1 from what
   // register/detail screens compute for the very same lot.
   // Must equal sw.js's CACHE_NAME suffix — .github/scripts/check-syntax.js fails the deploy if they differ.
-  get APP_VERSION() { return '2.92.1'; }
+  get APP_VERSION() { return '2.92.2'; }
   // Worked out once a minute: a single render asks for it hundreds of times, and
   // toLocaleString made that 85% of all the time spent drawing a screen.
   get TODAY() {
@@ -3909,6 +3909,8 @@ class Component extends DCLogic {
         this._pubPinLockCountI = setInterval(() => { this.setState(s => ({ pubPinLockCountdown: Math.max(0, s.pubPinLockCountdown - 1) })); }, 1000);
         return { pubPinLocked: true, pubPinAttempts: 5, pubPinLockCountdown: Math.ceil(remaining / 1000), pubPinError: `กรอกรหัส PIN ผิดหลายครั้ง — กรุณารอ ${Math.ceil(remaining / 60000)} นาที` };
       }
+      // a lock that ran out while this was closed: the count starts again, or one slip locks at once
+      if (unlockAt) { sessionStorage.removeItem(this._pubPinLockKey(dept)); sessionStorage.removeItem(this._pubPinAttemptsKey(dept)); }
       const savedAttempts = parseInt(sessionStorage.getItem(this._pubPinAttemptsKey(dept)) || '0', 10);
       return { pubPinLocked: false, pubPinAttempts: savedAttempts, pubPinLockCountdown: 0 };
     } catch (_) {
@@ -3934,6 +3936,7 @@ class Component extends DCLogic {
       try { sessionStorage.setItem(this._pubPinAttemptsKey(dept), String(attempts)); } catch (_) {}
       return { pubPinAttempts: attempts, pubPinError: 'รหัส PIN ไม่ถูกต้อง' };
     });
+    clearInterval(this._pubPinLockCountI);
     if (willLock) this._pubPinLockCountI = setInterval(() => { this.setState(s => ({ pubPinLockCountdown: Math.max(0, s.pubPinLockCountdown - 1) })); }, 1000);
   }
   async verifyPubPin() {
@@ -6569,6 +6572,7 @@ class Component extends DCLogic {
         this._lockCountI = setInterval(() => { this.setState(s => ({ lockCountdown: Math.max(0, s.lockCountdown - 1) })); }, 1000);
         return { locked: true, attempts: 5, lockCountdown: Math.ceil(remaining / 1000), loginError: `บัญชีถูกล็อกชั่วคราว — เหลือ ${Math.ceil(remaining / 60000)} นาที` };
       }
+      if (unlockAt) { sessionStorage.removeItem(this._lockKey(username)); sessionStorage.removeItem(this._attemptsKey(username)); } // ran out meanwhile: start counting again
       const savedAttempts = parseInt(sessionStorage.getItem(this._attemptsKey(username)) || '0', 10);
       return { locked: false, attempts: savedAttempts, lockCountdown: 0 };
     } catch (_) {

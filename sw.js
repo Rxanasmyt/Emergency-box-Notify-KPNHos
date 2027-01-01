@@ -1,4 +1,4 @@
-const CACHE_NAME = 'eb-notify-v2.92.1';
+const CACHE_NAME = 'eb-notify-v2.92.2';
 // Libraries and fonts never change under the same name. They live in their own
 // cache, which a new version of the app does not throw away.
 const LIB_CACHE = 'eb-lib-1';
@@ -14,24 +14,26 @@ self.addEventListener('activate', event => {
 self.addEventListener('fetch', event => {
   const url = new URL(event.request.url);
   if (event.request.method !== 'GET') return;
-  if (url.hostname.includes('firestore.googleapis.com') || url.hostname.includes('firebaseio.com') || url.hostname.includes('identitytoolkit.googleapis.com') || url.hostname.includes('securetoken.googleapis.com')) return;
+  // Only the app's own files. An answer from another server (database, sign-in, GitHub)
+  // must never come from a stored copy: the token check read "still works" from one.
+  if (url.origin !== location.origin) return;
   // sw.js itself is polled by the page (new-version check) with cache-busting URLs — never cache it.
-  if (url.origin === location.origin && url.pathname.endsWith('/sw.js')) return;
-  if (url.origin === location.origin && /\/(vendor|fonts)\//.test(url.pathname)) { event.respondWith(cacheFirst(event.request, LIB_CACHE)); return; }
+  if (url.pathname.endsWith('/sw.js')) return;
+  if (/\/(vendor|fonts)\//.test(url.pathname)) { event.respondWith(cacheFirst(event.request, LIB_CACHE)); return; }
   // App code (our own .js files — firebase-sync.js, notify.js, support.js …) is
   // network-first: these were cache-first under a fixed CACHE_NAME, so a phone
   // that had visited once kept running the OLD firebase-sync.js against a NEW
   // index.html indefinitely (e.g. the login screen's live box status never
   // loaded because the cached firebase-sync.js had no startLoginBoxes). Large
   // vendored libs, fonts and images stay cache-first.
-  if (url.origin === location.origin && /\.js$/i.test(url.pathname) && !url.pathname.includes('/vendor/')) { event.respondWith(networkFirst(event.request, { cache: 'no-cache' })); return; }
+  if (/\.js$/i.test(url.pathname) && !url.pathname.includes('/vendor/')) { event.respondWith(networkFirst(event.request, { cache: 'no-cache' })); return; }
   // Dosing page: the one page that must open with no or very weak signal. One cached
   // copy serves every ?id=, and a stalled network is given up on after 3 seconds.
-  if (url.origin === location.origin && url.pathname.endsWith('/drug.html')) { event.respondWith(drugPage(event.request)); return; }
-  if (url.origin === location.origin && /\.(js|svg|css|png|jpg|woff2?|ttf)$/i.test(url.pathname)) { event.respondWith(cacheFirst(event.request)); return; }
+  if (url.pathname.endsWith('/drug.html')) { event.respondWith(drugPage(event.request)); return; }
+  if (/\.(js|svg|css|png|jpg|woff2?|ttf)$/i.test(url.pathname)) { event.respondWith(cacheFirst(event.request)); return; }
   // The app is one page whatever the address says (?view=box, ?goto=…): one stored copy,
   // not a megabyte for every box and every LINE link, and always checked for a new version.
-  if (url.origin === location.origin && /\/(index\.html)?$/.test(url.pathname)) { event.respondWith(networkFirst(event.request, { cache: 'no-cache' }, './index.html')); return; }
+  if (/\/(index\.html)?$/.test(url.pathname)) { event.respondWith(networkFirst(event.request, { cache: 'no-cache' }, './index.html')); return; }
   event.respondWith(networkFirst(event.request));
 });
 async function cacheFirst(request, name) {
