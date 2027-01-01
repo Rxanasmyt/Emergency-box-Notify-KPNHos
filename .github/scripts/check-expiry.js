@@ -746,7 +746,8 @@ async function main() {
   await logKpiReadiness(summaries);
 
   // who has seen or closed what; without it every alert counts as open
-  const open = await fetchUnresolvedReminders(alerts).catch(err => {
+  // (one more try first: the fallback below cannot name opened boxes or ward problems)
+  const open = await fetchUnresolvedReminders(alerts).catch(() => new Promise(r => setTimeout(r, 5000)).then(() => fetchUnresolvedReminders(alerts))).catch(err => {
     console.error('❌ fetchUnresolvedReminders error:', err.message);
     return { expiryUnresolved: alerts.map(a => ({ ...a, actionStatus: 'none', daysUnresolved: 0 })), boxOpenUnresolved: [], problems: [] };
   });

@@ -3470,7 +3470,7 @@ class Component extends DCLogic {
   // and daysLeft shown in the alert banner could differ by ±1 from what
   // register/detail screens compute for the very same lot.
   // Must equal sw.js's CACHE_NAME suffix — .github/scripts/check-syntax.js fails the deploy if they differ.
-  get APP_VERSION() { return '3.2.3'; }
+  get APP_VERSION() { return '3.2.4'; }
   // Worked out once a minute: a single render asks for it hundreds of times, and
   // toLocaleString made that 85% of all the time spent drawing a screen.
   get TODAY() {
@@ -5296,6 +5296,13 @@ class Component extends DCLogic {
     if (more) this._histExt = { key: `${all}${R.from}|${R.to}`, from: more };
     return { ...(more ? get(more) : h), range: R, capped: all };
   }
+  // The time line shows 30 days when no period is chosen, and needs to know where a box
+  // was when the period began: two weeks more are read than are shown.
+  _lineForScreen(preset, range) {
+    const o = this._auditOldest(), from = this.isoOf(this.addDays(range.from || this.isoOf(this.addDays(range.to || this.isoOf(this.TODAY), -29)), -14));
+    if (!range.from && !range.to && this.state.histAll) return this._auditForScreen(preset, range);
+    return this._auditCovers(from) ? { rows: this._auditMerge(null) } : { ...this._auditForScreen('custom', { from, to: o }), capped: !range.from };
+  }
   async _fetchRounds(preset, range) {
     const o = this._auditOldest();
     if (!o || !range.from) return this._fetchCompleteAuditRows(preset, range);
@@ -5508,7 +5515,7 @@ class Component extends DCLogic {
   // was at that moment.
   _timeline(rows, range, only) {
     const h = this._h, by = this._boxSpans(rows), today = this.isoOf(this.TODAY), nowMs = Date.now();
-    let from = range.from || this.isoOf(this.addDays(today, -29)), to = range.to && range.to < today ? range.to : today;
+    const to = range.to && range.to < today ? range.to : today, from = range.from || this.isoOf(this.addDays(to, -29));
     if (from > to) return h('div', { className: 'rg-none' }, h('b', null, 'ช่วงเวลานี้ยังมาไม่ถึง'));
     const a = this._ms(from + ' 00:00'), end = Math.min(this._ms(to + ' 00:00') + 864e5, nowMs), len = Math.max(end - a, 6e4), pc = ms => Math.min(100, Math.max(0, (ms - a) / len * 100));
     const at = this.state.histAt == null ? end : Math.min(end, Math.max(a, this.state.histAt)), live = at >= nowMs - 6e4, w = this._when(at), set = ms => this.setState({ histAt: ms >= end ? null : ms });
@@ -11861,7 +11868,7 @@ td.l{text-align:left;padding-left:4px}
     vals.setFiscalYear       = (e) => this.setState({ fiscalYear: parseInt(e.target.value, 10) });
     vals.dateRangeLabel      = _mkDRLabel(st.datePreset, st.fiscalYear, _dateRange);
     const q = (st.query || '').trim().toLowerCase();
-    const _hist = screen === 'history' && (st.histView === 'line' || st.histView === 'item') ? this._auditForScreen(st.datePreset, _dateRange) : { rows: [] };
+    const _hist = screen === 'history' && st.histView === 'line' ? this._lineForScreen(st.datePreset, _dateRange) : screen === 'history' && st.histView === 'item' ? this._auditForScreen(st.datePreset, _dateRange) : { rows: [] };
     const filtered = _hist.rows.filter(r => {
       if (r.cat !== 'dispense' && r.cat !== 'return' && r.cat !== 'undo') return false; // dispense, return and their corrections
       if (_dateRange.from && (r.date||'') < _dateRange.from) return false;
@@ -12173,7 +12180,7 @@ td.l{text-align:left;padding-left:4px}
     vals.adminFiscalYearOptionsEl = _mkFYOptions(st.aFiscalYear);
     vals.setAFiscalYear          = (e) => this.setState({ aFiscalYear: parseInt(e.target.value, 10) });
     vals.adminDateRangeLabel     = _mkDRLabel(st.aDatePreset, st.aFiscalYear, _adr);
-    const _aHist = screen === 'users' && st.currentUser && st.currentUser.role === 'admin' ? this._auditForScreen(st.aDatePreset, _adr) : { rows: [] };
+    const _aHist = screen === 'users' && st.currentUser && st.currentUser.role === 'admin' ? (st.aBox ? this._lineForScreen(st.aDatePreset, _adr) : this._auditForScreen(st.aDatePreset, _adr)) : { rows: [] };
     const _aPick = r => {
       const af = st.aFilter || 'all';
       if (af !== 'all' && this._auditView(r).f !== af) return false;
