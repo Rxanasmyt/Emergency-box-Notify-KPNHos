@@ -18,6 +18,7 @@ const admin = require('firebase-admin');
 const nodemailer = require('nodemailer');
 const { sendLine, PLACE: PLACE_COLOR } = require('./line');
 const { todo, buildDaily } = require('./daily-line');
+const { lastMonth, monthData, buildMonth } = require('./month-line');
 
 // ── Init Firebase Admin ────────────────────────────────────────
 let serviceAccount;
@@ -728,6 +729,23 @@ async function main() {
   if (wantMail && mail === false && !line && process.env.EMAIL_FROM) process.exit(1); // nothing got out
   if (line || mail) await markSentToday();
   await markDailyRunDone();
+  // never fails the morning run; a month that could not be sent is tried again tomorrow
+  if (!IS_MANUAL) await sendMonth(_notifSettings).catch(err => console.log(`::warning::สรุปรายเดือนยังไม่ได้ส่ง: ${err.message}`));
+}
+
+async function sendMonth(settings) {
+  const m = lastMonth(TODAY_ISO), ref = db.collection('app_settings').doc('notifications');
+  if ((settings.lineKinds || {}).month === false || settings.lastMonthSum === m.key) return;
+  const read = (name, field) => db.collection(name).where(field, '>=', m.from).where(field, '<=', m.to).get().then(s => s.docs.map(d => d.data()));
+  const [use, log, kpi] = await Promise.all([read('usage_log', 'recordedAt'), read('audit_log', 'date'), read('kpi_events', 'date')]);
+  const data = monthData({ use, log, ready: kpi.filter(e => e.type === 'readiness_snapshot') });
+  if (data.out.length || data.back || data.drugs.length) {
+    const x = buildMonth({ label: m.label, ...data }), ok = await sendLine(x.alt, x.card, x.text);
+    if (ok === null) return; // LINE is not set up
+    if (!ok) throw new Error('ส่ง LINE ไม่สำเร็จ');
+  }
+  await ref.set({ lastMonthSum: m.key }, { merge: true });
+  console.log(`📊 สรุปเดือน${m.label}: ✅`);
 }
 
 main().catch(err => { console.error(err); process.exit(1); });

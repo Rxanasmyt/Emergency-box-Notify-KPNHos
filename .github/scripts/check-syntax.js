@@ -91,7 +91,7 @@ while ((match = scriptRe.exec(html))) {
 
 // The LINE scripts run only when something happens in a ward: load them here, so a
 // typo stops the deploy instead of the next alert.
-for (const f of ['line', 'daily-line', 'usage-alert', 'problem-alert', 'return-alert', 'resolution-alert']) require(`./${f}.js`);
+for (const f of ['line', 'daily-line', 'month-line', 'usage-alert', 'problem-alert', 'return-alert', 'resolution-alert']) require(`./${f}.js`);
 console.log('✅ LINE scripts load');
 
 if (!count) {

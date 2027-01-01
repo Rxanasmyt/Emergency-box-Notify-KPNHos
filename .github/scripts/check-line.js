@@ -52,6 +52,9 @@ function samples() {
     out[`return ${qty} ${r && r.length}`] = B('return-alert')({ boxId: 'EB-1', dept: 'ER', receiver: 'ผู้รับ', retDate: t, usage: qty === '0' ? '' : 'A ใช้ 2, B ใช้ 1', time: '10:15', swapBox: qty === '0' ? '' : 'EB-5', ready: r });
   }
   out['return, several'] = B('return-alert')({ boxId: 'EB-1, EB-4, รถพยาบาล 1', dept: 'ER, WARD', receiver: 'ผู้รับ', retDate: t, usage: 'EB-1 (ER): A ใช้ 2, B ใช้ 1\nEB-4 (ER): ไม่ได้ใช้ยา\nรถพยาบาล 1 (WARD): ไม่ได้ใช้ยา', time: '10:15', swapBox: '', ready });
+  const M = require('./month-line'), month = d => M.buildMonth({ label: M.lastMonth(t).label, ...M.monthData(d) });
+  out.month = month({ use: [{ drugName: 'A inj.', qty: 5, source: 'return', boxId: 'EB-1', recordedAt: t }, { drugName: 'A inj.', qty: -2 }], log: ['ER', 'WARD', 'LR', 'ER'].map(dept => ({ cat: 'dispense', dept })).concat({ cat: 'return' }, { cat: 'check', action: 'ตรวจพบปัญหา (QR)' }, { cat: 'boxhist', eb: 'EB-2', date: t, action: `บันทึกยาที่ใช้: ${Array.from({ length: 10 }, (_, i) => `ยา ${i} ใช้ ${i + 1}`).join(', ')}` }), ready: [{ readyPct: 90 }, { readyPct: 81 }] });
+  out['month, nothing used'] = month({ use: [], log: [{ cat: 'dispense', dept: 'ER' }], ready: [] });
   for (const kind of ['expiry', 'boxopen', 'verify', 'reject']) for (const x of ['', 'ข้อความ']) out[`${kind} ${x}`] = B('resolution-alert')({ kind, boxId: 'EB-1', detail: x, action: x, note: x, resolvedBy: 'ผู้ทำ', date: t, time: '10:40' });
   return out;
 }

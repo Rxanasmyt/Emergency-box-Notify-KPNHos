@@ -1938,6 +1938,17 @@ html:has(.app-wrap), html:has(.app-wrap) body { overscroll-behavior: none; } /* 
 .app-toast { width: max-content; max-width: min(520px, calc(100vw - 28px)); box-sizing: border-box; }
 .mb .ut-d { display: block; padding: 11px 14px; } .mb .ut-n { margin-bottom: 3px; } .mb .ut-l { display: grid; grid-template-columns: minmax(0, 1fr) auto; min-height: 48px; gap: 0 10px; } .mb .ut-x { align-self: center; } .mb .ut-x > span { white-space: nowrap; } .mb .ut-st { grid-column: 2; grid-row: 1 / 3; align-self: center; } .mb .ut-l:not(.on) .ut-x { grid-row: 1 / 3; } .mb .ut-r { width: auto; text-align: left; } .mb .ut-l:not(.on) .ut-st + .ut-r { display: none; }
 @media (max-width: 480px) { .sc-line > span:first-child { flex: 1 1 100%; } .sc-line .sc-pick { flex: 1; justify-content: center; gap: 7px; padding: 0 8px; font-size: 14px; white-space: nowrap; } .mb-c { gap: 10px; padding: 8px 12px; } .mb-t, .mb-e { margin-left: 48px; } }
+
+/* ---- v2.90: next box in the success message, scanning into the several-boxes sheet ---- */
+.app-toast > div { min-width: 0; }
+.tn { flex: none; min-height: 40px; padding: 0 16px; border: 0; border-radius: 10px; background: #fff; color: #14506E; font: 700 14px/1.2 'IBM Plex Sans Thai', sans-serif; cursor: pointer; transition: background .15s, transform .1s; }
+.tn:hover { background: #E4EFF7; }
+.tn:active { transform: scale(.97); }
+@media (max-width: 480px) { .app-toast:has(.tn) { flex-wrap: wrap; width: calc(100vw - 28px); } .app-toast:has(.tn) > div { flex: 1; } .tn { flex: 1 0 100%; min-height: 44px; } }
+.mb-sc { width: 100%; justify-content: center; margin: 0 0 12px; min-height: 46px; }
+.sc-mf { padding: 4px 22px 20px; }
+.sc-mf p { margin: 0 0 12px; font-size: 15px; line-height: 1.5; color: #33485A; }
+.sc-mf b { margin-right: 8px; font-size: 17px; color: #0B7560; }
 </style>
 </helmet>
 
@@ -3131,6 +3142,7 @@ html:has(.app-wrap), html:has(.app-wrap) body { overscroll-behavior: none; } /* 
     <div class="app-toast" style="position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%); background: rgba(21,36,46,.92); backdrop-filter: blur(16px) saturate(1.6); -webkit-backdrop-filter: blur(16px) saturate(1.6); color: #fff; border-radius: 16px; padding: 14px 22px; display: flex; align-items: center; gap: 12px; box-shadow: 0 16px 48px rgba(20,40,55,.35), 0 4px 12px rgba(20,40,55,.15); animation: toastIn .5s cubic-bezier(.34,1.56,.64,1) both; z-index: 100;">
       <span style="flex: none; width: 26px; height: 26px; border-radius: 50%; background: #169C7F; display: flex; align-items: center; justify-content: center; animation: successPop .4s cubic-bezier(.34,1.56,.64,1) .15s both;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
       <div><div style="font-size: 13.5px; font-weight: 600;">{{ toastTitle }}</div><div style="font-size: 11.5px; color: #B6C6D0;">{{ toastSubtitle }}</div></div>
+      {{ toastNextEl }}
     </div>
   </sc-if>
 
@@ -3196,10 +3208,10 @@ html:has(.app-wrap), html:has(.app-wrap) body { overscroll-behavior: none; } /* 
   {{ refillEl }}
   {{ quickSearchEl }}
   {{ scanFabEl }}
-  {{ scanEl }}
   {{ handoverEl }}
   {{ usageSumEl }}
   {{ multiEl }}
+  {{ scanEl }}
   {{ voidUseEl }}
 
   <!-- Mobile bottom navigation bar -->
@@ -3279,6 +3291,7 @@ class Component extends DCLogic {
     showToast: false,
     toastTitle: '',
     toastSubtitle: '',
+    toastNext: null,
     shakeCount: 0,
     submitting: false,
     ghTrigger: 'idle',
@@ -3392,7 +3405,7 @@ class Component extends DCLogic {
   // and daysLeft shown in the alert banner could differ by ±1 from what
   // register/detail screens compute for the very same lot.
   // Must equal sw.js's CACHE_NAME suffix — .github/scripts/check-syntax.js fails the deploy if they differ.
-  get APP_VERSION() { return '2.89.0'; }
+  get APP_VERSION() { return '2.90.0'; }
   // Worked out once a minute: a single render asks for it hundreds of times, and
   // toLocaleString made that 85% of all the time spent drawing a screen.
   get TODAY() {
@@ -3784,9 +3797,10 @@ class Component extends DCLogic {
   // the same drug for the same patient within the last hour: often two people
   // writing down the same ampoule
   _pubTwice(log) {
-    const hn = (this.state.pubUsageHN || '').replace(/\s/g, ''), m = x => +x.slice(0, 2) * 60 + +x.slice(3, 5), now = this.nowTime(), today = this.isoOf(this.TODAY);
+    const hn = (this.state.pubUsageHN || '').replace(/\s/g, ''), m = x => +x.slice(0, 2) * 60 + +x.slice(3, 5), now = this.nowTime(), today = this.isoOf(this.TODAY), yday = this.isoOf(this.addDays(today, -1));
+    const ago = u => m(now) - m(u.recordedTime || '00:00') + (u.recordedAt === yday ? 1440 : 0); // also over midnight
     const wrong = this._fixReqs(this.BOXES.find(b => b.id === this.state.publicBoxId)).map(x => x.id); // being corrected already
-    return !hn ? [] : log.filter(u => !u.voided && !wrong.includes(u.id) && u.hn === hn && u.recordedAt === today && m(now) - m(u.recordedTime || '00:00') <= 60 && this._pubUseItems().some(it => it.name === u.drugName));
+    return !hn ? [] : log.filter(u => !u.voided && !wrong.includes(u.id) && u.hn === hn && (u.recordedAt === today || u.recordedAt === yday) && ago(u) <= 60 && this._pubUseItems().some(it => it.name === u.drugName));
   }
   async askPubFix(why) {
     const f = this.state.pubFix, boxId = this.state.publicBoxId, dept = this.state.pubPinVerified;
@@ -4040,10 +4054,10 @@ class Component extends DCLogic {
   async _setLineKind(kind, on) {
     if ((this.state.currentUser || {}).role !== 'admin' || this.state.lkBusy || this._isOffline()) return;
     this.setState({ lkBusy: true });
-    const ok = await window.EB_Notify.saveToFirestore({ lineKinds: { ...Object.fromEntries(['ret', 'done', 'step'].map(k => [k, window.EB_Notify.lineOn(k)])), [kind]: on } });
+    const ok = await window.EB_Notify.saveToFirestore({ lineKinds: { ...Object.fromEntries(['ret', 'done', 'step', 'month'].map(k => [k, window.EB_Notify.lineOn(k)])), [kind]: on } });
     this.setState({ lkBusy: false });
     if (!ok) { this.flash('⚠️ บันทึกไม่สำเร็จ — ตรวจสอบการเชื่อมต่ออินเทอร์เน็ตแล้วลองใหม่'); return; }
-    this.logAction({ cat: 'other', action: on ? 'เปิดแจ้งเตือน LINE' : 'ปิดแจ้งเตือน LINE', eb: '—', dept: '—', drug: { ret: 'รับคืนหรือแลกกล่อง', done: 'จัดการงานเสร็จ', step: 'กล่องรอตรวจสอบหรือถูกตีกลับ' }[kind] });
+    this.logAction({ cat: 'other', action: on ? 'เปิดแจ้งเตือน LINE' : 'ปิดแจ้งเตือน LINE', eb: '—', dept: '—', drug: { ret: 'รับคืนหรือแลกกล่อง', done: 'จัดการงานเสร็จ', step: 'กล่องรอตรวจสอบหรือถูกตีกลับ', month: 'สรุปรายเดือน' }[kind] });
   }
   // see dailyDue() in notify.js: the morning run has not happened, start it from here
   async _dailyBackup() {
@@ -4856,6 +4870,7 @@ class Component extends DCLogic {
     if (!k) return;
     this.setState({ loginIntent: '' });
     if (k.startsWith('box:')) { this._openWork(k.slice(4)); return; }
+    if (k === 'usage') { this.openUsageSum('prev'); return; }
     const group = { open: 'open', overdue: 'expiry', rejected: 'rejected', pending: 'pending' }[k];
     const t = (this._tasks || []).find(x => x.group === group);
     if (t) this._gotoTask(t);
@@ -6609,6 +6624,7 @@ class Component extends DCLogic {
     // instead of making the reader hunt for it among every other alert.
     const _sc = this.state._deepLinkGoto;
     if (_sc === 'dispense' || _sc === 'return') this.go('entry', () => this.go2(_sc));
+    else if (_sc === 'usage') this.setState({ loginIntent: 'usage' });
     else if (_sc === 'register') this.setState({ loginIntent: 'box:' + (this.state._deepLinkParams.boxId || '') });
     else if (_sc === 'problem' || _sc === 'box') { const id = this.state._deepLinkParams.boxId; if (this.BOXES.some(b => b.id === id)) this.setState({ screen: 'detail', selectedEB: id }); }
     else if (this.state._deepLinkGoto) this._armHighlightAlert(this.state._deepLinkGoto, this.state._deepLinkParams);
@@ -6827,13 +6843,25 @@ footer{margin-top:26px;display:flex;gap:40px;font-size:14px}@media print{button{
     if (preset === 'fiscal') { const fy = m >= 9 ? y : y - 1; return { from: `${fy}-10-01`, to: today, label: `ปีงบประมาณ ${fy + 544}` }; }
     return { from: this.isoOf(new Date(y, m, 1)), to: today, label: `${this.TH_MONTHS[m]} ${y + 543}` };
   }
+  // Until 24 Dec 2026 the drugs entered on the return form were kept only as text in
+  // the box history. Read them from there, unless that return has usage rows as well.
+  // (The monthly LINE summary does the same: month-line.js.)
+  _usageFromLog(log, use) {
+    const has = new Set(use.filter(u => (u.voidSource || u.source) === 'return').map(u => `${u.boxId}|${u.recordedAt}`)), back = {};
+    log.forEach(r => { if (r.cat === 'return') back[`${r.eb}|${r.date}`] = r.dept; });
+    return log.filter(r => r.cat === 'boxhist' && /^บันทึกยาที่ใช้: /.test(r.action || '') && !has.has(`${r.eb}|${r.date}`)).flatMap(r =>
+      r.action.replace(/^[^:]*: /, '').split(', ').map(t => /^(.*) ใช้ (\d+)$/.exec(t)).filter(Boolean).map(m => ({ boxId: r.eb, dept: back[`${r.eb}|${r.date}`] || '', drugName: m[1], qty: +m[2], source: 'return', recordedAt: r.date })));
+  }
   async openUsageSum(preset) {
     const u = this.state.currentUser;
     if (!u || u.role === 'nurse') return;
     const run = this._usRun = (this._usRun || 0) + 1, range = this._usageRange(preset);
     this.setState({ usSum: { preset, range, loading: true, rows: [], err: false } });
     let rows = [], err = false;
-    try { rows = await window.EB_Sync.fetchUsageLogRange(range.from, range.to); } catch (_) { err = true; }
+    try {
+      const [use, log] = await Promise.all([window.EB_Sync.fetchUsageLogRange(range.from, range.to), range.from < '2026-12-25' ? window.EB_Sync.fetchAuditRange(range.from, range.to) : []]);
+      rows = use.concat(this._usageFromLog(log, use));
+    } catch (_) { err = true; }
     // a slow answer for an earlier period, or after closing, must not come back
     if (run === this._usRun) this.setState({ usSum: { preset, range, loading: false, rows, err } });
   }
@@ -7103,7 +7131,7 @@ footer{margin-top:26px;display:flex;gap:40px;font-size:14px}@media print{button{
     let id = '', drug = '';
     try { const u = new URL(t); if (/\/drug(\.html)?$/.test(u.pathname)) drug = u.searchParams.get('id') || ''; else id = u.searchParams.get('id') || ''; } catch (_) { id = t; }
     const b = !drug && this.BOXES.find(x => x.id.toUpperCase() === id.trim().toUpperCase());
-    if (b) { this._scanPick(b.id); return true; }
+    if (b) { this._scanPick(b.id); return (this.state.scan || {}).mode !== 'multi'; }
     const old = !drug && this.RETIRED.find(x => x.id.toUpperCase() === id.trim().toUpperCase());
     if (old) { this._setScan({ note: old.renamedTo ? `${old.id} เปลี่ยนชื่อเป็น ${old.renamedTo} แล้ว กรุณาติด QR ใหม่` : `${old.id} พักใช้อยู่` }); return false; }
     this._setScan({ note: drug ? 'นี่คือ QR ข้อมูลยา กรุณาสแกน QR ที่ติดบนกล่อง' : 'QR นี้ไม่ใช่กล่องในระบบ' });
@@ -7112,6 +7140,7 @@ footer{margin-top:26px;display:flex;gap:40px;font-size:14px}@media print{button{
   _scanPick(id) {
     const sc = this.state.scan, b = this.BOXES.find(x => x.id === id);
     if (!sc || !b) return;
+    if (sc.mode === 'multi') { this._scanAdd(b); return; }
     this._scanStop();
     try { if (navigator.vibrate) navigator.vibrate(60); } catch (_) {}
     const out = !!(b.dispense && !b.receiver);
@@ -7122,6 +7151,16 @@ footer{margin-top:26px;display:flex;gap:40px;font-size:14px}@media print{button{
       return;
     }
     this._setScan({ hit: id, note: '', err: '' });
+  }
+  // several boxes: the camera stays on, every label adds its box to the list
+  _scanAdd(b) {
+    const m = this.state.multi;
+    if (!m || m.busy) return;
+    const ret = m.mode === 'return', has = m.sel.includes(b.id), out = b.dispense && !b.receiver;
+    const no = has ? '' : ret ? !out ? 'อยู่ในห้องยาแล้ว' : this._isOpened(b) ? 'เปิดใช้แล้ว ให้รับคืนทีละกล่อง' : '' : out ? 'จ่ายออกอยู่แล้ว' : this._multiCan('dispense', b) ? '' : 'ยังไม่ผ่านการตรวจสอบ';
+    if (!has && !no) { this.toggleMulti([b.id]); try { if (navigator.vibrate) navigator.vibrate(60); } catch (_) {} }
+    const note = no ? `${b.id} ${no}` : `${b.id} อยู่ในรายการแล้ว`;
+    if (this.state.scan.note !== note) this._setScan({ note });
   }
   // the one next step for a box, by where it is in its cycle
   _nextStep(b) {
@@ -7275,7 +7314,7 @@ footer{margin-top:26px;display:flex;gap:40px;font-size:14px}@media print{button{
       showResetBoxes: false, resetBoxesConfirmText: '', boxEd: null, boxRn: null,
       deptPinInputs: { ER: '', WARD: '', LR: '' }, deptPinMsg: '',
       nu_name: '', nu_username: '', nu_role: 'technician', nu_dept: 'ห้องยา', nu_pass: '',
-      showToast: false, toastTitle: '', toastSubtitle: '', shakeCount: 0, actionMsg: '',
+      showToast: false, toastTitle: '', toastSubtitle: '', toastNext: null, shakeCount: 0, actionMsg: '',
       confirm: null, ghTrigger: 'idle', ghPAT: '', notifyThresholdDays: '', sidebarOpen: false, _fsLastSentDate: '',
       histAll: false, auditFull: null, alertsAll: false, showRefill: false, _kpiAuditPending: false,
       scan: null, bkBusy: false, bkMsg: '',
@@ -8117,6 +8156,18 @@ footer{margin-top:26px;display:flex;gap:40px;font-size:14px}@media print{button{
     this._closeOpened(box, by, 'รับคืนกล่องเข้าห้องยาแล้ว');
     return used;
   }
+  // The button in the success message: the same kind of work on the next box, so a
+  // round of boxes needs no trip back to the picker. After a return that is the box
+  // that just came in; after a check it is the next one waiting for a check.
+  _nextBox(did, id) {
+    if (!did) return null;
+    const free = this.BOXES.filter(b => !(b.dispense && !b.receiver)), g = b => this._regStage(b);
+    const b = did === 'return' ? free.find(x => x.id === id && g(x) === 'none')
+      : did === 'verify' ? free.find(x => x.id !== id && g(x) === 'prepared')
+      : free.filter(x => x.id !== id && g(x) === 'none').sort((x, y) => !!y.rejectedAt - !!x.rejectedAt)[0];
+    return b ? { id: b.id, label: `${did === 'verify' ? 'ตรวจสอบ' : b.rejectedAt ? 'แก้ไข' : 'จัดเตรียม'} ${b.id} ต่อ` } : null;
+  }
+  _runNext(id) { clearTimeout(this._t); this.setState({ showToast: false }); this._openWork(id); }
   // ---------- several boxes at once ----------
   // Boxes come back (and go out) two or three at a time. state.multi = {mode, sel: [ids],
   // snap: {id: the lots on screen}, use: {id: {drug: {lot: qty}}}, who: {id: {hn, patient}},
@@ -8190,9 +8241,10 @@ footer{margin-top:26px;display:flex;gap:40px;font-size:14px}@media print{button{
       this.flash(`⚠️ ${good.length ? `บันทึกแล้ว ${good.length} กล่อง (${names}) · ` : ''}ยังไม่ได้บันทึก ${left.map(id => id + (err[id] ? ` ${err[id]}` : '')).join(' · ')}`);
       return;
     }
-    this.setState({ multi: null, showToast: true, toastTitle: ret ? `รับคืน ${good.length} กล่องเข้าห้องยาสำเร็จ` : `จ่าย ${good.length} กล่อง → ${m.dept} สำเร็จ`, toastSubtitle: names + (ret ? ' · ต่อไป: เติมยาและตรวจสอบ' : '') });
+    const next = ret ? this._nextBox('return', good[0].id) : null;
+    this.setState({ multi: null, showToast: true, toastNext: next, toastTitle: ret ? `รับคืน ${good.length} กล่องเข้าห้องยาสำเร็จ` : `จ่าย ${good.length} กล่อง → ${m.dept} สำเร็จ`, toastSubtitle: names + (ret ? ' · ต่อไป: เติมยาและตรวจสอบ' : '') });
     clearTimeout(this._t);
-    this._t = setTimeout(() => this.setState({ showToast: false }), 4200);
+    this._t = setTimeout(() => this.setState({ showToast: false }), next ? 9000 : 4200);
   }
   // expectedId: the box a confirm-dialog's safety checks were computed for (undefined
   // when called directly with no dialog in between, e.g. the plain submit button).
@@ -8208,7 +8260,7 @@ footer{margin-top:26px;display:flex;gap:40px;font-size:14px}@media print{button{
     if (this.state.currentUser && this.state.currentUser.role === 'nurse') { this.flash('บัญชีนี้ไม่มีสิทธิ์บันทึกรายการ'); return; }
     this.setState({ submitting: true });
     const m = this.state.formMode;
-    let msg, regSub = '';
+    let msg, regSub = '', nextOf = [''];
     if (m === 'register') {
       const { regEB } = this.state;
       if (expectedId !== undefined && expectedId !== regEB) {
@@ -8267,7 +8319,7 @@ footer{margin-top:26px;display:flex;gap:40px;font-size:14px}@media print{button{
           freshDrugs.map(d => ({ ...d, verified: true })), BD[regEB] || freshDrugs);
         if (!regOk) { this.setState({ submitting: false, regHadConfirm: hadConfirmed }); return; }
         msg = `ตรวจสอบและยืนยันลงทะเบียน ${regEB} สำเร็จ · ตรวจพบยาใกล้หมดอายุสุด: ${near || 'ไม่มีข้อมูล'}`;
-        regSub = 'ตรวจสอบครบแล้ว · พร้อมจ่าย';
+        regSub = 'ตรวจสอบครบแล้ว · พร้อมจ่าย'; nextOf = ['verify', regEB];
         this.logAction({ cat: 'register', action: 'ตรวจสอบ/ยืนยันลงทะเบียน', eb: regEB, dept: '—', drug: `เภสัชกรตรวจสอบยาครบทุกรายการ · ใกล้หมดอายุสุด: ${near}${this._samePerson(box.preparer, regChecker) ? ' · ผู้จัดและผู้ตรวจเป็นคนเดียวกัน' : ''}` });
         this.logBoxHist(regEB, `ยืนยันลงทะเบียน — ผ่านการตรวจสอบ (ตรวจโดย ${regChecker || '-'})`);
         this._logKpiRegTiming(regEB, 'verified', verifyStartedAt);
@@ -8295,7 +8347,7 @@ footer{margin-top:26px;display:flex;gap:40px;font-size:14px}@media print{button{
         if (!prepOk) { this.setState({ submitting: false }); return; }
         this._draftClear();
         msg = `จัดเตรียมกล่อง ${regEB} เรียบร้อย · รอเภสัชกรตรวจสอบก่อนจึงจะพร้อมจ่าย`;
-        regSub = 'บันทึกแล้ว · ขั้นต่อไป: เภสัชกรตรวจสอบ';
+        regSub = 'บันทึกแล้ว · ขั้นต่อไป: เภสัชกรตรวจสอบ'; nextOf = ['prepare', regEB];
         this.logAction({ cat: 'register', action: 'จัดเตรียมกล่อง', eb: regEB, dept: '—', drug: `จพ.จัดยาเข้ากล่อง รอเภสัชกรตรวจสอบ` });
         this._triggerStepAlert('verify', regEB, this.state.currentUser.name);
         this.logBoxHist(regEB, `จัดเตรียมกล่อง (จัดโดย ${regPreparer || '-'}) — รอเภสัชกรตรวจสอบ`);
@@ -8395,6 +8447,7 @@ footer{margin-top:26px;display:flex;gap:40px;font-size:14px}@media print{button{
         this._logKpiReturnLateness(resolvedSwapEB, swBox.expiry, swapReturnDate);
         this._triggerReturnAlert(resolvedSwapEB, swBox.dept || formDept, swapReceiver, swapReturnDate, this._returnUsageText(_swQr, _swPrevDrugsCheck, _swUsageCheck), dispEB);
         this._closeOpened(swBox, swapReceiver, 'แลกกล่องใหม่ให้หน่วยงานแล้ว');
+        nextOf = ['return', resolvedSwapEB];
       }
       msg = swapReturn ? `เปลี่ยนกล่อง: จ่าย ${dispEB} → ${formDept} · รับคืน ${resolvedSwapEB} สำเร็จ` : `จ่าย ${dispEB} → ${formDept} สำเร็จ`;
     }
@@ -8443,13 +8496,14 @@ footer{margin-top:26px;display:flex;gap:40px;font-size:14px}@media print{button{
           : '⚠️ บันทึกไม่สำเร็จ — ตรวจสอบการเชื่อมต่ออินเทอร์เน็ต');
         return;
       }
-      msg = `รับคืน ${retEB} เข้าห้องยาสำเร็จ`;
+      msg = `รับคืน ${retEB} เข้าห้องยาสำเร็จ`; nextOf = ['return', retEB];
       this._triggerReturnAlert(retEB, retBox.dept || '', retReceiver, retDate, this._returnUsageText(_retQr, _prevDrugsCheck, retDrugUsage));
     }
     const sub = m === 'register' ? regSub : m === 'dispense' ? 'บันทึกลงทะเบียนจ่ายแล้ว' : 'รับคืนแล้ว · พร้อมตรวจสอบ/จัดเตรียม';
-    this.setState({ showToast: true, toastTitle: msg, toastSubtitle: sub, submitting: false });
+    const next = this._nextBox(...nextOf);
+    this.setState({ showToast: true, toastNext: next, toastTitle: msg, toastSubtitle: sub, submitting: false });
     clearTimeout(this._t);
-    this._t = setTimeout(() => this.setState({ showToast: false }), 3600);
+    this._t = setTimeout(() => this.setState({ showToast: false }), next ? 9000 : 3600);
     this.resetForm(m);
   }
   printEBForm(layout = 'landscape1') {
@@ -9171,6 +9225,7 @@ td.l{text-align:left;padding-left:4px}
       showToast: st.showToast,
       toastTitle: st.toastTitle,
       toastSubtitle: st.toastSubtitle,
+      toastNextEl: !st.toastNext ? null : this._h('button', { type: 'button', className: 'tn', onClick: () => this._runNext(st.toastNext.id) }, st.toastNext.label),
       // auth
       authed: st.authed && !st.publicView,
       notAuthed: !st.authed && !st.publicView,
@@ -9243,9 +9298,9 @@ td.l{text-align:left;padding-left:4px}
     vals.scanPickEl = h('button', { type: 'button', className: 'sc-pick', onClick: () => this.openScan(this.state.formMode) }, scanIc(), 'สแกน QR บนกล่อง');
     vals.scanFabEl = st.authed && (st.screen === 'dashboard' || st.screen === 'history' || (st.screen === 'detail' && !st.editDrugs)) ? h('button', { type: 'button', className: 'sc-fab', onClick: () => this.openScan('') }, scanIc(), h('span', null, 'สแกน')) : null;
     vals.scanEl = !(st.scan && st.authed) ? null : (() => {
-      const sc = st.scan, b = sc.hit && (this.BOXES || []).find(x => x.id === sc.hit), close = () => this.closeScan();
+      const sc = st.scan, b = sc.hit && (this.BOXES || []).find(x => x.id === sc.hit), close = () => this.closeScan(), many = sc.mode === 'multi' ? (st.multi || { sel: [] }).sel : null;
       const again = () => { this._setScan({ hit: '', err: '', note: '' }); this._scanStart(); };
-      const head = h('div', { className: 'rf-head' }, h('div', null, h('h2', null, b ? b.id : 'สแกน QR บนกล่อง'), h('p', null, b ? 'กล่องที่สแกนได้' : 'ถือกล้องให้เห็น QR ทั้งดวง ระบบจะอ่านเอง')), h('button', { type: 'button', 'aria-label': 'ปิด', className: 'rf-x', onClick: close }, '×'));
+      const head = h('div', { className: 'rf-head' }, h('div', null, h('h2', null, b ? b.id : 'สแกน QR บนกล่อง'), h('p', null, b ? 'กล่องที่สแกนได้' : many ? 'สแกนต่อกันได้ทุกกล่อง ไม่ต้องกดอะไร' : 'ถือกล้องให้เห็น QR ทั้งดวง ระบบจะอ่านเอง')), h('button', { type: 'button', 'aria-label': 'ปิด', className: 'rf-x', onClick: close }, '×'));
       let body;
       if (b) {
         const out = !!(b.dispense && !b.receiver), g = this._regStage(b), exp = this.boxExpiryISO(b.id, this.BOX_DRUGS), short = this._shortDrugs((this.BOX_DRUGS || {})[b.id] || []), nx = this._nextStep(b);
@@ -9260,7 +9315,8 @@ td.l{text-align:left;padding-left:4px}
       } else body = h(React.Fragment, null,
         sc.err ? h('div', { className: 'sc-err', role: 'alert' }, h('p', null, sc.err), h('button', { type: 'button', className: 'rf-print ghost', onClick: again }, 'ลองเปิดกล้องอีกครั้ง'))
           : h('div', { className: 'sc-cam' }, h('video', { id: 'scanVideo', playsInline: true, muted: true, autoPlay: true, 'aria-label': 'ภาพจากกล้อง' }), h('i', { className: 'sc-fr' }), sc.note ? h('p', { role: 'status' }, sc.note) : null),
-        h('div', { className: 'sc-man' }, h('span', null, 'หรือแตะเลขกล่อง'), h('div', null, ...(this.BOXES || []).map(x => h('button', { key: x.id, type: 'button', onClick: () => this._scanPick(x.id) }, x.id)))));
+        many ? h('div', { className: 'sc-mf' }, h('p', { role: 'status' }, h('b', null, `${many.length} กล่อง`), many.join(', ') || 'ยังไม่ได้สแกน'), h('button', { type: 'button', className: 'rf-print', onClick: close }, many.length ? 'สแกนครบแล้ว' : 'กลับไปเลือกเอง'))
+          : h('div', { className: 'sc-man' }, h('span', null, 'หรือแตะเลขกล่อง'), h('div', null, ...(this.BOXES || []).map(x => h('button', { key: x.id, type: 'button', onClick: () => this._scanPick(x.id) }, x.id)))));
       return h('div', { className: 'rf-ov', onClick: close }, h('div', { className: 'rf sc', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'สแกน QR บนกล่อง', onClick: (e) => e.stopPropagation() }, head, body));
     })();
     const _bk = st._fsLastBackup, _bkDays = _bk ? -this.daysBetween(this.parse(_bk)) : -1;
@@ -9331,7 +9387,7 @@ td.l{text-align:left;padding-left:4px}
               h('div', { className: 'us-top' }, h('span', null, g.name), h('b', null, String(g.total))),
               h('div', { className: 'us-bar', style: { width: `${Math.max(4, g.total / max * 100)}%`, animationDelay: `${Math.min(i, 10) * 30}ms` } }, ...t.depts.filter(d => g.depts[d]).map(d => h('u', { key: d, style: { flexGrow: g.depts[d], background: DC[d] || '#6B7C8A' } }))),
               h('div', { className: 'us-by' }, t.depts.filter(d => g.depts[d]).map(d => `${d} ${g.depts[d]}`).join(' · ') + ` · จากกล่อง ${[...g.boxes].sort((a, b) => a.localeCompare(b, undefined, { numeric: true })).join(', ')}`))),
-            h('p', { className: 'us-note' }, `บันทึกผ่าน QR ${t.total - t.atReturn} หน่วย · กรอกตอนรับคืน ${t.atReturn} หน่วย (เริ่มเก็บตั้งแต่ 24 ธ.ค. 2569 ก่อนหน้านั้นมีเฉพาะที่บันทึกผ่าน QR)`))),
+            h('p', { className: 'us-note' }, `บันทึกผ่าน QR ${t.total - t.atReturn} หน่วย · กรอกตอนรับคืน ${t.atReturn} หน่วย`))),
         h('div', { className: 'rf-foot' }, h('button', { type: 'button', className: 'rf-print', disabled: s.loading || s.err || !t.drugs.length, onClick: () => this.printUsageSum() }, 'พิมพ์สรุป'))));
     })();
     vals.swapPlanEl = st.screen !== 'dashboard' ? null : (() => {
@@ -9856,10 +9912,11 @@ td.l{text-align:left;padding-left:4px}
         k === true ? h('span', { className: 'run-chip' }, 'แจ้งเสมอ')
           : h('button', { type: 'button', className: 'lk-s' + (on ? ' on' : ''), role: 'switch', 'aria-checked': on ? 'true' : 'false', 'aria-label': name, disabled: !!st.lkBusy, onClick: () => this._setLineKind(k, !on) }, h('i', null)));
     };
-    vals.lineKindsEl = screen !== 'notify' ? null : h('section', { className: 'st-c st-lk' }, h('header', null, h('h2', null, 'LINE ที่ส่งทันทีเมื่อเกิดเหตุการณ์')),
+    vals.lineKindsEl = screen !== 'notify' ? null : h('section', { className: 'st-c st-lk' }, h('header', null, h('h2', null, 'เลือกข้อความ LINE ที่ต้องการ')),
       _lk(true, 'หน่วยงานเปิดใช้กล่อง', 'บอกด้วยว่ามีกล่องไหนพร้อมแลก'), _lk(true, 'หน่วยงานพบปัญหาที่กล่อง', 'จากการตรวจกล่องผ่าน QR'),
       _lk('ret', 'รับคืนหรือแลกกล่องแล้ว', 'ยาที่ใช้ และจำนวนกล่องที่พร้อมจ่าย'), _lk('done', 'จัดการงานเสร็จแล้ว', 'ยาใกล้หมดอายุ และกล่องที่เปิดใช้'),
-      _lk('step', 'กล่องรอตรวจสอบหรือถูกตีกลับ', 'บอกเภสัชกรเมื่อจัดเตรียมเสร็จ และบอกผู้จัดเตรียมเมื่อต้องแก้ไข'));
+      _lk('step', 'กล่องรอตรวจสอบหรือถูกตีกลับ', 'บอกเภสัชกรเมื่อจัดเตรียมเสร็จ และบอกผู้จัดเตรียมเมื่อต้องแก้ไข'),
+      _lk('month', 'สรุปรายเดือน', 'เดือนละครั้ง รอบเช้าวันแรกของเดือน: ยาที่ใช้ และจำนวนครั้งที่จ่าย'));
     vals.tokenBadDash = _tk === 'bad' && !!st.currentUser && st.currentUser.role === 'admin';
     vals.goToken = () => this.go('notify', () => this.setState({ patOpen: true }));
     vals.weakPw = !!st.currentUser && this._isDefaultPw(st.currentUser);
@@ -10483,6 +10540,7 @@ td.l{text-align:left;padding-left:4px}
       return h('div', { className: 'rf-ov', onClick: () => this.closeMulti() }, h('div', { className: 'rf mb', role: 'dialog', 'aria-modal': 'true', 'aria-label': `${word}หลายกล่อง`, onClick: e => e.stopPropagation() },
         h('div', { className: 'rf-head' }, h('div', null, h('h2', null, m.review ? `ยืนยัน${word} ${n} กล่อง` : `${word}หลายกล่อง`), h('p', null, m.review ? 'ตรวจให้ตรงกับกล่องที่อยู่ตรงหน้า' : ret ? 'แตะกล่องที่ได้รับคืน แล้วใส่ยาเฉพาะกล่องที่มีการใช้' : 'เลือกหน่วยงาน แล้วแตะกล่องที่จะจ่าย')), h('button', { type: 'button', 'aria-label': 'ปิด', className: 'rf-x', disabled: m.busy, onClick: () => this.closeMulti() }, '×')),
         h('div', { className: 'rf-body', key: m.review ? 'v' : 'l' }, m.review ? review() : h(React.Fragment, null,
+          boxes.length ? h('button', { type: 'button', className: 'sc-pick mb-sc', onClick: () => this.openScan('multi') }, scanIc(), 'สแกน QR ทีละกล่อง') : null,
           ret ? null : h('div', { className: 'mb-d', role: 'group', 'aria-label': 'หน่วยงานที่รับกล่อง' }, ...['ER', 'WARD', 'LR'].map(d => h('button', { key: d, type: 'button', 'aria-pressed': m.dept === d, className: `p-${d.toLowerCase()}` + (m.dept === d ? ' on' : ''), onClick: () => this._setMulti({ dept: d }) }, d))),
           ...groups.map(([d, list]) => { const ids = list.filter(ok).map(b => b.id), all = ids.length > 0 && ids.every(x => m.sel.includes(x)); return h('section', { key: d || 'x', className: 'mb-g' },
             ret ? h('div', { className: 'mb-h' }, this._placeChip(d || '—'), ids.length > 1 ? h('button', { type: 'button', onClick: () => this.toggleMulti(ids) }, all ? 'ไม่เลือก' : `เลือกทั้ง ${ids.length} กล่อง`) : null) : null,
