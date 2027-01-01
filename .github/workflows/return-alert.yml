@@ -32,6 +32,10 @@ on:
         description: 'Time recorded (HH:MM, Bangkok)'
         required: true
         type: string
+      swapBox:
+        description: 'Box handed out in exchange (empty = none)'
+        required: false
+        type: string
 
 jobs:
   notify:
@@ -42,22 +46,22 @@ jobs:
       contents: read
 
     steps:
+      # no Node setup step: the runner already has one, and every second counts here
       - name: Checkout
         uses: actions/checkout@v4
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          sparse-checkout: .github/scripts
 
       - name: Send LINE alert via MOPH Notify
         run: node .github/scripts/return-alert.js
         env:
           MOPH_NOTIFY_CLIENT_KEY: ${{ secrets.MOPH_NOTIFY_CLIENT_KEY }}
           MOPH_NOTIFY_SECRET_KEY: ${{ secrets.MOPH_NOTIFY_SECRET_KEY }}
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }} # read only: which boxes are ready
           BOX_ID:   ${{ inputs.boxId }}
           DEPT:     ${{ inputs.dept }}
           RECEIVER: ${{ inputs.receiver }}
           RET_DATE: ${{ inputs.retDate }}
           USAGE:    ${{ inputs.usage }}
           TIME:     ${{ inputs.time }}
+          SWAP_BOX: ${{ inputs.swapBox }}

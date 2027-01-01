@@ -10,7 +10,7 @@ on:
   workflow_dispatch:
     inputs:
       kind:
-        description: 'Which alert this resolves: expiry or boxopen'
+        description: 'expiry / boxopen (job closed), verify (waiting for the pharmacist), reject (sent back)'
         required: true
         type: string
       boxId:
@@ -19,11 +19,11 @@ on:
         type: string
       detail:
         description: 'Drug name (expiry) or department (boxopen)'
-        required: true
+        required: false
         type: string
       action:
         description: 'The concrete action taken, as recorded'
-        required: true
+        required: false
         type: string
       note:
         description: 'Optional free-text note'
@@ -55,15 +55,11 @@ jobs:
       contents: read
 
     steps:
+      # no Node setup step: the runner already has one, and every second counts here
       - name: Checkout
         uses: actions/checkout@v4
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
         with:
-          node-version: '20'
-        # no npm ci — resolution-alert.js only uses Node's built-in `https`,
-        # same as usage-alert.js
+          sparse-checkout: .github/scripts
 
       - name: Send LINE alert via MOPH Notify
         run: node .github/scripts/resolution-alert.js

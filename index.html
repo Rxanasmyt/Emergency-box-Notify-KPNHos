@@ -1895,6 +1895,13 @@ html.tx1 .rf, html.tx1 .cf-card { zoom: 1.08; max-height: calc((100dvh - 32px) /
   .dp-b { padding: 0 8px !important; margin-right: -3px; }
   .dl-r { gap: 10px; } .dl-n { display: block; line-height: 1.5; } .dl-n > span, .dl-n > u { margin-right: 7px; }
 }
+/* v2.86: which LINE messages go out */
+.st-lk { margin-bottom: 18px; } .st-lk header { margin-bottom: 10px; }
+.lk { display: flex; align-items: center; gap: 14px; min-height: 58px; padding: 8px 0; border-top: 1px solid #EFF3F6; }
+.lk > div { flex: 1; min-width: 0; } .lk b { display: block; font-size: 14px; font-weight: 600; color: #15242E; } .lk small { display: block; margin-top: 2px; font-size: 13px; line-height: 1.5; color: #5C6D7B; }
+.lk-s { flex: none; display: grid; place-items: center; width: 56px; height: 44px; margin-right: -6px; padding: 0; border: 0; background: none; cursor: pointer; } .lk-s:disabled { opacity: .55; cursor: wait; }
+.lk-s i { position: relative; width: 44px; height: 26px; border-radius: 13px; background: #8A9AA5; transition: background .18s ease; } .lk-s i::after { content: ''; position: absolute; left: 3px; top: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(16,42,58,.3); transition: transform .2s cubic-bezier(.2,.8,.2,1); }
+.lk-s.on i { background: #0B7560; } .lk-s.on i::after { transform: translateX(18px); }
 </style>
 </helmet>
 
@@ -2984,9 +2991,9 @@ html.tx1 .rf, html.tx1 .cf-card { zoom: 1.08; max-height: calc((100dvh - 32px) /
           <header><h2>แจ้งเตือนประจำวัน</h2>{{ dailyRunChipEl }}</header>
           <div class="st-time"><b>09:00 น.</b><span>ทุกวัน เข้ากลุ่ม LINE และอีเมล<br>{{ notifyLastSentText }}</span></div>
           <dl class="st-dl">
-            <div><dt>วันจันทร์</dt><dd>รายงานครบทุกระดับ พร้อมสถานะทุกกล่อง</dd></div>
-            <div><dt>วันอื่น</dt><dd>ส่งเมื่อมียาวิกฤตหรือหมดอายุ</dd></div>
-            <div><dt>งานค้าง</dt><dd>เตือนซ้ำทุกวันจนกว่าจะบันทึกการดำเนินการ</dd></div>
+            <div><dt>วันจันทร์</dt><dd>สรุปงาน พร้อมสถานะทุกกล่อง</dd></div>
+            <div><dt>วันอื่น</dt><dd>LINE ใบเดียว บอกงานของแต่ละกล่อง ส่งเฉพาะวันที่มีงาน และเตือนซ้ำจนกว่าจะเสร็จ</dd></div>
+            <div><dt>อีเมล</dt><dd>วันจันทร์ และวันที่มียาต้องเปลี่ยนด่วน</dd></div>
           </dl>
           <div class="st-thr">
             <label for="st-thr">เตือนล่วงหน้าก่อนยาหมดอายุ</label>
@@ -3011,6 +3018,7 @@ html.tx1 .rf, html.tx1 .cf-card { zoom: 1.08; max-height: calc((100dvh - 32px) /
         </section>
         </div>
 
+        {{ lineKindsEl }}
         {{ tokenEl }}
         {{ backupEl }}
 
@@ -3347,7 +3355,7 @@ class Component extends DCLogic {
   // and daysLeft shown in the alert banner could differ by ±1 from what
   // register/detail screens compute for the very same lot.
   // Must equal sw.js's CACHE_NAME suffix — .github/scripts/check-syntax.js fails the deploy if they differ.
-  get APP_VERSION() { return '2.85.0'; }
+  get APP_VERSION() { return '2.86.0'; }
   // Worked out once a minute: a single render asks for it hundreds of times, and
   // toLocaleString made that 85% of all the time spent drawing a screen.
   get TODAY() {
@@ -3854,6 +3862,8 @@ class Component extends DCLogic {
   // ---- LINE messages: every one starts a GitHub Actions workflow, because the
   // MOPH Notify keys may not reach a browser. true = GitHub accepted it (204).
   // keepalive: the request survives the ward closing the page straight after.
+  // a hanging request would otherwise block every later try from this screen
+  _giveUp(ms) { const c = new AbortController(); setTimeout(() => c.abort(), ms); return c.signal; }
   async _startWorkflow(file, inputs) {
     let pat = (this.state.ghPAT || '').trim();
     try { for (let i = 0; i < 2 && !pat; i++) pat = await window.EB_Notify.loadGithubPAT(); } catch (_) {}
@@ -3862,7 +3872,7 @@ class Component extends DCLogic {
       if (i) await new Promise(ok => setTimeout(ok, 300));
       try {
         const res = await fetch(`https://api.github.com/repos/Rxanasmyt/Emergency-box-Notify-KPNHos/actions/workflows/${file}/dispatches`, {
-          method: 'POST', keepalive: true,
+          method: 'POST', keepalive: true, signal: this._giveUp(15000),
           headers: { 'Authorization': `Bearer ${pat}`, 'Accept': 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28', 'Content-Type': 'application/json' },
           body: JSON.stringify({ ref: 'claude/eloquent-heisenberg-vqrypu', inputs }),
         });
@@ -3915,16 +3925,37 @@ class Component extends DCLogic {
     return this._h('p', { className: 'pb-line ' + (l.s === 'sent' ? 'ok' : bad ? 'bad' : ''), role: 'status' },
       l.s === 'sent' ? 'ส่งคำแจ้งไป LINE ห้องยาแล้ว' : bad ? 'ยังส่งเข้า LINE ไม่ได้ กรุณาโทรแจ้งห้องยา' : 'กำลังส่งแจ้งไป LINE ห้องยา');
   }
+  async _setLineKind(kind, on) {
+    if ((this.state.currentUser || {}).role !== 'admin' || this.state.lkBusy || this._isOffline()) return;
+    this.setState({ lkBusy: true });
+    const ok = await window.EB_Notify.saveToFirestore({ lineKinds: { ...Object.fromEntries(['ret', 'done', 'step'].map(k => [k, window.EB_Notify.lineOn(k)])), [kind]: on } });
+    this.setState({ lkBusy: false });
+    if (!ok) { this.flash('⚠️ บันทึกไม่สำเร็จ — ตรวจสอบการเชื่อมต่ออินเทอร์เน็ตแล้วลองใหม่'); return; }
+    this.logAction({ cat: 'other', action: on ? 'เปิดแจ้งเตือน LINE' : 'ปิดแจ้งเตือน LINE', eb: '—', dept: '—', drug: { ret: 'รับคืนหรือแลกกล่อง', done: 'จัดการงานเสร็จ', step: 'กล่องรอตรวจสอบหรือถูกตีกลับ' }[kind] });
+  }
+  // see dailyDue() in notify.js: the morning run has not happened, start it from here
+  async _dailyBackup() {
+    const N = window.EB_Notify;
+    if (this.state.publicView || this._dailyBusy || navigator.onLine === false || !N || !N.dailyDue || !N.dailyDue(this.nowTime())) return;
+    this._dailyBusy = true;
+    try { if (await N.claimDaily()) await this._startWorkflow('daily-notify.yml', { source: 'scheduler' }); } catch (_) {} finally { this._dailyBusy = false; }
+  }
   // LINE cards after a finished job or a return: called only after the record is
   // saved. The person is told when it did not go out, the record stays.
   _triggerResolutionAlert(kind, boxId, detail, action, note, resolvedBy) {
     return this._lineAfterSave('resolution-alert.yml', { kind, boxId, detail, action, note: note || '', resolvedBy, date: this.isoOf(this.TODAY), time: this.nowTime() });
   }
   // usage = "Adrenaline ใช้ 2, …", never an HN
-  _triggerReturnAlert(boxId, dept, receiver, retDate, usage) {
-    return this._lineAfterSave('return-alert.yml', { boxId, dept: dept || '', receiver: receiver || '-', retDate, usage: usage || '', time: this.nowTime() });
+  _triggerReturnAlert(boxId, dept, receiver, retDate, usage, swapBox = '') {
+    return this._lineAfterSave('return-alert.yml', { boxId, dept: dept || '', receiver: receiver || '-', retDate, usage: usage || '', time: this.nowTime(), swapBox });
+  }
+  // the next person's turn: prepared (pharmacist) or sent back (technician)
+  _triggerStepAlert(kind, boxId, by, why) {
+    return this._lineAfterSave('resolution-alert.yml', { kind, boxId, detail: '', action: why || '', note: '', resolvedBy: by || '-', date: this.isoOf(this.TODAY), time: this.nowTime() });
   }
   async _lineAfterSave(file, inputs) {
+    const kind = file === 'return-alert.yml' ? 'ret' : ['verify', 'reject'].includes(inputs.kind) ? 'step' : 'done';
+    if (window.EB_Notify && window.EB_Notify.lineOn && !window.EB_Notify.lineOn(kind)) return;
     if (await this._startWorkflow(file, inputs) === false) this.flash(`บันทึก ${inputs.boxId} แล้ว แต่ส่ง LINE ไม่สำเร็จ`);
   }
 
@@ -4330,7 +4361,8 @@ class Component extends DCLogic {
     window.addEventListener('keydown', this._onEsc);
     this._onFocusIn = (e) => { if (!this._dlg) this._lastFocus = e.target; };
     document.addEventListener('focusin', this._onFocusIn);
-    this._onNotifySettings = () => { if (this.state.authed && window.EB_Notify) this.setState({ ...window.EB_Notify.lastRuns(), expiryAlerts: window.EB_Notify.findExpiringDrugs(this, window.EB_Notify.loadSettings().thresholdDays) }); };
+    if (!this.state.publicView) this._dailyI = setInterval(() => this._dailyBackup(), (4 + Math.random() * 2) * 60000);
+    this._onNotifySettings = () => { this._dailyBackup(); if (this.state.authed && window.EB_Notify) this.setState({ ...window.EB_Notify.lastRuns(), expiryAlerts: window.EB_Notify.findExpiringDrugs(this, window.EB_Notify.loadSettings().thresholdDays) }); };
     window.addEventListener('eb-notify-settings', this._onNotifySettings);
     // PWA install prompt
     this._onBeforeInstallPrompt = (e) => {
@@ -4602,12 +4634,22 @@ class Component extends DCLogic {
       this._openEntry('register', () => this.selectRegBox(t.boxId, { force: true }));
     } else if (t.goto === 'return') this._openEntry('return', () => this.selectRetBox(t.boxId));
   }
+  // A LINE link to a box that has to be prepared, checked or corrected. By the time
+  // it is tapped the box may be further on, then its page is shown instead.
+  _openWork(id) {
+    const b = this.BOXES.find(x => x.id === id);
+    if (!b) return;
+    const g = this._regStage(b), mine = (this.state.currentUser || {}).role !== 'nurse' && !(b.dispense && !b.receiver) && (g === 'none' || (g === 'prepared' && this._canVerifyReg()));
+    if (mine) this._openEntry('register', () => this.selectRegBox(id, { force: true }));
+    else this.go('detail', () => this.setState({ selectedEB: id }));
+  }
   // The login screen's urgent chips ("⚠️ เกินกำหนด" / "🔴 ตีกลับ" / "🟡 รอตรวจ") store an intent;
   // once the user is in (and past the tasks gate) jump straight to that kind of item.
   _applyLoginIntent() {
     const k = this.state.loginIntent;
     if (!k) return;
     this.setState({ loginIntent: '' });
+    if (k.startsWith('box:')) { this._openWork(k.slice(4)); return; }
     const group = { open: 'open', overdue: 'expiry', rejected: 'rejected', pending: 'pending' }[k];
     const t = (this._tasks || []).find(x => x.group === group);
     if (t) this._gotoTask(t);
@@ -4633,7 +4675,7 @@ class Component extends DCLogic {
     clearTimeout(this._t); clearTimeout(this._a);
     clearTimeout(this._saveSuccessT); clearTimeout(this._ghT);
     clearTimeout(this._deptPinMsgT);
-    clearTimeout(this._pubPinLockT); clearTimeout(this._verT); clearInterval(this._verI); clearTimeout(this._tasksFallbackT);
+    clearTimeout(this._pubPinLockT); clearTimeout(this._verT); clearInterval(this._verI); clearInterval(this._dailyI); clearTimeout(this._tasksFallbackT);
     clearInterval(this._openTick); clearInterval(this._notifyInterval); clearInterval(this._idleCountI); clearInterval(this._lockCountI);
     clearInterval(this._pubPinLockCountI);
     if (this._usageLogUnsub) this._usageLogUnsub();
@@ -6113,6 +6155,7 @@ class Component extends DCLogic {
     this.flash(`ตีกลับกล่อง ${boxId} ให้จพ.แก้ไขใหม่แล้ว`);
     this.logAction({ cat: 'register', action: 'ตีกลับให้แก้ไข', eb: boxId, dept: '—', drug: reason ? `เหตุผล: ${reason}` : 'เภสัชกร/แอดมินตีกลับให้จพ.แก้ไขใหม่' });
     this.logBoxHist(boxId, `เภสัชกร/แอดมินตีกลับให้จพ.แก้ไข${reason ? ' — ' + reason : ''}`);
+    this._triggerStepAlert('reject', boxId, (this.state.currentUser || {}).name, reason);
   }
   // A 'verified' (พร้อมจ่าย) box has no other path back to Stage 1 — selecting
   // it from the landing/chip picker must show a locked read-only summary
@@ -6348,6 +6391,7 @@ class Component extends DCLogic {
     // instead of making the reader hunt for it among every other alert.
     const _sc = this.state._deepLinkGoto;
     if (_sc === 'dispense' || _sc === 'return') this.go('entry', () => this.go2(_sc));
+    else if (_sc === 'register') this.setState({ loginIntent: 'box:' + (this.state._deepLinkParams.boxId || '') });
     else if (_sc === 'problem' || _sc === 'box') { const id = this.state._deepLinkParams.boxId; if (this.BOXES.some(b => b.id === id)) this.setState({ screen: 'detail', selectedEB: id }); }
     else if (this.state._deepLinkGoto) this._armHighlightAlert(this.state._deepLinkGoto, this.state._deepLinkParams);
     if (this.state._deepLinkGoto) this.setState({ _deepLinkGoto: '' }); // once: not again for the next person on this device
@@ -7944,6 +7988,7 @@ footer{margin-top:26px;display:flex;gap:40px;font-size:14px}@media print{button{
         msg = `จัดเตรียมกล่อง ${regEB} เรียบร้อย · รอเภสัชกรตรวจสอบก่อนจึงจะพร้อมจ่าย`;
         regSub = 'บันทึกแล้ว · ขั้นต่อไป: เภสัชกรตรวจสอบ';
         this.logAction({ cat: 'register', action: 'จัดเตรียมกล่อง', eb: regEB, dept: '—', drug: `จพ.จัดยาเข้ากล่อง รอเภสัชกรตรวจสอบ` });
+        this._triggerStepAlert('verify', regEB, this.state.currentUser.name);
         this.logBoxHist(regEB, `จัดเตรียมกล่อง (จัดโดย ${regPreparer || '-'}) — รอเภสัชกรตรวจสอบ`);
         this._logKpiRegTiming(regEB, 'prepared', prepStartedAt);
       }
@@ -8049,7 +8094,7 @@ footer{margin-top:26px;display:flex;gap:40px;font-size:14px}@media print{button{
         this.logAction({ cat: 'return', action: 'รับคืน', eb: resolvedSwapEB, dept: swBox.dept || formDept, drug: `รับคืน วันที่ ${this.fmtISO(swapReturnDate)} · โดย ${swapReceiver || '-'}`, on: swapReturnDate, out: swBox.dispense || '' });
         this.logBoxHist(resolvedSwapEB, `รับคืนจาก ${swBox.dept || formDept} วันที่ ${this.fmtISO(swapReturnDate)} (โดย ${swapReceiver || '-'})`);
         this._logKpiReturnLateness(resolvedSwapEB, swBox.expiry, swapReturnDate);
-        this._triggerReturnAlert(resolvedSwapEB, swBox.dept || formDept, swapReceiver, swapReturnDate, this._returnUsageText(_swQr, _swPrevDrugsCheck, _swUsageCheck));
+        this._triggerReturnAlert(resolvedSwapEB, swBox.dept || formDept, swapReceiver, swapReturnDate, this._returnUsageText(_swQr, _swPrevDrugsCheck, _swUsageCheck), dispEB);
         this._closeOpened(swBox, swapReceiver, 'แลกกล่องใหม่ให้หน่วยงานแล้ว');
       }
       msg = swapReturn ? `เปลี่ยนกล่อง: จ่าย ${dispEB} → ${formDept} · รับคืน ${resolvedSwapEB} สำเร็จ` : `จ่าย ${dispEB} → ${formDept} สำเร็จ`;
@@ -9487,7 +9532,7 @@ td.l{text-align:left;padding-left:4px}
       this.setState({ ghTrigger: 'loading', ghErr: '' });
       try {
         const res = await fetch('https://api.github.com/repos/Rxanasmyt/Emergency-box-Notify-KPNHos/actions/workflows/daily-notify.yml/dispatches', {
-          method: 'POST',
+          method: 'POST', signal: this._giveUp(20000),
           headers: { 'Authorization': `Bearer ${pat}`, 'Accept': 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28', 'Content-Type': 'application/json' },
           body: JSON.stringify({ ref: 'claude/eloquent-heisenberg-vqrypu' }),
         });
@@ -9519,6 +9564,17 @@ td.l{text-align:left;padding-left:4px}
         h('input', { id: 'st-pat', type: 'password', autoComplete: 'off', value: st.ghPAT, onInput: vals.setGithubPAT, onChange: () => {}, placeholder: 'github_pat_…' }),
         h('p', null, 'สร้างที่ github.com/settings/tokens แบบ Fine-grained จำกัดเฉพาะ repo นี้ และให้สิทธิ์ "Actions: Read and write" เท่านั้น'),
         h('p', { className: 'w' }, h('b', null, 'ห้ามใช้ PAT แบบ Classic ที่มีสิทธิ์เต็ม repo'), ' เพราะค่านี้เก็บใน Firestore ซึ่งทุกคนที่เปิดเว็บนี้อ่านได้ แม้ไม่ได้ล็อกอิน (ระบบใช้ anonymous auth)')) : null);
+    const _lk = (k, name, sub) => {
+      const on = k === true || !!(window.EB_Notify && window.EB_Notify.lineOn(k));
+      return h('div', { key: name, className: 'lk' },
+        h('div', null, h('b', null, name), h('small', null, sub)),
+        k === true ? h('span', { className: 'run-chip' }, 'แจ้งเสมอ')
+          : h('button', { type: 'button', className: 'lk-s' + (on ? ' on' : ''), role: 'switch', 'aria-checked': on ? 'true' : 'false', 'aria-label': name, disabled: !!st.lkBusy, onClick: () => this._setLineKind(k, !on) }, h('i', null)));
+    };
+    vals.lineKindsEl = screen !== 'notify' ? null : h('section', { className: 'st-c st-lk' }, h('header', null, h('h2', null, 'LINE ที่ส่งทันทีเมื่อเกิดเหตุการณ์')),
+      _lk(true, 'หน่วยงานเปิดใช้กล่อง', 'บอกด้วยว่ามีกล่องไหนพร้อมแลก'), _lk(true, 'หน่วยงานพบปัญหาที่กล่อง', 'จากการตรวจกล่องผ่าน QR'),
+      _lk('ret', 'รับคืนหรือแลกกล่องแล้ว', 'ยาที่ใช้ และจำนวนกล่องที่พร้อมจ่าย'), _lk('done', 'จัดการงานเสร็จแล้ว', 'ยาใกล้หมดอายุ และกล่องที่เปิดใช้'),
+      _lk('step', 'กล่องรอตรวจสอบหรือถูกตีกลับ', 'บอกเภสัชกรเมื่อจัดเตรียมเสร็จ และบอกผู้จัดเตรียมเมื่อต้องแก้ไข'));
     vals.tokenBadDash = _tk === 'bad' && !!st.currentUser && st.currentUser.role === 'admin';
     vals.goToken = () => this.go('notify', () => this.setState({ patOpen: true }));
     vals.weakPw = !!st.currentUser && this._isDefaultPw(st.currentUser);

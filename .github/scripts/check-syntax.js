@@ -89,6 +89,11 @@ while ((match = scriptRe.exec(html))) {
   console.log(`✅ HAD list in sync: ${app.length} drugs`);
 }
 
+// The LINE scripts run only when something happens in a ward: load them here, so a
+// typo stops the deploy instead of the next alert.
+for (const f of ['line', 'daily-line', 'usage-alert', 'problem-alert', 'return-alert', 'resolution-alert']) require(`./${f}.js`);
+console.log('✅ LINE scripts load');
+
 if (!count) {
   console.error('❌ no inline <script> tags found in index.html — the extraction regex may be broken, or index.html was restructured. Fix this check, do not just ignore it.');
   process.exit(1);

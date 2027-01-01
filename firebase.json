@@ -1,7 +1,7 @@
 {
   "hosting": {
     "public": ".",
-    "ignore": ["node_modules/**","scripts/**",".git/**","firebase-debug.log","firestore.rules","firebase.json",".firebaserc","*.md"],
+    "ignore": ["node_modules/**","scripts/**",".github/**",".git/**","firebase-debug.log","firestore.rules","firebase.json",".firebaserc","*.md"],
     "rewrites": [{"source": "**", "destination": "/index.html"}],
     "headers": [
       {"source": "**/*.js", "headers": [{"key": "Cache-Control", "value": "no-cache"}]},

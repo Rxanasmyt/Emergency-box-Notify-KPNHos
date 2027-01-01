@@ -65,6 +65,34 @@
     return r;
   }
 
+  // Which LINE messages go out, set by the admin. Opened boxes and ward problems
+  // always do. The two about preparing boxes are off until someone wants them.
+  const LINE_KINDS = { ret: true, done: true, step: false };
+  function lineOn(kind) {
+    const v = ((_fsSettingsCache || {}).lineKinds || {})[kind];
+    return v == null ? LINE_KINDS[kind] : !!v;
+  }
+
+  // The 09:00 run is started by an outside scheduler. When it has not happened ten
+  // minutes later, whichever screen is open starts it. One device gets to, again
+  // after 40 minutes if the run failed, 4 times a day at most; the script itself
+  // sends once a day whatever happens here.
+  function dailyDue(hhmm) {
+    const c = _fsSettingsCache || {}, t = todayBangkok(), k = c.dailyKick || {};
+    return !!c.lastDailyRunDate && !!c.githubPAT && hhmm >= '09:10' && hhmm < '20:00' && c.lastDailyRunDate < t && c.lastSentDate !== t
+      && !(k.d === t && (k.n >= 4 || Math.abs(Date.now() - k.ms) < 40 * 60000));
+  }
+  function claimDaily() {
+    const db = window.EB_Firebase.db, ref = db.collection('app_settings').doc('notifications'), t = todayBangkok(), id = Math.random().toString(36).slice(2);
+    return db.runTransaction(async tx => {
+      const c = (await tx.get(ref)).data() || {}, k = c.dailyKick || {}, same = k.d === t;
+      if (k.id === id) return true; // our own claim, the answer to it got lost
+      if (!c.lastDailyRunDate || c.lastDailyRunDate >= t || c.lastSentDate === t || (same && (k.n >= 4 || Math.abs(Date.now() - k.ms) < 40 * 60000))) return false;
+      tx.set(ref, { dailyKick: { d: t, n: (same ? k.n : 0) + 1, ms: Date.now(), id } }, { merge: true });
+      return true;
+    }).catch(() => false);
+  }
+
   function saveSettings(s) {
     if (!s) return;
     const { githubPAT, ...rest } = s;
@@ -281,7 +309,7 @@
     loadSettings,
     saveSettings,
     saveToFirestore,
-    lastRuns,
+    lastRuns, lineOn, dailyDue, claimDaily,
     checkAndNotify,
     findExpiringDrugs,
     buildAlertMessage,

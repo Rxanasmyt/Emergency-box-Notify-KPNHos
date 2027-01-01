@@ -60,21 +60,18 @@ jobs:
       contents: read
 
     steps:
+      # no Node setup step: the runner already has one, and every second counts here
       - name: Checkout
         uses: actions/checkout@v4
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
         with:
-          node-version: '20'
-        # no `npm ci` step — usage-alert.js only uses Node's built-in
-        # `https` module, nothing from .github/scripts/package.json
+          sparse-checkout: .github/scripts
 
       - name: Send LINE alert via MOPH Notify
         run: node .github/scripts/usage-alert.js
         env:
           MOPH_NOTIFY_CLIENT_KEY: ${{ secrets.MOPH_NOTIFY_CLIENT_KEY }}
           MOPH_NOTIFY_SECRET_KEY: ${{ secrets.MOPH_NOTIFY_SECRET_KEY }}
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }} # read only: which boxes are ready
           BOX_ID:    ${{ inputs.boxId }}
           DEPT:      ${{ inputs.dept }}
           DRUG_NAME: ${{ inputs.drugName }}
