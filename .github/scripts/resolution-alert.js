@@ -9,14 +9,15 @@ const KIND = {
 };
 function build({ kind, boxId, detail, action, note, resolvedBy, date, time }) {
   const k = KIND[kind] || KIND.expiry, open = kind === 'boxopen', job = open || k === KIND.expiry;
-  const uri = L.link({ goto: k.goto, boxId });
+  const many = boxId.split(', ').length; // "EB-1, EB-4" = prepared together
+  const uri = many > 1 ? L.link() : L.link({ goto: k.goto, boxId });
   return {
     alt: `${k.icon} ${boxId} ${k.title}${action ? ` · ${action}` : ''}`,
     text: [`${k.icon} ${k.title}`, `กล่อง ${boxId}${detail ? ` · ${detail}` : ''}`, action, note && `หมายเหตุ: ${note}`, `${k.who} ${resolvedBy} · ${L.when(date, time)}`, uri].filter(Boolean).join('\n'),
     card: L.eventCard({
-      color: k.color, title: k.title, boxId, dept: open ? detail : '', lead: action, leadColor: job ? L.TONE.ok : k.color,
+      color: k.color, title: k.title, boxId: many > 1 ? `${many} กล่อง` : boxId, dept: open ? detail : '', lead: many > 1 ? boxId : action, leadColor: job ? L.TONE.ok : k.color,
       rows: [!open && detail && L.row(job ? 'ยา' : 'รายละเอียด', detail), note && L.row('หมายเหตุ', note), L.row(k.who, resolvedBy), L.row('เวลา', L.when(date, time))],
-      label: k.label, uri,
+      label: many > 1 ? 'เปิดแอป' : k.label, uri,
     }),
   };
 }

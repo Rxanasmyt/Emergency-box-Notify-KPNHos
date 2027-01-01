@@ -55,6 +55,7 @@ function samples() {
   const M = require('./month-line'), month = d => M.buildMonth({ label: M.lastMonth(t).label, ...M.monthData(d) });
   out.month = month({ use: [{ drugName: 'A inj.', qty: 5, source: 'return', boxId: 'EB-1', recordedAt: t }, { drugName: 'A inj.', qty: -2 }], log: ['ER', 'WARD', 'LR', 'ER'].map(dept => ({ cat: 'dispense', dept })).concat({ cat: 'return' }, { cat: 'check', action: 'ตรวจพบปัญหา (QR)' }, { cat: 'boxhist', eb: 'EB-2', date: t, action: `บันทึกยาที่ใช้: ${Array.from({ length: 10 }, (_, i) => `ยา ${i} ใช้ ${i + 1}`).join(', ')}` }), ready: [{ readyPct: 90 }, { readyPct: 81 }] });
   out['month, nothing used'] = month({ use: [], log: [{ cat: 'dispense', dept: 'ER' }], ready: [] });
+  out['verify หลายกล่อง'] = B('resolution-alert')({ kind: 'verify', boxId: 'EB-1, EB-4', detail: '', action: '', note: '', resolvedBy: 'ผู้ทำ', date: t, time: '10:40' });
   for (const kind of ['expiry', 'boxopen', 'verify', 'reject']) for (const x of ['', 'ข้อความ']) out[`${kind} ${x}`] = B('resolution-alert')({ kind, boxId: 'EB-1', detail: x, action: x, note: x, resolvedBy: 'ผู้ทำ', date: t, time: '10:40' });
   return out;
 }

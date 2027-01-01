@@ -30,10 +30,13 @@ function todo({ expiry, opened, problems, fixes = [], summaries, daysUntil }) {
       [names.slice(0, 2).join('\n') + (names.length > 2 ? `\nและอีก ${names.length - 2} ตัว` : ''), join(`หมดอายุ ${a.expiryThai}`, list.every(x => x.actionStatus === 'acknowledged') && 'รับทราบแล้ว'), a.isOut && late && 'ให้หน่วยงานนำกล่องมาแลก'].filter(Boolean).join('\n'),
       { goto: 'expiry', drugName: a.drugName, expiry: a.expiry });
   });
+  // no ready box left in the pharmacy: an emergency box could not be exchanged, so
+  // boxes that only need preparing or checking are urgent, however long they have stood
+  const empty = !summaries.some(s => !s.isOut && s.stage === 'verified'), none = 'ห้องยาไม่มีกล่องพร้อมแลก';
   summaries.forEach(s => {
     if (!s.isOut && s.stage === 'none' && s.rejectedAt) add(s.boxId, 4, 'bad', 'ถูกส่งกลับให้แก้ไข', s.rejectedReason || 'ไม่ได้ระบุเหตุผล', { goto: 'register' });
-    else if (!s.isOut && s.stage === 'prepared') add(s.boxId, 5, 'warn', 'รอเภสัชกรตรวจสอบ', 'จัดเตรียมแล้ว ยังจ่ายไม่ได้', { goto: 'register' });
-    else if (!s.isOut && s.stage === 'none') add(s.boxId, 7, 'warn', 'รอจัดเตรียม', s.retDate ? `คืนเข้าห้องยา ${L.thaiDate(s.retDate)}` : 'ยังไม่มียาที่ตรวจสอบแล้ว', { goto: 'register' }, !!s.retDate && daysUntil(s.retDate) >= -7);
+    else if (!s.isOut && s.stage === 'prepared') add(s.boxId, 5, empty ? 'bad' : 'warn', 'รอเภสัชกรตรวจสอบ', empty ? none : 'จัดเตรียมแล้ว ยังจ่ายไม่ได้', { goto: 'register' });
+    else if (!s.isOut && s.stage === 'none') add(s.boxId, empty ? 5.5 : 7, empty ? 'bad' : 'warn', 'รอจัดเตรียม', join(s.retDate ? `คืนเข้าห้องยา ${L.thaiDate(s.retDate)}` : 'ยังไม่มียาที่ตรวจสอบแล้ว', empty && none), { goto: 'register' }, empty || !!s.retDate && daysUntil(s.retDate) >= -7);
     const out = s.isOut && s.dispense ? -daysUntil(s.dispense) : 0;
     if (out > 30) add(s.boxId, 8, 'warn', `อยู่ที่หน่วยงานมา ${out} วัน`, 'ควรรับคืนมาตรวจสอบ', { goto: 'box' }, false);
   });

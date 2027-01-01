@@ -730,11 +730,13 @@ async function main() {
   if (line || mail) await markSentToday();
   await markDailyRunDone();
   // never fails the morning run; a month that could not be sent is tried again tomorrow
-  if (!IS_MANUAL) await sendMonth(_notifSettings).catch(err => console.log(`::warning::สรุปรายเดือนยังไม่ได้ส่ง: ${err.message}`));
+  if (!IS_MANUAL) await sendMonth().catch(err => console.log(`::warning::สรุปรายเดือนยังไม่ได้ส่ง: ${err.message}`));
 }
 
-async function sendMonth(settings) {
+async function sendMonth() {
   const m = lastMonth(TODAY_ISO), ref = db.collection('app_settings').doc('notifications');
+  // read again: when the first read failed the settings are empty, and an old month would go out twice
+  const settings = (await ref.get()).data() || {};
   if ((settings.lineKinds || {}).month === false || settings.lastMonthSum === m.key) return;
   const read = (name, field) => db.collection(name).where(field, '>=', m.from).where(field, '<=', m.to).get().then(s => s.docs.map(d => d.data()));
   const [use, log, kpi] = await Promise.all([read('usage_log', 'recordedAt'), read('audit_log', 'date'), read('kpi_events', 'date')]);
