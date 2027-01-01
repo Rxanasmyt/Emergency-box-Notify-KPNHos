@@ -1004,3 +1004,10 @@ Direct request, after the admin shared a screenshot of a different hospital app'
   2. Usage on the return and swap forms remembers the lot (expiry) it was typed for (`_utNote`, `_utMoved`): when the lots are edited elsewhere meanwhile, that entry is taken out and asked for again instead of reducing another lot.
   3. `_auditRead` keeps a sent-back box "ถูกตีกลับ" through a new standard list or a new name, like the board does (`to` on each row; `_boxSpans` uses it).
   4. Renaming, taking out of use, new standard lists and several boxes at once were added to the simulation of weeks of work: register, totals, stock, sheets and LINE jobs agree.
+- **v3.2.6 — a ward entry that waited for a signal stays in its own round.** Where this disagrees with older notes above, this wins:
+  1. An opening, usage entry or check confirmed without a signal was saved later to whatever round the box was in by then: if the box had come back and gone out to the same ward again, the new round was marked opened and its stock reduced for the previous patient. `_pubNow()` now carries `round` (`EB_Sync.roundOf(box)` = dispense date + `dispensedTime`), and `openBoxTx`, `logUsageListTx` and `logBoxCheckTx` refuse (`NOT_OUT`) when the box is in another round. A new QR action that can wait must pass it too.
+  2. A refusal of a waiting entry was never seen while its dialog was open: `_pubRound()` cleared the form together with the message. `_pubTell` now always shows it as a toast as well.
+  3. A check that waited does not replace a newer one (`late`): an old "ปกติ" hid a problem a colleague had reported meanwhile.
+  4. Whether a usage entry belongs to the present opening is decided by `cycle`; the date (`recordedAt >= openedAt`) is only for old entries without one. An entry confirmed before midnight in a box opened after it was missing from the QR page and the return summary.
+  5. `_auditRead` keeps a renamed sent-back box "ถูกตีกลับ" whichever of the two rename entries is listed first.
+  6. The two-device test now includes renaming, retiring, standard lists and several boxes at once: no further fault.

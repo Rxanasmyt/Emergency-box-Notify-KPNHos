@@ -3470,7 +3470,7 @@ class Component extends DCLogic {
   // and daysLeft shown in the alert banner could differ by ±1 from what
   // register/detail screens compute for the very same lot.
   // Must equal sw.js's CACHE_NAME suffix — .github/scripts/check-syntax.js fails the deploy if they differ.
-  get APP_VERSION() { return '3.2.5'; }
+  get APP_VERSION() { return '3.2.6'; }
   // Worked out once a minute: a single render asks for it hundreds of times, and
   // toLocaleString made that 85% of all the time spent drawing a screen.
   get TODAY() {
@@ -3761,7 +3761,7 @@ class Component extends DCLogic {
   // ({open|use|check: {date, time, …}}, this page only) and saved by itself as soon as
   // there is a connection, with the time it was confirmed. Saving twice is not possible:
   // the same entry keeps the same mark (_runTx `sig`), also when an answer got lost.
-  _pubNow() { return { date: this.isoOf(this.TODAY), time: this.nowTime() }; }
+  _pubNow() { const b = this.BOXES.find(x => x.id === this.state.publicBoxId), r = (window.EB_Sync || {}).roundOf; return { date: this.isoOf(this.TODAY), time: this.nowTime(), ...(b && r ? { round: r(b) } : {}) }; }
   _pubNoAnswer(e) { return navigator.onLine === false || !e || !e.code || /^(unavailable|deadline-exceeded|aborted|cancelled|internal|unknown)$/.test(e.code); }
   _pubHold(mode, at) {
     this.setState(s => ({ pubUsageBusy: false, pubUsageMsg: '', pubWait: { ...s.pubWait, [mode]: at } }));
@@ -3794,6 +3794,7 @@ class Component extends DCLogic {
   _pubTell(mode, held, msg) {
     const s = this.state, here = s.pubOpenFlow && s.pubMode === mode;
     this._pubDrop(mode);
+    if (held && here && msg) this.flash('⚠️ ' + msg); // _pubRound() may clear the form and its message right after
     if (!held || here) { if (msg) this.setState({ pubUsageMsg: msg, pubUsageMsgOk: false }); return; }
     if (msg) this.flash('⚠️ ' + msg);
     if (!s.pubOpenFlow && mode !== 'open') this.setState({ pubOpenFlow: true, pubMode: mode, ...(msg ? { pubUsageMsg: msg } : {}) });
@@ -3807,7 +3808,7 @@ class Component extends DCLogic {
     const boxId = this.state.publicBoxId, dept = this.state.pubPinVerified;
     this.setState({ pubUsageBusy: true, pubUsageMsg: '' });
     try {
-      const r = await window.EB_Sync.openBoxTx(boxId, dept, date, time);
+      const r = await window.EB_Sync.openBoxTx(boxId, dept, date, time, at.round);
       this.BOXES = this.BOXES.map(b => b.id === boxId ? { ...b, openedAt: r.openedAt, openedTime: r.openedTime, cycle: r.cycle } : b);
       this.setState({ pubUsageBusy: false });
       this._pubTell('open', held);
@@ -3838,7 +3839,7 @@ class Component extends DCLogic {
     const check = { date: at.date, time: at.time, ok: c.ok, why: c.ok ? [] : c.why, note, by };
     this.setState({ pubUsageBusy: true, pubUsageMsg: '' });
     try {
-      const res = await window.EB_Sync.logBoxCheckTx(boxId, dept, check);
+      const res = await window.EB_Sync.logBoxCheckTx(boxId, dept, check, at.round, !!held);
       this.setState({ pubUsageBusy: false, pubChkDone: check });
       this._pubTell('check', held);
       const text = c.ok ? 'ปกติ' : `พบปัญหา: ${this.checkText(check)}`;
@@ -3918,14 +3919,14 @@ class Component extends DCLogic {
   _pubKeep() {
     const s = this.state, b = this.BOXES.find(x => x.id === s.publicBoxId);
     if (!b || !s.pubPinVerified) return;
-    try { sessionStorage.setItem('eb_pub', JSON.stringify({ box: b.id, out: b.dispense, dept: s.pubPinVerified, at: Date.now(), use: this._pubUseItems(), by: (s.pubChk.by || '').trim() })); } catch (_) {}
+    try { sessionStorage.setItem('eb_pub', JSON.stringify({ box: b.id, out: `${b.dispense}|${b.dispensedTime || ''}`, dept: s.pubPinVerified, at: Date.now(), use: this._pubUseItems(), by: (s.pubChk.by || '').trim() })); } catch (_) {}
   }
   _pubResume() {
     const s = this.state, b = this.BOXES.find(x => x.id === s.publicBoxId);
     if (!b || s.pubPinVerified === b.dept) return;
     let k = null;
     try { k = JSON.parse(sessionStorage.getItem('eb_pub') || 'null'); } catch (_) {}
-    if (!k || k.box !== b.id || k.out !== b.dispense || k.dept !== b.dept || !(Date.now() - k.at < 30 * 60000)) return;
+    if (!k || k.box !== b.id || k.out !== `${b.dispense}|${b.dispensedTime || ''}` || k.dept !== b.dept || !(Date.now() - k.at < 30 * 60000)) return;
     const live = (this.BOX_DRUGS || {})[b.id] || [], use = {};
     (Array.isArray(k.use) ? k.use : []).forEach(it => {
       const d = live[it.drugIdx], l = d && (d.lots || [])[it.lotIdx];
@@ -4166,7 +4167,7 @@ class Component extends DCLogic {
     const box = this.BOXES.find(b => b.id === boxId), dept = this.state.pubPinVerified || (box ? box.dept : ''); // the ward that entered its PIN; refused if the box has moved on
     const today = at.date, nowT = at.time;
     try {
-      const result = await window.EB_Sync.logUsageListTx(boxId, dept, items, hn, patient, today, nowT, given, this._pubTry, by);
+      const result = await window.EB_Sync.logUsageListTx(boxId, dept, items, hn, patient, today, nowT, given, this._pubTry, by, at.round);
       this._pubTry = '';
       this.BOX_DRUGS = { ...(this.BOX_DRUGS || {}), [boxId]: this.withHad(result.drugs) };
       this.setState(s => ({
@@ -5472,8 +5473,8 @@ class Component extends DCLogic {
       // a box that was sent back stays so through a new standard list or a new name
       let to = v.to;
       if (r.cat === 'register' && was && was.k === 'reject' && /^แก้รายการยามาตรฐาน/.test(act)) to = was;
-      if (r.cat === 'register' && /^เปลี่ยนชื่อเป็น /.test(act)) named[act.slice(15)] = was;
-      if (r.cat === 'register' && /^เปลี่ยนชื่อมาจาก /.test(act) && (named[box] || {}).k === 'reject') to = named[box];
+      if (r.cat === 'register' && /^เปลี่ยนชื่อเป็น /.test(act)) named[act.slice(16)] = was;
+      if (r.cat === 'register' && /^เปลี่ยนชื่อมาจาก /.test(act)) { const o = named[box] || st[act.slice(17)]; if (o && o.k === 'reject') to = o; } // the two entries of a rename may come in either order
       if (box && to) st[box] = to;
       const now = box ? st[box] : null;
       out[i] = { r, v, to, box, st: now, moved: !!(to && (!was || was.k !== now.k || was.d !== now.d)), dup: !!v.twin && (seen[r.eb + r.date] || []).some(m => Math.abs(m - min(r)) < 3) };
@@ -7507,7 +7508,7 @@ footer{margin-top:26px;display:flex;gap:40px;font-size:14px}@media print{button{
     if (this._cycId !== id || !this._cycRows) return null;
     const by = {};
     this._usageView(this._cycRows).forEach(u => {
-      if (u.voided || u.voidOf || u.source === 'return' || !(u.qty > 0) || (u.recordedAt || '') < b.openedAt || u.dept !== b.dept || (u.cycle || '') !== (b.cycle || '')) return;
+      if (u.voided || u.voidOf || u.source === 'return' || !(u.qty > 0) || (!u.cycle && (u.recordedAt || '') < b.openedAt) || u.dept !== b.dept || (u.cycle || '') !== (b.cycle || '')) return;
       by[u.drugName] = (by[u.drugName] || 0) + u.qty;
     });
     return Object.keys(by).map(name => ({ name, qty: by[name] }));
@@ -10704,7 +10705,7 @@ td.l{text-align:left;padding-left:4px}
         const itemList = list => h('ul', { className: 'pb-list' }, ...list.map(it => h('li', { key: it.drugIdx + '_' + it.lotIdx }, h('span', null, it.name, it.expiry ? h('small', { className: it.expiry < today ? 'bad' : '' }, `EXP ${this._dNum(it.expiry)}${it.expiry < today ? ' หมดอายุแล้ว' : ''}`) : null), h('b', null, `× ${it.qty}`))));
         const who = (hn, patient, given, by) => h('div', { className: 'pb-who' }, h('span', null, 'HN ', h('b', null, hn)), patient ? h('span', null, patient) : null, given ? h('span', null, this._givenText({ givenAt: given, recordedAt: today })) : null, by ? h('span', null, `บันทึกโดย ${by}`) : null);
         // only this dispense cycle: earlier entries are other wards' patients
-        const log = pubBox.openedAt ? this._usageView(st.pubUsageLog).filter(u => u.source !== 'return' && (u.recordedAt || '') >= pubBox.openedAt && u.dept === pubBox.dept) : [];
+        const log = pubBox.openedAt ? this._usageView(st.pubUsageLog).filter(u => u.source !== 'return' && (u.cycle || (u.recordedAt || '') >= pubBox.openedAt) && u.dept === pubBox.dept) : [];
         const chk = this.boxCheck(pubBox), cf = st.pubChk;
         const opened = isOut && !!pubBox.openedAt, act = opened ? this._openAct(pubBox, st.pubOpenAct) : null;
         const step = this._pubStep();

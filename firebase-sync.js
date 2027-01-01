@@ -837,12 +837,17 @@ function _nearOf(id,was,drugs){
   const now=component.regNearISOof(id,{[id]:drugs})||'';
   return now===(was||'')?{}:{expiry:now,nearDrug:now?component.nearDrugOf(id,{[id]:drugs}):''};
 }
-function openBoxTx(boxId,dept,date,time){
+// round = `_roundOf(box)` on the phone when the ward confirmed. An entry that waited for a
+// signal must not land in a later round of the same box at the same ward.
+function _roundOf(b){return `${b.dispense||''}|${b.dispensedTime||''}`;}
+function _checkRound(b,round){if(round!==undefined&&round!==_roundOf(b))throw _txErr('NOT_OUT','กล่องนี้ถูกรับคืนและจ่ายออกรอบใหม่แล้ว รายการนี้ยังไม่ได้บันทึก กรุณาแจ้งห้องยา');}
+function openBoxTx(boxId,dept,date,time,round){
   if(!db)return Promise.reject(new Error('no-db'));
   const ref=db.collection(C.boxes).doc(boxId),cycle=db.collection(C.usageLog).doc().id;
   return _runTx(ref,tx=>tx.get(ref).then(s=>{
     const b=s.exists?s.data():{};
     if(!(b.dispense&&!b.receiver)||(b.dept||'')!==dept)throw _txErr('NOT_OUT','กล่องนี้ไม่ได้อยู่ที่หน่วยงานนี้แล้ว — รีเฟรชหน้าแล้วลองใหม่');
+    _checkRound(b,round);
     if(b.openedAt)return {openedNow:false,openedAt:b.openedAt,openedTime:b.openedTime||'',cycle:b.cycle||''};
     const box={openedAt:date,openedTime:time,cycle,usedAt:'',lineOpen:_lineNew(cycle)};
     tx.update(ref,box);
@@ -851,7 +856,7 @@ function openBoxTx(boxId,dept,date,time){
 }
 // givenAt ('YYYY-MM-DD HH:MM', '' = now): when the drug was given, if it is written
 // down later. recordedAt stays the time of writing, every report goes by that.
-function logUsageListTx(boxId,dept,items,hn,patientName,recordedAt,recordedTime,givenAt='',sig='',by=''){
+function logUsageListTx(boxId,dept,items,hn,patientName,recordedAt,recordedTime,givenAt='',sig='',by='',round){
   if(!db)return Promise.reject(new Error('no-db'));
   if(!items||!items.length||items.some(it=>!(it.qty>0)))return Promise.reject(_txErr('BAD_QTY','จำนวนต้องมากกว่า 0'));
   const boxRef=db.collection(C.boxes).doc(boxId);
@@ -860,6 +865,7 @@ function logUsageListTx(boxId,dept,items,hn,patientName,recordedAt,recordedTime,
   return _runTx(boxRef,(tx,op)=>Promise.all([tx.get(boxRef),tx.get(drugsRef)]).then(([boxSnap,drugsSnap])=>{
     const boxData=boxSnap.exists?boxSnap.data():{};
     if(!(boxData.dispense&&!boxData.receiver)||(dept&&(boxData.dept||'')!==dept))throw _txErr('NOT_OUT','กล่องนี้ไม่ได้อยู่ที่หน่วยงานนี้แล้ว — รีเฟรชหน้าแล้วลองใหม่');
+    _checkRound(boxData,round);
     const drugs=((drugsSnap.exists?drugsSnap.data().drugs:null)||[]).map(d=>({...d,lots:(d.lots||[]).map(l=>({...l}))}));
     items.forEach(it=>{
       const drug=drugs[it.drugIdx],lot=drug&&drug.lots[it.lotIdx];
@@ -899,7 +905,7 @@ function voidUsageTx(id,info){
     return Promise.all([tx.get(boxRef),tx.get(drugsRef)]).then(([bs,ds])=>{
       const b=bs.exists?bs.data():{},ts=firebase.firestore.FieldValue.serverTimestamp();
       let drugs=null;
-      if(u.source!=='return'&&b.dispense&&!b.receiver&&b.openedAt&&(b.cycle||'')===(u.cycle||'')&&u.recordedAt>=b.openedAt&&u.dept===b.dept){
+      if(u.source!=='return'&&b.dispense&&!b.receiver&&b.openedAt&&(b.cycle||'')===(u.cycle||'')&&(u.cycle||u.recordedAt>=b.openedAt)&&u.dept===b.dept){
         const all=((ds.exists?ds.data().drugs:null)||[]).map(d=>({...d,lots:(d.lots||[]).map(l=>({...l}))}));
         const lots=all.filter(d=>d.name===u.drugName).flatMap(d=>d.lots).filter(l=>u.expiry===undefined||(l.expiry||'')===u.expiry);
         if(lots.length===1){lots[0].qty=(+lots[0].qty||0)+u.qty;delete lots[0].depleted;drugs=all;}
@@ -960,12 +966,16 @@ function keepFixTx(boxId,id,by){
 }
 // The ward's check of a box it is holding. Refused once the box has gone back
 // or moved to another department.
-function logBoxCheckTx(boxId,dept,check){
+// late = it waited for a signal: a newer result of a colleague stays (an old "normal" hid a
+// problem reported meanwhile). Not for a direct one, phone clocks differ.
+function logBoxCheckTx(boxId,dept,check,round,late){
   if(!db)return Promise.reject(new Error('no-db'));
   const ref=db.collection(C.boxes).doc(boxId);
   return _runTx(ref,tx=>tx.get(ref).then(s=>{
     const b=s.exists?s.data():{};
     if(!(b.dispense&&!b.receiver)||(b.dept||'')!==dept)throw _txErr('NOT_OUT','กล่องนี้ไม่ได้อยู่ที่หน่วยงานนี้แล้ว — รีเฟรชหน้าแล้วลองใหม่');
+    _checkRound(b,round);
+    if(late&&b.check&&`${b.check.date} ${b.check.time}`>`${check.date} ${check.time}`)throw _txErr('NOT_OUT','มีผลตรวจที่ใหม่กว่าของกล่องนี้แล้ว ผลตรวจที่รอสัญญาณยังไม่ได้บันทึก กรุณาตรวจสอบอีกครั้ง');
     // the same problem reported again is not news: keep the pharmacy's
     // acknowledgement and tell the caller, so LINE is not sent twice
     const p=b.check,same=!!p&&p.ok===false&&check.ok===false&&p.date>=b.dispense&&(p.note||'')===(check.note||'')&&JSON.stringify([...(p.why||[])].sort())===JSON.stringify([...(check.why||[])].sort());
@@ -1346,5 +1356,5 @@ function fetchBackup(){
     return [name,rows];
   }))).then(Object.fromEntries);
 }
-window.EB_Sync={fetchBackup,startLoginBoxes,stopLoginBoxes,whenAuthReady,initUsersOnly,initFirebaseSync,startPublicSync,stopSync,stopAll,logAudit,syncBoxes,syncUsers,patchUser,deleteUser,guardedAdminChangeTx,boxTx,syncBoxDrugs,resetBoxesBatch,returnBoxAndDrugsTx,undoInfo,undoTx,saveEditDrugsTx,saveBoxStdTx,setBoxRetiredTx,renameBoxTx,lineTx,remindTx,openBoxTx,logUsageListTx,voidUsageTx,noUseTx,askFixTx,keepFixTx,logBoxCheckTx,ackBoxCheckTx,listenUsageLog,listenAllUsageLog,getDeptPins,syncDeptPins,fetchAuditRange,fetchUsageLogRange,fetchBoxHistory,fetchSheets,logKpiEvent,fetchKpiEvents,listenKpiEvents,logKpiInvestigation,fetchKpiInvestigations,listenKpiInvestigations,syncExpiryAction,listenExpiryActions,syncBoxOpenAction,listenBoxOpenActions};
+window.EB_Sync={roundOf:_roundOf,fetchBackup,startLoginBoxes,stopLoginBoxes,whenAuthReady,initUsersOnly,initFirebaseSync,startPublicSync,stopSync,stopAll,logAudit,syncBoxes,syncUsers,patchUser,deleteUser,guardedAdminChangeTx,boxTx,syncBoxDrugs,resetBoxesBatch,returnBoxAndDrugsTx,undoInfo,undoTx,saveEditDrugsTx,saveBoxStdTx,setBoxRetiredTx,renameBoxTx,lineTx,remindTx,openBoxTx,logUsageListTx,voidUsageTx,noUseTx,askFixTx,keepFixTx,logBoxCheckTx,ackBoxCheckTx,listenUsageLog,listenAllUsageLog,getDeptPins,syncDeptPins,fetchAuditRange,fetchUsageLogRange,fetchBoxHistory,fetchSheets,logKpiEvent,fetchKpiEvents,listenKpiEvents,logKpiInvestigation,fetchKpiInvestigations,listenKpiInvestigations,syncExpiryAction,listenExpiryActions,syncBoxOpenAction,listenBoxOpenActions};
 })();
