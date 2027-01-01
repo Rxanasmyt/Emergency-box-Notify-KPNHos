@@ -1288,9 +1288,6 @@ select:focus-visible, textarea:focus-visible, [role="button"]:focus-visible {
   .alert-banner-critical { flex-direction: row !important; flex-wrap: wrap; align-items: center !important; }
   .alert-banner-critical > div:nth-child(2) { flex: 1 1 0; }
   .alert-banner-critical > button { flex: 1 0 100%; }
-  .detect-banner { flex-direction: column; }
-  .detect-banner > div { flex: none !important; width: auto !important; }
-  .detect-banner > div + div { border-left: 0 !important; border-top: 1px solid #CBE3EE; }
   .eb-chips { flex: 1 1 100% !important; display: grid !important; grid-template-columns: repeat(5, 1fr); gap: 6px !important; }
   .eb-chips > button { padding: 0 2px !important; justify-content: center; font-size: 12px !important; gap: 4px !important; }
   .dt-head { display: none !important; }
@@ -1961,6 +1958,49 @@ html:has(.app-wrap), html:has(.app-wrap) body { overscroll-behavior: none; } /* 
 .ud-sure { display: flex; align-items: center; gap: 11px; margin-top: 16px; padding: 12px 14px; border-radius: 12px; background: #FFF6E5; color: #5E3F00; font-size: 14px; font-weight: 600; line-height: 1.5; cursor: pointer; } .ud-sure input { flex: none; width: 21px; height: 21px; margin: 0; accent-color: #165C88; }
 .lg-r.void .lg-m b, .lg-r.void .lg-m p { text-decoration: line-through; color: #5C6D7B; } .lg-m em { padding: 1px 8px; border-radius: 6px; background: #E9EFF3; color: #3F5462; font-size: 12.5px; font-style: normal; font-weight: 600; }
 .rg-r.void .rg-d, .rg-r.void [data-l="จ่ายออก"] b { opacity: .6; text-decoration: line-through; }
+/* ===== v2.94: the register form is the printed box label on screen ===== */
+.pp-eb { margin-bottom: 16px; }
+.pp-w { container-type: inline-size; margin-bottom: 20px; }
+.pp { max-width: 980px; margin: 0 auto; padding: 20px 16px 22px; border: 1px solid #C9D3DA; border-radius: 4px; background: #fff; box-shadow: 0 1px 2px rgba(20,40,55,.08), 0 10px 28px rgba(20,40,55,.10); color: #111C24; font-size: 15px; animation: ppIn .3s cubic-bezier(.2,.8,.2,1) both; }
+@keyframes ppIn { from { opacity: 0; transform: translateY(8px); } }
+.pp header { display: grid; gap: 12px; margin-bottom: 12px; }
+.pp-id { display: flex; align-items: baseline; gap: 10px; border-bottom: 1px solid #33424D; padding-bottom: 5px; } .pp-id > span { font-weight: 700; } .pp-id > b { font-size: 23px; line-height: 1.2; } .pp-id > i { margin-left: auto; font-style: normal; font-size: 13px; font-weight: 600; color: #52636F; }
+.pp-hd { display: grid; gap: 12px 24px; } .pp-hd > div { display: flex; align-items: center; gap: 10px; min-height: 30px; border-bottom: 1px solid #33424D; padding-bottom: 5px; } .pp-hd span:first-child { font-weight: 700; white-space: nowrap; } .pp-hd small { font-size: 13px; color: #5C6D7B; } .pp-hd > div > b { font-size: 18px; }
+.pp-mfg { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; flex: 1; } .pp-mfg input { height: 42px; width: 158px; padding: 0 10px; border: 1.5px solid #AFC3D1; border-radius: 7px; background: #F7FBFE; color: #111C24; font: 600 16px 'IBM Plex Sans Thai', sans-serif; box-sizing: border-box; } .pp-mfg button { min-height: 36px; padding: 0 12px; border: 1px solid #BFD6E6; border-radius: 7px; background: #F2F8FC; color: #165C88; font: 600 13px 'IBM Plex Sans Thai', sans-serif; cursor: pointer; }
+.pp h3 { margin: 4px 0 0; font-size: 17px; font-weight: 700; text-align: center; }
+.pp .rp { border: 1px solid #33424D; border-bottom: 0; }
+.pp-t { border: 1px solid #33424D; }
+.pp-r { display: grid; grid-template-columns: 26px minmax(0, 1fr) auto; gap: 2px 8px; align-items: center; padding: 11px 10px; border-bottom: 1px solid #55636E; background: #fff; transition: background .18s ease; } .pp-r:last-child { border-bottom: 0; }
+.pp .drug-row:hover { background: #F7FAFC !important; box-shadow: none; transform: none; } .pp .drug-row.dn { background: #F1FAF6 !important; } .pp .drug-row.near { background: #FFE9A3 !important; }
+.pp-th, .pp-s, .pp-h { display: none; }
+.pp-n { align-self: start; padding-top: 2px; text-align: center; font-variant-numeric: tabular-nums; } .pp-n .dn-i { margin-top: 4px; }
+.pp-d b { font-size: 15.5px; } .pp-d em { margin-left: 7px; padding: 1px 6px; border-radius: 4px; background: #FCE5D8; color: #9C3408; font-style: normal; font-size: 11.5px; font-weight: 700; } .pp-d small { display: block; font-size: 12.5px; color: #52636F; } .pp-d small.low { color: #A81E1E; font-weight: 700; }
+.pp-l { grid-column: 2 / -1; min-width: 0; position: relative; } .pp-l .dl-e { margin: 7px 0 0; gap: 7px; } .pp-l .xp { padding-left: 0; }
+.pp-l .dl-q, .pp-l .dl-d { border-color: #AFC3D1; border-radius: 7px; background-color: #fff; } .pp-l .dl-d.bad { border-color: #D9A441; } .pp-l .dl-d.past { border-color: #D93A3A; background-color: #FEF2F2; } .pp-l .dl-x { border-radius: 7px; } .pp-l .dl-d { border-radius: 7px !important; box-shadow: none !important; } .pp-l .dl-q input { border-radius: 0 !important; box-shadow: none !important; } .pp-mfg input { border-radius: 7px !important; box-shadow: none !important; } .pp-l .dl-q:focus-within, .pp input[type=date]:focus { border-color: #1A6FA3; box-shadow: 0 0 0 3px rgba(26,111,163,.18); outline: none; }
+.pp.ed .pp-d { padding-right: 66px; grid-column: 2 / -1; } .pp-add { position: absolute; right: 0; top: -40px; height: 34px; padding: 0 12px; border: 1px dashed #93B4C9; border-radius: 7px; background: rgba(255,255,255,.7); color: #165C88; font: 600 13px 'IBM Plex Sans Thai', sans-serif; cursor: pointer; } .pp-add:hover { background: #E8F2F9; }
+.pp-v { display: flex; align-items: baseline; gap: 14px; font-variant-numeric: tabular-nums; } .pp-v b::before { content: 'จำนวน '; font-weight: 400; } .pp-v span::before { content: 'EXP '; } .pp-v b, .pp-v span { font-size: 15.5px; } .pp-v .bad { color: #A81E1E; font-weight: 700; }
+.pp-c { grid-column: 3; grid-row: 1; } .pp-c button { width: 34px; height: 34px; padding: 0; border: 2px solid #33424D; border-radius: 6px; background: #fff; cursor: pointer; transition: background .15s ease, border-color .15s ease; } .pp-c button[aria-checked=true], .pp-had[aria-checked=true] i { border-color: #12836A; background: #12836A url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24' fill='none'><path d='M5 12.5l4.5 4.5L19 7.5' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/></svg>") center no-repeat; }
+.pp-near { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin-top: 16px; } .pp-near span { flex: 1 1 220px; min-height: 24px; border-bottom: 1px solid #33424D; white-space: pre-wrap; }
+.pp-ret { margin-top: 14px; text-align: right; } .pp-ret > b { font-size: 17px; } .pp-ret > div { margin-top: 2px; color: #B42121; font-weight: 700; } .pp-ret u { font-size: 20px; text-underline-offset: 4px; } .pp-ret small { display: block; font-size: 12.5px; font-weight: 500; color: #52636F; }
+.pp-had { display: flex; align-items: center; gap: 12px; width: 100%; margin-top: 16px; padding: 12px; border: 1.5px solid #C2683A; border-radius: 6px; background: #FFF9F5; color: #111C24; text-align: left; font-family: inherit; cursor: pointer; } .pp-had i { flex: none; width: 34px; height: 34px; box-sizing: border-box; border: 2px solid #33424D; border-radius: 6px; background: #fff; } .pp-had b { display: block; font-size: 14.5px; } .pp-had small { font-size: 12.5px; color: #52636F; }
+.pp footer { display: grid; gap: 12px; margin-top: 18px; } .pp-sg { display: flex; align-items: baseline; gap: 10px; } .pp-sg b { white-space: nowrap; } .pp-sg span { flex: 1; min-height: 25px; border-bottom: 1px solid #33424D; } .pp-sg small { margin-left: 10px; font-size: 12.5px; color: #5C6D7B; }
+@container (min-width: 800px) {
+  .pp { padding: 28px 24px 32px; } .pp-hd { grid-template-columns: 1fr 1.25fr; }
+  .pp-r { grid-template-columns: 52px minmax(0, 1fr) 100px 62px 418px; gap: 0; padding: 0; align-items: stretch; } .pp.vf .pp-r { grid-template-columns: 52px minmax(0, 1fr) 118px 70px 270px 82px; } .pp:not(.ed):not(.vf) .pp-r { grid-template-columns: 52px minmax(0, 1fr) 130px 80px 320px; }
+  .pp-r > div { display: flex; flex-wrap: wrap; align-items: center; align-content: center; align-self: stretch; padding: 7px 9px; border-right: 1px solid #55636E; box-sizing: border-box; } .pp-r > div:last-child { border-right: 0; } .pp-r > .pp-n, .pp-r > .pp-s, .pp-r > .pp-h, .pp-r > .pp-c { justify-content: center; }
+  .pp-r > .pp-n { flex-direction: column; flex-wrap: nowrap; justify-content: center; } .pp-d small { flex-basis: 100%; } .pp-d .pp-s2, .pp-d em { display: none; } .pp-h { font-size: 13.5px; font-weight: 700; color: #9C3408; }
+  .pp-c { grid-column: auto; grid-row: auto; } .pp-l, .pp.ed .pp-d { grid-column: auto; } .pp.ed .pp-d { padding-right: 6px; }
+  .pp-r > .pp-l { display: block; padding: 0; align-self: stretch; } .pp-l::before { content: ''; position: absolute; top: 0; bottom: 0; left: 100px; border-left: 1px solid #55636E; } .pp-l.ed::before { left: 144px; }
+  .pp-l .dl-e { flex-wrap: wrap; margin: 0; padding: 7px 58px 7px 9px; min-height: 54px; box-sizing: border-box; position: relative; } .pp-l .dl-e > small { display: none; } .pp-l .dl-e + .dl-e { border-top: 1px dashed #A7B3BC; } .pp-l .dl-q { margin-right: 12px; } .pp-l .dl-d { width: 138px; } .pp-l .xp { padding-left: 144px; margin-right: -54px; } .pp-l .dl-x { position: absolute; right: 8px; top: 7px; width: 40px; }
+  .pp-add { right: 6px; top: 10px; padding: 0 7px; } .many > .pp-add { position: static; margin: 0 0 8px 153px; }
+  .pp-v { display: grid; grid-template-columns: 100px 1fr; align-items: center; gap: 0; height: 100%; min-height: 40px; text-align: center; } .pp-v + .pp-v { border-top: 1px dashed #A7B3BC; } .pp-v b::before, .pp-v span::before { content: none; }
+  .pp-l:has(.pp-v + .pp-v) .pp-v { height: auto; }
+  .pp .pp-th { background: #D5DBE0; font-weight: 700; font-size: 14px; text-align: center; min-height: 42px; display: grid; } .pp-th > div { justify-content: center; } .pp-th > .pp-h { color: inherit; } .pp-th .pp-v { min-height: 42px; } .pp-th .pp-v span, .pp-th .pp-v b { font-size: 14px; } .pp.ed .pp-th .pp-v { grid-template-columns: 144px 1fr; }
+  .pp footer { grid-template-columns: 1fr 1fr; gap: 24px; }
+}
+@container (min-width: 800px) and (max-width: 870px) { .pp { padding-left: 13px; padding-right: 13px; } .pp.ed .pp-r { grid-template-columns: 44px minmax(0, 1fr) 94px 56px 416px; } .pp.ed .pp-r > .pp-s { padding: 7px 2px; } }
+@media (max-width: 768px) { .pp-w { margin-left: -10px; margin-right: -10px; } .pp { padding: 16px 10px 18px; } .pp-l.ed { grid-column: 1 / -1; } .pp-l .dl-e > small { display: none; } .pp-l .dl-e { gap: 6px; } .pp-r { padding: 11px 8px; } .pp-l .dl-d { width: 138px; padding: 0 6px; } .pp-l .dl-q button { width: 36px !important; } .pp-l .dl-q input { width: 36px; } .pp-l .dl-x { width: auto; height: 36px; padding: 0 12px; font-size: 13px; } .pp-l .dl-x::after { content: ' ลบ Lot นี้'; } .pp-add { height: 40px; top: -44px; } .pp-mfg input { height: 46px; } .pp-mfg button { min-height: 44px; } }
+@media (pointer: coarse) { .pp-c button, .pp-had i { width: 40px; height: 40px; } }
 </style>
 </helmet>
 
@@ -2529,44 +2569,21 @@ html:has(.app-wrap), html:has(.app-wrap) body { overscroll-behavior: none; } /* 
 
             <sc-if value="{{ regShowForm }}" hint-placeholder-val="{{ false }}">
             <button onClick="{{ regBackToLanding }}" style="display: flex; align-items: center; gap: 6px; height: 36px; padding: 0 14px; margin-bottom: 16px; border: 1.5px solid #DBE4EB; background: #fff; color: #4A5C6A; border-radius: 10px; font-family: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer; transition: all .22s cubic-bezier(.34,1.56,.64,1);" style-hover="background: #F4F8FB; border-color: #C3DDEC;">← กลับไปเลือกกล่อง</button>
-            <div class="form-grid-2" style="margin-bottom: 18px;">
-              <div>
-                <label style="display: block; font-size: 12.5px; font-weight: 600; color: #4A5C6A; margin-bottom: 7px;">รหัส EB <span style="color:#D13434;">*</span></label>
-                {{ regEBSelectEl }}
-                {{ regStageBadgeEl }}
-              </div>
-              <div>
-                {{ regMfgFieldEl }}
-              </div>
-            </div>
+            <div class="pp-eb">{{ regEBSelectEl }}{{ regStageBadgeEl }}</div>
 
-            <!-- Per-drug data table (qty + expiry, or verify checklist in Stage 2) -->
-            <div style="margin-bottom: 18px;">
-              <label style="display: block; font-size: 12.5px; font-weight: 600; color: #4A5C6A; margin-bottom: 10px;">{{ regDrugTableLabel }} <span style="font-weight: 400; color: #5C6D7B;">(<span style="color:#C2410C; font-weight:600;">HAD</span> = High Alert Drug)</span></label>
-              {{ regDraftEl }}<div style="border: 1px solid #E7EEF3; border-radius: 14px; overflow: hidden; overflow: clip;">{{ regDrugTableEl }}</div>
-            </div>
-
-            <!-- Auto-detected near drug + return date -->
-            <div style="margin-bottom: 22px;">{{ regAutoDetectEl }}</div>
-
-            <!-- Stage 1 (จพ.): editable prep form — mfg/preparer/print, no checker/verify yet -->
-            <sc-if value="{{ regIsEditable }}" hint-placeholder-val="{{ true }}">
-              <!-- This box was sent back by a pharmacist/admin — show why before จพ. re-submits -->
-              <sc-if value="{{ hasRegRejected }}" hint-placeholder-val="{{ false }}">
-                <div style="display: flex; align-items: flex-start; gap: 10px; padding: 14px 16px; border-radius: 13px; background: #FCEDED; border: 1px solid #F4C9C9; color: #B42121; margin-bottom: 18px; animation: fadeUp .35s cubic-bezier(.34,1.56,.64,1) both;">
-                  <span class="i i-warn" style="font-size: 18px;"></span>
-                  <div>
-                    <div style="font-size: 13px; font-weight: 700;">กล่องนี้ถูกตีกลับให้แก้ไข{{ regRejectedAtText }}</div>
-                    <div style="font-size: 12.5px; margin-top: 3px; color: #9A3838;">{{ regRejectedReasonText }}</div>
-                  </div>
-                </div>
-              </sc-if>
-              <div class="form-grid-2" style="margin-bottom: 26px;">
+            <!-- This box was sent back by a pharmacist/admin — show why before จพ. re-submits -->
+            <sc-if value="{{ regShowRejected }}" hint-placeholder-val="{{ false }}">
+              <div style="display: flex; align-items: flex-start; gap: 10px; padding: 14px 16px; border-radius: 13px; background: #FCEDED; border: 1px solid #F4C9C9; color: #B42121; margin-bottom: 18px; animation: fadeUp .35s cubic-bezier(.34,1.56,.64,1) both;">
+                <span class="i i-warn" style="font-size: 18px;"></span>
                 <div>
-                  <label style="display: block; font-size: 12.5px; font-weight: 600; color: #4A5C6A; margin-bottom: 7px;">ผู้จัดเตรียม · จพ.เภสัชกรรม <span style="color:#D13434;">*</span></label>
-                  <input type="text" value="{{ regPreparer }}" placeholder="ลงชื่อผู้จัดยา" style="width: 100%; height: 46px; border: 1.5px solid #DBE4EB; border-radius: 11px; padding: 0 14px; font-size: 14px; color: #15242E; background: #F4F8FB; cursor: not-allowed; pointer-events: none;">
+                  <div style="font-size: 13px; font-weight: 700;">กล่องนี้ถูกตีกลับให้แก้ไข{{ regRejectedAtText }}</div>
+                  <div style="font-size: 12.5px; margin-top: 3px; color: #9A3838;">{{ regRejectedReasonText }}</div>
                 </div>
               </div>
+            </sc-if>
+            {{ regDraftEl }}{{ regPaperEl }}
+
+            <sc-if value="{{ regIsEditable }}" hint-placeholder-val="{{ true }}">
               <div class="form-foot">
                 {{ submitEl }}
                 {{ printEBFormBtn }}
@@ -2577,12 +2594,6 @@ html:has(.app-wrap), html:has(.app-wrap) body { overscroll-behavior: none; } /* 
 
             <!-- Stage 2 (เภสัชกร/admin): verify against physical box / printed label -->
             <sc-if value="{{ regIsVerifyStep }}" hint-placeholder-val="{{ false }}">
-              <div class="form-grid-2" style="margin-bottom: 26px;">
-                <div>
-                  <label style="display: block; font-size: 12.5px; font-weight: 600; color: #4A5C6A; margin-bottom: 7px;">เภสัชกรผู้ตรวจสอบ <span style="color:#D13434;">*</span></label>
-                  <input type="text" value="{{ regChecker }}" placeholder="ลงชื่อเภสัชกรตรวจสอบความถูกต้อง" style="width: 100%; height: 46px; border: 1.5px solid #DBE4EB; border-radius: 11px; padding: 0 14px; font-size: 14px; color: #15242E; background: #F4F8FB; cursor: not-allowed; pointer-events: none;">
-                </div>
-              </div>
               <div class="form-foot">
                 {{ submitEl }}
                 <button onClick="{{ resetForm }}" style="height: 50px; padding: 0 22px; border: 1.5px solid #DBE4EB; background: #fff; color: #4A5C6A; border-radius: 13px; font-size: 14px; font-weight: 600; cursor: pointer; transition: all .22s cubic-bezier(.34,1.56,.64,1);" style-hover="background: #F4F8FB; border-color: #C3DDEC; transform: translateY(-1px);">ล้างฟอร์ม</button>
@@ -3418,7 +3429,7 @@ class Component extends DCLogic {
   // and daysLeft shown in the alert banner could differ by ±1 from what
   // register/detail screens compute for the very same lot.
   // Must equal sw.js's CACHE_NAME suffix — .github/scripts/check-syntax.js fails the deploy if they differ.
-  get APP_VERSION() { return '2.93.0'; }
+  get APP_VERSION() { return '2.94.0'; }
   // Worked out once a minute: a single render asks for it hundreds of times, and
   // toLocaleString made that 85% of all the time spent drawing a screen.
   get TODAY() {
@@ -3498,8 +3509,13 @@ class Component extends DCLogic {
     const top = Object.keys(n).sort((a, b) => n[b] - n[a] || b.localeCompare(a)).slice(0, 3).sort();
     const h = React.createElement;
     return top.length ? h('div', { className: 'xp', key: 'xp' }, h('span', null, 'วันที่มีในกล่องอื่น'),
-      ...top.map(x => h('button', { key: x, type: 'button', title: 'เทียบกับวันที่บนซองยาก่อนกด', onClick: () => set(x) }, this.fmtISO(x), ' ', h('small', null, `${n[x]} กล่อง`)))) : null;
+      ...top.map(x => h('button', { key: x, type: 'button', title: 'เทียบกับวันที่บนซองยาก่อนกด', onClick: () => set(x) }, this._dNum(x), ' ', h('small', null, `${n[x]} กล่อง`)))) : null;
   }
+  // The box label's own date form, on paper and on screen: day/month/full year. Expiry
+  // dates stay in ค.ศ. like the ampoule, the other dates add 543. Always the full year:
+  // "28" next to "70" on one sheet could be read as the same calendar.
+  _dNum(iso, add = 0) { const d = this.parse(iso); return d ? `${d.getDate()}/${d.getMonth() + 1}/${d.getFullYear() + add}` : '—'; }
+  _drugParts(name) { const m = String(name || '').match(/^(.*?)\s+(\d[\d.]*\S+(?:\/\S+)?)\s*$/); return m ? { drug: m[1].trim(), strength: m[2].trim() } : { drug: String(name || ''), strength: '' }; }
   // why this lot cannot be saved yet: '' = fine
   _lotBad(l) {
     if (!l.expiry) return 'ยังไม่ใส่วันหมดอายุ';
@@ -6069,10 +6085,7 @@ class Component extends DCLogic {
     const fonts = await this._getPdfFonts();
     const { jsPDF } = window.jspdf;
     const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
-    doc.addFileToVFS('Sarabun-Regular.ttf', fonts.regular);
-    doc.addFont('Sarabun-Regular.ttf', 'Sarabun', 'normal');
-    doc.addFileToVFS('Sarabun-Bold.ttf', fonts.bold);
-    doc.addFont('Sarabun-Bold.ttf', 'Sarabun', 'bold');
+    this._pdfThai(doc, fonts);
     doc.setFont('Sarabun', 'normal');
     doc.setTextColor(0, 0, 0);
 
@@ -8718,27 +8731,7 @@ footer{margin-top:26px;display:flex;gap:40px;font-size:14px}@media print{button{
     const BD = st.boxDrugs || this.BOX_DRUGS || {};
     const drugs = BD[eb] || [];
 
-    const fmtBE = (iso) => {
-      if (!iso) return '—';
-      const parts = iso.split('-');
-      if (parts.length !== 3) return '—';
-      const y = parseInt(parts[0]), mo = parseInt(parts[1]), d = parseInt(parts[2]);
-      if (isNaN(y) || isNaN(mo) || isNaN(d)) return '—';
-      return `${d}/${mo}/${String(y + 543).slice(-2)}`;
-    };
-    const fmtCE = (iso) => {
-      if (!iso) return '—';
-      const parts = iso.split('-');
-      if (parts.length !== 3) return '—';
-      const y = parseInt(parts[0]), mo = parseInt(parts[1]), d = parseInt(parts[2]);
-      if (isNaN(y) || isNaN(mo) || isNaN(d)) return '—';
-      return `${d}/${mo}/${String(parts[0]).slice(-2)}`;
-    };
-    const parseDrug = (name) => {
-      const m = name.match(/^(.*?)\s+(\d[\d.]*\S+(?:\/\S+)?)\s*$/);
-      if (m) return { drug: m[1].trim(), strength: m[2].trim() };
-      return { drug: name, strength: '' };
-    };
+    const fmtBE = (iso) => this._dNum(iso, 543), fmtCE = (iso) => this._dNum(iso), parseDrug = (name) => this._drugParts(name);
 
     let nearDate = '';
     drugs.forEach(d => {
@@ -8978,6 +8971,23 @@ td.l{text-align:left;padding-left:4px}
   // per print) — a PDF must have its font embedded directly in the file
   // (unlike a webpage, which can rely on a font already installed/loaded in
   // the browser), so this is required every time regardless of caching.
+  // jsPDF draws every character at its default place, so a tone mark over an upper
+  // vowel disappeared into it ("วันที่" printed as "วันที"). The -2 font files carry
+  // ready-made vowel+tone glyphs (U+E000 + tall consonant 64 + vowel 8 + tone);
+  // everything a PDF prints goes through here, the table plugin's cells too.
+  _pdfTh(s) {
+    return String(s).replace(/([\u0E01-\u0E2E])([\u0E31\u0E34-\u0E37\u0E47]?)([\u0E48-\u0E4C]?)(\u0E33?)/g, (m, b, v, t, am) => {
+      const a = 'ปฝฟ'.includes(b) ? 1 : 0, vi = am ? 6 : v ? [0x31, 0x34, 0x35, 0x36, 0x37, 0, 0x47].indexOf(v.charCodeAt(0) - 0xE00) + 1 : 0, ti = t ? t.charCodeAt(0) - 0xE47 : 0;
+      if ((am && v) || (vi === 7 && ti) || !(a ? vi || ti : vi && ti)) return m;
+      return b + String.fromCharCode(0xE000 + a * 64 + vi * 8 + ti) + (am ? '\u0E32' : '');
+    });
+  }
+  _pdfThai(doc, fonts) {
+    doc.addFileToVFS('Sarabun-Regular.ttf', fonts.regular); doc.addFont('Sarabun-Regular.ttf', 'Sarabun', 'normal');
+    doc.addFileToVFS('Sarabun-Bold.ttf', fonts.bold); doc.addFont('Sarabun-Bold.ttf', 'Sarabun', 'bold');
+    const text = doc.text;
+    doc.text = (s, ...a) => text.call(doc, Array.isArray(s) ? s.map(x => this._pdfTh(x)) : this._pdfTh(s), ...a);
+  }
   async _getPdfFonts() {
     if (this._pdfFontsCache) return this._pdfFontsCache;
     const toBase64 = (buf) => {
@@ -8998,8 +9008,8 @@ td.l{text-align:left;padding-left:4px}
     // (this._pdfFontsCache is deliberately cached once-per-session and would
     // never be retried even after the device reconnects).
     const [regularBuf, boldBuf] = await Promise.all([
-      fetch('./fonts/Sarabun-Regular.ttf').then(r => { if (!r.ok) throw new Error('font fetch failed: ' + r.status); return r.arrayBuffer(); }),
-      fetch('./fonts/Sarabun-Bold.ttf').then(r => { if (!r.ok) throw new Error('font fetch failed: ' + r.status); return r.arrayBuffer(); }),
+      fetch('./fonts/Sarabun-Regular-2.ttf').then(r => { if (!r.ok) throw new Error('font fetch failed: ' + r.status); return r.arrayBuffer(); }),
+      fetch('./fonts/Sarabun-Bold-2.ttf').then(r => { if (!r.ok) throw new Error('font fetch failed: ' + r.status); return r.arrayBuffer(); }),
     ]);
     this._pdfFontsCache = { regular: toBase64(regularBuf), bold: toBase64(boldBuf) };
     return this._pdfFontsCache;
@@ -9064,27 +9074,7 @@ td.l{text-align:left;padding-left:4px}
     const checker = '';
     const drugs = (BD || {})[eb] || [];
 
-    const fmtBE = (iso) => {
-      if (!iso) return '—';
-      const parts = iso.split('-');
-      if (parts.length !== 3) return '—';
-      const y = parseInt(parts[0]), mo = parseInt(parts[1]), d = parseInt(parts[2]);
-      if (isNaN(y) || isNaN(mo) || isNaN(d)) return '—';
-      return `${d}/${mo}/${String(y + 543).slice(-2)}`;
-    };
-    const fmtCE = (iso) => {
-      if (!iso) return '—';
-      const parts = iso.split('-');
-      if (parts.length !== 3) return '—';
-      const y = parseInt(parts[0]), mo = parseInt(parts[1]), d = parseInt(parts[2]);
-      if (isNaN(y) || isNaN(mo) || isNaN(d)) return '—';
-      return `${d}/${mo}/${String(parts[0]).slice(-2)}`;
-    };
-    const parseDrug = (name) => {
-      const m = name.match(/^(.*?)\s+(\d[\d.]*\S+(?:\/\S+)?)\s*$/);
-      if (m) return { drug: m[1].trim(), strength: m[2].trim() };
-      return { drug: name, strength: '' };
-    };
+    const fmtBE = (iso) => this._dNum(iso, 543), fmtCE = (iso) => this._dNum(iso), parseDrug = (name) => this._drugParts(name);
 
     let nearDate = '';
     drugs.forEach(d => {
@@ -9113,10 +9103,7 @@ td.l{text-align:left;padding-left:4px}
     const fonts = await this._getPdfFonts();
     const { jsPDF } = window.jspdf;
     const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
-    doc.addFileToVFS('Sarabun-Regular.ttf', fonts.regular);
-    doc.addFont('Sarabun-Regular.ttf', 'Sarabun', 'normal');
-    doc.addFileToVFS('Sarabun-Bold.ttf', fonts.bold);
-    doc.addFont('Sarabun-Bold.ttf', 'Sarabun', 'bold');
+    this._pdfThai(doc, fonts);
     doc.setFont('Sarabun', 'normal');
     doc.setTextColor(0, 0, 0);
     doc.setDrawColor(30, 30, 30);
@@ -9138,7 +9125,7 @@ td.l{text-align:left;padding-left:4px}
     doc.setFont('Sarabun', 'bold'); doc.setFontSize(11);
     doc.text('หน่วยเบิก', ML, y);
     const dept1End = ML + CW * 0.45;
-    doc.line(ML + 15, y + 0.8, dept1End, y + 0.8);
+    doc.line(ML + doc.getTextWidth('หน่วยเบิก') + 2, y + 0.8, dept1End, y + 0.8);
     doc.text('วันที่ผลิต', dept1End + 4, y);
     doc.setFontSize(13);
     const mfgText = fmtBE(mfg);
@@ -9167,7 +9154,7 @@ td.l{text-align:left;padding-left:4px}
       // ever grows, since the widened post-table spacing below already
       // narrows the margin for a taller table. See CLAUDE.md for the
       // measured numbers if DRUGS.length ever changes.
-      styles: { font: 'Sarabun', fontSize: _fs, cellPadding: _pad, lineColor: [50, 50, 50], lineWidth: 0.2, valign: 'middle' },
+      styles: { font: 'Sarabun', fontSize: _fs, cellPadding: _pad, lineColor: [50, 50, 50], lineWidth: 0.2, valign: 'middle', textColor: 20 },
       // header stays the same gray design, just darker (170 vs the old 221)
       // so it still reads as the darkest element once the near-expiry row
       // below gets its own (lighter) highlight color — the header must not
@@ -9176,7 +9163,7 @@ td.l{text-align:left;padding-left:4px}
       // no alternating light/dark row banding — only the single soonest-
       // expiring drug's row should stand out, so every other row is plain white.
       alternateRowStyles: { fillColor: [255, 255, 255] },
-      head: [['ลำดับ', 'ยา', 'ความแรง', 'ประเภท', 'จำนวน', 'EXP.date']],
+      head: [['ลำดับ', 'ยา', 'ความแรง', 'ประเภท', 'จำนวน', 'EXP.date (ค.ศ.)']],
       body: drugs.map((d, i) => {
         const totalQty = (d.lots || []).reduce((s, l) => s + (l.qty || 0), 0);
         const lots = (d.lots || []).filter(l => l.expiry).sort((a, b) => a.expiry < b.expiry ? -1 : 1);
@@ -9252,7 +9239,7 @@ td.l{text-align:left;padding-left:4px}
     y += 7.5 * _k;
     doc.setFont('Sarabun', 'bold');
     doc.text('ผู้ตรวจสอบ', ML, y);
-    doc.line(ML + 16, y + 0.8, MR, y + 0.8);
+    doc.line(ML + doc.getTextWidth('ผู้ตรวจสอบ') + 2, y + 0.8, MR, y + 0.8);
 
     y += 4 * _k;
     doc.setLineWidth(0.4);
@@ -9262,9 +9249,9 @@ td.l{text-align:left;padding-left:4px}
     doc.setFont('Sarabun', 'normal'); doc.setFontSize(10.5);
     const wr = (label1, x1end, label2, x2start, x2end) => {
       doc.text(label1, ML, y);
-      doc.line(ML + 14, y + 0.8, x1end, y + 0.8);
+      doc.line(ML + 15, y + 0.8, x1end, y + 0.8);
       doc.text(label2, x2start, y);
-      doc.line(x2start + 10, y + 0.8, x2end, y + 0.8);
+      doc.line(x2start + 13, y + 0.8, x2end, y + 0.8);
     };
     wr('ชื่อผู้ป่วย', ML + CW * 0.62, 'HN', ML + CW * 0.66, MR);
     y += 9.5 * _k;
@@ -10894,31 +10881,11 @@ td.l{text-align:left;padding-left:4px}
             es === 'critical' ? ['ถึงกำหนดส่งคืนแล้ว', 'bad'] : es === 'warning' ? ['ใกล้กำหนดส่งคืน', 'warn'] : null],
       });
     });
-    vals.regDrugTableLabel = vals.regIsVerifyStep
-      ? 'ตรวจสอบยาในกล่อง · ติ๊กถูกทุกตัวยาหลังตรวจกับกล่องจริง/ใบกล่อง'
-      : (vals.regIsLocked ? 'ข้อมูลยาที่จพ.จัดเตรียมไว้ (รอตรวจสอบ)'
-        : (vals.regIsVerifiedLocked ? 'ข้อมูลยาที่ผ่านการตรวจสอบและยืนยันแล้ว' : 'ข้อมูลยาในกล่อง · กรอกจำนวนและวันหมดอายุรายตัว'));
     // "sent back for correction" notice — persists through the 'none' stage
     // until จพ. re-submits Stage 1 (see rejectReg()/Stage 1 submit clearing it)
-    vals.hasRegRejected = !!(regBoxObj && regBoxObj.rejectedAt);
+    vals.regShowRejected = vals.regIsEditable && !!(regBoxObj && regBoxObj.rejectedAt);
     vals.regRejectedAtText = (regBoxObj && regBoxObj.rejectedAt) ? ` (${this.fmtISO(regBoxObj.rejectedAt)})` : '';
     vals.regRejectedReasonText = (regBoxObj && regBoxObj.rejectedReason) ? `เหตุผล: ${regBoxObj.rejectedReason}` : 'ไม่ได้ระบุเหตุผล — ตรวจสอบกับเภสัชกรผู้ตรวจ หรือดูประวัติกล่อง';
-    vals.regMfgFieldEl = vals.regIsEditable
-      ? h(React.Fragment, null,
-          h('label', { style: { display: 'block', fontSize: 12.5, fontWeight: 600, color: '#4A5C6A', marginBottom: 7 } }, 'วันที่ผลิต (Lot)'),
-          h('input', {
-            type: 'date', id: 'f-mfg', 'aria-label': 'วันที่ผลิต', value: st.regMfg,
-            onChange: (e) => { this._regTouched = true; this.setState({ regMfg: e.target.value, regPrinted: false }); },
-            style: { width: '100%', height: 46, border: '1.5px solid #DBE4EB', borderRadius: 11, padding: '0 14px', fontSize: 14, color: '#15242E', background: '#fff' },
-          }),
-          st.regMfg ? h('div', { style: { marginTop: 5 } }, this._ceYearBadge(st.regMfg))
-            : h('div', { className: 'xp', style: { padding: 0, marginTop: 6 } }, h('button', { type: 'button', onClick: () => { this._regTouched = true; this.setState({ regMfg: this.isoOf(this.TODAY), regPrinted: false }); } }, 'ใช้วันนี้ ' + this.fmtISO(this.isoOf(this.TODAY)))),
-        )
-      : h(React.Fragment, null,
-          h('label', { style: { display: 'block', fontSize: 12.5, fontWeight: 600, color: '#4A5C6A', marginBottom: 7 } }, 'วันที่ผลิต (Lot) · ผู้จัดเตรียม'),
-          h('div', { style: { height: 46, display: 'flex', alignItems: 'center', padding: '0 14px', border: '1.5px solid #E7EEF3', borderRadius: 11, fontSize: 13.5, color: '#15242E', background: '#F7FAFC' } },
-            `${this.fmtISO((regBoxObj && regBoxObj.mfg) || '') || '-'} · ${(regBoxObj && regBoxObj.preparer) || '-'}`),
-        );
     vals.regRejectReason = st.regRejectReason;
     vals.setRegRejectReason = (e) => this.setState({ regRejectReason: e.target.value });
     // deliberately its own handler, NOT the shared submitOnEnter — this field
@@ -10944,7 +10911,7 @@ td.l{text-align:left;padding-left:4px}
           (d.lots || []).length > 1 ? h('small', null, 'Lot ' + (li + 1)) : null,
           h('div', { className: 'dl-q' },
             h('button', { type: 'button', 'aria-label': `ลด ${d.name}`, onClick: () => this.setLotField(id, i, li, 'qty', Math.max(0, (lot.qty || 0) - 1)) }, '−'),
-            h('input', { type: 'number', min: 0, inputMode: 'numeric', 'aria-label': `จำนวน ${d.name}`, value: lot.qty, onChange: (e) => this.setLotField(id, i, li, 'qty', Math.max(0, parseInt(e.target.value || '0', 10) || 0)) }),
+            h('input', { type: 'number', min: 0, inputMode: 'numeric', 'aria-label': `จำนวน ${d.name}`, value: lot.qty, onFocus: (e) => e.target.select(), onChange: (e) => this.setLotField(id, i, li, 'qty', Math.max(0, parseInt(e.target.value || '0', 10) || 0)) }),
             h('button', { type: 'button', 'aria-label': `เพิ่ม ${d.name}`, onClick: () => this.setLotField(id, i, li, 'qty', (lot.qty || 0) + 1) }, '+')),
           h('input', { type: 'date', className: 'dl-d' + (this._lotBad(lot) ? ' bad' + (lot.expiry ? ' past' : '') : ''), 'aria-label': `วันหมดอายุ ${d.name}`, value: lot.expiry, onChange: (e) => this.setLotField(id, i, li, 'expiry', e.target.value) }),
           this._ceYearBadge(lot.expiry),
@@ -10956,56 +10923,25 @@ td.l{text-align:left;padding-left:4px}
     const regList = regBD[st.regEB] || [];
     const regNearISO = regList.length ? this.boxExpiryISO(st.regEB, regBD) : null;
 
-    // per-drug table with expandable lots — editable in Stage 1 (จพ.), read-only
-    // + per-drug verify checkbox in Stage 2 (เภสัชกร/admin), fully read-only when locked
-    const warnIco = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none"><path d="M12 3.5l9 16H3l9-16z" fill="#EE8A2B"/><path d="M12 10v3.5M12 16.3v.1" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></svg>';
-    const checkSmallSVG = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
     const rowDone = (d) => vals.regIsVerifyStep ? !!d.verified : vals.regIsEditable && (d.lots || []).length > 0 && d.lots.every(l => !this._lotBad(l));
+    // The form is the printed box label on screen: same header, table and signature
+    // lines, so screen, sheet and ampoules can be compared line by line. Edited in
+    // Stage 1, read-only with a tick per drug in Stage 2, plain sheet otherwise.
     const rRows = regList.map((d, i) => {
-      const dExp = this.drugMinExp(d);
-      const isNear = !!dExp && dExp === regNearISO;
-      const totalQty = this.drugQty(d);
-      const qtyOk = totalQty >= d.par;
-      const lotRows = (d.lots || []).map((lot, li) => {
-        const lotIsMin = !!lot.expiry && lot.expiry === dExp && lot.expiry === regNearISO;
-        if (!vals.regIsEditable) {
-          const _today3 = this.isoOf(this.TODAY);
-          const _isPast = lot.expiry && lot.expiry < _today3;
-          return h('div', { key: li, style: { display: 'flex', alignItems: 'center', gap: 8, marginTop: li > 0 ? 6 : 0 } },
-            h('span', { style: { fontSize: 10.5, color: '#5C6D7B', fontWeight: 600, width: 42, textAlign: 'right', flexShrink: 0 } }, `Lot ${li + 1}`),
-            h('span', { style: { fontSize: 13, fontWeight: 700, color: '#15242E', minWidth: 56 } }, `${lot.qty || 0} หน่วย`),
-            h('span', { style: { fontSize: 13, fontWeight: _isPast || lotIsMin ? 600 : 400, color: _isPast ? '#B91C1C' : lotIsMin ? '#C2410C' : '#4A5C6A' } }, this.fmtISO(lot.expiry) || '— ไม่มีวันหมดอายุ'),
-          );
-        }
-        return lotEdit(st.regEB, d, i, lot, li);
-      });
-      const verifyCheckbox = vals.regIsVerifyStep ? h('button', {
-        key: 'verifychk_' + i + '_' + d.verified,
-        role: 'checkbox', 'aria-checked': !!d.verified, 'aria-label': `ตรวจสอบ ${d.name} แล้ว`,
-        onClick: (e) => { e.stopPropagation(); this.toggleDrugVerified(st.regEB, i); },
-        title: d.verified ? 'ตรวจสอบแล้ว' : 'ติ๊กเมื่อตรวจสอบยาตัวนี้แล้ว',
-        style: { width: 26, height: 26, flexShrink: 0, borderRadius: 7, border: d.verified ? '1.5px solid #169C7F' : '1.5px solid #C4D0DA', background: d.verified ? '#169C7F' : '#fff', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', transition: 'all .18s cubic-bezier(.34,1.56,.64,1)', animation: d.verified ? 'chipPop .3s cubic-bezier(.34,1.56,.64,1) both' : 'none' },
-      }, d.verified ? ic(checkSmallSVG, 14) : null) : null;
-      return h('div', { key: d.name, className: 'drug-row' + (d.had ? ' drug-row-had' : '') + (vals.regIsVerifyStep ? ' vf' : '') + (rowDone(d) ? ' dn' : ''), onClick: vals.regIsVerifyStep ? () => this.toggleDrugVerified(st.regEB, i) : undefined, style: { padding: '12px 16px', borderBottom: i < regList.length - 1 ? '1px solid #F0F4F7' : 'none', background: isNear ? '#FFF7F1' : (d.had ? undefined : (vals.regIsVerifyStep && d.verified ? '#F2FBF7' : '#fff')), animation: `rowIn .3s cubic-bezier(.34,1.56,.64,1) ${i * 40}ms both` } },
-        // drug header row
-        // (d.lots || []) — a manually-edited box_drugs doc (e.g. via Firebase
-        // Console) missing the nested lots array must not crash this whole
-        // screen; every other d.lots access in this file is already guarded
-        // this way except this one and its Detail-screen counterpart below.
-        h('div', { style: { display: 'flex', alignItems: 'center', gap: 10, marginBottom: (d.lots || []).length > 0 ? 8 : 0 } },
-          verifyCheckbox,
-          h('span', { style: { fontFamily: "'IBM Plex Mono', monospace", fontSize: 12, color: isNear ? '#C2410C' : '#B6C2CC', width: 22, textAlign: 'center', flexShrink: 0 } },
-            vals.regIsEditable && rowDone(d) ? h('span', { className: 'dn-i', role: 'img', 'aria-label': 'ครบแล้ว' }) : isNear ? h('span', { title: 'ใกล้หมดอายุที่สุด', style: { display: 'flex' }, dangerouslySetInnerHTML: { __html: warnIco } }) : String(i + 1).padStart(2, '0')),
-          h('div', { style: { display: 'flex', alignItems: 'baseline', gap: 7, flexWrap: 'wrap', minWidth: 0, flex: 1 } },
-            h('span', { style: { fontSize: 13.5, fontWeight: 600, color: '#15242E' } }, d.name),
-            d.had ? h('span', { style: { fontSize: 9.5, fontWeight: 700, color: '#C2410C', background: '#FCEEE3', borderRadius: 4, padding: '1px 5px' } }, 'HAD') : null),
-          h('div', { style: { display: 'flex', alignItems: 'center', gap: 8, flexShrink: 0 } },
-            h('span', { style: { fontSize: 12, fontWeight: 600, color: qtyOk ? '#0B7560' : '#B42121', background: qtyOk ? '#E4F4EF' : '#FCEDED', borderRadius: 7, padding: '3px 9px', fontFamily: "'IBM Plex Mono', monospace" } }, `${totalQty}/${d.par}`),
-            vals.regIsEditable ? h('button', { onClick: () => this.addLot(st.regEB, i), title: 'เพิ่ม Lot (ยาคนละวันหมดอายุ)', style: { height: 30, padding: '0 10px', border: '1.5px dashed #C3DDEC', borderRadius: 8, background: '#F7FAFC', color: '#1A6FA3', fontSize: 11.5, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit', display: 'flex', alignItems: 'center', gap: 4 } }, '+ Lot') : null),
-        ),
-        // lot rows
-        h('div', { className: 'lt', style: { paddingLeft: vals.regIsVerifyStep ? 68 : 32 } }, ...lotRows),
-      );
+      const near = !!regNearISO && (d.lots || []).some(l => l.expiry === regNearISO && !(l.depleted && !l.qty));
+      const q = this.drugQty(d), par = d.par || 0, done = rowDone(d) && (vals.regIsVerifyStep || q >= par), nm = this._drugParts(d.name), vf = vals.regIsVerifyStep;
+      return h('div', { key: d.name, className: 'drug-row pp-r' + (near ? ' near' : '') + (vf ? ' vf' : '') + (done ? ' dn' : ''), onClick: vf ? () => this.toggleDrugVerified(st.regEB, i) : undefined },
+        h('div', { className: 'pp-n' }, String(i + 1), vals.regIsEditable && done ? h('span', { className: 'dn-i', role: 'img', 'aria-label': 'ครบแล้ว' }) : null),
+        h('div', { className: 'pp-d' }, h('b', null, nm.drug), ' ', h('span', { className: 'pp-s2' }, nm.strength), d.had ? h('em', null, 'HAD') : null,
+          q < par ? h('small', { className: 'low' }, `มี ${q} ขาด ${par - q} จากมาตรฐาน ${par}`) : h('small', null, (d.lots || []).length > 1 ? `รวม ${q} · มาตรฐาน ${par}` : `มาตรฐาน ${par}`)),
+        h('div', { className: 'pp-s' }, nm.strength),
+        h('div', { className: 'pp-h' }, d.had ? '(HAD)' : ''),
+        h('div', { className: 'pp-l' + (vals.regIsEditable ? ' ed' : '') + ((d.lots || []).length > 1 ? ' many' : '') },
+          ...(d.lots || []).map((lot, li) => vals.regIsEditable ? lotEdit(st.regEB, d, i, lot, li) : h('div', { key: li, className: 'pp-v' },
+            h('b', null, String(lot.qty || 0)), h('span', { className: lot.expiry && this._lotBad(lot) ? 'bad' : '' }, lot.expiry ? this._dNum(lot.expiry) : 'ไม่มีวันหมดอายุ'))),
+          vals.regIsEditable ? h('button', { key: 'add', type: 'button', className: 'pp-add', 'aria-label': `เพิ่ม Lot ของ ${d.name}`, title: 'ยาตัวนี้มีวันหมดอายุมากกว่า 1 วัน', onClick: () => this.addLot(st.regEB, i) }, '+ Lot')
+            : (d.lots || []).length ? null : h('div', { className: 'pp-v' }, h('b', null, '0'), h('span', { className: 'bad' }, 'ไม่มียา'))),
+        vf ? h('div', { className: 'pp-c' }, h('button', { type: 'button', role: 'checkbox', 'aria-checked': !!d.verified, 'aria-label': `ตรวจสอบ ${d.name} แล้ว`, onClick: (e) => { e.stopPropagation(); this.toggleDrugVerified(st.regEB, i); } })) : null);
     });
     const rN = regList.filter(rowDone).length, rAll = regList.length;
     const rHeader = vals.regIsEditable || vals.regIsVerifyStep ? h('div', { className: 'rp' + (rAll && rN === rAll ? ' all' : ''), role: 'status' },
@@ -11013,40 +10949,33 @@ td.l{text-align:left;padding-left:4px}
     const _dr = vals.regIsEditable && !st.regLanding && !this._regTouched && this._draftGet();
     vals.regDraftEl = _dr && _dr.eb === st.regEB ? h('div', { className: 'df', role: 'status' }, h('span', null, h('b', null, 'มีข้อมูลที่กรอกค้างไว้'), ` เมื่อ ${_dr.time} น. ใส่ครบแล้ว ${(_dr.drugs || []).filter(rowDone).length}/${rAll} รายการ`),
       h('button', { type: 'button', className: 'df-y', onClick: () => this._draftUse() }, 'ใช้ต่อ'), h('button', { type: 'button', onClick: () => { this._draftClear(); this.forceUpdate ? this.forceUpdate() : this.setState({}); } }, 'ทิ้ง')) : null;
-    vals.regDrugTableEl = h('div', null, rHeader, h('div', null, ...rRows));
-
-    // auto-detect banner: nearest-expiry drug + box expiry + return date (live)
-    // filter out drugs with no expiry first — '' < any-date-string is true in JS, which would incorrectly pick unexpired drugs
-    const regNearDrug = regNearISO ? this.nearDrugOf(st.regEB, regBD) : ''; // every drug with that date
-    const detectBanner = h('div', { className: 'detect-banner', style: { display: 'flex', alignItems: 'stretch', gap: 0, borderRadius: 14, overflow: 'hidden', border: '1px solid #CBE3EE' } },
-      h('div', { style: { flex: 1, background: 'linear-gradient(120deg, #FFF4EC, #FDEEE4)', padding: '15px 18px', display: 'flex', alignItems: 'center', gap: 13 } },
-        h('span', { style: { width: 40, height: 40, flexShrink: 0, borderRadius: 11, background: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 2px 8px rgba(238,138,43,.2)' }, dangerouslySetInnerHTML: { __html: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M12 3.5l9 16H3l9-16z" stroke="#EE8A2B" stroke-width="1.9" stroke-linejoin="round"/><path d="M12 10v4M12 16.5v.2" stroke="#EE8A2B" stroke-width="2" stroke-linecap="round"/></svg>' } }),
-        h('div', { style: { minWidth: 0 } },
-          h('div', { style: { fontSize: 11.5, color: '#9A5B33', fontWeight: 600, display: 'flex', alignItems: 'center', gap: 6 } }, h('span', { style: { width: 6, height: 6, borderRadius: '50%', background: '#EE8A2B', animation: 'blinkDot 1s infinite' } }), 'ตรวจจับอัตโนมัติ · ยาที่ใกล้หมดอายุที่สุด'),
-          h('div', { style: { fontSize: 15, fontWeight: 700, color: '#15242E', marginTop: 3 } }, regNearDrug || '—'),
-          h('div', { style: { fontSize: 12, color: '#9A5B33', marginTop: 1 } }, regNearISO ? `หมดอายุ ${this.fmtISO(regNearISO)} · ${this.daysText(regNearISO)}` : '—'),
-        ),
-      ),
-      h('div', { style: { width: 220, flexShrink: 0, background: 'linear-gradient(120deg, #E8F2F8, #E4F4EF)', padding: '15px 18px', display: 'flex', flexDirection: 'column', justifyContent: 'center', borderLeft: '1px solid #CBE3EE' } },
-        h('div', { style: { fontSize: 11.5, color: '#4A6B7D', fontWeight: 600 } }, 'ต้องส่งคืน (−15 วัน อัตโนมัติ)'),
-        h('div', { style: { fontSize: 19, fontWeight: 700, color: '#14607E', marginTop: 2 } }, regNearISO ? this.fmt(this.addDays(regNearISO, -15)) : '—'),
-        h('div', { style: { display: 'flex', gap: 6, marginTop: 7 } },
-          h('span', { style: { fontSize: 10.5, fontWeight: 600, color: '#0B7560', background: '#fff', border: '1px solid #BFE6D9', borderRadius: 6, padding: '3px 8px' } }, 'LINE'),
-          h('span', { style: { fontSize: 10.5, fontWeight: 600, color: '#1A6FA3', background: '#fff', border: '1px solid #C3DDEC', borderRadius: 6, padding: '3px 8px' } }, 'Email')),
-      ),
-    );
-    const hadList = regList.filter(d => d.had).map(d => d.name);
-    const hadRow = (vals.regIsVerifyStep && hadList.length) ? h('button', {
-      key: 'hadchk_' + st.regHadConfirm, id: 'f-had', role: 'checkbox', 'aria-checked': !!st.regHadConfirm,
-      onClick: () => this.setState(s => ({ regHadConfirm: !s.regHadConfirm })),
-      style: { display: 'flex', alignItems: 'center', gap: 11, width: '100%', marginTop: 10, padding: '12px 14px', borderRadius: 12, cursor: 'pointer', textAlign: 'left', fontFamily: 'inherit', background: st.regHadConfirm ? '#FBF0E8' : '#fff', border: st.regHadConfirm ? '1.5px solid #E8A06A' : '1.5px solid #F3D8C2' } },
-      h('span', { style: { width: 24, height: 24, flexShrink: 0, borderRadius: 7, display: 'flex', alignItems: 'center', justifyContent: 'center', border: st.regHadConfirm ? '1.5px solid #C2410C' : '1.5px solid #E0A887', background: st.regHadConfirm ? '#C2410C' : '#fff' } },
-        st.regHadConfirm ? ic('<svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>', 14) : null),
-      h('div', { style: { minWidth: 0 } },
-        h('div', { style: { fontSize: 13, fontWeight: 600, color: '#15242E', display: 'flex', alignItems: 'center', gap: 7, flexWrap: 'wrap' } }, 'ยืนยันการตรวจสอบยา High Alert (HAD) แล้ว', h('span', { style: { fontSize: 10, fontWeight: 700, color: '#C2410C', background: '#FCEEE3', borderRadius: 5, padding: '1px 6px' } }, `${hadList.length} รายการ`)),
-        h('div', { style: { fontSize: 11.5, color: '#9A5B33', marginTop: 2 } }, 'เภสัชกรตรวจสอบชนิด/ความเข้มข้น/จำนวนยา HAD ครบถ้วนก่อนปิดกล่อง')),
-    ) : null;
-    vals.regAutoDetectEl = h(React.Fragment, null, detectBanner, hadRow);
+    const hadN = regList.filter(d => d.had).length, rb = regBoxObj || {}, rVf = vals.regIsVerifyStep, today0 = this.isoOf(this.TODAY);
+    const rMfg = vals.regIsEditable ? h('span', { className: 'pp-mfg' },
+      h('input', { type: 'date', id: 'f-mfg', 'aria-label': 'วันที่ผลิต', value: st.regMfg, onChange: (e) => { this._regTouched = true; this.setState({ regMfg: e.target.value, regPrinted: false }); } }),
+      st.regMfg ? this._ceYearBadge(st.regMfg) : h('button', { type: 'button', onClick: () => { this._regTouched = true; this.setState({ regMfg: today0, regPrinted: false }); } }, 'ใช้วันนี้ ' + this._dNum(today0, 543)))
+      : h('b', null, this._dNum(rb.mfg, 543));
+    const sign = (t, name, note) => h('div', { className: 'pp-sg' }, h('b', null, t), h('span', null, name || '', note ? h('small', null, note) : null));
+    // Enter in a field goes to the next one on the sheet, so ten drugs can be typed without the mouse
+    const rNext = (e) => {
+      if (e.key !== 'Enter' || e.target.tagName !== 'INPUT') return;
+      const f = [...e.currentTarget.querySelectorAll('input')], n = f[f.indexOf(e.target) + 1]; e.preventDefault(); if (n) { n.focus(); if (n.type === 'number') n.select(); }
+    };
+    vals.regPaperEl = h('div', { className: 'pp-w' }, h('section', { className: 'pp' + (vals.regIsEditable ? ' ed' : '') + (rVf ? ' vf' : ''), 'aria-label': `ใบกล่อง ${st.regEB}`, onKeyDown: rNext },
+      h('header', null,
+        h('div', { className: 'pp-id' }, h('span', null, 'รหัส'), h('b', null, st.regEB), h('i', null, vals.regIsEditable ? 'แบบจัดเตรียมกล่องยา' : rVf ? 'แบบตรวจสอบกล่องยา' : vals.regIsLocked ? 'รอเภสัชกรตรวจสอบ' : 'ตรวจสอบแล้ว')),
+        h('div', { className: 'pp-hd' }, h('div', null, h('span', null, 'หน่วยเบิก'), h('small', null, regBoxIsOut ? rb.dept || '' : 'ระบุตอนจ่ายกล่อง')), h('div', null, h('span', null, 'วันที่ผลิต'), rMfg)),
+        h('h3', null, 'Emergency drugs list')),
+      rHeader,
+      h('div', { className: 'pp-t' },
+        h('div', { className: 'pp-r pp-th', 'aria-hidden': true }, h('div', { className: 'pp-n' }, 'ลำดับ'), h('div', { className: 'pp-d' }, 'ยา'), h('div', { className: 'pp-s' }, 'ความแรง'), h('div', { className: 'pp-h' }, 'ประเภท'),
+          h('div', { className: 'pp-l' + (vals.regIsEditable ? ' ed' : '') }, h('div', { className: 'pp-v' }, h('b', null, 'จำนวน'), h('span', null, 'EXP.date (ค.ศ.)'))), rVf ? h('div', { className: 'pp-c' }, 'ตรวจแล้ว') : null),
+        ...rRows),
+      h('div', { className: 'pp-near' }, h('b', null, 'ยาที่ Exp เร็วที่สุด'), h('span', null, regNearISO ? `${this.nearDrugOf(st.regEB, regBD)}  ${this._dNum(regNearISO)}` : '')),
+      h('div', { className: 'pp-ret' }, h('b', null, 'ส่งคืนห้องยาก่อน exp 15 วัน'), h('div', null, 'กำหนดส่งคืนภายใน ', h('u', null, regNearISO ? this._dNum(this.returnDateISO(regNearISO), 543) : '—'), regNearISO ? h('small', null, this.daysText(regNearISO)) : null)),
+      rVf && hadN ? h('button', { id: 'f-had', type: 'button', className: 'pp-had', role: 'checkbox', 'aria-checked': !!st.regHadConfirm, onClick: () => this.setState(x => ({ regHadConfirm: !x.regHadConfirm })) },
+        h('i'), h('span', null, h('b', null, `ยืนยันการตรวจสอบยา High Alert (HAD) แล้ว ${hadN} รายการ`), h('small', null, 'ตรวจชนิด ความเข้มข้น และจำนวนครบถ้วนก่อนปิดกล่อง'))) : null,
+      h('footer', null, sign('ผู้จัด', vals.regIsEditable ? st.regPreparer : rb.preparer),
+        sign('ผู้ตรวจสอบ', rVf ? st.regChecker : vals.regIsVerifiedLocked ? rb.checker : '', rVf ? 'ลงชื่อเมื่อกดยืนยัน' : vals.regIsVerifiedLocked ? (rb.registeredAt ? this.fmtISO(String(rb.registeredAt).slice(0, 10)) : '') : 'เภสัชกรลงชื่อในขั้นตรวจสอบ'))));
 
     // ===== STEP 2: DISPENSE / SWAP =====
     // Landing: overview grid of every EB box for the dispense action — only a
