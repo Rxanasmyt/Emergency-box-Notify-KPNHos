@@ -25,9 +25,10 @@ function todo({ expiry, opened, problems, fixes = [], summaries, daysUntil }) {
   const by = new Map();
   expiry.forEach(a => by.set(a.boxId, [...(by.get(a.boxId) || []), a]));
   by.forEach((list, id) => {
-    const a = [...list].sort((x, y) => x.daysLeft - y.daysLeft)[0], late = a.returnDaysLeft <= 0, names = [...new Set(list.map(x => x.drugName))];
+    const a = [...list].sort((x, y) => x.daysLeft - y.daysLeft)[0], late = a.returnDaysLeft <= 0, names = [...new Set(list.map(x => x.drugName))], again = list.filter(x => x.actionStatus === 'again'); // recorded as dealt with, yet still there
     add(id, a.daysLeft <= 0 ? 2 : late ? 3 : 6, late ? 'bad' : 'warn', a.daysLeft < 0 ? 'มียาหมดอายุแล้ว' : a.daysLeft === 0 ? 'มียาหมดอายุวันนี้' : `${a.isOut || late ? 'ยา' : 'เปลี่ยนยา '}${returnText(a.returnDaysLeft, a.isOut)}`,
-      [names.slice(0, 2).join('\n') + (names.length > 2 ? `\nและอีก ${names.length - 2} ตัว` : ''), join(`หมดอายุ ${a.expiryThai}`, list.every(x => x.actionStatus === 'acknowledged') && 'รับทราบแล้ว'), a.isOut && late && 'ให้หน่วยงานนำกล่องมาแลก'].filter(Boolean).join('\n'),
+      [names.slice(0, 2).join('\n') + (names.length > 2 ? `\nและอีก ${names.length - 2} ตัว` : ''), join(`หมดอายุ ${a.expiryThai}`, list.every(x => x.actionStatus === 'acknowledged') && 'รับทราบแล้ว'), a.isOut && late && 'ให้หน่วยงานนำกล่องมาแลก',
+        again.length && `บันทึกว่าจัดการแล้ว แต่ในแอปยังมี${again.length < list.length ? ` ${[...new Set(again.map(x => x.drugName))].join(', ')} ` : 'ยานี้'}อยู่ในกล่อง ตรวจกล่องแล้วแก้ล็อตในแอป`].filter(Boolean).join('\n'),
       { goto: 'expiry', drugName: a.drugName, expiry: a.expiry });
   });
   // no ready box left in the pharmacy: an emergency box could not be exchanged, so

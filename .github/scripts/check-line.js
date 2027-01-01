@@ -43,6 +43,7 @@ function samples() {
   const lots = [-1, 0, 11, 15, 27].map((n, i) => lot(all[i].boxId, n, i % 2 > 0)), ready = [{ id: 'EB-1' }, { id: 'EB-7' }], who = { boxId: 'รถพยาบาล 1', dept: 'WARD', date: t, time: '09:05' };
   const out = {
     'daily, work': daily({ expiry: lots, opened: [{ boxId: 'EB-2', openedAt: t, actionStatus: 'none', daysUnresolved: 0, noUsage: true }], fixes: [{ boxId: 'EB-2', text: 'A inj. × 2 (จำนวนผิด)' }], problems: [{ boxId: 'รถพยาบาล 1', text: '', actionStatus: 'none', daysUnresolved: 2 }] }, all, true),
+    'daily, expired after it was closed': daily({ expiry: [{ ...lots[0], actionStatus: 'again' }, { ...lots[0], drugName: 'B inj.' }, { ...lots[1], actionStatus: 'again' }] }, all, false),
     'daily, quiet': daily({}, [box('EB-1')], true),
     'daily, 60 boxes': daily({}, Array.from({ length: 60 }, (_, i) => box(`กล่องยาสำรอง ${i}`, { stage: 'none', retDate: t })), true),
   };

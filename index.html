@@ -3450,7 +3450,7 @@ class Component extends DCLogic {
   // and daysLeft shown in the alert banner could differ by ±1 from what
   // register/detail screens compute for the very same lot.
   // Must equal sw.js's CACHE_NAME suffix — .github/scripts/check-syntax.js fails the deploy if they differ.
-  get APP_VERSION() { return '2.96.0'; }
+  get APP_VERSION() { return '2.97.0'; }
   // Worked out once a minute: a single render asks for it hundreds of times, and
   // toLocaleString made that 85% of all the time spent drawing a screen.
   get TODAY() {
@@ -4279,6 +4279,15 @@ class Component extends DCLogic {
   _canVerifyReg() { const r = this.state.currentUser && this.state.currentUser.role; return r === 'pharmacist' || r === 'admin'; }
   // Must match firebase-sync.js's _expiryActionId exactly — both derive the
   // same Firestore doc id from the same (box, drug, lot expiry) triple.
+  // What has been done about a near-expiry lot: none / acknowledged / resolved, or
+  // 'again' = recorded as dealt with, yet the lot is still in the box on the day it
+  // expires. That is open work again until the lot itself is corrected.
+  // check-expiry.js has the same rule for LINE and email.
+  _expAct(a) {
+    const act = (this.state.expiryActions || {})[this._expiryActionKey(a.boxId, a.drugName, a.expiry)], s = (act && act.status) || 'none';
+    return { act, s: s === 'resolved' && a.daysLeft <= 0 ? 'again' : s };
+  }
+  _againText(act) { return `${act.resolvedBy || 'มีผู้'} บันทึกว่า "${act.action || 'จัดการแล้ว'}" แต่ยานี้ยังอยู่ในกล่อง`; }
   _expiryActionKey(boxId, drugName, expiry) {
     const clean = s => String(s || '').replace(/[\/\s]+/g, '_');
     return `${clean(boxId)}__${clean(drugName)}__${clean(expiry)}`;
@@ -4857,7 +4866,6 @@ class Component extends DCLogic {
     const verifier = this._canVerifyReg(), nurse = u.role === 'nurse';
     const myDept = String(u.dept || '').toUpperCase();
     const deptMatch = (d) => { const x = String(d || '').toUpperCase(); return !!myDept && !!x && (myDept.includes(x) || x.includes(myDept)); };
-    const expA = this.state.expiryActions || {};
     const tasks = [];
     let alerts = this.state.expiryAlerts || [];
     try { if (window.EB_Notify) alerts = window.EB_Notify.findExpiringDrugs(this, window.EB_Notify.loadSettings().thresholdDays); } catch (_) {}
@@ -4867,14 +4875,13 @@ class Component extends DCLogic {
       // box.dept keeps the last department after a return: a box that is back in
       // the pharmacy is not that ward's to handle
       if (nurse) { const b = this.BOXES.find(x => x.id === a.boxId); if (!(b && b.dispense && !b.receiver && deptMatch(b.dept))) return; }
-      const act = expA[this._expiryActionKey(a.boxId, a.drugName, a.expiry)];
-      const s = act ? act.status : 'none';
+      const { act, s } = this._expAct(a);
       if (s === 'resolved') return;
       tasks.push({
         key: `exp|${a.boxId}|${a.drugName}|${a.expiry}`, group: 'expiry', boxId: a.boxId, sort: a.daysLeft,
         title: a.drugName, had: a.isHAD,
         detail: a.daysLeft < 0 ? `หมดอายุแล้ว ${-a.daysLeft} วัน` : a.daysLeft === 0 ? 'หมดอายุวันนี้' : `หมดอายุใน ${a.daysLeft} วัน · ถึงกำหนดส่งคืนแล้ว`,
-        sub: s === 'acknowledged' ? `🟡 รับทราบแล้วโดย ${act.ackBy || '—'} — รอบันทึกการดำเนินการ` : '🔴 ยังไม่รับทราบ',
+        sub: s === 'again' ? `🔴 ${this._againText(act)}` : s === 'acknowledged' ? `🟡 รับทราบแล้วโดย ${act.ackBy || '—'} — รอบันทึกการดำเนินการ` : '🔴 ยังไม่รับทราบ',
         color: expired ? '#B42121' : '#C2410C', real: verifier && s === 'none' ? 'expiry' : null, a, goto: 'expiry',
       });
     });
@@ -5817,7 +5824,9 @@ class Component extends DCLogic {
       if (r && r.taken) { this.setState({ expiryActionModal: null, expiryActionModalError: '' }); this.flash(this._takenText(r.taken)); return; }
       this.logAction({ cat: 'other', action: 'บันทึกการจัดการยาใกล้หมดอายุ', eb: m.boxId, dept: '—', drug: `${m.drugName}: ${action}${m.note ? ' — ' + m.note : ''}` });
       this.setState({ expiryActionModal: null, expiryActionModalError: '' });
-      this.flash('บันทึกการดำเนินการแล้ว');
+      // the record alone does not change the box: if the lot stays in the app, the
+      // alert comes back on the day it expires
+      this.flash('บันทึกการดำเนินการแล้ว ถ้าเอายาออกจากกล่องแล้ว อย่าลืมแก้ล็อตในหน้ารายละเอียดกล่อง');
       // Follow-up confirmation into the same LINE group the original alert
       // went to — fired only after the write above is confirmed, so it can
       // never report a resolution that didn't actually save.
@@ -10051,7 +10060,6 @@ td.l{text-align:left;padding-left:4px}
     // way as the Firestore doc id (box+drug+lot-expiry) — see
     // firebase-sync.js's _expiryActionId for why this triple, not just
     // box+drug, is the right incident key.
-    const _expActions = st.expiryActions || {};
     const _canActOnExpiry = this._canVerifyReg();
     // Sort the deep-link-highlighted alert (if any) to the front BEFORE the
     // 6-item display cap below — otherwise a LINE link pointing at an alert
@@ -10060,8 +10068,8 @@ td.l{text-align:left;padding-left:4px}
     const _haE = st.highlightAlert;
     const _expAlertsOrdered = (_haE && _haE.type === 'expiry')
       ? [...alerts].sort((a, b) => (a.boxId === _haE.boxId && a.drugName === _haE.drugName && a.expiry === _haE.expiry) ? -1 : (b.boxId === _haE.boxId && b.drugName === _haE.drugName && b.expiry === _haE.expiry) ? 1 : 0)
-      : [...alerts].sort((a, b) => { const d = (x) => ((_expActions[this._expiryActionKey(x.boxId, x.drugName, x.expiry)] || {}).status === 'resolved' ? 1 : 0); return d(a) - d(b) || a.daysLeft - b.daysLeft; });
-    const _expLeft = alerts.filter(a => (_expActions[this._expiryActionKey(a.boxId, a.drugName, a.expiry)] || {}).status !== 'resolved').length;
+      : [...alerts].sort((a, b) => { const d = (x) => (this._expAct(x).s === 'resolved' ? 1 : 0); return d(a) - d(b) || a.daysLeft - b.daysLeft; });
+    const _expLeft = alerts.filter(a => this._expAct(a).s !== 'resolved').length;
     // One row shape for everything on the "to do" panel. `hl` = the row a LINE
     // link points at: scrolled to once and outlined.
     const tdRow = ({ key, id, tone, main, sub, state, acts, hl, extra }) => h('div', {
@@ -10079,7 +10087,7 @@ td.l{text-align:left;padding-left:4px}
         const _isExpired = a.status === 'expired' || a.status === 'expired_today';
         const _daysText = a.daysLeft < 0 ? `หมดอายุแล้ว ${-a.daysLeft} วัน` : a.daysLeft === 0 ? 'หมดอายุวันนี้' : `หมดอายุใน ${a.daysLeft} วัน`;
         const _actId = this._expiryActionKey(a.boxId, a.drugName, a.expiry);
-        const _act = _expActions[_actId], _actStatus = _act && _act.status ? _act.status : 'none';
+        const { act: _act, s: _actStatus } = this._expAct(a);
         const _ha = st.highlightAlert, _bad = _isExpired || a.status === 'critical';
         const _done = _actStatus === 'resolved';
         return tdRow({
@@ -10087,8 +10095,8 @@ td.l{text-align:left;padding-left:4px}
           hl: !!(_ha && _ha.type === 'expiry' && _ha.boxId === a.boxId && _ha.drugName === a.drugName && _ha.expiry === a.expiry),
           main: h(React.Fragment, null, a.drugName, a.isHAD ? h('i', { className: 'had-tag' }, 'HAD') : null),
           sub: h('span', { className: _done ? '' : _bad ? 'bad' : 'warn' }, _daysText),
-          state: tdState(_act, 'รอบันทึกการดำเนินการ'),
-          acts: _canActOnExpiry && !_done ? [
+          state: _actStatus === 'again' ? h('span', { className: 'td-st new' }, this._againText(_act)) : tdState(_act, 'รอบันทึกการดำเนินการ'),
+          acts: _canActOnExpiry && !_done ? _actStatus === 'again' ? h('button', { type: 'button', onClick: () => this._quickOpenBox(a.boxId), className: 'nt-btn' }, 'เปิดกล่องเพื่อแก้ล็อต') : [
             _actStatus === 'none' && h('button', { key: 'a', type: 'button', onClick: () => this.ackExpiryAlert(a), className: 'nt-btn am' }, 'รับทราบ'),
             h('button', { key: 'r', type: 'button', onClick: () => this.openResolveExpiryModal(a), className: 'nt-btn' }, 'บันทึกการดำเนินการ'),
           ] : null,

@@ -397,6 +397,10 @@ async function fetchUnresolvedReminders(alerts) {
         firstSeenWrites.push({ id, firstSeenAt, isNewDoc: !act });
       }
       const daysUnresolved = firstSeenAt ? Math.max(0, -daysUntil(firstSeenAt)) : 0;
+      // recorded as dealt with, but the lot is still in the box data on the day it
+      // expires: reported again every day until the lot is gone (decided by the
+      // pharmacist). index.html's _expAct() is the same rule, keep them in step.
+      if (actionStatus === 'resolved' && a.daysLeft <= 0) return { ...a, actionStatus: 'again', doneAs: act.action || '', daysUnresolved };
       return { ...a, actionStatus, ackBy: act ? act.ackBy : '', daysUnresolved };
     })
     .filter(a => a.actionStatus !== 'resolved');
@@ -468,6 +472,9 @@ function _mailDate() {
 function _returnText(a) {
   return a.returnDaysLeft < 0 ? `เกินกำหนดส่งคืน ${Math.abs(a.returnDaysLeft)} วัน` : a.returnDaysLeft === 0 ? 'ครบกำหนดส่งคืนวันนี้' : `ส่งคืนภายใน ${a.returnDaysLeft} วัน`;
 }
+function _againText(a) {
+  return `บันทึกไว้ว่า${a.doneAs ? ` "${a.doneAs}"` : 'จัดการแล้ว'} แต่ในแอปยังมียานี้อยู่ในกล่อง กรุณาตรวจกล่อง ถ้าเอาออกแล้วให้แก้ล็อตในแอป`;
+}
 function _mailTag(text, tone) {
   return `<span style="display:inline-block;padding:3px 9px;border-radius:7px;background:${MAIL_TONE[tone].bg};color:${MAIL_TONE[tone].fg};font-size:13px;font-weight:700;white-space:nowrap">${escHtml(text)}</span>`;
 }
@@ -521,7 +528,7 @@ function _mailLead(alerts) {
 function _mailRest(summaries, skip) {
   const rest = (summaries || []).filter(b => !skip.has(b.boxId));
   if (!rest.length) return '';
-  return _mailCard(`<tr><td style="padding:14px 18px 4px;font-size:16px;font-weight:700">${skip.size ? 'กล่องอื่น ไม่มียาใกล้หมดอายุ' : 'สถานะทุกกล่อง'}</td></tr>` + rest.map(b => `<tr><td style="padding:9px 18px;border-top:1px solid #EDF2F5">
+  return _mailCard(`<tr><td style="padding:14px 18px 4px;font-size:16px;font-weight:700">${skip.size ? 'กล่องอื่น ไม่มียาที่ต้องจัดการ' : 'สถานะทุกกล่อง'}</td></tr>` + rest.map(b => `<tr><td style="padding:9px 18px;border-top:1px solid #EDF2F5">
       <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
         <td style="font-size:15px;font-weight:700">${escHtml(b.boxId)}</td>
         <td align="right" style="font-size:13px;line-height:2">${_mailPlace(b.isOut ? b.dept || 'หน่วยงาน' : 'ห้องยา', b.isOut)} ${b.stage === 'verified' ? (b.isOut ? '' : _mailTag('พร้อมจ่าย', 'ok')) : _mailTag(stageIconLabel(b.stage).label, 'wait')}</td>
@@ -543,7 +550,8 @@ function buildHtmlEmail(alerts, summaries, all = alerts) {
         <div style="margin-top:6px;font-size:14.5px;line-height:1.5;color:#33485A">${escHtml(_boxTodo(rows))}</div>
       </td></tr>` + rows.map(d => `<tr><td style="padding:11px 18px;border-top:1px solid #EDF2F5">
         <div style="font-size:15px;line-height:1.5;font-weight:600">${escHtml(d.drugName)}${d.isHAD ? ' <span style="padding:1px 6px;border-radius:5px;background:#FCEEE3;color:#A93A0A;font-size:12px;font-weight:700">HAD</span>' : ''}</div>
-        <div style="margin-top:3px;font-size:13.5px;line-height:1.9;color:#4A5C6A">${_mailTag(_returnText(d), d.status)} &nbsp;หมดอายุ ${d.expiryThai} · <span style="white-space:nowrap">จำนวน ${Number(d.qty) || 0}</span></div>
+        <div style="margin-top:3px;font-size:13.5px;line-height:1.9;color:#4A5C6A">${_mailTag(_returnText(d), d.status)} &nbsp;หมดอายุ ${d.expiryThai} · <span style="white-space:nowrap">จำนวน ${Number(d.qty) || 0}</span></div>${d.actionStatus === 'again' ? `
+        <div style="margin-top:3px;font-size:13.5px;line-height:1.6;color:#A81E1E">${escHtml(_againText(d))}</div>` : ''}
       </td></tr>`).join(''));
   }).join('');
   const more = all.length - alerts.length;
@@ -561,9 +569,9 @@ function buildPlainText(alerts, summaries, all = alerts) {
     'ยาใกล้หมดอายุในกล่องฉุกเฉิน รพ.กรงปินัง', _mailDate(), _mailLead(alerts), '',
     ..._byBox(alerts).flatMap(rows => [
       `${rows[0].boxId} (${rows[0].location}): ${_boxTodo(rows)}`,
-      ...rows.map(d => `- ${d.drugName}${d.isHAD ? ' [HAD]' : ''} · ${_returnText(d)} · หมดอายุ ${d.expiryThai} · จำนวน ${Number(d.qty) || 0}`), '']),
+      ...rows.map(d => `- ${d.drugName}${d.isHAD ? ' [HAD]' : ''} · ${_returnText(d)} · หมดอายุ ${d.expiryThai} · จำนวน ${Number(d.qty) || 0}${d.actionStatus === 'again' ? `\n  ${_againText(d)}` : ''}`), '']),
     ...(more > 0 ? [`มียาที่ยังไม่ด่วนอีก ${more} รายการ`, ''] : []),
-    ...(rest.length ? [`ไม่มียาใกล้หมดอายุ: ${rest.map(b => b.boxId).join(', ')}`, ''] : []),
+    ...(rest.length ? [`ไม่มียาที่ต้องจัดการ: ${rest.map(b => b.boxId).join(', ')}`, ''] : []),
     APP_URL,
   ].join('\n');
 }
@@ -624,15 +632,17 @@ function _clearLead(summaries) {
   const n = summaries.filter(s => s.stage !== 'verified').length;
   return n ? `พร้อมใช้งาน ${summaries.length - n} จาก ${summaries.length} กล่อง อีก ${n} กล่องยังไม่ผ่านการตรวจสอบ` : `พร้อมใช้งานครบทั้ง ${summaries.length} กล่อง`;
 }
-function buildAllClearHtml(summaries) {
-  return _mailShell(`ไม่มียาหมดอายุภายใน ${THRESHOLD_DAYS} วัน`, _clearLead(summaries), _mailRest([...summaries.filter(s => s.stage !== 'verified'), ...summaries.filter(s => s.stage === 'verified')], new Set()));
+// `handled`: lots that are near expiry but already dealt with
+function _clearTitle(handled) { return handled ? `ไม่มียาที่ต้องจัดการ (ยาใกล้หมดอายุ ${handled} รายการบันทึกการจัดการครบแล้ว)` : `ไม่มียาหมดอายุภายใน ${THRESHOLD_DAYS} วัน`; }
+function buildAllClearHtml(summaries, handled) {
+  return _mailShell(_clearTitle(handled), _clearLead(summaries), _mailRest([...summaries.filter(s => s.stage !== 'verified'), ...summaries.filter(s => s.stage === 'verified')], new Set()));
 }
-function buildAllClearPlainText(summaries) {
-  return ['รายงานประจำสัปดาห์ กล่องฉุกเฉิน รพ.กรงปินัง', _mailDate(), `ไม่มียาหมดอายุภายใน ${THRESHOLD_DAYS} วัน`, _clearLead(summaries), '',
+function buildAllClearPlainText(summaries, handled) {
+  return ['รายงานประจำสัปดาห์ กล่องฉุกเฉิน รพ.กรงปินัง', _mailDate(), _clearTitle(handled), _clearLead(summaries), '',
     ...summaries.map(b => `- ${b.boxId} · ${b.isOut ? b.dept || 'หน่วยงาน' : 'ห้องยา'} · ${stageIconLabel(b.stage).label}${b.nearestExpiry ? ` · หมดอายุเร็วที่สุด ${thaiDate(b.nearestExpiry)}` : ''}`), '', APP_URL].join('\n');
 }
 
-async function sendAllClearEmail(summaries) {
+async function sendAllClearEmail(summaries, handled) {
   const from = process.env.EMAIL_FROM;
   const pass = process.env.EMAIL_PASS;
   const to   = process.env.EMAIL_TO;
@@ -645,9 +655,9 @@ async function sendAllClearEmail(summaries) {
       from: `"EB Notify รพ.กรงปินัง" <${from}>`,
       to: to.split(',').map(e => e.trim()).filter(Boolean),
       replyTo: from,
-      subject: 'รายงานประจำสัปดาห์ Emergency Box — ไม่พบยาใกล้หมดอายุ',
-      text: buildAllClearPlainText(summaries),
-      html: buildAllClearHtml(summaries),
+      subject: `รายงานประจำสัปดาห์ Emergency Box — ${handled ? 'ไม่มียาที่ต้องจัดการ' : 'ไม่พบยาใกล้หมดอายุ'}`,
+      text: buildAllClearPlainText(summaries, handled),
+      html: buildAllClearHtml(summaries, handled),
       headers: { 'Message-ID': msgId, 'X-Entity-Ref-ID': msgId },
     });
     console.log(`✅ Email all-clear: ส่งถึง ${to} สำเร็จ`);
@@ -711,7 +721,8 @@ async function main() {
   });
   const rows = todo({ expiry: open.expiryUnresolved, opened: open.boxOpenUnresolved, problems: open.problems, fixes: open.fixes, summaries, daysUntil });
   // a lot somebody has dealt with is not reported again, by LINE or email
-  const urgentAlerts = open.expiryUnresolved.filter(a => a.status === 'expired' || a.status === 'critical').sort((a, b) => a.daysLeft - b.daysLeft);
+  const left = [...open.expiryUnresolved].sort((a, b) => a.daysLeft - b.daysLeft);
+  const urgentAlerts = left.filter(a => a.status === 'expired' || a.status === 'critical');
   const full = isMonday || IS_MANUAL;
   const wantLine = full || rows.some(r => r.items.some(x => x.push));
   const wantMail = full || urgentAlerts.length > 0;
@@ -721,7 +732,7 @@ async function main() {
   const day = buildDaily({ rows, summaries, full, dateText: TODAY.toLocaleDateString('th-TH', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }) });
   // true = sent, false = failed, null = not wanted or not set up
   const line = wantLine ? await sendLine(day.alt, day.card, day.text).catch(err => { console.error('❌ LINE:', err.message); return false; }) : null;
-  const mail = !wantMail ? null : mailed ? true : await (alerts.length ? sendEmail(full ? alerts : urgentAlerts, summaries, alerts) : sendAllClearEmail(summaries)).catch(err => { console.error('❌ Email:', err.message); return false; });
+  const mail = !wantMail ? null : mailed ? true : await (left.length ? sendEmail(full ? left : urgentAlerts, summaries, left) : sendAllClearEmail(summaries, alerts.length)).catch(err => { console.error('❌ Email:', err.message); return false; });
 
   const word = (v, want) => !want ? 'ไม่มีเรื่องต้องส่งวันนี้' : v ? '✅ สำเร็จ' : v === null ? 'ไม่ได้ตั้งค่า' : '❌ ไม่สำเร็จ';
   console.log(`LINE:  ${word(line, wantLine)}\nEmail: ${word(mail, wantMail)}`);
