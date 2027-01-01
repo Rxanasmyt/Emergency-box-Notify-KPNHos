@@ -532,6 +532,25 @@ function _canonDrugs(drugs,skipVerified){
   const c=v=>Array.isArray(v)?v.map(c):v&&typeof v==='object'?Object.keys(v).sort().reduce((o,k)=>{if(v[k]!==undefined&&k!=='had'&&!(skipVerified&&k==='verified'))o[k]=c(v[k]);return o;},{}):v;
   return JSON.stringify(c(component&&component.withHad?component.withHad(drugs):drugs||[]));
 }
+// Every box transaction runs through this. When a save reaches the server but the
+// answer is lost on the way back, the SDK runs the function again against data that
+// already holds the change, and it was refused ("already returned", "box changed"):
+// the user was told it had failed and entered it a second time. `op` on the box marks
+// the save, so the second run recognises its own work and returns the same result.
+// done(tx,op): where the mark is kept on another record than the box. quiet: background work.
+function _runTx(ref,fn,{done,quiet}={}){
+  const op=db.collection(C.boxes).doc().id;let wrote=false,last;
+  const slow=quiet?0:setTimeout(()=>{if(component&&component.flash)component.flash('สัญญาณช้า กำลังบันทึกอยู่ อย่าเพิ่งปิดหน้านี้');},7000);
+  return db.runTransaction(tx=>{
+    const run=()=>{
+      let w=false;const t={get:r=>tx.get(r)};
+      ['set','update','delete'].forEach(k=>{t[k]=(...x)=>{w=true;tx[k](...x);return t;};});
+      return fn(t,op).then(r=>{if(w){if(!done)tx.set(ref,{op},{merge:true});wrote=true;last=r;}return r;});
+    };
+    if(!wrote)return run();
+    return (done?done(tx,op):tx.get(ref).then(s=>s.exists&&s.data().op===op)).then(mine=>mine?last:run());
+  }).finally(()=>clearTimeout(slow));
+}
 function _txErr(code,msg){const e=new Error(msg);e.code=code;return e;}
 // One atomic, guarded change to a box (and optionally its drugs). Used by
 // register Stage 1/2, reject, reopen and dispense. Two reasons it is a
@@ -544,7 +563,7 @@ function boxTx(boxId,expect,boxFields,drugs,expectDrugs){
   if(!db)return Promise.reject(new Error('no-db'));
   const boxRef=db.collection(C.boxes).doc(boxId);
   const drugsRef=db.collection(C.boxDrugs).doc(boxId);
-  return db.runTransaction(tx=>Promise.all([tx.get(boxRef),drugs?tx.get(drugsRef):null]).then(([boxSnap,drugsSnap])=>{
+  return _runTx(boxRef,tx=>Promise.all([tx.get(boxRef),drugs?tx.get(drugsRef):null]).then(([boxSnap,drugsSnap])=>{
     const live=boxSnap.exists?boxSnap.data():{};
     if(Object.keys(expect||{}).some(k=>(live[k]||'')!==(expect[k]||'')))throw _txErr('BOX_CHANGED','box changed');
     if(drugs){
@@ -564,7 +583,7 @@ function returnBoxAndDrugsTx(boxId,boxFields,usageMap,expectDrugs,log){
   if(!db)return Promise.reject(new Error('no-db'));
   const boxRef=db.collection(C.boxes).doc(boxId);
   const drugsRef=db.collection(C.boxDrugs).doc(boxId);
-  return db.runTransaction(tx=>Promise.all([tx.get(boxRef),tx.get(drugsRef)]).then(([boxSnap,drugsSnap])=>{
+  return _runTx(boxRef,tx=>Promise.all([tx.get(boxRef),tx.get(drugsRef)]).then(([boxSnap,drugsSnap])=>{
     const boxData=boxSnap.exists?boxSnap.data():{};
     const isOut=!!(boxData.dispense&&!boxData.receiver);
     if(!isOut){const err=new Error('กล่องนี้ไม่ได้อยู่ในสถานะจ่ายออกแล้ว (อาจถูกรับคืนไปแล้วโดยผู้อื่น)');err.code='NOT_OUT';throw err;}
@@ -615,7 +634,7 @@ function saveEditDrugsTx(boxId,expectedDrugs,newDrugs,boxFields,canVerify){
   if(!db)return Promise.reject(new Error('no-db'));
   const boxRef=db.collection(C.boxes).doc(boxId);
   const drugsRef=db.collection(C.boxDrugs).doc(boxId);
-  return db.runTransaction(tx=>Promise.all([tx.get(drugsRef),tx.get(boxRef)]).then(([drugsSnap,boxSnap])=>{
+  return _runTx(boxRef,tx=>Promise.all([tx.get(drugsRef),tx.get(boxRef)]).then(([drugsSnap,boxSnap])=>{
     if(!canVerify&&boxSnap.exists&&boxSnap.data().registeredAt)throw _txErr('BOX_VERIFIED','box is verified');
     const liveDrugs=(drugsSnap.exists?drugsSnap.data().drugs:null)||[];
     if(_canonDrugs(liveDrugs)!==_canonDrugs(expectedDrugs)){
@@ -632,7 +651,7 @@ function saveEditDrugsTx(boxId,expectedDrugs,newDrugs,boxFields,canVerify){
 function saveBoxStdTx(boxId,{create,expect,drugs,fields,had,others}){
   if(!db)return Promise.reject(new Error('no-db'));
   const at=firebase.firestore.FieldValue.serverTimestamp(),dr=id=>db.collection(C.boxDrugs).doc(id),boxRef=db.collection(C.boxes).doc(boxId),ids=Object.keys(had||{}).length?others||[]:[];
-  return db.runTransaction(tx=>Promise.all([tx.get(boxRef),tx.get(dr(boxId)),...ids.map(id=>tx.get(dr(id)))]).then(([box,own,...rest])=>{
+  return _runTx(boxRef,tx=>Promise.all([tx.get(boxRef),tx.get(dr(boxId)),...ids.map(id=>tx.get(dr(id)))]).then(([box,own,...rest])=>{
     const b=box.exists?box.data():null;
     if(create){if(b||own.exists)throw _txErr('BOX_EXISTS','box exists');}
     else{
@@ -649,7 +668,7 @@ function saveBoxStdTx(boxId,{create,expect,drugs,fields,had,others}){
 function setBoxRetiredTx(boxId,retired){
   if(!db)return Promise.reject(new Error('no-db'));
   const ref=db.collection(C.boxes).doc(boxId);
-  return db.runTransaction(tx=>tx.get(ref).then(s=>{
+  return _runTx(ref,tx=>tx.get(ref).then(s=>{
     if(!s.exists)throw _txErr('BOX_GONE','box missing');
     const b=s.data();if(b.dispense&&!b.receiver)throw _txErr('BOX_OUT','box is out');
     tx.update(ref,{retired:!!retired,preparedAt:'',registeredAt:'',checker:'',prepStartedAt:'',verifyStartedAt:'',rejectedAt:'',rejectedReason:''});
@@ -662,7 +681,7 @@ function renameBoxTx(oldId,newId){
   if(!db)return Promise.reject(new Error('no-db'));
   const at=firebase.firestore.FieldValue.serverTimestamp(),b=id=>db.collection(C.boxes).doc(id),d=id=>db.collection(C.boxDrugs).doc(id);
   const clear={preparedAt:'',registeredAt:'',checker:'',prepStartedAt:'',verifyStartedAt:''};
-  return db.runTransaction(tx=>Promise.all([tx.get(b(oldId)),tx.get(d(oldId)),tx.get(b(newId)),tx.get(d(newId))]).then(([ob,od,nb,nd])=>{
+  return _runTx(b(oldId),tx=>Promise.all([tx.get(b(oldId)),tx.get(d(oldId)),tx.get(b(newId)),tx.get(d(newId))]).then(([ob,od,nb,nd])=>{
     if(nb.exists||nd.exists)throw _txErr('BOX_EXISTS','name in use');
     if(!ob.exists||ob.data().retired)throw _txErr('BOX_GONE','box missing');
     const o=ob.data();if(o.dispense&&!o.receiver)throw _txErr('BOX_OUT','box is out');
@@ -689,18 +708,18 @@ function _lineNew(k){return {k,s:'wait',n:0,ms:Date.now(),at:Date.now()};}
 function lineTx(boxId,field,k,s){
   if(!db)return Promise.reject(new Error('no-db'));
   const ref=db.collection(C.boxes).doc(boxId);
-  return db.runTransaction(tx=>tx.get(ref).then(d=>{
+  return _runTx(ref,tx=>tx.get(ref).then(d=>{
     const l=d.exists&&d.data()[field];
     if(!l||l.k!==k||l.s==='sent')return false;
     if(s==='busy'&&(l.n>=5||(l.s==='busy'&&Math.abs(Date.now()-l.ms)<90000)))return false;
     tx.update(ref,{[field]:{...l,s,ms:Date.now(),n:(l.n||0)+(s==='busy'?1:0)}});
     return true;
-  }));
+  }),{quiet:true});
 }
 function openBoxTx(boxId,dept,date,time){
   if(!db)return Promise.reject(new Error('no-db'));
   const ref=db.collection(C.boxes).doc(boxId),cycle=db.collection(C.usageLog).doc().id;
-  return db.runTransaction(tx=>tx.get(ref).then(s=>{
+  return _runTx(ref,tx=>tx.get(ref).then(s=>{
     const b=s.exists?s.data():{};
     if(!(b.dispense&&!b.receiver)||(b.dept||'')!==dept)throw _txErr('NOT_OUT','กล่องนี้ไม่ได้อยู่ที่หน่วยงานนี้แล้ว — รีเฟรชหน้าแล้วลองใหม่');
     if(b.openedAt)return {openedNow:false,openedAt:b.openedAt,openedTime:b.openedTime||'',cycle:b.cycle||''};
@@ -715,7 +734,7 @@ function logUsageListTx(boxId,dept,items,hn,patientName,recordedAt,recordedTime)
   const boxRef=db.collection(C.boxes).doc(boxId);
   const drugsRef=db.collection(C.boxDrugs).doc(boxId);
   const usageRefs=items.map(()=>db.collection(C.usageLog).doc());
-  return db.runTransaction(tx=>Promise.all([tx.get(boxRef),tx.get(drugsRef)]).then(([boxSnap,drugsSnap])=>{
+  return _runTx(boxRef,tx=>Promise.all([tx.get(boxRef),tx.get(drugsRef)]).then(([boxSnap,drugsSnap])=>{
     const boxData=boxSnap.exists?boxSnap.data():{};
     if(!(boxData.dispense&&!boxData.receiver))throw _txErr('NOT_OUT','กล่องนี้ไม่ได้อยู่ในสถานะจ่ายออกอยู่ — รีเฟรชหน้าแล้วลองใหม่');
     const drugs=((drugsSnap.exists?drugsSnap.data().drugs:null)||[]).map(d=>({...d,lots:(d.lots||[]).map(l=>({...l}))}));
@@ -749,7 +768,7 @@ function logUsageListTx(boxId,dept,items,hn,patientName,recordedAt,recordedTime)
 function voidUsageTx(id,info){
   if(!db)return Promise.reject(new Error('no-db'));
   const rowRef=db.collection(C.usageLog).doc(id),voidRef=db.collection(C.usageLog).doc('void_'+id);
-  return db.runTransaction(tx=>Promise.all([tx.get(rowRef),tx.get(voidRef)]).then(([rs,vs])=>{
+  return _runTx(null,(tx,op)=>Promise.all([tx.get(rowRef),tx.get(voidRef)]).then(([rs,vs])=>{
     const u=rs.exists?rs.data():null;
     if(!u||u.voidOf||!(u.qty>0))throw _txErr('NOT_FOUND','ไม่พบรายการนี้แล้ว — รีเฟรชหน้าแล้วลองใหม่');
     if(vs.exists)throw _txErr('ALREADY','รายการนี้ถูกยกเลิกไปแล้ว');
@@ -763,17 +782,17 @@ function voidUsageTx(id,info){
         if(lots.length===1){lots[0].qty=(+lots[0].qty||0)+u.qty;delete lots[0].depleted;drugs=all;}
       }
       if(drugs)tx.set(drugsRef,{boxId:u.boxId,drugs,updatedAt:ts},{merge:true});
-      tx.set(voidRef,{boxId:u.boxId,dept:u.dept||'',drugName:u.drugName||'',qty:-u.qty,hn:u.hn||'',patientName:u.patientName||'',source:'void',voidSource:u.source||'',voidOf:id,by:info.by||'',reason:info.reason||'',voidedAt:info.date,voidedTime:info.time,restored:!!drugs,recordedAt:u.recordedAt,recordedTime:u.recordedTime||'',createdAt:ts});
+      tx.set(voidRef,{boxId:u.boxId,dept:u.dept||'',drugName:u.drugName||'',qty:-u.qty,hn:u.hn||'',patientName:u.patientName||'',source:'void',voidSource:u.source||'',voidOf:id,by:info.by||'',reason:info.reason||'',voidedAt:info.date,voidedTime:info.time,restored:!!drugs,op,recordedAt:u.recordedAt,recordedTime:u.recordedTime||'',createdAt:ts});
       return {row:u,drugs,restored:!!drugs};
     });
-  })).catch(err=>{if(!err.code)console.error('[Sync] voidUsageTx failed:',err.message);throw err;});
+  }),{done:(tx,op)=>tx.get(voidRef).then(s=>s.exists&&s.data().op===op)}).catch(err=>{if(!err.code)console.error('[Sync] voidUsageTx failed:',err.message);throw err;});
 }
 // The ward's check of a box it is holding. Refused once the box has gone back
 // or moved to another department.
 function logBoxCheckTx(boxId,dept,check){
   if(!db)return Promise.reject(new Error('no-db'));
   const ref=db.collection(C.boxes).doc(boxId);
-  return db.runTransaction(tx=>tx.get(ref).then(s=>{
+  return _runTx(ref,tx=>tx.get(ref).then(s=>{
     const b=s.exists?s.data():{};
     if(!(b.dispense&&!b.receiver)||(b.dept||'')!==dept)throw _txErr('NOT_OUT','กล่องนี้ไม่ได้อยู่ที่หน่วยงานนี้แล้ว — รีเฟรชหน้าแล้วลองใหม่');
     // the same problem reported again is not news: keep the pharmacy's
@@ -791,7 +810,7 @@ function logBoxCheckTx(boxId,dept,check){
 function ackBoxCheckTx(boxId,seen,ack){
   if(!db)return Promise.reject(new Error('no-db'));
   const ref=db.collection(C.boxes).doc(boxId);
-  return db.runTransaction(tx=>tx.get(ref).then(s=>{
+  return _runTx(ref,tx=>tx.get(ref).then(s=>{
     const b=s.exists?s.data():{},c=b.check;
     if(!(b.dispense&&!b.receiver)||!c||c.ok!==false||c.date!==seen.date||c.time!==seen.time)throw _txErr('CHECK_CHANGED','ผลตรวจของกล่องนี้เปลี่ยนไปแล้ว — ตรวจสอบสถานะล่าสุดอีกครั้ง');
     if(c.ack)return {ack:c.ack,already:true};
