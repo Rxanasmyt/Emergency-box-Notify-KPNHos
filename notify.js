@@ -80,8 +80,9 @@
 
   function saveToFirestore(s) {
     if (!window.EB_Firebase || !window.EB_Firebase.db) return Promise.resolve(false);
-    return window.EB_Firebase.db.collection('app_settings').doc('notifications')
-      .set(s, { merge: true }).then(() => true).catch(() => false);
+    // a transaction: fails when there is no answer, set() would wait for ever
+    const db = window.EB_Firebase.db, ref = db.collection('app_settings').doc('notifications');
+    return db.runTransaction(async tx => { tx.set(ref, s, { merge: true }); }).then(() => true).catch(() => false);
   }
 
   function todayBangkok() {

@@ -419,23 +419,38 @@ function syncBoxes(box){
   const{id,...data}=box;
   return db.collection(C.boxes).doc(id).set(data,{merge:true}).catch(err=>{console.error('[Sync] Box write failed:',err.message);throw err;});
 }
+// Account and settings writes are transactions too, for the same reason as the boxes:
+// on a connection that hangs, set()/update() neither succeeds nor fails, and the change
+// could land hours later (an old password or role coming back) with no audit entry.
+// For a function that gives the same result when it is run twice.
+function _plainTx(fn,quiet){
+  const slow=quiet?0:setTimeout(_slowMsg,7000);
+  return db.runTransaction(tx=>Promise.resolve(fn(tx))).finally(()=>clearTimeout(slow));
+}
+// Create a user. Two admins adding the same username at once: the second used to
+// overwrite the first one's password and role.
 function syncUsers(user){
   if(!db)return Promise.reject(new Error('no-db'));
   const{uid,...data}=user;
   const docId=uid||user.username;
   if(!docId){const err=new Error('syncUsers: missing uid and username');console.error('[Sync]',err.message);return Promise.reject(err);}
-  // rethrow (not swallow) — callers must know a role/status/password change
-  // actually landed before logging it to audit_log or flashing success
-  return db.collection(C.users).doc(docId).set(data,{merge:true}).catch(err=>{console.error('[Sync] User write failed:',err.message);throw err;});
+  const ref=db.collection(C.users).doc(docId);
+  return _runTx(ref,tx=>tx.get(ref).then(s=>{
+    if(s.exists)throw _txErr('USER_EXISTS','username นี้มีอยู่แล้ว');
+    tx.set(ref,data);
+  })).catch(err=>{console.error('[Sync] User write failed:',err.message);throw err;});
 }
-// Change only the named fields of an EXISTING user. update() (not set+merge) so
-// a late write can never bring back an account that was just deleted, and only
-// the given fields so a login cannot restore an old password/role/status.
-function patchUser(user,fields){
+// Change only the named fields of an EXISTING user, never the whole record, so a
+// late write can not bring back a deleted account or an old password/role/status.
+function patchUser(user,fields,quiet){
   if(!db)return Promise.reject(new Error('no-db'));
   const docId=user&&(user.uid||user.username);
   if(!docId)return Promise.reject(new Error('patchUser: missing uid and username'));
-  return db.collection(C.users).doc(docId).update(fields).catch(err=>{console.error('[Sync] User patch failed:',err.message);throw err;});
+  const ref=db.collection(C.users).doc(docId);
+  return _plainTx(tx=>tx.get(ref).then(s=>{
+    if(!s.exists)throw _txErr('NO_USER','ไม่พบบัญชีนี้แล้ว อาจถูกลบไปจากเครื่องอื่น');
+    tx.update(ref,fields);
+  }),quiet).catch(err=>{console.error('[Sync] User patch failed:',err.message);throw err;});
 }
 function syncBoxDrugs(boxId,drugs){
   if(!db)return Promise.reject(new Error('no-db'));
@@ -449,13 +464,14 @@ function resetBoxesBatch(boxes,drugs){
     b.set(db.collection(C.boxes).doc(id),{...f,updatedAt},{merge:true});
     b.set(db.collection(C.boxDrugs).doc(id),{boxId:id,drugs:drugs[id],updatedAt},{merge:true});
   });
-  return b.commit().catch(err=>{console.error('[Sync] Reset failed:',err.message);throw err;});
+  const slow=setTimeout(_slowMsg,7000);
+  return b.commit().finally(()=>clearTimeout(slow)).catch(err=>{console.error('[Sync] Reset failed:',err.message);throw err;});
 }
 function deleteUser(user){
   if(!db)return Promise.reject(new Error('no-db'));
   const docId=user.uid||user.username;
   if(!docId)return Promise.reject(new Error('deleteUser: missing uid and username'));
-  return db.collection(C.users).doc(docId).delete().catch(err=>{console.error('[Sync] User delete failed:',err.message);throw err;});
+  return _plainTx(tx=>{tx.delete(db.collection(C.users).doc(docId));}).catch(err=>{console.error('[Sync] User delete failed:',err.message);throw err;});
 }
 // setUserRole/toggleUserStatus/deleteUser's "keep at least 1 active admin"
 // guard was previously a plain client-side count against state.users (a
@@ -500,7 +516,7 @@ function guardedAdminChangeTx(username,candidateUsernames,action,fields){
   const userRef=db.collection(C.users).doc(username);
   const usernames=Array.from(new Set([...(candidateUsernames||[]),username]));
   const refs=usernames.map(u=>db.collection(C.users).doc(u));
-  return db.runTransaction(tx=>Promise.all(refs.map(r=>tx.get(r))).then(snaps=>{
+  return _plainTx(tx=>Promise.all(refs.map(r=>tx.get(r))).then(snaps=>{
     let activeOthers=0;
     snaps.forEach(snap=>{
       if(!snap.exists||snap.id===username)return;
@@ -538,9 +554,10 @@ function _canonDrugs(drugs,skipVerified){
 // the user was told it had failed and entered it a second time. `op` on the box marks
 // the save, so the second run recognises its own work and returns the same result.
 // done(tx,op): where the mark is kept on another record than the box. quiet: background work.
+function _slowMsg(){if(component&&component.flash)component.flash('สัญญาณช้า กำลังบันทึกอยู่ อย่าเพิ่งปิดหน้านี้');}
 function _runTx(ref,fn,{done,quiet}={}){
   const op=db.collection(C.boxes).doc().id;let wrote=false,last;
-  const slow=quiet?0:setTimeout(()=>{if(component&&component.flash)component.flash('สัญญาณช้า กำลังบันทึกอยู่ อย่าเพิ่งปิดหน้านี้');},7000);
+  const slow=quiet?0:setTimeout(_slowMsg,7000);
   return db.runTransaction(tx=>{
     const run=()=>{
       let w=false;const t={get:r=>tx.get(r)};
@@ -972,7 +989,9 @@ function listenKpiEvents(fromISO,toISO,cb){
 // deliberately simple hand-entered record, append-only like the rest).
 function logKpiInvestigation(entry){
   if(!db)return Promise.reject(new Error('no-db'));
-  return db.collection(C.kpiInvestigations).add({...entry,createdAt:firebase.firestore.FieldValue.serverTimestamp()}).catch(err=>{console.warn('[Sync] KPI investigation write failed:',err.message);throw err;});
+  const ref=db.collection(C.kpiInvestigations).doc();
+  // append-only: a repeat after a lost answer must not write the same record again
+  return _plainTx(tx=>tx.get(ref).then(s=>{if(!s.exists)tx.set(ref,{...entry,createdAt:firebase.firestore.FieldValue.serverTimestamp()});})).catch(err=>{console.warn('[Sync] KPI investigation write failed:',err.message);throw err;});
 }
 function fetchKpiInvestigations(fromISO,toISO){
   if(!db)return Promise.reject(new Error('no-db'));
@@ -1034,12 +1053,30 @@ function _expiryActionId(boxId,drugName,expiry){
   const clean=s=>String(s||'').replace(/[\/\s]+/g,'_');
   return `${clean(boxId)}__${clean(drugName)}__${clean(expiry)}`;
 }
+// One step of an incident record (acknowledge / resolve), checked against the SERVER
+// copy. Two people closing the same job used to overwrite each other's action and name
+// and send the "done" LINE message twice. Resolves to {taken:record} when someone else
+// has already done this step: nothing is written then, and the caller logs nothing.
+// same(cur): false when the record belongs to an earlier opening of the box.
+function _stepTx(ref,keys,patch,same,quiet){
+  return _runTx(ref,tx=>tx.get(ref).then(s=>{
+    const cur=s.exists&&same(s.data())?s.data():null,st=(cur&&cur.status)||'none',p={...patch};
+    if(st==='resolved')return{taken:cur};
+    if(st==='acknowledged'&&p.status==='acknowledged'&&!p.action){
+      if(!p.readyAt||cur.readyAt)return{taken:cur};
+      delete p.ackBy;delete p.ackAt;
+    }
+    if(cur&&cur.firstSeenAt)delete p.firstSeenAt;
+    // blanks are there to wipe a record of an EARLIER opening, never the current one
+    if(cur)['action','ackBy','ackAt','resolvedBy','resolvedAt','readyAt'].forEach(k=>{if(p[k]==='')delete p[k];});
+    tx.set(ref,{...keys,...p,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
+    return{};
+  }),{quiet});
+}
 function syncExpiryAction(boxId,drugName,expiry,patch){
   if(!db)return Promise.reject(new Error('no-db'));
-  const id=_expiryActionId(boxId,drugName,expiry);
-  return db.collection(C.expiryActions).doc(id).set({
-    boxId,drugName,expiry,...patch,updatedAt:firebase.firestore.FieldValue.serverTimestamp(),
-  },{merge:true}).catch(err=>{console.error('[Sync] syncExpiryAction failed:',err.message);throw err;});
+  const ref=db.collection(C.expiryActions).doc(_expiryActionId(boxId,drugName,expiry));
+  return _stepTx(ref,{boxId,drugName,expiry},patch,()=>true).catch(err=>{console.error('[Sync] syncExpiryAction failed:',err.message);throw err;});
 }
 // Real-time listener over the WHOLE collection — deliberately unfiltered.
 // Unlike kpi_events (one doc per instrumentation event, growing without
@@ -1069,12 +1106,10 @@ function _boxOpenActionId(boxId,openedAt){
   const clean=s=>String(s||'').replace(/[\/\s]+/g,'_');
   return `${clean(boxId)}__${clean(openedAt)}`;
 }
-function syncBoxOpenAction(boxId,openedAt,patch){
+function syncBoxOpenAction(boxId,openedAt,patch,quiet){
   if(!db)return Promise.reject(new Error('no-db'));
-  const id=_boxOpenActionId(boxId,openedAt);
-  return db.collection(C.boxOpenActions).doc(id).set({
-    boxId,openedAt,...patch,updatedAt:firebase.firestore.FieldValue.serverTimestamp(),
-  },{merge:true}).catch(err=>{console.error('[Sync] syncBoxOpenAction failed:',err.message);throw err;});
+  const ref=db.collection(C.boxOpenActions).doc(_boxOpenActionId(boxId,openedAt));
+  return _stepTx(ref,{boxId,openedAt},patch,a=>!a.cycle||!patch.cycle||a.cycle===patch.cycle,quiet).catch(err=>{console.error('[Sync] syncBoxOpenAction failed:',err.message);throw err;});
 }
 // Real-time listener over the WHOLE collection — same reasoning as
 // listenExpiryActions: at most one doc per currently-or-previously-opened
@@ -1083,7 +1118,7 @@ function syncBoxOpenAction(boxId,openedAt,patch){
 function listenBoxOpenActions(cb){
   if(!db)return ()=>{};
   return db.collection(C.boxOpenActions).onSnapshot(snap=>{
-    const rows=[];snap.forEach(doc=>rows.push({id:doc.id,...doc.data()}));
+    const rows=[];snap.forEach(doc=>rows.push({id:doc.id,..._row(doc.data())}));
     cb(rows,null);
   },err=>{console.warn('[Sync] listenBoxOpenActions error:',err.message);cb(null,err);});
 }
@@ -1095,7 +1130,7 @@ function getDeptPins(){
 }
 function syncDeptPins(pins){
   if(!db)return Promise.reject(new Error('no-db'));
-  return db.collection(C.appSettings).doc('dept_pins').set(pins,{merge:true})
+  return _plainTx(tx=>{tx.set(db.collection(C.appSettings).doc('dept_pins'),pins,{merge:true});})
     .catch(err=>{console.error('[Sync] syncDeptPins failed:',err.message);throw err;});
 }
 // Every collection, straight from the server: {collection:{id:fields}}. Password

@@ -81,6 +81,14 @@ async function markDailyRunDone() {
   } catch (err) { console.warn('⚠️  บันทึก lastDailyRunDate ล้มเหลว:', err.message); }
 }
 
+// LINE is the channel people act on. When only the email got through, the day is NOT
+// finished: the backup run sends LINE again, and this keeps it from mailing twice.
+async function markEmailSent() {
+  try {
+    await db.collection('app_settings').doc('notifications').set({ lastEmailDate: TODAY_ISO }, { merge: true });
+  } catch (err) { console.warn('⚠️  บันทึก lastEmailDate ล้มเหลว:', err.message); }
+}
+
 async function markSentToday() {
   try {
     await db.collection('app_settings').doc('notifications').set({ lastSentDate: TODAY_ISO }, { merge: true });
@@ -1071,215 +1079,125 @@ function sendMOPHNotifyOnce(clientKey, secretKey, messages) {
 }
 
 // ── Build HTML Email ───────────────────────────────────────────
-function buildHtmlEmail(alerts) {
-  const expired  = alerts.filter(a => a.status === 'expired');
-  const critical = alerts.filter(a => a.status === 'critical');
-  const warning  = alerts.filter(a => a.status === 'warning');
-  const notice   = alerts.filter(a => a.status === 'notice');
-  const hadAlerts = alerts.filter(a => a.isHAD);
-
-  // ── HAD Section ──
-  const hadSection = hadAlerts.length ? `
-    <div style="background:#FFF0F0;border:2px solid #E03E3E;border-radius:12px;padding:18px 22px;margin-bottom:20px">
-      <div style="font-size:15px;font-weight:700;color:#B42121;margin-bottom:12px">
-        ⚠️ ยากลุ่มเฝ้าระวังพิเศษ (High Alert Drug) — ${hadAlerts.length} รายการ
-      </div>
-      <div style="font-size:12px;color:#7B2020;margin-bottom:10px;line-height:1.6">
-        ยากลุ่มนี้มีความเสี่ยงสูง ต้องดำเนินการตามโปรโตคอล HAD ของโรงพยาบาลอย่างเคร่งครัด
-      </div>
-      <table style="width:100%;border-collapse:collapse;font-size:13px">
-        <thead>
-          <tr style="background:#FCEDED">
-            <th style="padding:8px 10px;text-align:left;color:#7B2020;font-weight:600;border-bottom:1px solid #F5C6C6">กล่อง</th>
-            <th style="padding:8px 10px;text-align:left;color:#7B2020;font-weight:600;border-bottom:1px solid #F5C6C6">สถานะกล่อง</th>
-            <th style="padding:8px 10px;text-align:left;color:#7B2020;font-weight:600;border-bottom:1px solid #F5C6C6">ชื่อยา HAD</th>
-            <th style="padding:8px 10px;text-align:left;color:#7B2020;font-weight:600;border-bottom:1px solid #F5C6C6">จำนวน</th>
-            <th style="padding:8px 10px;text-align:left;color:#7B2020;font-weight:600;border-bottom:1px solid #F5C6C6">ต้องส่งคืนภายใน</th>
-            <th style="padding:8px 10px;text-align:left;color:#7B2020;font-weight:600;border-bottom:1px solid #F5C6C6">วันหมดอายุ</th>
-            <th style="padding:8px 10px;text-align:left;color:#7B2020;font-weight:600;border-bottom:1px solid #F5C6C6">สถานะ</th>
-          </tr>
-        </thead>
-        <tbody>
-          ${hadAlerts.map(a => {
-            const color = a.status === 'expired' ? '#B42121' : a.status === 'critical' ? '#9A5000' : '#7B4F00';
-            const boxStatusLabel = a.isOut ? `<span style="color:#D9810F;font-weight:700">จ่ายออก</span><br><span style="font-size:11px;color:#7B6030">${escHtml(a.location)}</span>` : `<span style="color:#169C7F;font-weight:700">อยู่ที่คลัง</span>`;
-            const days = a.returnDaysLeft < 0 ? `เกินกำหนดส่งคืน ${Math.abs(a.returnDaysLeft)} วัน` : a.returnDaysLeft === 0 ? 'ครบกำหนดส่งคืนวันนี้' : `เหลืออีก ${a.returnDaysLeft} วันถึงกำหนดส่งคืน`;
-            return `<tr style="background:#FFF8F8">
-              <td style="padding:8px 10px;border-bottom:1px solid #F5C6C6;font-weight:700;color:#B42121">${escHtml(a.boxId)}</td>
-              <td style="padding:8px 10px;border-bottom:1px solid #F5C6C6">${boxStatusLabel}</td>
-              <td style="padding:8px 10px;border-bottom:1px solid #F5C6C6;font-weight:600">${escHtml(a.drugName)} <span style="background:#E03E3E;color:#fff;font-size:10px;font-weight:700;padding:2px 5px;border-radius:4px">HAD</span></td>
-              <td style="padding:8px 10px;border-bottom:1px solid #F5C6C6;text-align:center">${Number(a.qty) || 0}</td>
-              <td style="padding:8px 10px;border-bottom:1px solid #F5C6C6;color:#B42121;font-weight:600">${a.returnDeadlineThai}</td>
-              <td style="padding:8px 10px;border-bottom:1px solid #F5C6C6">${a.expiryThai}</td>
-              <td style="padding:8px 10px;border-bottom:1px solid #F5C6C6;color:${color};font-weight:600">${a.statusLabel}<br><span style="font-size:11px">${days}</span></td>
-            </tr>`;
-          }).join('')}
-        </tbody>
-      </table>
-    </div>` : '';
-
-  // ── Action Section ──
-  const actions = [];
-  if (expired.length)  actions.push(`แจ้งฝ่ายเภสัชกรรมและหน่วยงานที่เกี่ยวข้องเพื่อเรียกคืน <strong>ยาหมดอายุแล้ว ${expired.length} รายการ</strong> โดยเร่งด่วน`);
-  if (critical.length) actions.push(`ประสานหน่วยงานที่ถือกล่อง EB ให้ส่งคืน <strong>ยาที่ถึงกำหนดส่งคืน ${critical.length} รายการ</strong> ภายใน 24–48 ชั่วโมง`);
-  if (hadAlerts.filter(a => a.status === 'expired' || a.status === 'critical').length)
-    actions.push(`ดำเนินการตาม<strong>โปรโตคอล HAD</strong> สำหรับยาเฝ้าระวังพิเศษ — บันทึกในระบบและรายงานผู้รับผิดชอบ`);
-  if (warning.length)  actions.push(`วางแผนนัดหมายส่งคืน <strong>ยาที่ใกล้กำหนด ${warning.length} รายการ</strong> ภายใน 7–15 วัน`);
-  if (notice.length)   actions.push(`ติดตามสถานะ <strong>ยาเตือนล่วงหน้า ${notice.length} รายการ</strong> เพื่อวางแผนล่วงหน้า`);
-  actions.push('ตรวจสอบและอัปเดตข้อมูลในระบบ EB Notify ให้เป็นปัจจุบัน');
-
-  const actionSection = `
-    <div style="background:#EEF5FF;border:1.5px solid #B3CCE8;border-radius:12px;padding:18px 22px;margin-bottom:20px">
-      <div style="font-size:15px;font-weight:700;color:#1A4F7A;margin-bottom:12px">📋 สิ่งที่ต้องดำเนินการ</div>
-      <ol style="margin:0;padding-left:20px;font-size:13px;color:#2C4A63;line-height:2">
-        ${actions.map(a => `<li>${a}</li>`).join('')}
-      </ol>
-    </div>`;
-
-  // ── Main Table ──
-  const rows = alerts.slice(0, 50).map((a, i) => {
-    const color = a.status === 'expired' ? '#B42121' : a.status === 'critical' ? '#9A5000' : a.status === 'warning' ? '#7B4F00' : '#1A6FA3';
-    const rowBg = i % 2 === 0 ? '#FFFFFF' : '#F9FBFC';
-    const days = a.returnDaysLeft < 0 ? `เกินกำหนดส่งคืน ${Math.abs(a.returnDaysLeft)} วัน` : a.returnDaysLeft === 0 ? 'ครบกำหนดส่งคืนวันนี้' : `เหลืออีก ${a.returnDaysLeft} วันถึงกำหนดส่งคืน`;
-    const boxStatusLabel = a.isOut
-      ? `<span style="color:#D9810F;font-weight:700">จ่ายออก</span><br><span style="font-size:11px;color:#7B6030">${escHtml(a.location)}</span>`
-      : `<span style="color:#169C7F;font-weight:700">อยู่ที่คลัง</span>`;
-    return `
-      <tr style="background:${rowBg}">
-        <td style="padding:9px 12px;border-bottom:1px solid #F0F4F8;font-weight:600">${escHtml(a.boxId)}</td>
-        <td style="padding:9px 12px;border-bottom:1px solid #F0F4F8">${boxStatusLabel}</td>
-        <td style="padding:9px 12px;border-bottom:1px solid #F0F4F8">${escHtml(a.drugName)}${a.isHAD ? ' <span style="background:#E03E3E;color:#fff;font-size:10px;font-weight:700;padding:2px 5px;border-radius:4px">HAD</span>' : ''}</td>
-        <td style="padding:9px 12px;border-bottom:1px solid #F0F4F8;text-align:center">${Number(a.qty) || 0}</td>
-        <td style="padding:9px 12px;border-bottom:1px solid #F0F4F8;color:${color};font-weight:600;white-space:nowrap">${a.returnDeadlineThai}</td>
-        <td style="padding:9px 12px;border-bottom:1px solid #F0F4F8;white-space:nowrap">${a.expiryThai}</td>
-        <td style="padding:9px 12px;border-bottom:1px solid #F0F4F8;color:${color};font-weight:600">${a.statusLabel}<br><span style="font-size:11px;font-weight:400">${days}</span></td>
-      </tr>`;
-  }).join('');
-
+// Read on a phone as often as on a computer, so: one card per box, the most urgent
+// box first, nothing wider than the screen, and a button that opens that box in the
+// app. Built from tables with inline styles because mail programs drop the rest.
+const APP_URL = 'https://emergencyboxnotyfykpnhos.web.app';
+// one colour per place, the same as in the app
+const PLACE_COLOR = { ER: '#0A74BF', WARD: '#5B2FA8', LR: '#C92A80' };
+const MAIL_TONE = {
+  expired:  { fg: '#A81E1E', bg: '#FBE6E6' }, critical: { fg: '#A81E1E', bg: '#FBE6E6' },
+  warning:  { fg: '#7A4A00', bg: '#FCEFD6' }, notice:   { fg: '#165C88', bg: '#E4EFF7' },
+  ok:       { fg: '#0B6B57', bg: '#DFF3EC' }, wait:     { fg: '#7A4A00', bg: '#FCEFD6' },
+};
+function _mailDate() {
+  return new Date().toLocaleDateString('th-TH', { year: 'numeric', month: 'long', day: 'numeric', weekday: 'long', timeZone: 'Asia/Bangkok' });
+}
+function _returnText(a) {
+  return a.returnDaysLeft < 0 ? `เกินกำหนดส่งคืน ${Math.abs(a.returnDaysLeft)} วัน` : a.returnDaysLeft === 0 ? 'ครบกำหนดส่งคืนวันนี้' : `ส่งคืนภายใน ${a.returnDaysLeft} วัน`;
+}
+function _mailTag(text, tone) {
+  return `<span style="display:inline-block;padding:3px 9px;border-radius:7px;background:${MAIL_TONE[tone].bg};color:${MAIL_TONE[tone].fg};font-size:13px;font-weight:700;white-space:nowrap">${escHtml(text)}</span>`;
+}
+function _mailPlace(name, isOut) {
+  const c = isOut ? PLACE_COLOR[name] || '#3D4F5C' : '';
+  return `<span style="display:inline-block;padding:3px 9px;border-radius:7px;background:${c || '#DCE6EC'};color:${c ? '#FFFFFF' : '#33485A'};font-size:13px;font-weight:700">${escHtml(name)}</span>`;
+}
+function _mailShell(title, lead, inner) {
   return `<!DOCTYPE html>
 <html lang="th">
-<head><meta charset="utf-8"><title>EB Notify</title></head>
-<body style="margin:0;padding:20px;background:#F0F4F8;font-family:'Sarabun',Arial,sans-serif">
-  <div style="max-width:780px;margin:0 auto">
-    <div style="background:linear-gradient(135deg,#1A6FA3 0%,#168C84 100%);padding:28px 32px;border-radius:16px 16px 0 0;color:#fff">
-      <div style="font-size:13px;opacity:.8;margin-bottom:4px">ฝ่ายเภสัชกรรม · โรงพยาบาลกรงปินัง</div>
-      <h1 style="margin:0;font-size:22px;font-weight:700">🏥 แจ้งเตือนยาใกล้หมดอายุ — Emergency Box</h1>
-      <div style="margin-top:8px;font-size:14px;opacity:.85">
-        ${new Date().toLocaleDateString('th-TH', { year: 'numeric', month: 'long', day: 'numeric', weekday: 'long', timeZone: 'Asia/Bangkok' })}
-      </div>
-    </div>
-    <div style="background:#fff;padding:24px 32px;border:1px solid #E2E8F0;border-top:0">
-      <div style="display:flex;gap:12px;margin-bottom:20px;flex-wrap:wrap">
-        ${expired.length ? `<span style="background:#FCEDED;color:#B42121;border-radius:8px;padding:8px 16px;font-weight:700;font-size:14px">🔴 หมดอายุแล้ว ${expired.length} รายการ</span>` : ''}
-        ${critical.length ? `<span style="background:#FBF1E0;color:#9A5000;border-radius:8px;padding:8px 16px;font-weight:700;font-size:14px">🟠 วิกฤต ${critical.length} รายการ</span>` : ''}
-        ${warning.length ? `<span style="background:#FEF8EC;color:#7B4F00;border-radius:8px;padding:8px 16px;font-weight:700;font-size:14px">🟡 ใกล้กำหนด ${warning.length} รายการ</span>` : ''}
-        ${hadAlerts.length ? `<span style="background:#FCEDED;color:#B42121;border:1.5px solid #E03E3E;border-radius:8px;padding:8px 16px;font-weight:700;font-size:14px">⚠️ HAD ${hadAlerts.length} รายการ</span>` : ''}
-        <span style="background:#E8F0F6;color:#1A6FA3;border-radius:8px;padding:8px 16px;font-weight:700;font-size:14px">รวมทั้งหมด ${alerts.length} รายการ</span>
-      </div>
-
-      ${hadAlerts.length ? hadSection : ''}
-      ${actionSection}
-
-      <div style="font-size:14px;font-weight:700;color:#334155;margin-bottom:10px">รายละเอียดยาทั้งหมด</div>
-      <table style="width:100%;border-collapse:collapse;font-size:13px">
-        <thead>
-          <tr style="background:#F5F7FA">
-            <th style="padding:10px 12px;text-align:left;color:#5A6B79;font-weight:600;border-bottom:2px solid #E2E8F0">กล่อง</th>
-            <th style="padding:10px 12px;text-align:left;color:#5A6B79;font-weight:600;border-bottom:2px solid #E2E8F0">สถานะกล่อง</th>
-            <th style="padding:10px 12px;text-align:left;color:#5A6B79;font-weight:600;border-bottom:2px solid #E2E8F0">ชื่อยา</th>
-            <th style="padding:10px 12px;text-align:center;color:#5A6B79;font-weight:600;border-bottom:2px solid #E2E8F0">จำนวน</th>
-            <th style="padding:10px 12px;text-align:left;color:#5A6B79;font-weight:600;border-bottom:2px solid #E2E8F0">ต้องส่งคืนภายใน</th>
-            <th style="padding:10px 12px;text-align:left;color:#5A6B79;font-weight:600;border-bottom:2px solid #E2E8F0">วันหมดอายุ</th>
-            <th style="padding:10px 12px;text-align:left;color:#5A6B79;font-weight:600;border-bottom:2px solid #E2E8F0">สถานะ</th>
-          </tr>
-        </thead>
-        <tbody>${rows}</tbody>
-      </table>
-      ${alerts.length > 50 ? `<p style="color:#7B8D9C;font-size:12px;margin-top:12px">... และอีก ${alerts.length - 50} รายการ — ดูทั้งหมดในระบบ</p>` : ''}
-      <div style="margin-top:24px;padding-top:20px;border-top:1px solid #F0F4F8">
-        <a href="https://emergencyboxnotyfykpnhos.web.app" style="display:inline-block;background:#1A6FA3;color:#fff;padding:12px 28px;border-radius:10px;text-decoration:none;font-weight:700;font-size:14px">เปิดระบบ EB Notify →</a>
-      </div>
-    </div>
-    <div style="background:#F5F7FA;padding:14px 32px;border:1px solid #E2E8F0;border-top:0;border-radius:0 0 16px 16px;font-size:11px;color:#9AAAB8;text-align:center">
-      ส่งอัตโนมัติทุกวัน 09:00 น. โดยระบบ EB Notify — ฝ่ายเภสัชกรรม รพ.กรงปินัง · <a href="https://emergencyboxnotyfykpnhos.web.app" style="color:#1A6FA3;text-decoration:none">emergencyboxnotyfykpnhos.web.app</a>
-    </div>
-  </div>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>EB Notify</title></head>
+<body style="margin:0;padding:0;background:#EEF3F7;font-family:'IBM Plex Sans Thai','Sarabun','Noto Sans Thai',Tahoma,Arial,sans-serif;color:#22333F">
+<div style="display:none;max-height:0;overflow:hidden">${escHtml(lead)}</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#EEF3F7"><tr><td align="center" style="padding:16px 10px">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;text-align:left">
+    <tr><td style="padding:22px 20px;background:#14506E;border-radius:14px;color:#FFFFFF">
+      <div style="font-size:13px;color:#CFE3EE">ห้องยา โรงพยาบาลกรงปินัง · ${_mailDate()}</div>
+      <div style="margin-top:6px;font-size:22px;line-height:1.35;font-weight:700">${escHtml(title)}</div>
+      <div style="margin-top:6px;font-size:15px;line-height:1.5;color:#E6F1F7">${escHtml(lead)}</div>
+    </td></tr>
+    ${inner}
+    <tr><td align="center" style="padding:20px 10px 8px">
+      <a href="${APP_URL}" style="display:inline-block;padding:13px 30px;border-radius:10px;background:#165C88;color:#FFFFFF;font-size:16px;font-weight:700;text-decoration:none">เปิดแอป</a>
+    </td></tr>
+    <tr><td align="center" style="padding:8px 10px 16px;font-size:12.5px;line-height:1.6;color:#5C6D7B">ส่งอัตโนมัติจากระบบ Emergency Box Notify<br>ไม่ต้องตอบกลับอีเมลนี้</td></tr>
+  </table>
+</td></tr></table>
 </body>
 </html>`;
 }
+function _mailCard(inner) {
+  return `<tr><td style="padding-top:12px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#FFFFFF;border:1px solid #DCE6EC;border-radius:14px">${inner}</table></td></tr>`;
+}
+// Alerts arrive sorted by date, so the boxes come out most urgent first.
+function _byBox(alerts) {
+  const m = new Map();
+  alerts.forEach(a => { if (!m.has(a.boxId)) m.set(a.boxId, []); m.get(a.boxId).push(a); });
+  return [...m.values()];
+}
+// What to do with one box. In this hospital the ward brings the box to the pharmacy.
+function _boxTodo(rows) {
+  const a = rows[0], urgent = a.status === 'expired' || a.status === 'critical';
+  if (a.isOut) return urgent ? `แจ้ง ${a.location} นำกล่องมาแลกที่ห้องยา` : `นัด ${a.location} นำกล่องมาแลกที่ห้องยาก่อน ${a.returnDeadlineThai}`;
+  return urgent ? 'เปลี่ยนยาในกล่องก่อนจ่ายออก' : `เปลี่ยนยาในกล่องก่อน ${a.returnDeadlineThai}`;
+}
+function _mailLead(alerts) {
+  const n = alerts.filter(a => a.status === 'expired' || a.status === 'critical').length;
+  return n ? `ต้องจัดการด่วน ${n} รายการ ใน ${_byBox(alerts.filter(a => a.status === 'expired' || a.status === 'critical')).length} กล่อง` : `ยังไม่มีรายการด่วน มียาใกล้กำหนด ${alerts.length} รายการ`;
+}
+// Boxes that need nothing for their drugs, with the stage they are in.
+function _mailRest(summaries, skip) {
+  const rest = (summaries || []).filter(b => !skip.has(b.boxId));
+  if (!rest.length) return '';
+  return _mailCard(`<tr><td style="padding:14px 18px 4px;font-size:16px;font-weight:700">${skip.size ? 'กล่องอื่น ไม่มียาใกล้หมดอายุ' : 'สถานะทุกกล่อง'}</td></tr>` + rest.map(b => `<tr><td style="padding:9px 18px;border-top:1px solid #EDF2F5">
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
+        <td style="font-size:15px;font-weight:700">${escHtml(b.boxId)}</td>
+        <td align="right" style="font-size:13px;line-height:2">${_mailPlace(b.isOut ? b.dept || 'หน่วยงาน' : 'ห้องยา', b.isOut)} ${b.stage === 'verified' ? (b.isOut ? '' : _mailTag('พร้อมจ่าย', 'ok')) : _mailTag(stageIconLabel(b.stage).label, 'wait')}</td>
+      </tr></table>
+      ${b.nearestExpiry ? `<div style="font-size:13px;color:#5C6D7B">หมดอายุเร็วที่สุด ${thaiDate(b.nearestExpiry)}</div>` : ''}
+    </td></tr>`).join(''));
+}
+// `all`: every alert, when only the urgent ones are sent. Their boxes are not "fine".
+function buildHtmlEmail(alerts, summaries, all = alerts) {
+  const count = st => alerts.filter(a => st.includes(a.status)).length;
+  const tile = (n, label, tone) => `<td width="33%" style="padding:12px 6px;text-align:center"><div style="font-size:26px;line-height:1.2;font-weight:700;color:${n ? MAIL_TONE[tone].fg : '#7A8994'}">${n}</div><div style="font-size:13px;color:#4A5C6A">${label}</div></td>`;
+  const boxes = _byBox(alerts).map(rows => {
+    const a = rows[0];
+    return _mailCard(`<tr><td style="padding:14px 18px 12px">
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
+          <td style="font-size:20px;font-weight:700">${escHtml(a.boxId)} &nbsp;${_mailPlace(a.location, a.isOut)}</td>
+          <td align="right"><a href="${APP_URL}/?goto=box&amp;boxId=${encodeURIComponent(a.boxId)}" style="display:inline-block;padding:8px 14px;border-radius:9px;border:1px solid #B9D2E2;color:#165C88;font-size:14px;font-weight:700;text-decoration:none;white-space:nowrap">เปิดกล่องนี้</a></td>
+        </tr></table>
+        <div style="margin-top:6px;font-size:14.5px;line-height:1.5;color:#33485A">${escHtml(_boxTodo(rows))}</div>
+      </td></tr>` + rows.map(d => `<tr><td style="padding:11px 18px;border-top:1px solid #EDF2F5">
+        <div style="font-size:15px;line-height:1.5;font-weight:600">${escHtml(d.drugName)}${d.isHAD ? ' <span style="padding:1px 6px;border-radius:5px;background:#FCEEE3;color:#A93A0A;font-size:12px;font-weight:700">HAD</span>' : ''}</div>
+        <div style="margin-top:3px;font-size:13.5px;line-height:1.9;color:#4A5C6A">${_mailTag(_returnText(d), d.status)} &nbsp;หมดอายุ ${d.expiryThai} · <span style="white-space:nowrap">จำนวน ${Number(d.qty) || 0}</span></div>
+      </td></tr>`).join(''));
+  }).join('');
+  const more = all.length - alerts.length;
+  return _mailShell(count(['expired', 'critical']) ? 'ยาในกล่องฉุกเฉินต้องเปลี่ยนด่วน' : 'ยาในกล่องฉุกเฉินใกล้หมดอายุ', _mailLead(alerts),
+    _mailCard(`<tr>${tile(count(['expired', 'critical']), 'ต้องจัดการด่วน', 'critical')}${tile(all.filter(a => a.status === 'warning').length, 'ใกล้กำหนดส่งคืน', 'warning')}${tile(all.filter(a => a.status === 'notice').length, 'เตือนล่วงหน้า', 'notice')}</tr>`)
+    + boxes
+    + (more > 0 ? `<tr><td style="padding:14px 8px 0;font-size:13.5px;line-height:1.6;color:#4A5C6A">มียาที่ยังไม่ด่วนอีก ${more} รายการ ดูได้ในแอป หรือในรายงานวันจันทร์</td></tr>` : '')
+    + _mailRest(summaries, new Set(all.map(a => a.boxId))));
+}
 
 // ── Build plain-text fallback ──────────────────────────────────
-function buildPlainText(alerts) {
-  const expired   = alerts.filter(a => a.status === 'expired');
-  const critical  = alerts.filter(a => a.status === 'critical');
-  const warning   = alerts.filter(a => a.status === 'warning');
-  const notice    = alerts.filter(a => a.status === 'notice');
-  const hadAlerts = alerts.filter(a => a.isHAD);
-  const dateStr   = new Date().toLocaleDateString('th-TH', { year: 'numeric', month: 'long', day: 'numeric', weekday: 'long', timeZone: 'Asia/Bangkok' });
-
-  const line = (a) => {
-    const boxInfo = a.isOut ? `จ่ายออก → ${a.location}` : 'อยู่ที่คลัง';
-    // day-count is attached to the RETURN deadline (matching index.html's
-    // statusOf()/daysText() convention), not the expiry date directly below it —
-    // see returnDaysLeft's definition in fetchExpiringDrugs() for why.
-    const days = a.returnDaysLeft < 0 ? `เกินกำหนดส่งคืน ${Math.abs(a.returnDaysLeft)} วัน` : a.returnDaysLeft === 0 ? 'ครบกำหนดส่งคืนวันนี้' : `เหลืออีก ${a.returnDaysLeft} วันถึงกำหนดส่งคืน`;
-    return `  - ${a.boxId} [${boxInfo}]  ${a.drugName}${a.isHAD ? ' [HAD]' : ''}  จำนวน ${Number(a.qty) || 0}  ส่งคืนภายใน: ${a.returnDeadlineThai} (${days})  หมดอายุ: ${a.expiryThai}`;
-  };
-
-  let t = `แจ้งเตือนยาใกล้หมดอายุ — Emergency Box รพ.กรงปินัง\n`;
-  t += `วันที่: ${dateStr}\n`;
-  t += `พบยาที่ต้องดำเนินการ ${alerts.length} รายการ`;
-  if (hadAlerts.length) t += `  |  HAD: ${hadAlerts.length} รายการ`;
-  t += `\n${'─'.repeat(60)}\n\n`;
-
-  // สิ่งที่ต้องดำเนินการ
-  t += `สิ่งที่ต้องดำเนินการ\n`;
-  let n = 1;
-  if (expired.length)  t += `${n++}. เรียกคืนยาหมดอายุแล้ว ${expired.length} รายการ โดยเร่งด่วน\n`;
-  if (critical.length) t += `${n++}. ประสานหน่วยงานส่งคืนยาที่ถึงกำหนด ${critical.length} รายการ ภายใน 24–48 ชั่วโมง\n`;
-  if (hadAlerts.filter(a => a.status === 'expired' || a.status === 'critical').length)
-    t += `${n++}. ดำเนินการตามโปรโตคอล HAD สำหรับยาเฝ้าระวังพิเศษ\n`;
-  if (warning.length)  t += `${n++}. วางแผนส่งคืนยาใกล้กำหนด ${warning.length} รายการ ภายใน 7–15 วัน\n`;
-  if (notice.length)   t += `${n++}. ติดตามสถานะยาเตือนล่วงหน้า ${notice.length} รายการ\n`;
-  t += `${n++}. ตรวจสอบและอัปเดตข้อมูลในระบบ EB Notify ให้เป็นปัจจุบัน\n`;
-  t += '\n';
-
-  if (hadAlerts.length) {
-    t += `${'═'.repeat(60)}\n`;
-    t += `⚠️  ยากลุ่มเฝ้าระวังพิเศษ (High Alert Drug) — ${hadAlerts.length} รายการ\n`;
-    t += `${'═'.repeat(60)}\n`;
-    hadAlerts.forEach(a => { t += line(a) + '\n'; });
-    t += '\n';
-  }
-
-  if (expired.length) {
-    t += `หมดอายุแล้ว (${expired.length} รายการ)\n${'─'.repeat(40)}\n`;
-    expired.forEach(a => { t += line(a) + '\n'; });
-    t += '\n';
-  }
-  if (critical.length) {
-    t += `วิกฤต — ถึงหรือเกินวันส่งคืน (${critical.length} รายการ)\n${'─'.repeat(40)}\n`;
-    critical.forEach(a => { t += line(a) + '\n'; });
-    t += '\n';
-  }
-  if (warning.length) {
-    t += `ใกล้กำหนดส่งคืน (${warning.length} รายการ)\n${'─'.repeat(40)}\n`;
-    warning.forEach(a => { t += line(a) + '\n'; });
-    t += '\n';
-  }
-  if (notice.length) {
-    t += `เตือนล่วงหน้า (${notice.length} รายการ)\n${'─'.repeat(40)}\n`;
-    notice.slice(0, 15).forEach(a => { t += line(a) + '\n'; });
-    if (notice.length > 15) t += `  ... และอีก ${notice.length - 15} รายการ\n`;
-    t += '\n';
-  }
-  t += `ตรวจสอบเพิ่มเติม: https://emergencyboxnotyfykpnhos.web.app\n`;
-  t += `\nอีเมลนี้ส่งอัตโนมัติทุกวัน 09:00 น. โดยระบบ EB Notify ฝ่ายเภสัชกรรม รพ.กรงปินัง`;
-  return t;
+function buildPlainText(alerts, summaries, all = alerts) {
+  const more = all.length - alerts.length, skip = new Set(all.map(a => a.boxId)), rest = (summaries || []).filter(b => !skip.has(b.boxId));
+  return [
+    'ยาใกล้หมดอายุในกล่องฉุกเฉิน รพ.กรงปินัง', _mailDate(), _mailLead(alerts), '',
+    ..._byBox(alerts).flatMap(rows => [
+      `${rows[0].boxId} (${rows[0].location}): ${_boxTodo(rows)}`,
+      ...rows.map(d => `- ${d.drugName}${d.isHAD ? ' [HAD]' : ''} · ${_returnText(d)} · หมดอายุ ${d.expiryThai} · จำนวน ${Number(d.qty) || 0}`), '']),
+    ...(more > 0 ? [`มียาที่ยังไม่ด่วนอีก ${more} รายการ`, ''] : []),
+    ...(rest.length ? [`ไม่มียาใกล้หมดอายุ: ${rest.map(b => b.boxId).join(', ')}`, ''] : []),
+    APP_URL,
+  ].join('\n');
 }
 
 // ── Send Email via Gmail SMTP ──────────────────────────────────
-async function sendEmail(alerts) {
+async function sendEmail(alerts, summaries, all) {
   const from = process.env.EMAIL_FROM;
   const pass = process.env.EMAIL_PASS;
   const to   = process.env.EMAIL_TO;
@@ -1312,8 +1230,8 @@ async function sendEmail(alerts) {
       to: toList,
       replyTo: from,
       subject,
-      text: buildPlainText(alerts),
-      html: buildHtmlEmail(alerts),
+      text: buildPlainText(alerts, summaries, all),
+      html: buildHtmlEmail(alerts, summaries, all),
       headers: {
         'Message-ID': msgId,
         'X-Entity-Ref-ID': msgId,
@@ -1328,72 +1246,21 @@ async function sendEmail(alerts) {
 }
 
 // ── All-clear email (Monday, no alerts) ───────────────────────
-// needsAttnCount mirrors buildAllClearFlexMessages' own amber call-out — "no
-// near-expiry drugs" must not read as "everything's fine" when boxes still
-// haven't passed Stage 1/2 verification and therefore can't be dispensed at
-// all. The LINE message already carries this warning; the email previously
-// didn't, so a reader who only checks email (not LINE) saw an unqualified
-// "all boxes safe" claim with no such caveat.
-function buildAllClearHtml(boxCount, needsAttnCount) {
-  const dateStr = new Date().toLocaleDateString('th-TH', { year: 'numeric', month: 'long', day: 'numeric', weekday: 'long', timeZone: 'Asia/Bangkok' });
-  const attnBlock = needsAttnCount > 0 ? `
-      <div style="background:#FFF7ED;border:1.5px solid #FCD9A8;border-radius:12px;padding:14px 20px;margin-top:14px;text-align:left">
-        <div style="font-size:13px;color:#B45309;font-weight:700">⚠️ ${needsAttnCount} กล่องยังไม่ผ่านการตรวจสอบ (จัดเตรียม/ยืนยัน) — ยังจ่ายออกไม่ได้จนกว่าจะดำเนินการให้ครบ</div>
-      </div>` : '';
-  return `<!DOCTYPE html>
-<html lang="th">
-<head><meta charset="utf-8"><title>EB Notify — ปลอดภัย</title></head>
-<body style="margin:0;padding:20px;background:#F0F4F8;font-family:'Sarabun',Arial,sans-serif">
-  <div style="max-width:640px;margin:0 auto">
-    <div style="background:linear-gradient(135deg,#169C7F 0%,#1A6FA3 100%);padding:28px 32px;border-radius:16px 16px 0 0;color:#fff">
-      <div style="font-size:13px;opacity:.8;margin-bottom:4px">ฝ่ายเภสัชกรรม · โรงพยาบาลกรงปินัง</div>
-      <h1 style="margin:0;font-size:22px;font-weight:700">รายงานประจำสัปดาห์ — Emergency Box</h1>
-      <div style="margin-top:8px;font-size:14px;opacity:.85">${dateStr}</div>
-    </div>
-    <div style="background:#fff;padding:32px;border:1px solid #E2E8F0;border-top:0;text-align:center">
-      <div style="width:72px;height:72px;border-radius:50%;background:#E4F4EF;margin:0 auto 18px;display:flex;align-items:center;justify-content:center;font-size:36px">✅</div>
-      <h2 style="margin:0 0 10px;font-size:20px;color:#169C7F;font-weight:700">ไม่พบยาใกล้หมดอายุ</h2>
-      <p style="margin:0 0 6px;font-size:15px;color:#4A5C6A">ไม่พบยาที่ใกล้หมดอายุภายใน <strong>${THRESHOLD_DAYS} วัน</strong></p>
-      <p style="margin:0 0 24px;font-size:13px;color:#9AAAB8">ตรวจสอบ ${boxCount} กล่อง · ระบบอัตโนมัติ</p>
-      <div style="background:#F0FAF6;border:1.5px solid #B2DED4;border-radius:12px;padding:16px 24px;display:inline-block;text-align:left">
-        <div style="font-size:13px;color:#169C7F;font-weight:700;margin-bottom:8px">สรุปสถานะ</div>
-        <div style="font-size:13px;color:#4A5C6A;line-height:2">
-          ✅ &nbsp;ยาทุกรายการมีอายุการใช้งานเหลืออีกกว่า ${THRESHOLD_DAYS} วัน<br>
-          ✅ &nbsp;ไม่มียากลุ่มวิกฤตหรือยาที่หมดอายุแล้ว<br>
-          ${needsAttnCount > 0 ? `⚠️ &nbsp;พร้อมใช้งาน ${boxCount - needsAttnCount} จาก ${boxCount} กล่อง` : '✅ &nbsp;Emergency Box พร้อมใช้งานทุกกล่อง'}
-        </div>
-      </div>${attnBlock}
-    </div>
-    <div style="background:#F5F7FA;padding:16px 32px;border:1px solid #E2E8F0;border-top:0;border-radius:0 0 16px 16px;text-align:center">
-      <a href="https://emergencyboxnotyfykpnhos.web.app" style="color:#1A6FA3;font-size:13px;font-weight:600;text-decoration:none">emergencyboxnotyfykpnhos.web.app</a>
-      <div style="font-size:11px;color:#9AAAB8;margin-top:4px">รายงานอัตโนมัติประจำสัปดาห์ · ฝ่ายเภสัชกรรม รพ.กรงปินัง</div>
-    </div>
-  </div>
-</body>
-</html>`;
+// "No drugs near expiry" must not read as "every box can be used": boxes that are
+// not checked yet are named first, and every box is listed with its state.
+function _clearLead(summaries) {
+  const n = summaries.filter(s => s.stage !== 'verified').length;
+  return n ? `พร้อมใช้งาน ${summaries.length - n} จาก ${summaries.length} กล่อง อีก ${n} กล่องยังไม่ผ่านการตรวจสอบ` : `พร้อมใช้งานครบทั้ง ${summaries.length} กล่อง`;
+}
+function buildAllClearHtml(summaries) {
+  return _mailShell(`ไม่มียาหมดอายุภายใน ${THRESHOLD_DAYS} วัน`, _clearLead(summaries), _mailRest([...summaries.filter(s => s.stage !== 'verified'), ...summaries.filter(s => s.stage === 'verified')], new Set()));
+}
+function buildAllClearPlainText(summaries) {
+  return ['รายงานประจำสัปดาห์ กล่องฉุกเฉิน รพ.กรงปินัง', _mailDate(), `ไม่มียาหมดอายุภายใน ${THRESHOLD_DAYS} วัน`, _clearLead(summaries), '',
+    ...summaries.map(b => `- ${b.boxId} · ${b.isOut ? b.dept || 'หน่วยงาน' : 'ห้องยา'} · ${stageIconLabel(b.stage).label}${b.nearestExpiry ? ` · หมดอายุเร็วที่สุด ${thaiDate(b.nearestExpiry)}` : ''}`), '', APP_URL].join('\n');
 }
 
-function buildAllClearPlainText(boxCount, needsAttnCount) {
-  const dateStr = new Date().toLocaleDateString('th-TH', { year: 'numeric', month: 'long', day: 'numeric', weekday: 'long', timeZone: 'Asia/Bangkok' });
-  const lines = [
-    'รายงานประจำสัปดาห์ — Emergency Box รพ.กรงปินัง',
-    `วันที่: ${dateStr}`,
-    '',
-    '✅ ไม่พบยาใกล้หมดอายุ',
-    `ไม่พบยาที่ใกล้หมดอายุภายใน ${THRESHOLD_DAYS} วัน`,
-    `ตรวจสอบ ${boxCount} กล่อง`,
-    '',
-    'สรุปสถานะ:',
-    `- ยาทุกรายการมีอายุเหลืออีกกว่า ${THRESHOLD_DAYS} วัน`,
-    '- ไม่มียากลุ่มวิกฤตหรือยาหมดอายุ',
-    needsAttnCount > 0 ? `- พร้อมใช้งาน ${boxCount - needsAttnCount} จาก ${boxCount} กล่อง` : '- Emergency Box พร้อมใช้งานทุกกล่อง',
-  ];
-  if (needsAttnCount > 0) lines.push('', `⚠️ ${needsAttnCount} กล่องยังไม่ผ่านการตรวจสอบ (จัดเตรียม/ยืนยัน) — ยังจ่ายออกไม่ได้จนกว่าจะดำเนินการให้ครบ`);
-  lines.push('', 'emergencyboxnotyfykpnhos.web.app', 'รายงานอัตโนมัติ · ฝ่ายเภสัชกรรม รพ.กรงปินัง');
-  return lines.join('\n');
-}
-
-async function sendAllClearEmail(boxCount, needsAttnCount) {
+async function sendAllClearEmail(summaries) {
   const from = process.env.EMAIL_FROM;
   const pass = process.env.EMAIL_PASS;
   const to   = process.env.EMAIL_TO;
@@ -1407,8 +1274,8 @@ async function sendAllClearEmail(boxCount, needsAttnCount) {
       to: to.split(',').map(e => e.trim()).filter(Boolean),
       replyTo: from,
       subject: 'รายงานประจำสัปดาห์ Emergency Box — ไม่พบยาใกล้หมดอายุ',
-      text: buildAllClearPlainText(boxCount, needsAttnCount),
-      html: buildAllClearHtml(boxCount, needsAttnCount),
+      text: buildAllClearPlainText(summaries),
+      html: buildAllClearHtml(summaries),
       headers: { 'Message-ID': msgId, 'X-Entity-Ref-ID': msgId },
     });
     console.log(`✅ Email all-clear: ส่งถึง ${to} สำเร็จ`);
@@ -1450,6 +1317,14 @@ async function main() {
   } else {
     console.log('📲 Manual trigger — ข้ามการเช็ค dedup ส่งทันที');
   }
+
+  const mailed = !IS_MANUAL && _notifSettings.lastEmailDate === TODAY_ISO; // an earlier run today mailed it, but LINE failed
+  const lineOn = !!(process.env.MOPH_NOTIFY_CLIENT_KEY && process.env.MOPH_NOTIFY_SECRET_KEY);
+  const lineFailed = async mailOk => {
+    if (mailOk) await markEmailSent();
+    console.error('\n❌ ส่ง LINE ไม่สำเร็จ — ไม่บันทึกว่าส่งแล้ว เพื่อให้รอบสำรองส่งใหม่');
+    process.exit(1);
+  };
 
   let alerts;
   let kpiSummaries = [];
@@ -1500,8 +1375,7 @@ async function main() {
       const summaries = kpiSummaries;
       const boxCount = summaries.length;
       if (!boxCount) { console.warn('⚠ boxes collection empty — skipping all-clear to avoid false report'); return; }
-      const needsAttnCount = summaries.filter(s => s.stage !== 'verified').length;
-      const emailSent = await sendAllClearEmail(boxCount, needsAttnCount);
+      const emailSent = mailed || await sendAllClearEmail(summaries);
       let lineSentAC = false;
       if (process.env.MOPH_NOTIFY_CLIENT_KEY && process.env.MOPH_NOTIFY_SECRET_KEY) {
         // Flex carousel with a per-box breakdown (location/registration stage/
@@ -1510,6 +1384,7 @@ async function main() {
         // same premium card style as the near-expiry alert carousel.
         lineSentAC = await sendMOPHNotify(process.env.MOPH_NOTIFY_CLIENT_KEY, process.env.MOPH_NOTIFY_SECRET_KEY, buildAllClearFlexMessages(summaries)).catch(err => { console.error('❌ MOPH Notify all-clear error:', err.message); return false; });
       }
+      if (lineOn && !lineSentAC) await lineFailed(emailSent);
       if (emailSent || lineSentAC) await markSentToday();
       else if (process.env.MOPH_NOTIFY_CLIENT_KEY || process.env.EMAIL_FROM) {
         console.error('\n❌ ส่งรายงานสรุปไม่สำเร็จทุกช่องทาง');
@@ -1553,7 +1428,7 @@ async function main() {
     ? await sendMOPHNotify(process.env.MOPH_NOTIFY_CLIENT_KEY, process.env.MOPH_NOTIFY_SECRET_KEY, buildFlexMessages(alertsToSend, kpiSummaries, alerts)).catch(err => { console.error('❌ MOPH Notify exception:', err.message); return false; })
     : (console.log('⚠️  MOPH Notify: ไม่ได้ตั้งค่า MOPH_NOTIFY_CLIENT_KEY / MOPH_NOTIFY_SECRET_KEY'), false);
 
-  const emailResult = await sendEmail(alertsToSend).catch(err => { console.error('❌ Email exception:', err.message); return false; });
+  const emailResult = mailed || await sendEmail(alertsToSend, kpiSummaries, alerts).catch(err => { console.error('❌ Email exception:', err.message); return false; });
 
   console.log('\n── สรุปผลการแจ้งเตือน ──');
   console.log(`LINE:  ${lineResult ? '✅ สำเร็จ' : '❌ ล้มเหลว / ไม่ได้ตั้งค่า'}`);
@@ -1565,6 +1440,8 @@ async function main() {
     console.error('\n❌ การแจ้งเตือนล้มเหลวทุกช่องทาง');
     process.exit(1);
   }
+
+  if (lineOn && !lineResult) await lineFailed(emailResult);
 
   if (lineResult || emailResult) {
     await markSentToday();

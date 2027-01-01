@@ -1884,6 +1884,17 @@ html.tx1 .rf, html.tx1 .cf-card { zoom: 1.08; max-height: calc((100dvh - 32px) /
   .bb-head h2 { flex: 1 1 auto; } .bb-head .bb-hand, .bb-head .bb-refill { flex: 1 1 38%; }
   .dl-v.one > b, .dl-v.one > b + span { display: none; } .dl-v.one { margin-right: -54px; gap: 2px 6px; } .dl-v .dl-exp { margin-left: 0; }
 }
+/* ===== v2.85: register, KPI and drug list on phones ===== */
+@media (max-width: 768px) {
+  .rg-r, .lg-id .rg-r { grid-template-columns: 1fr 1fr; gap: 6px 12px; padding: 12px 16px; position: relative; }
+  .rg-r > span:nth-child(1) { grid-area: 1 / 1 / 2 / 3; } .rg-r > span:nth-child(2) { grid-area: 1 / 1 / 2 / 3; justify-self: end; align-self: center; }
+  .rg-r > .rg-n { grid-area: 1 / 1 / 2 / 3; justify-self: end; align-self: center; margin-right: 76px; } .rg-n > i { display: none; } .rg-n.long > b { font-weight: 700 !important; }
+  .rg-id { min-height: 40px; margin-top: 0; } .rg-r .rg-u { font-size: 13px; line-height: 1.5; } .rg-u > span { display: inline; } .rg-u > span + span::before { content: ' · '; color: #7A8994; }
+  .kc:not(:has(.kc-s > *)) { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 2px 14px; align-items: center; } .kc:not(:has(.kc-s > *)) > * { grid-column: 1 / -1; }
+  .kc:not(:has(.kc-s > *)) > .kc-m { grid-column: 1; margin: 2px 0; } .kc:not(:has(.kc-s > *)) > .kc-t { grid-column: 2; }
+  .dp-b { padding: 0 8px !important; margin-right: -3px; }
+  .dl-r { gap: 10px; } .dl-n { display: block; line-height: 1.5; } .dl-n > span, .dl-n > u { margin-right: 7px; }
+}
 </style>
 </helmet>
 
@@ -3165,7 +3176,7 @@ class Component extends DCLogic {
     loginBoxes: [], loginBoxesSynced: false, loginBoxesError: false,
     forgotOpen: false,
     // post-login "today's tasks" gate (see _maybeOpenTasks) + login-screen intent chip
-    tasksOpen: false, tasksAcked: {}, tasksBusy: false, loginIntent: '',
+    tasksOpen: false, tasksAcked: {}, tasksSkip: false, tasksBusy: false, loginIntent: '',
     boxDrugsSynced: false, expiryActionsSynced: false, boxOpenActionsSynced: false,
     newVersion: '', loginBoxesAt: '', loginBoxesCached: false,
     // set by firebase-sync.js's _onListenerError when boxes/audit_log/
@@ -3319,7 +3330,7 @@ class Component extends DCLogic {
   ROLES = {
     admin:      { label: 'ผู้ดูแลระบบ',   short: 'Admin',      color: '#B42121', soft: '#FCEDED', border: '#F4C9C9' },
     pharmacist: { label: 'เภสัชกร',        short: 'Pharmacist', color: '#1A6FA3', soft: '#E8F0F6', border: '#C3DDEC' },
-    technician: { label: 'จพ.เภสัชกรรม',  short: 'Technician', color: '#7C5CD6', soft: '#EFEAFB', border: '#D8CCF2' },
+    technician: { label: 'จพ.เภสัชกรรม',  short: 'Technician', color: '#6544C0', soft: '#EFEAFB', border: '#D8CCF2' },
     nurse:      { label: 'พยาบาล / หน่วยงาน', short: 'Nurse',  color: '#0B7560', soft: '#E4F4EF', border: '#C4E7DB' },
   };
 
@@ -3336,7 +3347,7 @@ class Component extends DCLogic {
   // and daysLeft shown in the alert banner could differ by ±1 from what
   // register/detail screens compute for the very same lot.
   // Must equal sw.js's CACHE_NAME suffix — .github/scripts/check-syntax.js fails the deploy if they differ.
-  get APP_VERSION() { return '2.84.1'; }
+  get APP_VERSION() { return '2.85.0'; }
   // Worked out once a minute: a single render asks for it hundreds of times, and
   // toLocaleString made that 85% of all the time spent drawing a screen.
   get TODAY() {
@@ -4529,7 +4540,7 @@ class Component extends DCLogic {
     if (!this.state.authed || this.state.tasksOpen) return;
     this._tasks = this._collectTodayTasks();
     if (!this._tasks.length) { this.flash('✅ ไม่มีงานค้างที่ต้องจัดการ'); return; }
-    this.setState({ tasksOpen: true, tasksViaBell: true, tasksAcked: {}, tasksBusy: false });
+    this.setState({ tasksOpen: true, tasksViaBell: true, tasksAcked: {}, tasksSkip: false, tasksBusy: false });
   }
   _maybeOpenTasks(force) {
     if (this._tasksChecked) return;
@@ -4539,7 +4550,7 @@ class Component extends DCLogic {
     this._tasksChecked = true;
     clearTimeout(this._tasksFallbackT);
     this._tasks = this._collectTodayTasks();
-    if (this._tasks.length) this.setState({ tasksOpen: true, tasksViaBell: false, tasksAcked: {}, tasksBusy: false });
+    if (this._tasks.length) this.setState({ tasksOpen: true, tasksViaBell: false, tasksAcked: {}, tasksSkip: false, tasksBusy: false });
     else this._applyLoginIntent();
   }
   async ackTask(key) {
@@ -4547,21 +4558,25 @@ class Component extends DCLogic {
     const t = (this._tasks || []).find(x => x.key === key);
     if (!t) return;
     this.setState({ tasksBusy: true });
+    // On a dead or hanging connection the acknowledgement can not be saved, and this
+    // dialog has no other way out: nobody may be locked out of the app because of it.
+    const slow = setTimeout(() => this.setState({ tasksBusy: false, tasksSkip: true }), 6000);
     let ok = true;
     try {
       if (t.real === 'expiry') ok = await this.ackExpiryAlert(t.a);
       else if (t.real === 'check') ok = await this.ackBoxCheck(t.boxId);
       else if (t.real === 'boxopen') { const b = this.BOXES.find(x => x.id === t.boxId); ok = b ? await this.ackBoxOpen(b) : false; }
     } catch (_) { ok = false; }
-    this.setState(s => ({ tasksBusy: false, tasksAcked: ok === false ? s.tasksAcked : { ...s.tasksAcked, [key]: true } }));
+    clearTimeout(slow);
+    this.setState(s => ({ tasksBusy: false, tasksSkip: s.tasksSkip || ok === false, tasksAcked: ok === false ? s.tasksAcked : { ...s.tasksAcked, [key]: true } }));
   }
   async ackAllTasks() {
-    for (const t of (this._tasks || [])) { if (!this.state.tasksAcked[t.key]) await this.ackTask(t.key); }
+    for (const t of (this._tasks || [])) { if (!this.state.tasksOpen) return; if (!this.state.tasksAcked[t.key]) await this.ackTask(t.key); }
   }
   finishTasks(gotoKey) {
     const n = Object.keys(this.state.tasksAcked || {}).length;
     const viaBell = this.state.tasksViaBell;
-    if (n < 1 && !viaBell) return; // the whole point: at least one explicit acknowledgement first
+    if (n < 1 && !viaBell && !this.state.tasksSkip) return; // the whole point: at least one explicit acknowledgement first
     if (n > 0) this.logAction({ cat: 'other', action: 'รับทราบงานค้างวันนี้', eb: '—', dept: '—', drug: `${n}/${(this._tasks || []).length} รายการ` });
     this.setState({ tasksOpen: false });
     const t = gotoKey ? (this._tasks || []).find(x => x.key === gotoKey) : null;
@@ -5308,6 +5323,8 @@ class Component extends DCLogic {
   // status (rendered below in renderVals) so nothing is hidden, just not
   // actionable by them — same "view open, act gated" split as the History
   // screen's own view-vs-export split.
+  // Someone else did this step a moment earlier (see _stepTx).
+  _takenText(c) { return c.status === 'resolved' ? `${c.resolvedBy || 'ผู้อื่น'} บันทึกการจัดการไว้แล้ว: ${c.action || '-'}` : `${c.ackBy || 'ผู้อื่น'} รับทราบไว้แล้ว`; }
   async ackExpiryAlert(a) {
     if (this._isOffline()) return false;
     if (!this._canVerifyReg()) return false;
@@ -5336,8 +5353,8 @@ class Component extends DCLogic {
       // isn't already recorded — closes the gap without ever overwriting an
       // earlier, more accurate cron-recorded date.
       if (!(_existing && _existing.firstSeenAt)) patch.firstSeenAt = this.isoOf(this.TODAY);
-      await window.EB_Sync.syncExpiryAction(a.boxId, a.drugName, a.expiry, patch);
-      this.flash(`รับทราบแจ้งเตือน ${a.boxId} · ${a.drugName} แล้ว`);
+      const r = await window.EB_Sync.syncExpiryAction(a.boxId, a.drugName, a.expiry, patch);
+      this.flash(r && r.taken ? this._takenText(r.taken) : `รับทราบแจ้งเตือน ${a.boxId} · ${a.drugName} แล้ว`);
       return true;
     } catch (err) {
       this.flash('⚠️ บันทึกการรับทราบไม่สำเร็จ — ตรวจสอบการเชื่อมต่ออินเทอร์เน็ต');
@@ -5366,10 +5383,11 @@ class Component extends DCLogic {
     if (!window.EB_Sync || !window.EB_Sync.syncExpiryAction) return;
     this._savingAct = true;
     try {
-      await window.EB_Sync.syncExpiryAction(m.boxId, m.drugName, m.expiry, {
+      const r = await window.EB_Sync.syncExpiryAction(m.boxId, m.drugName, m.expiry, {
         status: 'resolved', severity: m.severity, action, note: (m.note || '').trim(),
         resolvedBy: this.state.currentUser.name, resolvedAt: `${this.isoOf(this.TODAY)} ${this.nowTime()}`,
       });
+      if (r && r.taken) { this.setState({ expiryActionModal: null, expiryActionModalError: '' }); this.flash(this._takenText(r.taken)); return; }
       this.logAction({ cat: 'other', action: 'บันทึกการจัดการยาใกล้หมดอายุ', eb: m.boxId, dept: '—', drug: `${m.drugName}: ${action}${m.note ? ' — ' + m.note : ''}` });
       this.setState({ expiryActionModal: null, expiryActionModalError: '' });
       this.flash('บันทึกการดำเนินการแล้ว');
@@ -5397,11 +5415,11 @@ class Component extends DCLogic {
     const ready = !!this._bestBox(1, box.id), now = `${this.isoOf(this.TODAY)} ${this.nowTime()}`;
     if (_ex && (_ex.status === 'resolved' || (_ex.status === 'acknowledged' && (_ex.readyAt || !ready)))) return true;
     try {
-      await window.EB_Sync.syncBoxOpenAction(box.id, box.openedAt, {
+      const r = await window.EB_Sync.syncBoxOpenAction(box.id, box.openedAt, {
         ...this._openBase(box), status: 'acknowledged',
         ...(_ex && _ex.status === 'acknowledged' ? {} : { ackBy: this.state.currentUser.name, ackAt: now }), ...(ready ? { readyAt: now } : {}),
       });
-      this.flash(ready ? `แจ้งแล้วว่ากล่องใหม่พร้อมแลกกับ ${box.id} หน่วยงานเห็นบนหน้า QR` : `รับทราบการเปิดใช้งาน ${box.id} แล้ว`);
+      this.flash(r && r.taken ? this._takenText(r.taken) : ready ? `แจ้งแล้วว่ากล่องใหม่พร้อมแลกกับ ${box.id} หน่วยงานเห็นบนหน้า QR` : `รับทราบการเปิดใช้งาน ${box.id} แล้ว`);
       return true;
     } catch (err) {
       this.flash('⚠️ บันทึกการรับทราบไม่สำเร็จ — ตรวจสอบการเชื่อมต่ออินเทอร์เน็ต');
@@ -5430,10 +5448,11 @@ class Component extends DCLogic {
     const _b = this.BOXES.find(b => b.id === m.boxId && b.openedAt === m.openedAt);
     const wait = action === this.OPEN_WAIT, at = `${this.isoOf(this.TODAY)} ${this.nowTime()}`;
     try {
-      await window.EB_Sync.syncBoxOpenAction(m.boxId, m.openedAt, {
+      const r = await window.EB_Sync.syncBoxOpenAction(m.boxId, m.openedAt, {
         ...(_b ? this._openBase(_b) : { dept: m.dept }), action, note: (m.note || '').trim(),
         ...(wait ? { status: 'acknowledged', ackBy: this.state.currentUser.name, ackAt: at } : { status: 'resolved', resolvedBy: this.state.currentUser.name, resolvedAt: at }),
       });
+      if (r && r.taken) { this.setState({ boxOpenActionModal: null, boxOpenActionModalError: '' }); this.flash(this._takenText(r.taken)); return; }
       this.logAction({ cat: 'other', action: 'บันทึกการจัดการกล่องที่เปิดใช้งาน', eb: m.boxId, dept: m.dept || '—', drug: `${action}${m.note ? ' — ' + m.note : ''}` });
       this.setState({ boxOpenActionModal: null, boxOpenActionModalError: '' });
       this.flash(wait ? 'บันทึกแล้ว งานนี้ยังเปิดอยู่จนกว่าจะแลกหรือรับคืนกล่อง' : 'บันทึกการดำเนินการแล้ว');
@@ -6289,7 +6308,7 @@ class Component extends DCLogic {
     if (matchPlain && !matchHash) {
       const upgraded = { ...u, password: inputHash };
       this.setState(s => ({ users: s.users.map(x => x.username === u.username ? upgraded : x) }));
-      if (window.EB_Sync) window.EB_Sync.patchUser(u, { password: inputHash }).catch(() => console.warn('[Login] password-hash upgrade write failed'));
+      if (window.EB_Sync) window.EB_Sync.patchUser(u, { password: inputHash }, true).catch(() => console.warn('[Login] password-hash upgrade write failed'));
       u = upgraded;
     }
     const lastLogin = `${this.fmt(this.TODAY)} ${this.nowTime()}`;
@@ -6321,7 +6340,7 @@ class Component extends DCLogic {
       clearTimeout(this._tasksFallbackT);
       this._tasksFallbackT = setTimeout(() => this._maybeOpenTasks(true), 8000);
       window.EB_Sync.initFirebaseSync(this);
-      this._syncT = setTimeout(() => { if (window.EB_Sync) window.EB_Sync.patchUser(updatedU, { lastLogin }).catch(() => console.warn('[Login] lastLogin write failed')); }, 1500);
+      this._syncT = setTimeout(() => { if (window.EB_Sync) window.EB_Sync.patchUser(updatedU, { lastLogin }, true).catch(() => console.warn('[Login] lastLogin write failed')); }, 1500);
     }
     this._loggingIn = false;
     // Arrived via a LINE alert's deep link — land already on the dashboard
@@ -6699,7 +6718,7 @@ footer{margin-top:26px;display:flex;gap:40px;font-size:14px}@media print{button{
     if (!b.openedAt || !window.EB_Sync || !window.EB_Sync.syncBoxOpenAction) return;
     const ex = this._openAct(b);
     if (ex && ex.status === 'resolved') return;
-    window.EB_Sync.syncBoxOpenAction(b.id, b.openedAt, { ...this._openBase(b), status: 'resolved', action, note: '', resolvedBy: by, resolvedAt: `${this.isoOf(this.TODAY)} ${this.nowTime()}` }).catch(() => {});
+    window.EB_Sync.syncBoxOpenAction(b.id, b.openedAt, { ...this._openBase(b), status: 'resolved', action, note: '', resolvedBy: by, resolvedAt: `${this.isoOf(this.TODAY)} ${this.nowTime()}` }, true).catch(() => {});
   }
   // The box to send as a replacement: complete and not due back, then the one
   // that expires first, so stock rotates.
@@ -6992,7 +7011,7 @@ footer{margin-top:26px;display:flex;gap:40px;font-size:14px}@media print{button{
     this.setState({
       authed: false, currentUser: null, loginUser: '', loginPass: '', showPass: false, screen: 'dashboard',
       boxesSynced: false,
-      tasksOpen: false, tasksAcked: {}, tasksBusy: false, loginIntent: '', boxDrugsSynced: false, expiryActionsSynced: false, boxOpenActionsSynced: false,
+      tasksOpen: false, tasksAcked: {}, tasksSkip: false, tasksBusy: false, loginIntent: '', boxDrugsSynced: false, expiryActionsSynced: false, boxOpenActionsSynced: false,
       loginError: '', attempts: 0, locked: false, lockCountdown: 0,
       idleWarn: false,
       formMode: 'register',
@@ -7104,7 +7123,7 @@ footer{margin-top:26px;display:flex;gap:40px;font-size:14px}@media print{button{
           else await window.EB_Sync.patchUser(freshU, { role });
         } catch (err) {
           if (err && err.code === 'LAST_ADMIN') this.flash('⚠️ ไม่สามารถลดบทบาทได้ — ต้องมีแอดมินที่ใช้งานได้อย่างน้อย 1 คนเสมอ');
-          else this.flash('⚠️ เปลี่ยนบทบาทไม่สำเร็จ — ตรวจสอบการเชื่อมต่ออินเทอร์เน็ต');
+          else this.flash(err && err.code === 'NO_USER' ? '⚠️ ' + err.message : '⚠️ เปลี่ยนบทบาทไม่สำเร็จ — ตรวจสอบการเชื่อมต่ออินเทอร์เน็ต');
           return;
         }
         this.setState(s => ({ users: s.users.map(x => x.username === username ? { ...x, role } : x) }));
@@ -7140,7 +7159,7 @@ footer{margin-top:26px;display:flex;gap:40px;font-size:14px}@media print{button{
       else await window.EB_Sync.patchUser(targetUser, { status: newStatus });
     } catch (err) {
       if (err && err.code === 'LAST_ADMIN') this.flash('⚠️ ไม่สามารถระงับบัญชีนี้ได้ — ต้องมีแอดมินที่ใช้งานได้อย่างน้อย 1 คนเสมอ');
-      else this.flash('⚠️ บันทึกไม่สำเร็จ — ตรวจสอบการเชื่อมต่ออินเทอร์เน็ต');
+      else this.flash(err && err.code === 'NO_USER' ? '⚠️ ' + err.message : '⚠️ บันทึกไม่สำเร็จ — ตรวจสอบการเชื่อมต่ออินเทอร์เน็ต');
       return;
     }
     this.setState(s => ({ users: s.users.map(u => u.username === username ? changed : u) }));
@@ -7211,7 +7230,7 @@ footer{margin-top:26px;display:flex;gap:40px;font-size:14px}@media print{button{
     try {
       await window.EB_Sync.patchUser(uFresh, { password: hashed });
     } catch (err) {
-      this.setState({ changePwError: '⚠️ บันทึกไม่สำเร็จ — ตรวจสอบการเชื่อมต่ออินเทอร์เน็ต' });
+      this.setState({ changePwError: err && err.code === 'NO_USER' ? err.message : '⚠️ บันทึกไม่สำเร็จ — ตรวจสอบการเชื่อมต่ออินเทอร์เน็ต' });
       return;
     }
     this.setState(s => ({ users: s.users.map(x => x.username === changePwUsername ? updated : x), currentUser: isSelf ? updated : s.currentUser, showChangePw: false, changePwUsername: null, changePwOld: '', changePwNew: '', changePwConfirm: '', changePwError: '' }));
@@ -7281,7 +7300,7 @@ footer{margin-top:26px;display:flex;gap:40px;font-size:14px}@media print{button{
       try {
         await window.EB_Sync.syncUsers(nu);
       } catch (err) {
-        this.flash('⚠️ เพิ่มผู้ใช้ไม่สำเร็จ — ตรวจสอบการเชื่อมต่ออินเทอร์เน็ต');
+        this.flash(err && err.code === 'USER_EXISTS' ? 'username นี้มีอยู่แล้ว (เพิ่มจากเครื่องอื่นเมื่อสักครู่)' : '⚠️ เพิ่มผู้ใช้ไม่สำเร็จ — ตรวจสอบการเชื่อมต่ออินเทอร์เน็ต');
         return;
       }
       this.setState(s => ({ users: [...s.users.filter(x => x.username !== nu.username), nu], showAddUser: false, nu_name: '', nu_username: '', nu_role: 'technician', nu_dept: 'ห้องยา', nu_pass: '' }));
@@ -7308,7 +7327,7 @@ footer{margin-top:26px;display:flex;gap:40px;font-size:14px}@media print{button{
       if (this._isOffline()) return;
       this.setState({ nuBusy: true });
       try { await window.EB_Sync.patchUser(u, f); }
-      catch (_) { this.setState({ nuBusy: false }); this.flash('⚠️ บันทึกไม่สำเร็จ — ตรวจสอบการเชื่อมต่ออินเทอร์เน็ต'); return; }
+      catch (err) { this.setState({ nuBusy: false }); this.flash(err && err.code === 'NO_USER' ? '⚠️ ' + err.message : '⚠️ บันทึกไม่สำเร็จ — ตรวจสอบการเชื่อมต่ออินเทอร์เน็ต'); return; }
       this.setState(x => ({ ...done, users: x.users.map(y => y.username === u.username ? { ...y, ...f } : y) }));
       this.flash(`แก้ไขข้อมูล ${name} เรียบร้อย`);
       this.logAction({ cat: 'user', action: 'จัดการผู้ใช้', eb: '—', dept, drug: `แก้ไขข้อมูล ${u.username}: ${[f.name && `ชื่อ ${u.name} → ${f.name}`, f.dept && `หน่วยงาน ${u.dept || '-'} → ${f.dept}`].filter(Boolean).join(' · ')}` });
@@ -9058,6 +9077,7 @@ td.l{text-align:left;padding-left:4px}
         ['rejected', '🔴', 'กล่องที่ถูกตีกลับให้แก้ไข'],
         ['pending', '🟡', 'รอเภสัชกร/แอดมินตรวจสอบ'],
       ];
+      const _lock = !_bell && _ackedN < 1 && !st.tasksSkip;
       const _btn = (extra) => Object.assign({ fontFamily: 'inherit', cursor: 'pointer', borderRadius: 10, fontSize: 13, fontWeight: 700, minHeight: 40, padding: '0 14px', border: 'none', whiteSpace: 'nowrap' }, extra);
       const _row = (t) => {
         const done = !!_acked[t.key];
@@ -9091,9 +9111,9 @@ td.l{text-align:left;padding-left:4px}
             }),
             _verifier ? null : h('div', { style: { fontSize: 11.5, color: '#5F7180', margin: '2px 2px 4px', lineHeight: 1.5 } }, 'ℹ️ บทบาทของคุณรับทราบได้อย่างเดียว — การรับทราบจะถูกบันทึกในประวัติการใช้งาน การบันทึกการดำเนินการเป็นหน้าที่เภสัชกร/แอดมิน')),
           h('div', { style: { padding: '12px 16px calc(12px + env(safe-area-inset-bottom, 0px))', borderTop: '1px solid #EEF2F6', display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', background: '#FAFCFE' }, className: 'tk-foot' },
-            h('span', { style: { fontSize: 12, color: _ackedN ? '#0A8C79' : '#9A5A18', fontWeight: 700, flex: '1 1 120px' } }, _ackedN ? `รับทราบแล้ว ${_ackedN}/${_tk.length}` : (_bell ? '' : 'ยังไม่ได้รับทราบรายการใด')),
+            h('span', { style: { fontSize: 12, color: _ackedN ? '#0A8C79' : '#9A5A18', fontWeight: 700, flex: '1 1 120px' } }, _ackedN ? `รับทราบแล้ว ${_ackedN}/${_tk.length}` : (_bell ? '' : st.tasksSkip ? 'สัญญาณมีปัญหา ยังบันทึกไม่ได้ เข้าใช้งานต่อได้ แล้วกดรับทราบอีกครั้งจากกระดิ่ง' : 'ยังไม่ได้รับทราบรายการใด')),
             !_bell && _ackedN < _tk.length ? h('button', { type: 'button', disabled: st.tasksBusy, onClick: () => this.ackAllTasks(), style: _btn({ background: '#E8F2F8', color: '#1A6FA3', opacity: st.tasksBusy ? .55 : 1 }) }, 'รับทราบทั้งหมด') : null,
-            h('button', { type: 'button', disabled: (!_bell && _ackedN < 1) || st.tasksBusy, onClick: () => this.finishTasks(), style: _btn({ background: !_bell && _ackedN < 1 ? '#C9D3DC' : '#168C84', color: '#fff', cursor: !_bell && _ackedN < 1 ? 'not-allowed' : 'pointer' }) }, _bell ? 'ปิด' : 'เข้าใช้งานต่อ →'))));
+            h('button', { type: 'button', disabled: _lock || st.tasksBusy, onClick: () => this.finishTasks(), style: _btn({ background: _lock ? '#C9D3DC' : '#168C84', color: '#fff', cursor: _lock ? 'not-allowed' : 'pointer' }) }, _bell ? 'ปิด' : 'เข้าใช้งานต่อ →'))));
     }
 
     vals.appVersion = this.APP_VERSION;
@@ -10779,7 +10799,7 @@ td.l{text-align:left;padding-left:4px}
       const _defs = [{ k:'all',l:'ทั้งหมด' },{ k:'today',l:'วันนี้' },{ k:'7days',l:'7 วัน' },{ k:'month',l:'เดือนนี้' },{ k:'fiscal',l:'ปีงบฯ' },{ k:'custom',l:'กำหนดเอง' }];
       return h(React.Fragment, null, ..._defs.map(d => {
         const on = presetKey === d.k;
-        return h('button', { key: d.k, type: 'button', onClick: () => this.setState({ [setKey]: d.k }), 'aria-pressed': on ? 'true' : 'false',
+        return h('button', { key: d.k, type: 'button', className: 'dp-b', onClick: () => this.setState({ [setKey]: d.k }), 'aria-pressed': on ? 'true' : 'false',
           style: { height: 36, padding: '0 13px', borderRadius: 9, fontFamily: 'inherit', fontSize: 12.5, fontWeight: 600, cursor: 'pointer', whiteSpace: 'nowrap', transition: 'all .15s', background: on ? '#1A6FA3' : '#fff', color: on ? '#fff' : '#5A6B79', border: on ? '1.5px solid #1A6FA3' : '1.5px solid #DBE4EB' },
         }, d.l);
       }));
@@ -11500,7 +11520,7 @@ td.l{text-align:left;padding-left:4px}
           h('span', { className: 'kc-t' }, c.status ? h('em', null, c.status === 'ok' ? '✅ ตามเป้า' : '⚠️ ไม่ถึงเป้า') : null, h('span', null, c.target)),
           c.sub ? h('span', { className: 'kc-x' }, c.sub) : null,
           c.prev != null ? h('span', { className: 'kc-p ' + c.trend }, h('b', null, TREND[c.trend]), ` ช่วงก่อน ${c.prev} ${c.unit}`) : null,
-          h('span', { className: 'kc-f' }, on ? 'ซ่อนรายการ' : `ดูรายการ (${c.rows.length})`))].concat(on ? [_kpiDetail(c)] : []);
+          h('span', { className: 'kc-f' }, on ? 'ซ่อนรายการ' : c.rows.length ? `ดูรายการ (${c.rows.length})` : 'ดูที่มาของตัวเลข'))].concat(on ? [_kpiDetail(c)] : []);
       };
       const _kpiGroup = (title, list) => h('section', { key: title, className: 'kg' }, h('h2', null, title), h('div', { className: 'kg-g' }, ...list.flatMap(_kpiCard)));
       vals.kpiCardsEl = st.kpiLoading ? null : [
