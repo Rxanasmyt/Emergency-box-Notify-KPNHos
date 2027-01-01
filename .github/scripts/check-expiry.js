@@ -68,7 +68,12 @@ async function loadNotifySettingsDoc() {
   try {
     const doc = await db.collection('app_settings').doc('notifications').get();
     return doc.exists ? doc.data() : {};
-  } catch { return {}; }
+  } catch (err) {
+    // without it a scheduled run can not tell whether today has been sent already, and
+    // would send it all again; failing lets the backup run try later
+    if (!IS_MANUAL) { console.error('❌ อ่านการตั้งค่าไม่สำเร็จ:', err.message); process.exit(1); }
+    return {};
+  }
 }
 
 // Once-per-day marker for SCHEDULED runs (cron and external scheduler). The

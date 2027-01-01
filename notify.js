@@ -58,7 +58,7 @@
 
   // Which LINE messages go out, set by the admin. Opened boxes and ward problems
   // always do. The two about preparing boxes are off until someone wants them.
-  const LINE_KINDS = { ret: true, done: true, step: false, month: true };
+  const LINE_KINDS = { ret: true, done: true, step: false, month: true, again: true };
   function lineOn(kind) {
     const v = ((_fsSettingsCache || {}).lineKinds || {})[kind];
     return v == null ? LINE_KINDS[kind] : !!v;
@@ -163,6 +163,7 @@
   window.EB_Notify = {
     loadSettings,
     saveToFirestore,
+    ready: () => !!_fsSettingsCache, // false until the admin's settings have been read
     lastRuns, lineOn, dailyDue, claimDaily,
     findExpiringDrugs,
     loadGithubPAT,

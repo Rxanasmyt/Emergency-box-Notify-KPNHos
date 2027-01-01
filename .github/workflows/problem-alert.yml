@@ -30,6 +30,10 @@ on:
         description: 'Time (HH:MM, Bangkok)'
         required: true
         type: string
+      again:
+        description: 'Reminder: minutes since the event, nobody has acknowledged it'
+        required: false
+        type: string
 
 jobs:
   notify:
@@ -58,3 +62,4 @@ jobs:
           REPORTED_BY: ${{ inputs.by }}
           DATE: ${{ inputs.date }}
           TIME: ${{ inputs.time }}
+          AGAIN: ${{ inputs.again }}

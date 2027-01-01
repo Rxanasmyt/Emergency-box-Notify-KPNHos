@@ -94,6 +94,8 @@ function eventCard({ color, title, boxId, dept, lead, leadColor, rows = [], note
   };
 }
 
+const ago = min => min < 60 ? `${min} นาที` : `${Math.floor(min / 60)} ชม.${min % 60 ? ` ${min % 60} นาที` : ''}`;
+
 // ---- which boxes are ready -------------------------------------------------
 const val = v => {
   if (!v) return null;
@@ -154,4 +156,4 @@ async function run(build) {
   } catch (e) { console.error('❌', e.message); process.exitCode = 1; }
 }
 
-module.exports = { APP, PLACE, TONE, link, sendLine, thaiDate, when, text, pill, place, button, row, eventCard, pickReady, readyBoxes, readyText, bangkok, run };
+module.exports = { ago, APP, PLACE, TONE, link, sendLine, thaiDate, when, text, pill, place, button, row, eventCard, pickReady, readyBoxes, readyText, bangkok, run };

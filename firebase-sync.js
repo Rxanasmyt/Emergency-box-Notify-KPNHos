@@ -555,10 +555,15 @@ function _canonDrugs(drugs,skipVerified){
 // the save, so the second run recognises its own work and returns the same result.
 // done(tx,op): where the mark is kept on another record than the box. quiet: background work.
 function _slowMsg(){if(component&&component.flash)component.flash('สัญญาณช้า กำลังบันทึกอยู่ อย่าเพิ่งปิดหน้านี้');}
-function _runTx(ref,fn,{done,quiet}={}){
-  const op=db.collection(C.boxes).doc().id;let wrote=false,last;
+// sig: what is being saved. When every try ended without an answer the person is told it
+// failed and saves again; the same sig then carries on with the same mark, so a save that
+// did get through is recognised instead of being entered twice (or refused).
+const _lost={};
+function _runTx(ref,fn,{done,quiet,sig}={}){
+  const old=sig&&_lost[sig],op=old?old.op:db.collection(C.boxes).doc().id;let wrote=!!old,last=old&&old.last;
   const slow=quiet?0:setTimeout(_slowMsg,7000);
-  return db.runTransaction(tx=>{
+  const own=e=>/^[A-Z_]+$/.test((e&&e.code)||''); // our own refusals are in capitals
+  const go=()=>db.runTransaction(tx=>{
     const run=()=>{
       let w=false;const t={get:r=>tx.get(r)};
       ['set','update','delete'].forEach(k=>{t[k]=(...x)=>{w=true;tx[k](...x);return t;};});
@@ -566,6 +571,12 @@ function _runTx(ref,fn,{done,quiet}={}){
     };
     if(!wrote)return run();
     return (done?done(tx,op):tx.get(ref).then(s=>s.exists&&s.data().op===op)).then(mine=>mine?last:run());
+  });
+  // no answer although something was sent: look once more before saying it failed, or a
+  // save that did get through stays without its audit entry
+  return go().catch(e=>wrote&&!own(e)?new Promise(ok=>setTimeout(ok,window.__ebRetry||2500)).then(go):Promise.reject(e)).then(r=>{if(sig)delete _lost[sig];return r;},e=>{
+    if(sig){if(wrote&&!own(e))_lost[sig]={op,last};else delete _lost[sig];}
+    throw e;
   }).finally(()=>clearTimeout(slow));
 }
 function _txErr(code,msg){const e=new Error(msg);e.code=code;return e;}
@@ -589,7 +600,7 @@ function boxTx(boxId,expect,boxFields,drugs,expectDrugs){
       tx.set(drugsRef,{boxId,drugs,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
     }
     tx.set(boxRef,boxFields,{merge:true});
-  })).catch(err=>{if(err.code!=='BOX_CHANGED'&&err.code!=='DRUGS_CHANGED')console.error('[Sync] boxTx failed:',err.message);throw err;});
+  }),{sig:'box|'+JSON.stringify([boxId,boxFields,drugs||0])}).catch(err=>{if(err.code!=='BOX_CHANGED'&&err.code!=='DRUGS_CHANGED')console.error('[Sync] boxTx failed:',err.message);throw err;});
 }
 // expectDrugs (optional): the lots the user recorded usage against. Usage is
 // addressed by array position, so if someone edited the box meanwhile the same
@@ -631,7 +642,7 @@ function returnBoxAndDrugsTx(boxId,boxFields,usageMap,expectDrugs,log){
       tx.set(drugsRef,{boxId,drugs:updatedDrugs,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
     }
     return {drugs:updatedDrugs};
-  })).catch(err=>{if(err.code!=='NOT_OUT'&&err.code!=='DRUGS_CHANGED')console.error('[Sync] returnBoxAndDrugsTx failed:',err.message);throw err;});
+  }),{sig:'ret|'+JSON.stringify([boxId,boxFields,usageMap||0,(log&&log.hn)||''])}).catch(err=>{if(err.code!=='NOT_OUT'&&err.code!=='DRUGS_CHANGED')console.error('[Sync] returnBoxAndDrugsTx failed:',err.message);throw err;});
 }
 // Detail screen's drug/lot editor (saveEditDrugs() in index.html) — was
 // previously a plain overwrite of the whole box_drugs.drugs[] array, with a
@@ -659,7 +670,7 @@ function saveEditDrugsTx(boxId,expectedDrugs,newDrugs,boxFields,canVerify){
     }
     tx.set(drugsRef,{boxId,drugs:newDrugs,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
     if(boxFields)tx.update(boxRef,boxFields);
-  })).catch(err=>{if(err.code!=='CONCURRENT_CHANGE'&&err.code!=='BOX_VERIFIED')console.error('[Sync] saveEditDrugsTx failed:',err.message);throw err;});
+  }),{sig:'edit|'+JSON.stringify([boxId,newDrugs,boxFields||0])}).catch(err=>{if(err.code!=='CONCURRENT_CHANGE'&&err.code!=='BOX_VERIFIED')console.error('[Sync] saveEditDrugsTx failed:',err.message);throw err;});
 }
 // Admin: a new box, or the standard list (drugs + quantities) of an existing one.
 // The lists are compared with what was on screen, and a box that is out is never
@@ -733,6 +744,26 @@ function lineTx(boxId,field,k,s){
     return true;
   }),{quiet:true});
 }
+// One reminder for an opening or a problem nobody at the pharmacy has acknowledged.
+// Resolves to the box when this device may send it, false when it was seen, sent or
+// is over. undo: GitHub did not take it, another try later (3 at most).
+function remindTx(boxId,field,k,undo){
+  if(!db)return Promise.reject(new Error('no-db'));
+  const ref=db.collection(C.boxes).doc(boxId);
+  return _runTx(ref,tx=>tx.get(ref).then(d=>{
+    const b=d.exists?d.data():{},l=b[field],c=b.check;
+    if(!l||l.k!==k)return false;
+    if(undo){tx.update(ref,{[field]:{...l,r:0}});return true;}
+    if(l.s!=='sent'||l.r||(l.rn||0)>=3||!b.dispense||b.receiver)return false;
+    if(field==='lineBad'?!c||c.ok!==false||c.ack:!b.openedAt)return false;
+    return (field==='lineBad'?Promise.resolve(null):tx.get(db.collection(C.boxOpenActions).doc(_boxOpenActionId(boxId,b.openedAt)))).then(a=>{
+      const x=a&&a.exists?a.data():null;
+      if(x&&(!x.cycle||!b.cycle||x.cycle===b.cycle)&&x.status&&x.status!=='none')return false;
+      tx.update(ref,{[field]:{...l,r:Date.now(),rn:(l.rn||0)+1}});
+      return {...b,id:boxId};
+    });
+  }),{quiet:true});
+}
 function openBoxTx(boxId,dept,date,time){
   if(!db)return Promise.reject(new Error('no-db'));
   const ref=db.collection(C.boxes).doc(boxId),cycle=db.collection(C.usageLog).doc().id;
@@ -743,17 +774,17 @@ function openBoxTx(boxId,dept,date,time){
     const box={openedAt:date,openedTime:time,cycle,usedAt:'',lineOpen:_lineNew(cycle)};
     tx.update(ref,box);
     return {openedNow:true,openedAt:date,openedTime:time,cycle,box:{...b,...box}};
-  }));
+  }),{sig:'open|'+boxId});
 }
 // givenAt ('YYYY-MM-DD HH:MM', '' = now): when the drug was given, if it is written
 // down later. recordedAt stays the time of writing, every report goes by that.
-function logUsageListTx(boxId,dept,items,hn,patientName,recordedAt,recordedTime,givenAt=''){
+function logUsageListTx(boxId,dept,items,hn,patientName,recordedAt,recordedTime,givenAt='',sig=''){
   if(!db)return Promise.reject(new Error('no-db'));
   if(!items||!items.length||items.some(it=>!(it.qty>0)))return Promise.reject(_txErr('BAD_QTY','จำนวนต้องมากกว่า 0'));
   const boxRef=db.collection(C.boxes).doc(boxId);
   const drugsRef=db.collection(C.boxDrugs).doc(boxId);
-  const usageRefs=items.map(()=>db.collection(C.usageLog).doc());
-  return _runTx(boxRef,tx=>Promise.all([tx.get(boxRef),tx.get(drugsRef)]).then(([boxSnap,drugsSnap])=>{
+  const row=(op,i)=>db.collection(C.usageLog).doc(op+'_'+i);
+  return _runTx(boxRef,(tx,op)=>Promise.all([tx.get(boxRef),tx.get(drugsRef)]).then(([boxSnap,drugsSnap])=>{
     const boxData=boxSnap.exists?boxSnap.data():{};
     if(!(boxData.dispense&&!boxData.receiver)||(dept&&(boxData.dept||'')!==dept))throw _txErr('NOT_OUT','กล่องนี้ไม่ได้อยู่ที่หน่วยงานนี้แล้ว — รีเฟรชหน้าแล้วลองใหม่');
     const drugs=((drugsSnap.exists?drugsSnap.data().drugs:null)||[]).map(d=>({...d,lots:(d.lots||[]).map(l=>({...l}))}));
@@ -771,13 +802,13 @@ function logUsageListTx(boxId,dept,items,hn,patientName,recordedAt,recordedTime,
     tx.set(drugsRef,{boxId,drugs,updatedAt:ts},{merge:true});
     // cycle = this opening of the box; a cancelled entry only gives its drug back
     // while the box is still in the same cycle (voidUsageTx)
-    const cycle=boxData.openedAt?(boxData.cycle||''):usageRefs[0].id;
+    const cycle=boxData.openedAt?(boxData.cycle||''):row(op,0).id;
     const usedAt=recordedAt+' '+recordedTime;
     const box=boxData.openedAt?{usedAt}:{openedAt:recordedAt,openedTime:recordedTime,cycle,usedAt,lineOpen:_lineNew(cycle)};
     tx.update(boxRef,box);
-    items.forEach((it,i)=>tx.set(usageRefs[i],{boxId,dept:dept||boxData.dept||'',drugName:it.name,expiry:it.expiry||'',cycle,qty:it.qty,hn:hn||'',patientName:patientName||'',recordedAt,recordedTime,...(givenAt?{givenAt}:{}),createdAt:ts}));
+    items.forEach((it,i)=>tx.set(row(op,i),{boxId,dept:dept||boxData.dept||'',drugName:it.name,expiry:it.expiry||'',cycle,qty:it.qty,hn:hn||'',patientName:patientName||'',recordedAt,recordedTime,...(givenAt?{givenAt}:{}),createdAt:ts}));
     return {drugs,openedNow:!boxData.openedAt,box:{...boxData,...box}};
-  })).catch(err=>{if(!err.code)console.error('[Sync] logUsageListTx failed:',err.message);throw err;});
+  }),{sig:sig&&'use|'+sig,done:(tx,op)=>tx.get(row(op,0)).then(s=>s.exists)}).catch(err=>{if(!err.code)console.error('[Sync] logUsageListTx failed:',err.message);throw err;});
 }
 // Cancels one wrong usage entry. usage_log stays append-only: a counter-entry
 // (negative qty, same date as the original so every period nets out) is added
@@ -806,7 +837,7 @@ function voidUsageTx(id,info){
       tx.set(voidRef,{boxId:u.boxId,dept:u.dept||'',drugName:u.drugName||'',qty:-u.qty,hn:u.hn||'',patientName:u.patientName||'',source:'void',voidSource:u.source||'',voidOf:id,cycle:u.cycle||'',by:info.by||'',reason:info.reason||'',voidedAt:info.date,voidedTime:info.time,restored:!!drugs,op,recordedAt:u.recordedAt,recordedTime:u.recordedTime||'',createdAt:ts});
       return {row:u,drugs,restored:!!drugs};
     });
-  }),{done:(tx,op)=>tx.get(voidRef).then(s=>s.exists&&s.data().op===op)}).catch(err=>{if(!err.code)console.error('[Sync] voidUsageTx failed:',err.message);throw err;});
+  }),{done:(tx,op)=>tx.get(voidRef).then(s=>s.exists&&s.data().op===op),sig:'void|'+id}).catch(err=>{if(!err.code)console.error('[Sync] voidUsageTx failed:',err.message);throw err;});
 }
 // The ward asks the pharmacy to correct one of its own entries. It changes no
 // quantity: only a pharmacist cancels an entry (voidUsageTx). box.fix holds the
@@ -853,7 +884,7 @@ function logBoxCheckTx(boxId,dept,check){
     const k=`${check.date}|${check.time}`,box={check:saved,...(check.ok===false?{lineBad:same&&b.lineBad?{...b.lineBad,k}:_lineNew(k)}:{})};
     tx.update(ref,box);
     return {check:saved,repeat:same,box:{...b,...box}};
-  }));
+  }),{sig:'chk|'+JSON.stringify([boxId,check])});
 }
 // Pharmacy side: "we have seen this problem". Refused if the ward has sent a
 // newer result or the box moved on meanwhile; the first acknowledgement stays.
@@ -1196,5 +1227,5 @@ function fetchBackup(){
     return [name,rows];
   }))).then(Object.fromEntries);
 }
-window.EB_Sync={fetchBackup,startLoginBoxes,stopLoginBoxes,whenAuthReady,initUsersOnly,initFirebaseSync,startPublicSync,stopSync,stopAll,logAudit,syncBoxes,syncUsers,patchUser,deleteUser,guardedAdminChangeTx,boxTx,syncBoxDrugs,resetBoxesBatch,returnBoxAndDrugsTx,saveEditDrugsTx,saveBoxStdTx,setBoxRetiredTx,renameBoxTx,lineTx,openBoxTx,logUsageListTx,voidUsageTx,askFixTx,keepFixTx,logBoxCheckTx,ackBoxCheckTx,listenUsageLog,listenAllUsageLog,getDeptPins,syncDeptPins,fetchAuditRange,fetchUsageLogRange,fetchBoxHistory,logKpiEvent,fetchKpiEvents,listenKpiEvents,logKpiInvestigation,fetchKpiInvestigations,listenKpiInvestigations,syncExpiryAction,listenExpiryActions,syncBoxOpenAction,listenBoxOpenActions};
+window.EB_Sync={fetchBackup,startLoginBoxes,stopLoginBoxes,whenAuthReady,initUsersOnly,initFirebaseSync,startPublicSync,stopSync,stopAll,logAudit,syncBoxes,syncUsers,patchUser,deleteUser,guardedAdminChangeTx,boxTx,syncBoxDrugs,resetBoxesBatch,returnBoxAndDrugsTx,saveEditDrugsTx,saveBoxStdTx,setBoxRetiredTx,renameBoxTx,lineTx,remindTx,openBoxTx,logUsageListTx,voidUsageTx,askFixTx,keepFixTx,logBoxCheckTx,ackBoxCheckTx,listenUsageLog,listenAllUsageLog,getDeptPins,syncDeptPins,fetchAuditRange,fetchUsageLogRange,fetchBoxHistory,logKpiEvent,fetchKpiEvents,listenKpiEvents,logKpiInvestigation,fetchKpiInvestigations,listenKpiInvestigations,syncExpiryAction,listenExpiryActions,syncBoxOpenAction,listenBoxOpenActions};
 })();

@@ -35,6 +35,10 @@ on:
         description: 'Time recorded (HH:MM, Bangkok)'
         required: true
         type: string
+      again:
+        description: 'Reminder: minutes since the event, nobody has acknowledged it'
+        required: false
+        type: string
 
 # Each invocation is independent (a different box/event) and has no shared
 # mutable state to corrupt if two run concurrently — unlike reset-data.yml/
@@ -78,3 +82,4 @@ jobs:
           QTY:       ${{ inputs.qty }}
           DATE:      ${{ inputs.date }}
           TIME:      ${{ inputs.time }}
+          AGAIN: ${{ inputs.again }}
