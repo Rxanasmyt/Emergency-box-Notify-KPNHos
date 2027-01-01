@@ -3413,7 +3413,7 @@ class Component extends DCLogic {
   // and daysLeft shown in the alert banner could differ by ±1 from what
   // register/detail screens compute for the very same lot.
   // Must equal sw.js's CACHE_NAME suffix — .github/scripts/check-syntax.js fails the deploy if they differ.
-  get APP_VERSION() { return '2.92.0'; }
+  get APP_VERSION() { return '2.92.1'; }
   // Worked out once a minute: a single render asks for it hundreds of times, and
   // toLocaleString made that 85% of all the time spent drawing a screen.
   get TODAY() {
@@ -4876,7 +4876,9 @@ class Component extends DCLogic {
     if (this._tasksChecked) return;
     const st = this.state;
     if (!st.authed || !st.currentUser) return;
-    if (!force && !(st.boxesSynced && st.boxDrugsSynced && st.expiryActionsSynced && st.boxOpenActionsSynced)) return;
+    if (force) this._tasksLate = true; // waited long enough for the acknowledgements, never for the boxes themselves
+    // the list is built once: not from what this device remembers from yesterday while the server is answering
+    if (!(st.boxesSynced && st.boxDrugsSynced) || (!this._tasksLate && !(this._dataFresh && st.expiryActionsSynced && st.boxOpenActionsSynced))) return;
     this._tasksChecked = true;
     clearTimeout(this._tasksFallbackT);
     this._tasks = this._collectTodayTasks();
@@ -5757,6 +5759,7 @@ class Component extends DCLogic {
     if (this._isOffline()) return false;
     if (!this._canVerifyReg()) return false;
     if (!window.EB_Sync || !window.EB_Sync.syncBoxOpenAction) return false;
+    if (!this._isOpened(box)) return true; // came back while this was on screen: nothing left to acknowledge
     const _ex = this._openAct(box);
     // a complete, checked box is waiting in the pharmacy: the ward is told so
     const ready = !!this._bestBox(1, box.id), now = `${this.isoOf(this.TODAY)} ${this.nowTime()}`;
@@ -6691,7 +6694,7 @@ class Component extends DCLogic {
     // anon auth already started in componentDidMount — just start remaining Firestore sync
     if (window.EB_Sync) {
       if (window.EB_Sync.stopLoginBoxes) window.EB_Sync.stopLoginBoxes(); // authenticated listenBoxes() takes over
-      this._tasksChecked = !!(r && r.done); this._tasks = [];
+      this._tasksChecked = !!(r && r.done); this._tasks = []; this._tasksLate = this._dataFresh = false;
       clearTimeout(this._tasksFallbackT);
       if (!this._tasksChecked) this._tasksFallbackT = setTimeout(() => this._maybeOpenTasks(true), 8000);
       window.EB_Sync.initFirebaseSync(this);
@@ -7025,8 +7028,9 @@ footer{margin-top:26px;display:flex;gap:40px;font-size:14px}@media print{button{
   _dataState(cached) {
     clearTimeout(this._staleT);
     if (cached) { this._staleT = setTimeout(() => { if (!this.state.dataStale) this.setState({ dataStale: true }); }, 5000); return; }
-    const at = this.nowTime();
-    if (this.state.dataStale || this.state.dataAt !== at) this.setState({ dataStale: false, dataAt: at });
+    const at = this.nowTime(), first = !this._dataFresh;
+    this._dataFresh = true;
+    if (first || this.state.dataStale || this.state.dataAt !== at) this.setState({ dataStale: false, dataAt: at });
   }
 
   setTextSize(n) {
@@ -8222,7 +8226,8 @@ footer{margin-top:26px;display:flex;gap:40px;font-size:14px}@media print{button{
   // Stage 1: save, then log. Always one box, from its own form.
   async _prepareOne(box, mfg, by, drugs) {
     const id = box.id, started = box.prepStartedAt; // read before the save clears it
-    if (!await this._boxTx(box, { mfg, preparer: by, preparedAt: this.isoOf(this.TODAY), checker: '', registeredAt: '', rejectedReason: '', rejectedAt: '', dispense: '', dispenser: '', receiver: '', retDate: '', openedAt: '', prepStartedAt: '' },
+    const B = { [id]: drugs };
+    if (!await this._boxTx(box, { expiry: this.regNearISOof(id, B) || '', nearDrug: this.nearDrugOf(id, B) || '', mfg, preparer: by, preparedAt: this.isoOf(this.TODAY), checker: '', registeredAt: '', rejectedReason: '', rejectedAt: '', dispense: '', dispenser: '', receiver: '', retDate: '', openedAt: '', prepStartedAt: '' },
       drugs.map(d => ({ ...d, verified: false, lots: (d.lots || []).map(({ depleted, ...l }) => l) })))) return false;
     this.logAction({ cat: 'register', action: 'จัดเตรียมกล่อง', eb: id, dept: '—', drug: 'จพ.จัดยาเข้ากล่อง รอเภสัชกรตรวจสอบ' });
     this.logBoxHist(id, `จัดเตรียมกล่อง (จัดโดย ${by || '-'}) — รอเภสัชกรตรวจสอบ`);
@@ -8234,6 +8239,7 @@ footer{margin-top:26px;display:flex;gap:40px;font-size:14px}@media print{button{
   // loses its preparation and check: it has to be refilled and verified before it goes out.
   async _returnOne(box, drugs, usage, by, date, who) {
     const id = box.id, back = { receiver: by, retDate: date, check: null, openedAt: '', preparedAt: '', registeredAt: '', checker: '', prepStartedAt: '', verifyStartedAt: '' };
+    const exp = this.boxExpiryISO(id, { [id]: drugs }); // of what was really in the box: a used-up lot is not late
     const res = await window.EB_Sync.returnBoxAndDrugsTx(id, back, usage, drugs, { by, date: this.isoOf(this.TODAY), time: this.nowTime(), ...who });
     this.BOXES = this.BOXES.map(b => b.id === id ? { ...b, ...back } : b);
     if (res.drugs) this.BOX_DRUGS = { ...(this.BOX_DRUGS || {}), [id]: this.withHad(res.drugs) };
@@ -8241,7 +8247,7 @@ footer{margin-top:26px;display:flex;gap:40px;font-size:14px}@media print{button{
     if (used) this.logBoxHist(id, `บันทึกยาที่ใช้: ${used}`);
     this.logAction({ cat: 'return', action: 'รับคืน', eb: id, dept: box.dept || '—', drug: `รับคืน วันที่ ${this.fmtISO(date)} · โดย ${by || '-'}`, on: date, out: box.dispense || '' });
     this.logBoxHist(id, `รับคืนเข้าห้องยา วันที่ ${this.fmtISO(date)} (โดย ${by || '-'})`);
-    this._logKpiReturnLateness(id, box.expiry, date);
+    this._logKpiReturnLateness(id, exp, date);
     this._closeOpened(box, by, 'รับคืนกล่องเข้าห้องยาแล้ว');
     return used;
   }
@@ -8540,7 +8546,7 @@ footer{margin-top:26px;display:flex;gap:40px;font-size:14px}@media print{button{
         if (_swSummary.length > 0) this.logBoxHist(resolvedSwapEB, `บันทึกยาที่ใช้: ${_swSummary.join(', ')}`);
         this.logAction({ cat: 'return', action: 'รับคืน', eb: resolvedSwapEB, dept: swBox.dept || formDept, drug: `รับคืน วันที่ ${this.fmtISO(swapReturnDate)} · โดย ${swapReceiver || '-'}`, on: swapReturnDate, out: swBox.dispense || '' });
         this.logBoxHist(resolvedSwapEB, `รับคืนจาก ${swBox.dept || formDept} วันที่ ${this.fmtISO(swapReturnDate)} (โดย ${swapReceiver || '-'})`);
-        this._logKpiReturnLateness(resolvedSwapEB, swBox.expiry, swapReturnDate);
+        this._logKpiReturnLateness(resolvedSwapEB, this.boxExpiryISO(resolvedSwapEB, { [resolvedSwapEB]: _swPrevDrugsCheck }), swapReturnDate);
         this._triggerReturnAlert(resolvedSwapEB, swBox.dept || formDept, swapReceiver, swapReturnDate, this._returnUsageText(_swQr, _swPrevDrugsCheck, _swUsageCheck), dispEB);
         this._closeOpened(swBox, swapReceiver, 'แลกกล่องใหม่ให้หน่วยงานแล้ว');
         nextOf = ['return', resolvedSwapEB];

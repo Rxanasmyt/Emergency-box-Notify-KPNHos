@@ -915,3 +915,7 @@ Direct request, after the admin shared a screenshot of a different hospital app'
   6. `_setLineKind` writes only the switch that changed (a map is merged by `set(…, {merge: true})`, tested on the emulator): writing all of them stored defaults when the settings had not been read yet.
   7. `check-expiry.js`: a scheduled run that can not read the settings stops with an error instead of going on with empty ones, which could send the whole day again.
   8. Before adding a CSS class, search for it: `.pb-wait` already existed and blew the new note up to the full screen.
+- **v2.92.1 — the box's own expiry follows its drugs, the login task list waits for real data.**
+  1. `box.expiry`/`nearDrug` (all the login screen can read) used to change only at Stage 2 and in the drug editor. They now also move when a ward empties the earliest lot or gets it back (`_nearOf` in firebase-sync.js, used by `logUsageListTx` and `voidUsageTx`) and at Stage 1. KPI 1.3 judges a return by `boxExpiryISO()` of the lots in the box just before the return, not by the stored date. Events recorded before are unchanged.
+  2. `_maybeOpenTasks()` builds its list once per login: only after the server has confirmed the boxes (`_dataFresh`), and after 8 s (`_tasksLate`) without waiting for the acknowledgements, but never without boxes and drugs. Before, a slow network skipped the list and a cached start showed yesterday's tasks.
+  3. `ackBoxOpen()` does nothing for a box that has come back meanwhile; it used to create a record without a date.

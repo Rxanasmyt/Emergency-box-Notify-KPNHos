@@ -764,6 +764,13 @@ function remindTx(boxId,field,k,undo){
     });
   }),{quiet:true});
 }
+// The box keeps its own nearest expiry (the login screen reads only the box). When the
+// ward empties the lot that expires first, or gets it back, that date moves too.
+function _nearOf(id,was,drugs){
+  if(!component||!component.regNearISOof)return {};
+  const now=component.regNearISOof(id,{[id]:drugs})||'';
+  return now===(was||'')?{}:{expiry:now,nearDrug:now?component.nearDrugOf(id,{[id]:drugs}):''};
+}
 function openBoxTx(boxId,dept,date,time){
   if(!db)return Promise.reject(new Error('no-db'));
   const ref=db.collection(C.boxes).doc(boxId),cycle=db.collection(C.usageLog).doc().id;
@@ -804,7 +811,7 @@ function logUsageListTx(boxId,dept,items,hn,patientName,recordedAt,recordedTime,
     // while the box is still in the same cycle (voidUsageTx)
     const cycle=boxData.openedAt?(boxData.cycle||''):row(op,0).id;
     const usedAt=recordedAt+' '+recordedTime;
-    const box=boxData.openedAt?{usedAt}:{openedAt:recordedAt,openedTime:recordedTime,cycle,usedAt,lineOpen:_lineNew(cycle)};
+    const box={..._nearOf(boxId,boxData.expiry,drugs),...(boxData.openedAt?{usedAt}:{openedAt:recordedAt,openedTime:recordedTime,cycle,usedAt,lineOpen:_lineNew(cycle)})};
     tx.update(boxRef,box);
     items.forEach((it,i)=>tx.set(row(op,i),{boxId,dept:dept||boxData.dept||'',drugName:it.name,expiry:it.expiry||'',cycle,qty:it.qty,hn:hn||'',patientName:patientName||'',recordedAt,recordedTime,...(givenAt?{givenAt}:{}),createdAt:ts}));
     return {drugs,openedNow:!boxData.openedAt,box:{...boxData,...box}};
@@ -833,7 +840,8 @@ function voidUsageTx(id,info){
       }
       if(drugs)tx.set(drugsRef,{boxId:u.boxId,drugs,updatedAt:ts},{merge:true});
       // the ward's request about this entry is answered
-      if(Array.isArray(b.fix)&&b.fix.some(x=>x&&x.id===id))tx.update(boxRef,{fix:b.fix.filter(x=>x&&x.id!==id)});
+      const box={...(drugs?_nearOf(u.boxId,b.expiry,drugs):{}),...(Array.isArray(b.fix)&&b.fix.some(x=>x&&x.id===id)?{fix:b.fix.filter(x=>x&&x.id!==id)}:{})};
+      if(Object.keys(box).length)tx.update(boxRef,box);
       tx.set(voidRef,{boxId:u.boxId,dept:u.dept||'',drugName:u.drugName||'',qty:-u.qty,hn:u.hn||'',patientName:u.patientName||'',source:'void',voidSource:u.source||'',voidOf:id,cycle:u.cycle||'',by:info.by||'',reason:info.reason||'',voidedAt:info.date,voidedTime:info.time,restored:!!drugs,op,recordedAt:u.recordedAt,recordedTime:u.recordedTime||'',createdAt:ts});
       return {row:u,drugs,restored:!!drugs};
     });
