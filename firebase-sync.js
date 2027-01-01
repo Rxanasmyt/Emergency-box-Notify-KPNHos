@@ -614,7 +614,7 @@ function returnBoxAndDrugsTx(boxId,boxFields,usageMap,expectDrugs,log){
     tx.update(boxRef,boxFields);
     if(log)drugs.forEach((d,di)=>{
       const qty=Object.values((usageMap||{})[di]||{}).reduce((n,q)=>n+(q||0),0);
-      if(qty>0)tx.set(db.collection(C.usageLog).doc(),{boxId,dept:boxData.dept||'',drugName:d.name,qty,hn:'',patientName:'',source:'return',by:log.by||'',recordedAt:log.date,recordedTime:log.time,createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+      if(qty>0)tx.set(db.collection(C.usageLog).doc(),{boxId,dept:boxData.dept||'',drugName:d.name,qty,hn:log.hn||'',patientName:log.patient||'',source:'return',by:log.by||'',recordedAt:log.date,recordedTime:log.time,createdAt:firebase.firestore.FieldValue.serverTimestamp()});
     });
     let updatedDrugs=null;
     if(drugs.length>0){
@@ -745,7 +745,9 @@ function openBoxTx(boxId,dept,date,time){
     return {openedNow:true,openedAt:date,openedTime:time,cycle,box:{...b,...box}};
   }));
 }
-function logUsageListTx(boxId,dept,items,hn,patientName,recordedAt,recordedTime){
+// givenAt ('YYYY-MM-DD HH:MM', '' = now): when the drug was given, if it is written
+// down later. recordedAt stays the time of writing, every report goes by that.
+function logUsageListTx(boxId,dept,items,hn,patientName,recordedAt,recordedTime,givenAt=''){
   if(!db)return Promise.reject(new Error('no-db'));
   if(!items||!items.length||items.some(it=>!(it.qty>0)))return Promise.reject(_txErr('BAD_QTY','จำนวนต้องมากกว่า 0'));
   const boxRef=db.collection(C.boxes).doc(boxId);
@@ -753,7 +755,7 @@ function logUsageListTx(boxId,dept,items,hn,patientName,recordedAt,recordedTime)
   const usageRefs=items.map(()=>db.collection(C.usageLog).doc());
   return _runTx(boxRef,tx=>Promise.all([tx.get(boxRef),tx.get(drugsRef)]).then(([boxSnap,drugsSnap])=>{
     const boxData=boxSnap.exists?boxSnap.data():{};
-    if(!(boxData.dispense&&!boxData.receiver))throw _txErr('NOT_OUT','กล่องนี้ไม่ได้อยู่ในสถานะจ่ายออกอยู่ — รีเฟรชหน้าแล้วลองใหม่');
+    if(!(boxData.dispense&&!boxData.receiver)||(dept&&(boxData.dept||'')!==dept))throw _txErr('NOT_OUT','กล่องนี้ไม่ได้อยู่ที่หน่วยงานนี้แล้ว — รีเฟรชหน้าแล้วลองใหม่');
     const drugs=((drugsSnap.exists?drugsSnap.data().drugs:null)||[]).map(d=>({...d,lots:(d.lots||[]).map(l=>({...l}))}));
     items.forEach(it=>{
       const drug=drugs[it.drugIdx],lot=drug&&drug.lots[it.lotIdx];
@@ -773,7 +775,7 @@ function logUsageListTx(boxId,dept,items,hn,patientName,recordedAt,recordedTime)
     const usedAt=recordedAt+' '+recordedTime;
     const box=boxData.openedAt?{usedAt}:{openedAt:recordedAt,openedTime:recordedTime,cycle,usedAt,lineOpen:_lineNew(cycle)};
     tx.update(boxRef,box);
-    items.forEach((it,i)=>tx.set(usageRefs[i],{boxId,dept:dept||boxData.dept||'',drugName:it.name,expiry:it.expiry||'',cycle,qty:it.qty,hn:hn||'',patientName:patientName||'',recordedAt,recordedTime,createdAt:ts}));
+    items.forEach((it,i)=>tx.set(usageRefs[i],{boxId,dept:dept||boxData.dept||'',drugName:it.name,expiry:it.expiry||'',cycle,qty:it.qty,hn:hn||'',patientName:patientName||'',recordedAt,recordedTime,...(givenAt?{givenAt}:{}),createdAt:ts}));
     return {drugs,openedNow:!boxData.openedAt,box:{...boxData,...box}};
   })).catch(err=>{if(!err.code)console.error('[Sync] logUsageListTx failed:',err.message);throw err;});
 }
@@ -799,10 +801,41 @@ function voidUsageTx(id,info){
         if(lots.length===1){lots[0].qty=(+lots[0].qty||0)+u.qty;delete lots[0].depleted;drugs=all;}
       }
       if(drugs)tx.set(drugsRef,{boxId:u.boxId,drugs,updatedAt:ts},{merge:true});
-      tx.set(voidRef,{boxId:u.boxId,dept:u.dept||'',drugName:u.drugName||'',qty:-u.qty,hn:u.hn||'',patientName:u.patientName||'',source:'void',voidSource:u.source||'',voidOf:id,by:info.by||'',reason:info.reason||'',voidedAt:info.date,voidedTime:info.time,restored:!!drugs,op,recordedAt:u.recordedAt,recordedTime:u.recordedTime||'',createdAt:ts});
+      // the ward's request about this entry is answered
+      if(Array.isArray(b.fix)&&b.fix.some(x=>x&&x.id===id))tx.update(boxRef,{fix:b.fix.filter(x=>x&&x.id!==id)});
+      tx.set(voidRef,{boxId:u.boxId,dept:u.dept||'',drugName:u.drugName||'',qty:-u.qty,hn:u.hn||'',patientName:u.patientName||'',source:'void',voidSource:u.source||'',voidOf:id,cycle:u.cycle||'',by:info.by||'',reason:info.reason||'',voidedAt:info.date,voidedTime:info.time,restored:!!drugs,op,recordedAt:u.recordedAt,recordedTime:u.recordedTime||'',createdAt:ts});
       return {row:u,drugs,restored:!!drugs};
     });
   }),{done:(tx,op)=>tx.get(voidRef).then(s=>s.exists&&s.data().op===op)}).catch(err=>{if(!err.code)console.error('[Sync] voidUsageTx failed:',err.message);throw err;});
+}
+// The ward asks the pharmacy to correct one of its own entries. It changes no
+// quantity: only a pharmacist cancels an entry (voidUsageTx). box.fix holds the
+// open requests of this opening, never an HN: {id, drug, qty, why, date, time, k: cycle}.
+function askFixTx(boxId,dept,req){
+  if(!db)return Promise.reject(new Error('no-db'));
+  const ref=db.collection(C.boxes).doc(boxId),voidRef=db.collection(C.usageLog).doc('void_'+req.id);
+  return _runTx(ref,tx=>Promise.all([tx.get(ref),tx.get(voidRef)]).then(([s,v])=>{
+    const b=s.exists?s.data():{},k=b.cycle||'';
+    if(!(b.dispense&&!b.receiver)||(b.dept||'')!==dept)throw _txErr('NOT_OUT','กล่องนี้ไม่ได้อยู่ที่หน่วยงานนี้แล้ว — รีเฟรชหน้าแล้วลองใหม่');
+    if(v.exists)throw _txErr('ALREADY','รายการนี้ห้องยายกเลิกให้แล้ว');
+    const fix=(Array.isArray(b.fix)?b.fix:[]).filter(x=>x&&(x.k||'')===k),had=fix.find(x=>x.id===req.id&&!x.ok);
+    if(had)return {fix,already:true};
+    const next=[...fix.filter(x=>x.id!==req.id),{...req,k}];
+    tx.update(ref,{fix:next});
+    return {fix:next,already:false};
+  }));
+}
+// Pharmacy: the entry is right as it is. The ward sees the answer.
+function keepFixTx(boxId,id,by){
+  if(!db)return Promise.reject(new Error('no-db'));
+  const ref=db.collection(C.boxes).doc(boxId);
+  return _runTx(ref,tx=>tx.get(ref).then(s=>{
+    const fix=(s.exists&&Array.isArray(s.data().fix)?s.data().fix:[]).filter(Boolean),x=fix.find(y=>y.id===id);
+    if(!x||x.ok)throw _txErr('ALREADY','มีคนจัดการคำขอนี้แล้ว');
+    const next=fix.map(y=>y.id===id?{...y,ok:by||'-'}:y);
+    tx.update(ref,{fix:next});
+    return {fix:next};
+  }));
 }
 // The ward's check of a box it is holding. Refused once the box has gone back
 // or moved to another department.
@@ -835,16 +868,25 @@ function ackBoxCheckTx(boxId,seen,ack){
     return {ack,already:false};
   }));
 }
-function listenUsageLog(boxId,cb){
+// cycle: only this opening of the box. The ward's page passes it, so a phone never
+// loads other wards' patients. No orderBy (that needs an index): sorted here.
+// Starts again after an error, otherwise the list silently stops being live.
+function listenUsageLog(boxId,cb,cycle=''){
   if(!db)return ()=>{};
-  // filter by boxId only (no orderBy) to avoid requiring a composite index —
-  // sort client-side instead, newest first
-  return db.collection(C.usageLog).where('boxId','==',boxId)
-    .onSnapshot(snap=>{
+  let unsub=null,timer=0,stopped=false,wait=3000;
+  const go=()=>{
+    if(stopped)return;
+    let q=db.collection(C.usageLog).where('boxId','==',boxId);
+    if(cycle)q=q.where('cycle','==',cycle);
+    unsub=q.onSnapshot(snap=>{
+      wait=3000;
       const rows=[];snap.forEach(doc=>rows.push({id:doc.id,..._row(doc.data())}));
       rows.sort((a,b)=>{const ka=(a.recordedAt||'')+' '+(a.recordedTime||''),kb=(b.recordedAt||'')+' '+(b.recordedTime||'');return kb<ka?-1:kb>ka?1:0;});
       cb(rows);
-    },err=>console.warn('[Sync] UsageLog error:',err.message));
+    },err=>{console.warn('[Sync] UsageLog error:',err.message);if(!stopped){timer=setTimeout(go,wait);wait=Math.min(60000,wait*2);}});
+  };
+  go();
+  return ()=>{stopped=true;clearTimeout(timer);if(unsub)unsub();};
 }
 // Admin-wide usage log report — every entry across every box, not scoped to
 // one boxId like listenUsageLog. Same no-orderBy-avoid-composite-index
@@ -1148,5 +1190,5 @@ function fetchBackup(){
     return [name,rows];
   }))).then(Object.fromEntries);
 }
-window.EB_Sync={fetchBackup,startLoginBoxes,stopLoginBoxes,whenAuthReady,initUsersOnly,initFirebaseSync,startPublicSync,stopSync,stopAll,logAudit,syncBoxes,syncUsers,patchUser,deleteUser,guardedAdminChangeTx,boxTx,syncBoxDrugs,resetBoxesBatch,returnBoxAndDrugsTx,saveEditDrugsTx,saveBoxStdTx,setBoxRetiredTx,renameBoxTx,lineTx,openBoxTx,logUsageListTx,voidUsageTx,logBoxCheckTx,ackBoxCheckTx,listenUsageLog,listenAllUsageLog,getDeptPins,syncDeptPins,fetchAuditRange,fetchUsageLogRange,fetchBoxHistory,logKpiEvent,fetchKpiEvents,listenKpiEvents,logKpiInvestigation,fetchKpiInvestigations,listenKpiInvestigations,syncExpiryAction,listenExpiryActions,syncBoxOpenAction,listenBoxOpenActions};
+window.EB_Sync={fetchBackup,startLoginBoxes,stopLoginBoxes,whenAuthReady,initUsersOnly,initFirebaseSync,startPublicSync,stopSync,stopAll,logAudit,syncBoxes,syncUsers,patchUser,deleteUser,guardedAdminChangeTx,boxTx,syncBoxDrugs,resetBoxesBatch,returnBoxAndDrugsTx,saveEditDrugsTx,saveBoxStdTx,setBoxRetiredTx,renameBoxTx,lineTx,openBoxTx,logUsageListTx,voidUsageTx,askFixTx,keepFixTx,logBoxCheckTx,ackBoxCheckTx,listenUsageLog,listenAllUsageLog,getDeptPins,syncDeptPins,fetchAuditRange,fetchUsageLogRange,fetchBoxHistory,logKpiEvent,fetchKpiEvents,listenKpiEvents,logKpiInvestigation,fetchKpiInvestigations,listenKpiInvestigations,syncExpiryAction,listenExpiryActions,syncBoxOpenAction,listenBoxOpenActions};
 })();

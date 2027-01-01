@@ -42,7 +42,7 @@ function samples() {
   const daily = (o, summaries, full) => D.buildDaily({ rows: D.todo({ expiry: [], opened: [], problems: [], summaries, daysUntil: i => Math.round((Date.parse(i) - Date.parse(t)) / 864e5), ...o }), summaries, full, dateText: L.thaiDate(t) });
   const lots = [-1, 0, 11, 15, 27].map((n, i) => lot(all[i].boxId, n, i % 2 > 0)), ready = [{ id: 'EB-1' }, { id: 'EB-7' }], who = { boxId: 'รถพยาบาล 1', dept: 'WARD', date: t, time: '09:05' };
   const out = {
-    'daily, work': daily({ expiry: lots, opened: [{ boxId: 'EB-2', openedAt: t, actionStatus: 'none', daysUnresolved: 0 }], problems: [{ boxId: 'รถพยาบาล 1', text: '', actionStatus: 'none', daysUnresolved: 2 }] }, all, true),
+    'daily, work': daily({ expiry: lots, opened: [{ boxId: 'EB-2', openedAt: t, actionStatus: 'none', daysUnresolved: 0, noUsage: true }], fixes: [{ boxId: 'EB-2', text: 'A inj. × 2 (จำนวนผิด)' }], problems: [{ boxId: 'รถพยาบาล 1', text: '', actionStatus: 'none', daysUnresolved: 2 }] }, all, true),
     'daily, quiet': daily({}, [box('EB-1')], true),
     'daily, 60 boxes': daily({}, Array.from({ length: 60 }, (_, i) => box(`กล่องยาสำรอง ${i}`, { stage: 'none', retDate: t })), true),
   };

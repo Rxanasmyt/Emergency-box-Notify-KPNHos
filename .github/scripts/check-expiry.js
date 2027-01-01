@@ -410,13 +410,16 @@ async function fetchUnresolvedReminders(alerts) {
 
   const boxOpenUnresolved = [];
   // a ward's reported problem stays until the ward records "ปกติ" or the box is returned
-  const problems = [];
+  const problems = [], fixes = [];
   boxSnap.forEach(doc => {
     const box = doc.data() || {};
     const ck = box.check;
     if (box.dispense && !box.receiver && ck && ck.ok === false && ck.date >= box.dispense) {
       problems.push({ boxId: doc.id, dept: box.dept || '—', text: [(ck.why || []).filter(x => x !== 'อื่นๆ' || !ck.note).join(', '), ck.note].filter(Boolean).join(' · ') || 'พบปัญหา', actionStatus: ck.ack ? 'acknowledged' : 'none', daysUnresolved: Math.max(0, -daysUntil(ck.date)) });
     }
+    // entries the ward asked to have corrected (box.fix, see askFixTx)
+    const ask = box.dispense && !box.receiver && box.openedAt && Array.isArray(box.fix) ? box.fix.filter(x => x && !x.ok && (x.k || '') === (box.cycle || '')) : [];
+    if (ask.length) fixes.push({ boxId: doc.id, text: ask.map(x => `${x.drug} × ${x.qty} (${x.why})`).join(', ') });
     if (box.dispense && !box.receiver && box.openedAt) {
       let act = boxOpenActions[_boxOpenActionId(doc.id, box.openedAt)];
       // opened twice on one day: the record belongs to the earlier opening
@@ -425,7 +428,7 @@ async function fetchUnresolvedReminders(alerts) {
       if (actionStatus !== 'resolved') {
         // openedAt IS the "since when" timestamp already — no extra write needed.
         const daysUnresolved = Math.max(0, -daysUntil(box.openedAt));
-        boxOpenUnresolved.push({ boxId: doc.id, dept: box.dept || '—', openedAt: box.openedAt, actionStatus, ackBy: act ? act.ackBy : '', daysUnresolved });
+        boxOpenUnresolved.push({ boxId: doc.id, dept: box.dept || '—', openedAt: box.openedAt, actionStatus, ackBy: act ? act.ackBy : '', daysUnresolved, noUsage: !!box.openedTime && !box.usedAt });
       }
     }
   });
@@ -440,7 +443,7 @@ async function fetchUnresolvedReminders(alerts) {
 
   problems.sort((a, b) => b.daysUnresolved - a.daysUnresolved);
 
-  return { expiryUnresolved, boxOpenUnresolved, problems };
+  return { expiryUnresolved, boxOpenUnresolved, problems, fixes };
 }
 
 // ── Build HTML Email ───────────────────────────────────────────
@@ -700,7 +703,7 @@ async function main() {
     console.error('❌ fetchUnresolvedReminders error:', err.message);
     return { expiryUnresolved: alerts.map(a => ({ ...a, actionStatus: 'none', daysUnresolved: 0 })), boxOpenUnresolved: [], problems: [] };
   });
-  const rows = todo({ expiry: open.expiryUnresolved, opened: open.boxOpenUnresolved, problems: open.problems, summaries, daysUntil });
+  const rows = todo({ expiry: open.expiryUnresolved, opened: open.boxOpenUnresolved, problems: open.problems, fixes: open.fixes, summaries, daysUntil });
   // a lot somebody has dealt with is not reported again, by LINE or email
   const urgentAlerts = open.expiryUnresolved.filter(a => a.status === 'expired' || a.status === 'critical').sort((a, b) => a.daysLeft - b.daysLeft);
   const full = isMonday || IS_MANUAL;
