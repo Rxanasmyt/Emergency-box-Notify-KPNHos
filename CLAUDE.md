@@ -980,3 +980,8 @@ Direct request, after the admin shared a screenshot of a different hospital app'
   5. After a reload the PIN counts for 10 minutes like on an open page, the chosen drugs for 30.
   6. Review step: EXP under every drug, red warning for an expired lot (does not block, the drug may have been given already). "ใช้ก่อน" never sits on an expired lot. Toasts on the QR page are at the top.
 - **v3.1.1 — the recorder's name stays optional (decided by the pharmacist), the department is always shown.** It comes from the PIN. Print who wrote a usage entry with `_useBy(u)`, so an entry without a name still reads "บันทึกโดย ER".
+- **v3.2.0 — no "normal" check on an opened box, one spelling of an HN, undo of an exchange.** Where this disagrees with older notes above, this wins:
+  1. Once a box is opened the ward's second button is "แจ้งปัญหา": `openPubCheck()` starts with `ok: false` and the "ปกติ" choice and the seal reason are gone. Before, "ซีลและยาเรียบร้อย" could be recorded for a box with a broken seal, which also closed an open problem.
+  2. Every HN goes through `_hn(v)` (Thai digits, spaces). A new HN field must use it, or one patient is listed twice and the duplicate warning stays silent.
+  3. `RETURNED` (firebase-sync.js) lists both texts `_closeOpened` can write, so taking back the return of an exchange reopens the "box opened" job too.
+  4. Random test of the transactions from two devices against the emulator: start quantity = what is left + net `usage_log` at every step (675 steps). Repeat it after changing any transaction that touches quantities.

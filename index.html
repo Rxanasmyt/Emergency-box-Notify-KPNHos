@@ -3470,7 +3470,7 @@ class Component extends DCLogic {
   // and daysLeft shown in the alert banner could differ by ±1 from what
   // register/detail screens compute for the very same lot.
   // Must equal sw.js's CACHE_NAME suffix — .github/scripts/check-syntax.js fails the deploy if they differ.
-  get APP_VERSION() { return '3.1.1'; }
+  get APP_VERSION() { return '3.2.0'; }
   // Worked out once a minute: a single render asks for it hundreds of times, and
   // toLocaleString made that 85% of all the time spent drawing a screen.
   get TODAY() {
@@ -3822,7 +3822,8 @@ class Component extends DCLogic {
       no(err.code === 'NOT_OUT' ? err.message : 'แจ้งไม่สำเร็จ กรุณาโทรแจ้งห้องยา');
     }
   }
-  openPubCheck() { this.openPubUsageFlow(); this.setState(s => ({ pubMode: 'check', pubChkDone: null, pubChk: { ok: null, why: [], note: '', by: s.pubChk.by } })); }
+  // once the seal is broken a box cannot be "normal": only a problem can be reported
+  openPubCheck() { const opened = this._isOpened(this.BOXES.find(b => b.id === this.state.publicBoxId)); this.openPubUsageFlow(); this.setState(s => ({ pubMode: 'check', pubChkDone: null, pubChk: { ok: opened ? false : null, why: [], note: '', by: s.pubChk.by } })); }
   setPubChk(patch) { this._pubUnhold('check'); this.setState(s => ({ pubChk: { ...s.pubChk, ...patch }, pubUsageMsg: '' })); }
   async submitPubCheck(held) {
     if (this.state.pubUsageBusy) return;
@@ -3987,7 +3988,7 @@ class Component extends DCLogic {
   // the same drug for the same patient within the last hour: often two people
   // writing down the same ampoule
   _pubTwice(log) {
-    const hn = (this.state.pubUsageHN || '').replace(/\s/g, ''), m = x => +x.slice(0, 2) * 60 + +x.slice(3, 5), now = this.nowTime(), today = this.isoOf(this.TODAY), yday = this.isoOf(this.addDays(today, -1));
+    const hn = this._hn(this.state.pubUsageHN), m = x => +x.slice(0, 2) * 60 + +x.slice(3, 5), now = this.nowTime(), today = this.isoOf(this.TODAY), yday = this.isoOf(this.addDays(today, -1));
     const ago = u => m(now) - m(u.recordedTime || '00:00') + (u.recordedAt === yday ? 1440 : 0); // also over midnight
     const wrong = this._fixReqs(this.BOXES.find(b => b.id === this.state.publicBoxId)).map(x => x.id); // being corrected already
     return !hn ? [] : log.filter(u => !u.voided && !wrong.includes(u.id) && u.hn === hn && (u.recordedAt === today || u.recordedAt === yday) && ago(u) <= 60 && this._pubUseItems().some(it => it.name === u.drugName));
@@ -4157,7 +4158,7 @@ class Component extends DCLogic {
     if (this.state.pubUsageBusy) return;
     if (!this._pubUsageValid()) { if (held) this._pubTell('use', held, this.state.pubUsageMsg); return; }
     const boxId = this.state.publicBoxId, items = this._pubUseItems();
-    const hn = this.state.pubUsageHN.replace(/\s/g, ''), patient = (this.state.pubUsagePatient || '').trim(), at = held || { ...this._pubNow(), given: this._pubGivenAt() }, given = at.given, by = (this.state.pubChk.by || '').trim();
+    const hn = this._hn(this.state.pubUsageHN), patient = (this.state.pubUsagePatient || '').trim(), at = held || { ...this._pubNow(), given: this._pubGivenAt() }, given = at.given, by = (this.state.pubChk.by || '').trim();
     if (!window.EB_Sync) { this.setState({ pubUsageMsg: 'ระบบซิงค์ยังไม่พร้อม', pubUsageMsgOk: false }); return; }
     if (navigator.onLine === false) return this._pubHold('use', at);
     this.setState({ pubUsageBusy: true, pubUsageMsg: '' });
@@ -7555,8 +7556,10 @@ footer{margin-top:26px;display:flex;gap:40px;font-size:14px}@media print{button{
       this.setState({ voidUse: { ...m, busy: false, err: e && (e.code === 'ALREADY' || e.code === 'NOT_FOUND') ? e.message : 'ยกเลิกไม่สำเร็จ ตรวจสอบสัญญาณอินเทอร์เน็ตแล้วลองใหม่' } });
     } finally { this._voiding = false; }
   }
+  // one HN, one spelling: Thai digits and spaces would make the same patient look like two
+  _hn(v) { return String(v || '').replace(/[๐-๙]/g, c => c.charCodeAt(0) - 0xE50).replace(/\s/g, ''); }
   // patient typed next to the usage on the return form; belongs to that box only
-  _utWho(box) { const w = this.state.utWho; return w && w.box === box ? { hn: w.hn.replace(/\s/g, ''), patient: w.patient.trim() } : {}; }
+  _utWho(box) { const w = this.state.utWho; return w && w.box === box ? { hn: this._hn(w.hn), patient: w.patient.trim() } : {}; }
   _usageTotals(rows) {
     const by = {}, depts = new Set();
     let total = 0, atReturn = 0;
@@ -8753,7 +8756,7 @@ footer{margin-top:26px;display:flex;gap:40px;font-size:14px}@media print{button{
         if (!box || !this._multiCan(m.mode, box)) { err[id] = 'สถานะเปลี่ยนจากเครื่องอื่นแล้ว'; continue; }
         if (ret && this._isOpened(box)) { err[id] = 'หน่วยงานเพิ่งเปิดใช้ ให้รับคืนทีละกล่อง'; continue; }
         if (ret) {
-          try { good.push({ id, dept: box.dept || '', used: await this._returnOne(box, m.snap[id] || [], m.use[id] || {}, by, date, m.who[id] ? { hn: m.who[id].hn.replace(/\s/g, ''), patient: m.who[id].patient.trim() } : {}) }); }
+          try { good.push({ id, dept: box.dept || '', used: await this._returnOne(box, m.snap[id] || [], m.use[id] || {}, by, date, m.who[id] ? { hn: this._hn(m.who[id].hn), patient: m.who[id].patient.trim() } : {}) }); }
           catch (e) {
             err[id] = e.code === 'NOT_OUT' ? 'มีคนรับคืนไปแล้ว' : e.code === 'DRUGS_CHANGED' ? 'รายการยาเพิ่งเปลี่ยน ใส่ยาที่ใช้อีกครั้ง' : 'บันทึกไม่สำเร็จ ตรวจสอบสัญญาณแล้วลองใหม่';
             if (!e.code || !/^(NOT_OUT|DRUGS_CHANGED)$/.test(e.code)) break; // no connection: do not wait for every box
@@ -8973,7 +8976,7 @@ footer{margin-top:26px;display:flex;gap:40px;font-size:14px}@media print{button{
         this.logBoxHist(resolvedSwapEB, `รับคืนจาก ${swBox.dept || formDept} วันที่ ${this.fmtISO(swapReturnDate)} (โดย ${swapReceiver || '-'})`);
         this._logKpiReturnLateness(resolvedSwapEB, this.boxExpiryISO(resolvedSwapEB, { [resolvedSwapEB]: _swPrevDrugsCheck }), swapReturnDate);
         this._triggerReturnAlert(resolvedSwapEB, swBox.dept || formDept, swapReceiver, swapReturnDate, this._returnUsageText(_swQr, _swPrevDrugsCheck, _swUsageCheck), dispEB);
-        this._closeOpened(swBox, swapReceiver, 'แลกกล่องใหม่ให้หน่วยงานแล้ว');
+        this._closeOpened(swBox, swapReceiver, 'แลกกล่องใหม่ให้หน่วยงานแล้ว'); // undoTx looks for this text
         nextOf = ['return', resolvedSwapEB];
       }
       msg = swapReturn ? `เปลี่ยนกล่อง: จ่าย ${dispEB} → ${formDept} · รับคืน ${resolvedSwapEB} สำเร็จ` : `จ่าย ${dispEB} → ${formDept} สำเร็จ`;
@@ -9654,7 +9657,7 @@ td.l{text-align:left;padding-left:4px}
     // that form has no `formMode`/`_isFormDirty` concept of its own, so a
     // closed tab mid-entry lost whatever was typed with no prompt, unlike
     // every authenticated-app form which already had this protection.
-    const _pubUsageDirty = !!st.publicView && (!st.pubUsageDone || Object.keys(st.pubWait || {}).length > 0) && (Object.keys(st.pubWait || {}).length > 0 || (st.pubOpenFlow && st.pubMode === 'check' && !st.pubChkDone && st.pubChk.ok !== null) || Object.keys(st.pubUse || {}).length > 0 || !!(st.pubUsageHN || '').trim() || !!(st.pubUsagePatient || '').trim());
+    const _pubUsageDirty = !!st.publicView && (!st.pubUsageDone || Object.keys(st.pubWait || {}).length > 0) && (Object.keys(st.pubWait || {}).length > 0 || (st.pubOpenFlow && st.pubMode === 'check' && !st.pubChkDone && (st.pubChk.ok === true || st.pubChk.why.length > 0 || !!st.pubChk.note)) || Object.keys(st.pubUse || {}).length > 0 || !!(st.pubUsageHN || '').trim() || !!(st.pubUsagePatient || '').trim());
     document.documentElement.classList.toggle('lg-id', this.BOXES.some(b => b.id.length > 6)); // names longer than "EB-10" need wider columns
     window.__ebHasUnsavedWork = !!st.editDrugs || !!(st.multi && st.multi.sel.length) || !!(st.boxEd && st.boxEd.dirty) || (screen === 'entry' && !!st.formMode && this._isFormDirty(st.formMode)) || _pubUsageDirty;
     const h = this._h;
@@ -10632,7 +10635,7 @@ td.l{text-align:left;padding-left:4px}
         const sheet = !st.pubOpenFlow || step === 'pick' ? null : h('div', { className: 'pb-ov', onClick: () => this.closePubUsageFlow() },
           h('div', { className: 'pb-sheet p-' + this.placeOf(pubBox).k, role: 'dialog', 'aria-modal': 'true', 'aria-label': `${st.pubMode === 'check' ? 'ตรวจเช็กกล่อง' : st.pubMode === 'open' ? 'แจ้งเปิดกล่อง' : 'บันทึกการใช้ยา'} ${pubBox.id}`, onClick: e => e.stopPropagation() },
             h('div', { className: 'pb-sh' },
-              h('div', null, h('h2', null, { pin: 'ยืนยันหน่วยงาน', done: 'บันทึกแล้ว', review: 'ตรวจสอบก่อนบันทึก', check: 'ตรวจเช็กกล่อง', chkdone: 'บันทึกแล้ว', open: 'แจ้งเปิดกล่อง', opened: 'แจ้งเปิดกล่องแล้ว', nouse: 'ไม่ได้ใช้ยา' }[step] || 'บันทึกการใช้ยา'), h('p', null, `กล่อง ${pubBox.id} · ${pubBox.dept || ''}`)),
+              h('div', null, h('h2', null, { pin: 'ยืนยันหน่วยงาน', done: 'บันทึกแล้ว', review: 'ตรวจสอบก่อนบันทึก', check: opened ? 'แจ้งปัญหา' : 'ตรวจเช็กกล่อง', chkdone: 'บันทึกแล้ว', open: 'แจ้งเปิดกล่อง', opened: 'แจ้งเปิดกล่องแล้ว', nouse: 'ไม่ได้ใช้ยา' }[step] || 'บันทึกการใช้ยา'), h('p', null, `กล่อง ${pubBox.id} · ${pubBox.dept || ''}`)),
               h('button', { className: 'rf-x', 'aria-label': 'ปิด', disabled: st.pubUsageBusy, onClick: () => this.closePubUsageFlow() }, '×')),
             prog ? h('ol', { className: 'pb-prog', 'aria-label': `ขั้นที่ ${prog} จาก 3` }, ...['เลือกยา', 'ตรวจสอบ', 'บันทึกแล้ว'].map((t, i) => h('li', { key: t, className: i < prog ? 'on' : '' }, t))) : null,
             waitEl,
@@ -10664,10 +10667,10 @@ td.l{text-align:left;padding-left:4px}
               st.pubChkDone.ok ? null : this._lineText(pubBox, 'lineBad'),
               h('button', { className: 'pb-btn', onClick: () => this.closePubUsageFlow() }, 'เสร็จสิ้น'))
             : step === 'check' ? h('form', { key: 'chk', className: 'pb-body', onSubmit: e => { e.preventDefault(); this.submitPubCheck(held.check); } },
-              h('p', { className: 'pb-hint' }, 'ดูซีล สภาพกล่อง จำนวนยา และวันหมดอายุ แล้วเลือกผล'),
-              h('div', { className: 'pb-two', role: 'radiogroup', 'aria-label': 'ผลการตรวจ' }, ...[[true, 'ปกติ', 'ซีลและยาเรียบร้อย'], [false, 'พบปัญหา', 'ต้องแจ้งห้องยา']].map(([v, t, d]) =>
+              h('p', { className: 'pb-hint' }, opened && cf.ok === false ? 'เลือกปัญหาที่พบในกล่องที่เปิดใช้แล้ว' : 'ดูซีล สภาพกล่อง จำนวนยา และวันหมดอายุ แล้วเลือกผล'),
+              opened && cf.ok === false ? null : h('div', { className: 'pb-two', role: 'radiogroup', 'aria-label': 'ผลการตรวจ' }, ...[[true, 'ปกติ', 'ซีลและยาเรียบร้อย'], [false, 'พบปัญหา', 'ต้องแจ้งห้องยา']].map(([v, t, d]) =>
                 h('button', { key: t, type: 'button', role: 'radio', 'aria-checked': cf.ok === v, className: `pb-opt ${v ? 'good' : 'bad'}${cf.ok === v ? ' on' : ''}`, onClick: () => this.setPubChk({ ok: v }) }, h('b', null, t), h('small', null, d)))),
-              cf.ok === false ? h('div', { className: 'pb-why', role: 'group', 'aria-label': 'ปัญหาที่พบ' }, ...this.CHECK_WHY.map(w => { const on = cf.why.includes(w);
+              cf.ok === false ? h('div', { className: 'pb-why', role: 'group', 'aria-label': 'ปัญหาที่พบ' }, ...this.CHECK_WHY.filter((w, i) => !opened || i || cf.why.includes(w)).map(w => { const on = cf.why.includes(w);
                 return h('button', { key: w, type: 'button', 'aria-pressed': on, className: on ? 'on' : '', onClick: () => this.setPubChk({ why: on ? cf.why.filter(x => x !== w) : [...cf.why, w] }) }, w); })) : null,
               cf.ok === false ? h('div', null, h('label', { htmlFor: 'pbNote' }, 'รายละเอียด (ถ้ามี)'), h('input', { id: 'pbNote', placeholder: 'ไม่ต้องใส่ชื่อหรือ HN ผู้ป่วย', autoComplete: 'off', maxLength: 200, value: cf.note, onChange: e => this.setPubChk({ note: e.target.value }) })) : null,
               h('div', null, h('label', { htmlFor: 'pbBy' }, 'ชื่อผู้ตรวจ'), h('input', { id: 'pbBy', autoComplete: 'name', maxLength: 80, value: cf.by, onChange: e => this.setPubChk({ by: e.target.value }) })),
@@ -10682,7 +10685,7 @@ td.l{text-align:left;padding-left:4px}
                 h('button', { className: 'pb-btn ghost', onClick: () => this.nextPubUsage(false) }, 'ผู้ป่วยรายใหม่')),
               h('button', { type: 'button', className: 'pb-ask c', onClick: () => this.nextPubUsage(false, '.pb-log') }, 'บันทึกผิด แจ้งแก้รายการ'))
             : step === 'review' ? h('div', { key: 'rev', className: 'pb-body' },
-              who(st.pubUsageHN.replace(/\s/g, ''), (st.pubUsagePatient || '').trim(), this._pubGivenAt(), this._useBy({ by: cf.by.trim(), dept: pubBox.dept })), itemList(items),
+              who(this._hn(st.pubUsageHN), (st.pubUsagePatient || '').trim(), this._pubGivenAt(), this._useBy({ by: cf.by.trim(), dept: pubBox.dept })), itemList(items),
               twice.length && !st.pubUsageBusy ? h('div', { className: 'pb-twice', role: 'alert' }, h('b', null, 'อาจบันทึกซ้ำ'), h('span', null, `HN นี้มี ${twice.map(u => `${u.drugName} × ${u.qty} เวลา ${u.recordedTime} น.`).join(', ')} อยู่แล้ว ถ้าเป็นยาคนละหลอดกดยืนยันได้`)) : null,
               gone.length ? h('div', { className: 'pb-twice bad', role: 'alert' }, h('b', null, 'ยาที่เลือกหมดอายุแล้ว'), h('span', null, `${gone.map(it => `${it.name} (EXP ${this._dNum(it.expiry)})`).join(', ')} ดูวันหมดอายุบนหลอดอีกครั้ง ถ้าแตะผิดล็อตให้กลับไปแก้ไข`)) : null,
               h('p', { className: 'pb-hint' }, 'เทียบชื่อยาและ EXP กับหลอดที่ใช้ จำนวนยาในกล่องจะถูกตัดทันทีที่บันทึก'), msg,
@@ -10772,7 +10775,7 @@ td.l{text-align:left;padding-left:4px}
               h('a', { href: window.location.href.split('?')[0] }, 'เปิดระบบเต็ม (ต้องเข้าสู่ระบบ)'),
               h('a', { className: 'pb-app', href: `./?goto=box&boxId=${encodeURIComponent(st.publicBoxId || '')}` }, 'เจ้าหน้าที่ห้องยา: เปิดกล่องนี้ในแอป'),
               h('p', { className: 'pb-by' }, h('b', null, 'จัดทำโดย ภก.อนัส มะยีแต'), h('br'), 'เภสัชกร โรงพยาบาลกรงปินัง'))),
-          isOut ? h('div', { className: 'pb-cta' }, h('div', null, h('button', { type: 'button', className: 'pb-btn ghost', onClick: () => this.openPubCheck() }, 'ตรวจเช็กกล่อง'), h('button', { type: 'button', className: 'pb-btn' + (items.length ? ' go' : ''), onClick: () => !items.length || !verified ? this.pubWrite() : !st.pubUsageHN.trim() ? this._pubAskHn() : this.openPubUsageConfirm() }, !items.length ? 'บันทึกการใช้ยา' : verified && !st.pubUsageHN.trim() ? `เลือก ${items.length} รายการ · กรอก HN` : `ตรวจสอบ ${items.length} รายการ`))) : null,
+          isOut ? h('div', { className: 'pb-cta' }, h('div', null, h('button', { type: 'button', className: 'pb-btn ghost', onClick: () => this.openPubCheck() }, opened ? 'แจ้งปัญหา' : 'ตรวจเช็กกล่อง'), h('button', { type: 'button', className: 'pb-btn' + (items.length ? ' go' : ''), onClick: () => !items.length || !verified ? this.pubWrite() : !st.pubUsageHN.trim() ? this._pubAskHn() : this.openPubUsageConfirm() }, !items.length ? 'บันทึกการใช้ยา' : verified && !st.pubUsageHN.trim() ? `เลือก ${items.length} รายการ · กรอก HN` : `ตรวจสอบ ${items.length} รายการ`))) : null,
         ), sheet);
       }
     } else {

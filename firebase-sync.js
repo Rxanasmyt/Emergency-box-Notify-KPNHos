@@ -745,7 +745,7 @@ function undoInfo(b){
   if(!b.receiver||!b.dispense||b.preparedAt||b.registeredAt)return null; // Stage 1 clears dispense and receiver
   return{k:'return',why:b.undoRet&&b.undoRet.was?'':'gone'};
 }
-const RETURNED='รับคืนกล่องเข้าห้องยาแล้ว'; // closes the "box opened" job at a return (index.html _closeOpened)
+const RETURNED=['รับคืนกล่องเข้าห้องยาแล้ว','แลกกล่องใหม่ให้หน่วยงานแล้ว']; // closes the "box opened" job at a return (index.html _closeOpened)
 // kind: 'dispense' (back to ready in the pharmacy), 'dept' (right box, wrong ward),
 // 'return' (out again as before, drugs and the usage entered at the return included).
 // Only the latest step of a box; seen = {dispense,receiver,dept} on the screen.
@@ -771,7 +771,7 @@ function undoTx(boxId,kind,info,seen){
       });
       tx.set(drugsRef,{boxId,drugs:u.drugs||[],updatedAt:ts},{merge:true});
       // the opening is not dealt with after all
-      if(a&&a.status==='resolved'&&a.action===RETURNED&&(a.cycle||'')===(u.was.cycle||b.cycle||''))tx.update(actRef,{status:'acknowledged',action:'',resolvedBy:'',resolvedAt:'',...(a.ackBy?{}:{ackBy:info.by||'',ackAt:`${info.date} ${info.time}`}),updatedAt:ts});
+      if(a&&a.status==='resolved'&&RETURNED.includes(a.action)&&(a.cycle||'')===(u.was.cycle||b.cycle||''))tx.update(actRef,{status:'acknowledged',action:'',resolvedBy:'',resolvedAt:'',...(a.ackBy?{}:{ackBy:info.by||'',ackAt:`${info.date} ${info.time}`}),updatedAt:ts});
       if(u.sheet)tx.update(db.collection(C.boxSheets).doc(u.sheet),{void:{by:info.by||'',reason:info.reason||'',date:info.date||'',time:info.time||''}});
       tx.update(boxRef,f);
       return{box:f,drugs:u.drugs||[],retDay:u.date||''};
