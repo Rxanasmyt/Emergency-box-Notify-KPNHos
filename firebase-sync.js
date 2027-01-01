@@ -973,11 +973,13 @@ function listenUsageLog(boxId,cb,cycle=''){
     if(stopped)return;
     let q=db.collection(C.usageLog).where('boxId','==',boxId);
     if(cycle)q=q.where('cycle','==',cycle);
-    unsub=q.onSnapshot(snap=>{
+    // second argument true = nothing stored here and no answer from the server yet,
+    // which is not the same as "no usage" (metadata changes: told once it answers)
+    unsub=q.onSnapshot({includeMetadataChanges:true},snap=>{
       wait=3000;
       const rows=[];snap.forEach(doc=>rows.push({id:doc.id,..._row(doc.data())}));
       rows.sort((a,b)=>{const ka=(a.recordedAt||'')+' '+(a.recordedTime||''),kb=(b.recordedAt||'')+' '+(b.recordedTime||'');return kb<ka?-1:kb>ka?1:0;});
-      cb(rows);
+      cb(rows,snap.metadata.fromCache&&snap.empty);
     },err=>{console.warn('[Sync] UsageLog error:',err.message);if(!stopped){timer=setTimeout(go,wait);wait=Math.min(60000,wait*2);}});
   };
   go();
