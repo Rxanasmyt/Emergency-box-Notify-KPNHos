@@ -2045,6 +2045,8 @@ body:has(.pb) .app-toast { top: calc(12px + env(safe-area-inset-top, 0px)); bott
 .pb-twice.bad { background: #FDEAEA; color: #A01B1B; } .pu-no { margin: 4px 0 10px; } .esh-r small { display: block; font-size: 12px; color: #52636F; }
 @media (max-width: 480px) { .lg-id .eb-chips { grid-template-columns: repeat(2, 1fr) !important; }
   .hist-tools > button { flex: 1 1 40%; } html.tx1 .sc-line .sc-pick, html.tx2 .sc-line .sc-pick { flex: 1 1 auto; } }
+/* on the login screen it must stand in front of the backdrop */
+.clk { position: relative; z-index: 5; }
 </style>
 </helmet>
 
@@ -2154,6 +2156,7 @@ body:has(.pb) .app-toast { top: calc(12px + env(safe-area-inset-top, 0px)); bott
     </div>
     <div style="font-size: 12px; font-weight: 600; color: rgba(255,255,255,.5); letter-spacing: .3px;">เวอร์ชัน {{ appVersion }}</div>
   </div>
+  {{ clockEl }}
   {{ newVersionEl }}
 
   <!-- 3-column body (center card + 2 context panels on wide screens) -->
@@ -2448,6 +2451,7 @@ body:has(.pb) .app-toast { top: calc(12px + env(safe-area-inset-top, 0px)); bott
     <div class="off-bar" role="status"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M3 3l18 18M8.5 15.5a5 5 0 0 1 6-.8M5 12a10 10 0 0 1 4.2-2.5M12 19h.01M13.5 9.1A10 10 0 0 1 19 12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><div><b>ไม่มีสัญญาณอินเทอร์เน็ต</b> ดูข้อมูลล่าสุดที่โหลดไว้ได้ แต่ยังบันทึกไม่ได้จนกว่าสัญญาณจะกลับมา</div></div>
     </sc-if>
 
+    {{ clockEl }}
     {{ openBarEl }}
 
     <!-- Right after login, this.BOXES still holds its blank class-property
@@ -3308,7 +3312,7 @@ class Component extends DCLogic {
     // post-login "today's tasks" gate (see _maybeOpenTasks) + login-screen intent chip
     tasksOpen: false, tasksAcked: {}, tasksSkip: false, tasksBusy: false, loginIntent: '',
     boxDrugsSynced: false, expiryActionsSynced: false, boxOpenActionsSynced: false,
-    newVersion: '', loginBoxesAt: '', loginBoxesCached: false,
+    clockOff: 0, newVersion: '', loginBoxesAt: '', loginBoxesCached: false,
     // set by firebase-sync.js's _onListenerError when boxes/audit_log/
     // box_drugs/users onSnapshot hits a TERMINAL error (Firestore's SDK
     // already retries transient blips internally, so this only fires when a
@@ -3478,7 +3482,7 @@ class Component extends DCLogic {
   // and daysLeft shown in the alert banner could differ by ±1 from what
   // register/detail screens compute for the very same lot.
   // Must equal sw.js's CACHE_NAME suffix — .github/scripts/check-syntax.js fails the deploy if they differ.
-  get APP_VERSION() { return '3.3.5'; }
+  get APP_VERSION() { return '3.3.6'; }
   // Worked out once a minute: a single render asks for it hundreds of times, and
   // toLocaleString made that 85% of all the time spent drawing a screen.
   get TODAY() {
@@ -4801,6 +4805,7 @@ class Component extends DCLogic {
     // "online" while actually unable to reach Firestore), but they catch
     // the common case of a dropped wifi/airplane-mode connection BEFORE the
     // user finishes filling in a form and only finds out on submit.
+    this._gone = false; this._clockT = setTimeout(() => this._checkClock(), 3000); this._clockI = setInterval(() => { if (!document.hidden) this._checkClock(); }, 15 * 60000);
     this._onOffline = () => this.setState({ pubOffline: true });
     this._onOnline = () => { this.setState({ pubOffline: false }); if (!this.state.publicView) this._checkAppVersion(); else if (Object.keys(this.state.pubWait || {}).length) { clearTimeout(this._pubWaitT); this._pubWaitT = setTimeout(() => this._pubFlush(), 1200); } };
     window.addEventListener('offline', this._onOffline);
@@ -5193,6 +5198,7 @@ class Component extends DCLogic {
     clearTimeout(this._t); clearTimeout(this._a);
     clearTimeout(this._saveSuccessT); clearTimeout(this._ghT);
     clearTimeout(this._deptPinMsgT);
+    this._gone = true; clearTimeout(this._clockT); clearInterval(this._clockI);
     clearTimeout(this._pubPinLockT); clearTimeout(this._verT); clearInterval(this._verI); clearInterval(this._dailyI); clearInterval(this._remindI); clearTimeout(this._tasksFallbackT);
     clearInterval(this._openTick); clearInterval(this._notifyInterval); clearInterval(this._idleCountI); clearInterval(this._lockCountI);
     clearInterval(this._pubPinLockCountI);
@@ -5202,6 +5208,30 @@ class Component extends DCLogic {
     if (this._allUsageLogUnsub) this._allUsageLogUnsub();
     this._stopKpiListeners();
     if (window.EB_Sync) window.EB_Sync.stopAll();
+  }
+
+  // Every date here comes from this device's clock. When that is wrong, an expired drug looks
+  // fine and the log gets wrong dates, without anyone noticing. Compared with the clock of
+  // the app's own server; two answers must agree, so a stale one of a proxy does not count.
+  async _checkClock() {
+    const off = async () => {
+      const t0 = Date.now(), r = await fetch('./sw.js?t=' + t0, { cache: 'no-store' }), t1 = Date.now();
+      const d = Date.parse(r.headers.get('date') || '') + 1000 * (Number(r.headers.get('age')) || 0);
+      return t1 - t0 < 20000 && isFinite(d) ? (t0 + t1) / 2 - d : NaN;
+    };
+    try {
+      let a = await off();
+      if (Math.abs(a) > 3e5) {
+        await new Promise(ok => setTimeout(ok, 2500));
+        const b = await off();
+        if (!(Math.abs(a - b) < 1500)) a = 0;
+      }
+      if (!isNaN(a) && !this._gone && (Math.abs(a) > 3e5 || this.state.clockOff)) this.setState({ clockOff: Math.abs(a) > 3e5 ? a : 0 });
+    } catch (_) { /* no connection: nothing to compare with */ }
+  }
+  _clockText(off) {
+    const f = ms => { const d = new Date(new Date(ms).toLocaleString('en-US', { timeZone: 'Asia/Bangkok' })), two = n => String(n).padStart(2, '0'); return `${this.fmtISO(this.isoOf(d))} ${two(d.getHours())}:${two(d.getMinutes())} น.`; };
+    return `เครื่องบอก ${f(Date.now())} เวลาจริง ${f(Date.now() - off)}`;
   }
 
   // ---------- new-version detection (login screen) ----------
@@ -10301,6 +10331,7 @@ td.l{text-align:left;padding-left:4px}
             h('button', { type: 'button', disabled: _lock || st.tasksBusy, onClick: () => this.finishTasks(), style: _btn({ background: _lock ? '#C9D3DC' : '#168C84', color: '#fff', cursor: _lock ? 'not-allowed' : 'pointer' }) }, _bell ? 'ปิด' : 'เข้าใช้งานต่อ →'))));
     }
 
+    vals.clockEl = st.clockOff && !st.publicView ? h('div', { key: 'clock', className: 'off-bar clk', role: 'alert' }, h('div', null, h('b', null, '⚠️ นาฬิกาเครื่องนี้ไม่ตรง'), ` ${this._clockText(st.clockOff)} ตั้งเวลาเครื่องให้ถูกก่อนบันทึก ไม่เช่นนั้นวันที่ในประวัติและการเตือนยาหมดอายุจะผิด`)) : null;
     vals.appVersion = this.APP_VERSION;
     vals.newVersionEl = (st.newVersion && !st.authed) ? h('button', { key: 'newver', type: 'button', onClick: () => this.reloadForNewVersion(), style: { position: 'relative', zIndex: 5, margin: '0 18px 6px', padding: '11px 14px', minHeight: 44, borderRadius: 12, border: '1px solid rgba(255,208,138,.55)', background: '#6B4304', color: '#FFF1D6', fontSize: 13.5, fontWeight: 700, fontFamily: 'inherit', cursor: 'pointer', textAlign: 'center' } },
       st.newVersionErr ? '⚠️ ยังโหลดเวอร์ชันใหม่ไม่ได้ ตรวจสอบอินเทอร์เน็ต แล้วแตะอีกครั้ง' : `🔄 มีเวอร์ชันใหม่ (${st.newVersion}) — แตะเพื่อโหลดใหม่ · ตอนนี้ใช้ ${this.APP_VERSION}`) : null;
@@ -10993,6 +11024,7 @@ td.l{text-align:left;padding-left:4px}
             h('h1', null, pubBox.id),
             h('div', { className: 'pb-tags' }, h('span', { className: isOut ? 'place p-' + this.placeOf(pubBox).k : 'place' }, isOut ? `${place} ${this.placeOf(pubBox).th}`.trim() : place), h('span', { className: stageKey }, stageText)))),
           h('main', { className: 'pb-in' },
+            st.clockOff ? h('div', { className: 'pb-msg', role: 'alert' }, '⚠️ นาฬิกาของเครื่องนี้ไม่ตรง ' + this._clockText(st.clockOff) + ' ตั้งเวลาเครื่องให้ถูกก่อนบันทึก') : null,
             waitEl || (st.pubOffline ? h('div', { className: 'pb-msg', role: 'status' }, isOut ? 'ไม่มีสัญญาณอินเทอร์เน็ต ข้อมูลที่เห็นอาจไม่ใช่ล่าสุด เลือกยาและกดยืนยันได้เลย ระบบจะบันทึกให้เองเมื่อสัญญาณกลับมา' : 'ไม่มีสัญญาณอินเทอร์เน็ต ข้อมูลที่เห็นอาจไม่ใช่ล่าสุด') : null),
             opened ? h('section', { className: 'pb-card pb-opn ob-' + this._openStage(pubBox, act).k, 'aria-label': 'การเปิดใช้กล่อง' },
               h('div', { className: 'pb-st', role: 'status', key: this._openStage(pubBox, act).k }, this._openStage(pubBox, act).t),
