@@ -1,12 +1,11 @@
 name: Daily Drug Expiry Notification
 
 on:
-  schedule:
-    # สำรองเท่านั้น — GitHub เริ่มรัน schedule ช้า 6-10 ชม. จริง (09:00 → ~16:00-19:00 น.)
-    # ตัวหลักคือตัวตั้งเวลาภายนอก (cron-job.org) ที่สั่ง workflow_dispatch ตอน 09:00 น. ไทย
-    # และส่งซ้ำไม่ได้: สคริปต์เช็ค lastDailyRunDate ว่ารอบวันนี้ทำเสร็จแล้วหรือยัง
-    # ใช้นาทีที่ไม่ใช่ :00 เพราะต้นชั่วโมงเป๊ะ ๆ คือช่วงที่คิวของ GitHub แน่นที่สุด
-    - cron: '17 2 * * *'
+  # ห้ามใส่ schedule ในไฟล์นี้: repo สาธารณะที่ไม่มีการแก้โค้ดครบ 60 วัน GitHub จะปิด
+  # workflow ที่มี schedule ทั้งไฟล์ แล้วตัวตั้งเวลาภายนอกกับปุ่มในแอปจะสั่งไม่ได้ด้วย
+  # รอบสำรองของ GitHub จึงแยกไปอยู่ที่ daily-backup.yml ซึ่งเรียกไฟล์นี้อีกที
+  # ตัวหลักคือตัวตั้งเวลาภายนอก (cron-job.org) ที่สั่ง workflow_dispatch ตอน 09:00 น. ไทย
+  workflow_call:
   workflow_dispatch:        # กดรันมือได้จาก GitHub Actions tab / ปุ่มในแอป / ตัวตั้งเวลาภายนอก
     inputs:
       source:
@@ -15,7 +14,7 @@ on:
         default: 'manual'
         type: string
 
-# serialize runs so an external-scheduler run and a late GitHub-cron run can
+# serialize runs so an external-scheduler run and the late backup run can
 # never execute at the same time and both pass the once-per-day check
 concurrency:
   group: daily-notify

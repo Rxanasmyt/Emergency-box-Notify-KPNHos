@@ -1,0 +1,17 @@
+name: Daily Notification Backup
+
+# สำรองเท่านั้น: GitHub เริ่มรัน schedule ช้า 6-10 ชม. ถ้ารอบ 09:00 น. ทำเสร็จแล้ว
+# สคริปต์จะเห็น lastDailyRunDate และไม่ส่งซ้ำ
+# แยกจาก daily-notify.yml เพราะ GitHub ปิดไฟล์ที่มี schedule เองเมื่อ repo ไม่มีความเคลื่อนไหว
+# 60 วัน ถ้าโดนปิด จะหายแค่รอบสำรองนี้ รอบหลักยังส่งได้ตามปกติ
+on:
+  schedule:
+    - cron: '17 2 * * *'
+
+permissions:
+  contents: read
+
+jobs:
+  daily:
+    uses: ./.github/workflows/daily-notify.yml
+    secrets: inherit

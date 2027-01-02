@@ -94,6 +94,16 @@ while ((match = scriptRe.exec(html))) {
 for (const f of ['line', 'daily-line', 'month-line', 'usage-alert', 'problem-alert', 'return-alert', 'resolution-alert']) require(`./${f}.js`);
 console.log('✅ LINE scripts load');
 
+// GitHub switches off every workflow with a schedule after 60 days without a commit, and a
+// workflow that is off can not be started from outside either. Only the backup may have one.
+for (const f of require('fs').readdirSync(`${__dirname}/../workflows`)) {
+  if (f !== 'daily-backup.yml' && /^\s*schedule\s*:/m.test(require('fs').readFileSync(`${__dirname}/../workflows/${f}`, 'utf8'))) {
+    console.error(`❌ ${f} has a schedule: put it in daily-backup.yml, or the 09:00 message stops after 60 days without a commit.`);
+    process.exit(1);
+  }
+}
+console.log('✅ no schedule in the workflows that are started from outside');
+
 if (!count) {
   console.error('❌ no inline <script> tags found in index.html — the extraction regex may be broken, or index.html was restructured. Fix this check, do not just ignore it.');
   process.exit(1);
