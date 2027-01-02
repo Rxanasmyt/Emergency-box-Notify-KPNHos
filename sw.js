@@ -1,9 +1,9 @@
-const CACHE_NAME = 'eb-notify-v3.3.4';
+const CACHE_NAME = 'eb-notify-v3.3.5';
 // Libraries and fonts never change under the same name. They live in their own
 // cache, which a new version of the app does not throw away.
 const LIB_CACHE = 'eb-lib-1';
 const LIBS = ['./vendor/react-18.3.1.min.js','./vendor/react-dom-18.3.1.min.js','./vendor/firebase-app-10.12.2.js','./vendor/firebase-firestore-10.12.2.js','./vendor/firebase-auth-10.12.2.js','./vendor/jsqr.js','./fonts/fonts.css',...['thai','latin'].flatMap(s=>[400,500,600,700].map(w=>`./fonts/ibm-plex-sans-thai-${s}-${w}.woff2`))];
-const PRECACHE_URLS = ['./index.html','./drug.html','./support.js','./manifest.json','./icons/icon-192.svg','./icons/icon-512.svg','./icons/icon-192-maskable.svg','./icons/icon-512-maskable.svg','./firebase-init.js','./firebase-sync.js','./notify.js'];
+const PRECACHE_URLS = ['./index.html','./drug.html','./support.js','./manifest.json','./icons/icon-192.svg','./icons/icon-192.png','./icons/icon-512.svg','./icons/icon-192-maskable.svg','./icons/icon-512-maskable.svg','./firebase-init.js','./firebase-sync.js','./notify.js'];
 
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(PRECACHE_URLS.map(u => new Request(u, { cache: 'reload' })))).then(() => caches.open(LIB_CACHE)).then(c => Promise.all(LIBS.map(u => c.match(u).then(hit => hit || c.add(u))))).then(() => self.skipWaiting()));
@@ -56,10 +56,11 @@ let stalledAt = 0;
 // A network that is connected but does not answer used to leave a white page for
 // as long as it hung: after 4 seconds the copy on the device is used instead.
 async function networkFirst(request, init, key = request) {
-  const html = request.mode === 'navigate' || (request.headers.get('accept') || '').includes('text/html');
-  const stored = async () => (await caches.match(key)) || (html && await caches.match('./index.html')) || null;
+  // Only what belongs to this address: the app page used to be shown instead of the
+  // manual or a drug's PDF whenever those were slow to come.
+  const stored = async () => (await caches.match(key)) || null;
   let done = false;
-  const net = fetch(request, init).then(async r => { done = true; if (r.status >= 500) { const s = await stored(); if (s) return s; } if (r.ok) { const c = await caches.open(CACHE_NAME); c.put(key, r.clone()); } return r; });
+  const net = fetch(request, init).then(async r => { done = true; if (r.status >= 500) { const s = await stored(); if (s) return s; } if (r.status === 200) { const c = r.clone(); caches.open(CACHE_NAME).then(x => x.put(key, c)).catch(() => {}); } return r; });
   net.catch(() => {});
   // the page has asked once and got no answer: its scripts need not wait as long again
   const slow = new Promise(ok => setTimeout(ok, Date.now() - stalledAt < 20000 ? 400 : 4000)).then(async () => { if (!done) stalledAt = Date.now(); return (await stored()) || net; });

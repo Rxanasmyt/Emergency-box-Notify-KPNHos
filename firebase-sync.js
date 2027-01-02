@@ -586,17 +586,26 @@ const _lost={};
 let _sentAt=0;
 function _runTx(ref,fn,{done,quiet,sig}={}){
   if(!quiet)_open++;
-  const old=sig&&_lost[sig],op=old?old.op:db.collection(C.boxes).doc().id;let wrote=!!old,last=old&&old.last,sent=old&&old.sent;
+  const old=sig&&_lost[sig];let op=old?old.op:db.collection(C.boxes).doc().id,wrote=!!old,last=old&&old.last,sent=old&&old.sent;
   const slow=quiet?0:setTimeout(_slowMsg,7000);
   const own=e=>/^[A-Z_]+$/.test((e&&e.code)||''); // our own refusals are in capitals
   const go=()=>db.runTransaction(tx=>{
+    let w=false;
     const run=()=>{
-      let w=false,before=[];const t={get:r=>tx.get(r).then(s=>{if(ref&&r.path===ref.path&&s.exists)before=s.data().ops;return s;})};
+      w=false;let before=[];const t={get:r=>tx.get(r).then(s=>{if(ref&&r.path===ref.path&&s.exists)before=s.data().ops;return s;})};
       ['set','update','delete'].forEach(k=>{t[k]=(...x)=>{w=true;tx[k](...x);return t;};});
       return fn(t,op).then(r=>{if(w){if(!done)tx.set(ref,{op,ops:[...(Array.isArray(before)?before:[]).slice(-7),op]},{merge:true});wrote=true;last=r;sent=Date.now();}return r;});
     };
     if(!wrote)return run();
-    return (done?done(tx,op):tx.get(ref).then(s=>{const b=s.exists?s.data():{};return b.op===op||(Array.isArray(b.ops)&&b.ops.includes(op));})).then(mine=>mine?last:run());
+    return (done?done(tx,op):tx.get(ref).then(s=>{const b=s.exists?s.data():{};return b.op===op?1:Array.isArray(b.ops)&&b.ops.includes(op)?2:0;})).then(mine=>{
+      if(done||!old||op!==old.op)return mine?last:run();
+      if(mine===1)return last;
+      // Pressed again, but the box has been saved since. Where the same step is possible
+      // once more (it came back and was verified again) this is a new one, under a mark of
+      // its own; where it is refused, it is the one that was already saved.
+      const was=op,res=last;op=db.collection(C.boxes).doc().id;
+      return mine?run().then(r=>{if(w)return r;op=was;return res;},e=>{if(!own(e))throw e;op=was;return res;}):run();
+    });
   });
   // no answer although something was sent: look again (after 2.5, 5, 10 and 20 s) before saying
   // it failed, or a save that did get through stays without its audit entry. Once is enough

@@ -57,8 +57,13 @@ body:has(#dc-root) #boot{display:none}html.resuming body #boot{display:flex;z-in
     if (p.get('view') !== 'box' || !p.get('id')) return;
     fetch('./manifest.json').then(function (r) { return r.json(); }).then(function (m) {
       var startUrl = location.pathname + location.search;
-      m.start_url = startUrl;
-      m.id = startUrl;
+      // served from a blob: address, against which a relative URL means nothing:
+      // the installed icon came out blank
+      var full = function (u) { return new URL(u, location.href).href; };
+      m.start_url = m.id = full(startUrl);
+      m.scope = full('./');
+      m.icons.forEach(function (i) { i.src = full(i.src); });
+      delete m.shortcuts; // dispense / return are the pharmacy's
       var blob = new Blob([JSON.stringify(m)], { type: 'application/json' });
       var link = document.querySelector('link[rel="manifest"]');
       if (link) link.href = URL.createObjectURL(blob);
@@ -66,7 +71,8 @@ body:has(#dc-root) #boot{display:none}html.resuming body #boot{display:flex;z-in
   } catch (e) {}
 })();
 </script>
-<link rel="apple-touch-icon" href="./icons/icon-192.svg">
+<!-- PNG: iPhones do not take an SVG here -->
+<link rel="apple-touch-icon" href="./icons/icon-180.png">
 <!-- libraries and fonts are served by the app itself; only the database is another host -->
 <link rel="preconnect" href="https://firestore.googleapis.com">
 <link rel="preconnect" href="https://identitytoolkit.googleapis.com">
@@ -3472,7 +3478,7 @@ class Component extends DCLogic {
   // and daysLeft shown in the alert banner could differ by ±1 from what
   // register/detail screens compute for the very same lot.
   // Must equal sw.js's CACHE_NAME suffix — .github/scripts/check-syntax.js fails the deploy if they differ.
-  get APP_VERSION() { return '3.3.4'; }
+  get APP_VERSION() { return '3.3.5'; }
   // Worked out once a minute: a single render asks for it hundreds of times, and
   // toLocaleString made that 85% of all the time spent drawing a screen.
   get TODAY() {
@@ -5209,13 +5215,16 @@ class Component extends DCLogic {
       const r = await fetch('./sw.js?v=' + Date.now(), { cache: 'no-store' });
       if (!r.ok) return;
       const m = /CACHE_NAME\s*=\s*'eb-notify-v([\d.]+)'/.exec(await r.text());
-      if (m && m[1] !== this.APP_VERSION) this.setState({ newVersion: m[1] });
+      if (m && m[1] !== this.APP_VERSION) this.setState({ newVersion: m[1], newVersionErr: false });
       else if (this.state.newVersion) this.setState({ newVersion: '' });
     } catch (_) { /* offline — nothing to compare */ }
   }
   async reloadForNewVersion() {
+    // Without a connection the stored copy is all there is: never throw it away then.
+    try { if (!(await fetch('./sw.js?v=' + Date.now(), { cache: 'no-store' })).ok) throw 0; }
+    catch (_) { this.setState({ newVersionErr: true }); return; }
     try {
-      if (window.caches) { const ks = await caches.keys(); await Promise.all(ks.map(k => caches.delete(k))); }
+      if (window.caches) { const ks = await caches.keys(); await Promise.all(ks.filter(k => !/^eb-lib/.test(k)).map(k => caches.delete(k))); }
       if (navigator.serviceWorker) { const regs = await navigator.serviceWorker.getRegistrations(); await Promise.all(regs.map(r => r.update().catch(() => {}))); }
     } catch (_) {}
     window.location.reload();
@@ -5738,7 +5747,7 @@ class Component extends DCLogic {
   // moment the save went out, or the entry stood after what other devices did meanwhile.
   _savedAt() {
     const f = (window.EB_Sync || {}).sentAt, lag = f ? Date.now() - (f() || Date.now()) : 0;
-    if (!(lag > 1500 && lag < 9e5)) return this._now();
+    if (!(lag > 0 && lag < 9e5)) return this._now();
     const d = new Date(new Date(Date.now() - lag).toLocaleString('en-US', { timeZone: 'Asia/Bangkok' })), two = n => String(n).padStart(2, '0');
     return { date: this.isoOf(d), time: `${two(d.getHours())}:${two(d.getMinutes())}`, lag };
   }
@@ -7515,7 +7524,7 @@ ${parts.map(B => `<table class="m"><thead><tr><th>รายการยา</th>$
     if (!document.hidden) return;
     try {
       if (!('Notification' in window) || Notification.permission !== 'granted') return;
-      const o = { body, tag, renotify: true, icon: './icons/icon-192.svg', data: { boxId } };
+      const o = { body, tag, renotify: true, icon: './icons/icon-192.png', data: { boxId } };
       // phones only allow it through the service worker
       if (navigator.serviceWorker && navigator.serviceWorker.controller) navigator.serviceWorker.ready.then(r => r.showNotification(title, o)).catch(() => {});
       else { const n = new Notification(title, o); n.onclick = () => { window.focus(); this._openFromAlert(boxId); n.close(); }; }
@@ -8412,7 +8421,8 @@ ${parts.map(B => `<table class="m"><thead><tr><th>รายการยา</th>$
     const err = this._boxNameErr(m.v, m.id), n = this._boxName(m.v);
     if (err) { this.setState({ boxRn: { ...m, err } }); return; }
     this.setState({ boxRn: { ...m, busy: true, err: '' } });
-    try { await window.EB_Sync.renameBoxTx(m.id, n); }
+    let at;
+    try { await window.EB_Sync.renameBoxTx(m.id, n); at = this._savedAt(); }
     catch (e) {
       const c = e && e.code;
       this.setState(s => s.boxRn ? { boxRn: { ...s.boxRn, busy: false, err: c === 'BOX_EXISTS' ? `มี ${n} อยู่แล้ว ใช้ชื่ออื่น` : c === 'BOX_OUT' ? `${m.id} เพิ่งถูกจ่ายออก เปลี่ยนชื่อได้หลังรับคืน` : this._failText(e, 'บันทึกไม่สำเร็จ ตรวจสอบอินเทอร์เน็ตแล้วลองใหม่') } } : {});
@@ -8420,9 +8430,9 @@ ${parts.map(B => `<table class="m"><thead><tr><th>รายการยา</th>$
     }
     this.setState({ boxRn: null, boxDrugs: null });
     this.flash(`เปลี่ยนชื่อ ${m.id} เป็น ${n} แล้ว พิมพ์ QR และใบกล่องใหม่ด้วย`);
-    this.logAction({ cat: 'register', action: `เปลี่ยนชื่อเป็น ${n}`, eb: m.id, dept: '—', drug: 'ประวัติก่อนหน้านี้อยู่ในชื่อเดิม' });
-    this.logAction({ cat: 'register', action: `เปลี่ยนชื่อมาจาก ${m.id}`, eb: n, dept: '—', drug: `ประวัติก่อนหน้านี้อยู่ในชื่อ ${m.id}` });
-    this.logBoxHist(n, `เปลี่ยนชื่อมาจาก ${m.id} ประวัติก่อนหน้านี้อยู่ในชื่อเดิม`);
+    this.logAction({ cat: 'register', action: `เปลี่ยนชื่อเป็น ${n}`, eb: m.id, dept: '—', drug: 'ประวัติก่อนหน้านี้อยู่ในชื่อเดิม', ...at });
+    this.logAction({ cat: 'register', action: `เปลี่ยนชื่อมาจาก ${m.id}`, eb: n, dept: '—', drug: `ประวัติก่อนหน้านี้อยู่ในชื่อ ${m.id}`, ...at });
+    this.logBoxHist(n, `เปลี่ยนชื่อมาจาก ${m.id} ประวัติก่อนหน้านี้อยู่ในชื่อเดิม`, '', at);
   }
   closeBoxEd(force) {
     const e = this.state.boxEd;
@@ -8472,7 +8482,8 @@ ${parts.map(B => `<table class="m"><thead><tr><th>รายการยา</th>$
     // HAD belongs to the drug, not to one box: the other boxes follow
     const had = Object.fromEntries(d.had.map(x => [x.n, x.had])), others = [...new Set(d.had.flatMap(x => (this._drugCatalog().find(c => c.name === x.n) || { boxes: [] }).boxes))].filter(b => b !== id);
     this.setState({ boxEd: { ...e, busy: true, err: '' } });
-    try { await window.EB_Sync.saveBoxStdTx(id, { create: !e.id, expect: e.base, drugs, fields, had, others }); }
+    let at;
+    try { await window.EB_Sync.saveBoxStdTx(id, { create: !e.id, expect: e.base, drugs, fields, had, others }); at = this._savedAt(); }
     catch (err) {
       const c = err && err.code;
       this.setState(s => s.boxEd ? { boxEd: { ...s.boxEd, busy: false, err: c === 'BOX_EXISTS' ? `มี ${id} อยู่แล้ว กลับไปเปลี่ยนชื่อกล่อง` : c === 'BOX_OUT' ? `${id} เพิ่งถูกจ่ายออก แก้ได้หลังรับคืน` : c === 'DRUGS_CHANGED' ? 'ยาในกล่องนี้เพิ่งถูกแก้จากเครื่องอื่น ปิดหน้าต่างนี้แล้วเปิดใหม่' : this._failText(err, 'บันทึกไม่สำเร็จ ตรวจสอบอินเทอร์เน็ตแล้วลองใหม่') } } : {});
@@ -8481,8 +8492,8 @@ ${parts.map(B => `<table class="m"><thead><tr><th>รายการยา</th>$
     const part = [d.add.length && e.id && `เพิ่ม ${d.add.map(x => `${x.n} (${x.par})`).join('; ')}`, d.cut.length && `ตัดออก ${d.cut.map(x => x.name).join('; ')}`, d.par.length && `ปรับจำนวน ${d.par.map(x => `${x.n} ${x.src ? x.src.par : ''}→${x.par}`).join('; ')}`, d.had.length && `HAD ${d.had.map(x => `${x.n}: ${x.had ? 'เป็น HAD' : 'ไม่เป็น HAD'}`).join('; ')}`].filter(Boolean).join(' · ');
     this.setState({ boxEd: null, boxDrugs: null });
     this.flash(!e.id ? `เพิ่ม ${id} แล้ว ขั้นต่อไปคือพิมพ์ QR จัดเตรียม และให้เภสัชกรตรวจ` : d.content ? `บันทึกรายการยาของ ${id} แล้ว ต้องจัดเตรียมและตรวจใหม่ก่อนจ่าย` : `ปรับสถานะ HAD แล้ว`);
-    this.logAction({ cat: 'register', action: !e.id ? 'เพิ่มกล่องใหม่' : d.content ? 'แก้รายการยามาตรฐาน' : 'ปรับยา HAD', eb: id, dept: '—', drug: !e.id ? `ยา ${drugs.length} รายการ รวม ${drugs.reduce((a, x) => a + x.par, 0)} หน่วย${e.like ? ` ตั้งต้นจาก ${e.like}` : ''}${part ? ' · ' + part : ''}` : part });
-    this.logBoxHist(id, !e.id ? 'เพิ่มกล่องใหม่ในระบบ' : d.content ? `แก้รายการยามาตรฐาน: ${part}` : `ปรับยา ${part}`);
+    this.logAction({ cat: 'register', action: !e.id ? 'เพิ่มกล่องใหม่' : d.content ? 'แก้รายการยามาตรฐาน' : 'ปรับยา HAD', eb: id, dept: '—', drug: !e.id ? `ยา ${drugs.length} รายการ รวม ${drugs.reduce((a, x) => a + x.par, 0)} หน่วย${e.like ? ` ตั้งต้นจาก ${e.like}` : ''}${part ? ' · ' + part : ''}` : part, ...at });
+    this.logBoxHist(id, !e.id ? 'เพิ่มกล่องใหม่ในระบบ' : d.content ? `แก้รายการยามาตรฐาน: ${part}` : `ปรับยา ${part}`, '', at);
   }
   askRetire(id, back) {
     if (!this._isAdmin()) return;
@@ -8492,11 +8503,12 @@ ${parts.map(B => `<table class="m"><thead><tr><th>รายการยา</th>$
       body: back ? 'กล่องจะกลับมาอยู่ในทุกหน้า และต้องจัดเตรียมกับให้เภสัชกรตรวจใหม่ก่อนจ่าย' : 'กล่องจะหายไปจากทุกหน้าและไม่มีการแจ้งเตือน อย่าลืมนำยาออกจากกล่องจริง ประวัติเดิมยังอยู่ครบ และนำกลับมาใช้ได้ทุกเมื่อ',
       yesLabel: back ? 'นำกลับมาใช้' : 'พักใช้กล่องนี้', onYes: () => this._once(async () => {
         if (this._isOffline()) return;
-        try { await window.EB_Sync.setBoxRetiredTx(id, !back); }
+        let at;
+        try { await window.EB_Sync.setBoxRetiredTx(id, !back); at = this._savedAt(); }
         catch (err) { this.flash(err && err.code === 'BOX_OUT' ? `⚠️ ${id} เพิ่งถูกจ่ายออก รับคืนก่อนจึงพักใช้ได้` : this._failText(err, '⚠️ บันทึกไม่สำเร็จ — ตรวจสอบการเชื่อมต่ออินเทอร์เน็ตแล้วลองใหม่')); return; }
         this.flash(back ? `นำ ${id} กลับมาใช้แล้ว` : `พักใช้ ${id} แล้ว`);
-        this.logAction({ cat: 'register', action: back ? 'นำกลับมาใช้' : 'พักใช้กล่อง', eb: id, dept: '—', drug: '—' });
-        this.logBoxHist(id, back ? 'นำกล่องกลับมาใช้' : 'พักใช้กล่อง');
+        this.logAction({ cat: 'register', action: back ? 'นำกลับมาใช้' : 'พักใช้กล่อง', eb: id, dept: '—', drug: '—', ...at });
+        this.logBoxHist(id, back ? 'นำกล่องกลับมาใช้' : 'พักใช้กล่อง', '', at);
       }) });
   }
   _boxAdminEl() {
@@ -10291,7 +10303,7 @@ td.l{text-align:left;padding-left:4px}
 
     vals.appVersion = this.APP_VERSION;
     vals.newVersionEl = (st.newVersion && !st.authed) ? h('button', { key: 'newver', type: 'button', onClick: () => this.reloadForNewVersion(), style: { position: 'relative', zIndex: 5, margin: '0 18px 6px', padding: '11px 14px', minHeight: 44, borderRadius: 12, border: '1px solid rgba(255,208,138,.55)', background: '#6B4304', color: '#FFF1D6', fontSize: 13.5, fontWeight: 700, fontFamily: 'inherit', cursor: 'pointer', textAlign: 'center' } },
-      `🔄 มีเวอร์ชันใหม่ (${st.newVersion}) — แตะเพื่อโหลดใหม่ · ตอนนี้ใช้ ${this.APP_VERSION}`) : null;
+      st.newVersionErr ? '⚠️ ยังโหลดเวอร์ชันใหม่ไม่ได้ ตรวจสอบอินเทอร์เน็ต แล้วแตะอีกครั้ง' : `🔄 มีเวอร์ชันใหม่ (${st.newVersion}) — แตะเพื่อโหลดใหม่ · ตอนนี้ใช้ ${this.APP_VERSION}`) : null;
     vals.toggleForgot = () => this.setState(s => ({ forgotOpen: !s.forgotOpen }));
     vals.forgotEl = st.forgotOpen ? h('div', { key: 'forgot', style: { margin: '-8px 0 16px', padding: '11px 13px', borderRadius: 12, background: 'rgba(111,227,192,.1)', border: '1px solid rgba(111,227,192,.28)', fontSize: 12.5, lineHeight: 1.55, color: 'rgba(255,255,255,.85)' } },
       '🔑 ระบบนี้ไม่มีการรีเซ็ตรหัสผ่านด้วยตนเอง — กรุณาติดต่อผู้ดูแลระบบ (แอดมิน) ของฝ่ายเภสัชกรรมเพื่อให้ตั้งรหัสผ่านใหม่ให้') : null;
