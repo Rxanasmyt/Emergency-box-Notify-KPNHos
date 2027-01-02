@@ -3366,7 +3366,7 @@ class Component extends DCLogic {
     // detail
     selectedEB: 'EB-1',
     boxDrugs: null,
-    editDrugs: false,
+    editDrugs: false, edSaving: false,
     saveSuccess: null,
     boxMeta: {},
     // history (dispense+return register — all users)
@@ -3470,7 +3470,7 @@ class Component extends DCLogic {
   // and daysLeft shown in the alert banner could differ by ±1 from what
   // register/detail screens compute for the very same lot.
   // Must equal sw.js's CACHE_NAME suffix — .github/scripts/check-syntax.js fails the deploy if they differ.
-  get APP_VERSION() { return '3.2.9'; }
+  get APP_VERSION() { return '3.3.0'; }
   // Worked out once a minute: a single render asks for it hundreds of times, and
   // toLocaleString made that 85% of all the time spent drawing a screen.
   get TODAY() {
@@ -3808,8 +3808,8 @@ class Component extends DCLogic {
     const boxId = this.state.publicBoxId, dept = this.state.pubPinVerified;
     this.setState({ pubUsageBusy: true, pubUsageMsg: '' });
     try {
-      const r = await window.EB_Sync.openBoxTx(boxId, dept, date, time, at.round);
-      this.BOXES = this.BOXES.map(b => b.id === boxId ? { ...b, openedAt: r.openedAt, openedTime: r.openedTime, cycle: r.cycle } : b);
+      const was = this._was(boxId), r = await window.EB_Sync.openBoxTx(boxId, dept, date, time, at.round);
+      this._show(boxId, was, { openedAt: r.openedAt, openedTime: r.openedTime, cycle: r.cycle });
       this.setState({ pubUsageBusy: false });
       this._pubTell('open', held);
       if (!r.openedNow) return;
@@ -3959,8 +3959,8 @@ class Component extends DCLogic {
     if (navigator.onLine === false || !window.EB_Sync) return no('ไม่มีสัญญาณอินเทอร์เน็ต ยังไม่ได้แจ้ง');
     this.setState({ pubUsageBusy: true, pubUsageMsg: '' });
     try {
-      const r = await window.EB_Sync.noUseTx(boxId, dept, { by, ...at }, b.usedAt || '');
-      this.BOXES = this.BOXES.map(x => x.id === boxId ? { ...x, noUse: r.noUse } : x);
+      const was = this._was(boxId), r = await window.EB_Sync.noUseTx(boxId, dept, { by, ...at }, b.usedAt || '');
+      this._show(boxId, was, { noUse: r.noUse });
       this.setState({ pubUsageBusy: false });
       this.closePubUsageFlow();
       this.flash('แจ้งแล้วว่าเปิดกล่องแต่ไม่ได้ใช้ยา');
@@ -4004,8 +4004,8 @@ class Component extends DCLogic {
     if (navigator.onLine === false || !window.EB_Sync) { no('ไม่มีสัญญาณอินเทอร์เน็ต ยังไม่ได้แจ้ง'); return; }
     this._askingFix = true; this.setState({ pubFix: { ...f, busy: true, err: '' } });
     try {
-      const r = await window.EB_Sync.askFixTx(boxId, dept, { id: f.id, drug: f.drug, qty: f.qty, why, date: this.isoOf(this.TODAY), time: this.nowTime() });
-      this.BOXES = this.BOXES.map(b => b.id === boxId ? { ...b, fix: r.fix } : b);
+      const was = this._was(boxId), r = await window.EB_Sync.askFixTx(boxId, dept, { id: f.id, drug: f.drug, qty: f.qty, why, date: this.isoOf(this.TODAY), time: this.nowTime() });
+      this._show(boxId, was, { fix: r.fix });
       this.setState({ pubFix: null });
       if (!r.already) this.logAction({ cat: 'usage', action: 'ขอแก้รายการใช้ยา (QR)', eb: boxId, dept, drug: `${f.drug} × ${f.qty} · ${why}`, person: `หน่วยงาน ${dept} (สแกน QR)` });
     } catch (e) { no(e && e.code && /NOT_OUT|ALREADY/.test(e.code) ? e.message : 'แจ้งไม่สำเร็จ ตรวจสอบสัญญาณอินเทอร์เน็ตแล้วลองใหม่'); }
@@ -4017,8 +4017,8 @@ class Component extends DCLogic {
     if (!this._canVerifyReg() || this._keepingFix || this._isOffline()) return;
     this._keepingFix = true;
     try {
-      const r = await window.EB_Sync.keepFixTx(boxId, x.id, this.state.currentUser.name);
-      this.BOXES = this.BOXES.map(b => b.id === boxId ? { ...b, fix: r.fix } : b);
+      const was = this._was(boxId), r = await window.EB_Sync.keepFixTx(boxId, x.id, this.state.currentUser.name);
+      this._show(boxId, was, { fix: r.fix });
       this.logAction({ cat: 'usage', action: 'ยืนยันว่ารายการใช้ยาถูกต้อง', eb: boxId, dept: (this.BOXES.find(b => b.id === boxId) || {}).dept || '—', drug: `${x.drug} × ${x.qty}` });
       this.flash('ยืนยันรายการเดิมแล้ว หน่วยงานจะเห็นบนหน้า QR');
     } catch (e) { this.flash(e && e.code === 'ALREADY' ? '⚠️ ' + e.message : this._failText(e, '⚠️ บันทึกไม่สำเร็จ — ตรวจสอบการเชื่อมต่ออินเทอร์เน็ตแล้วลองใหม่')); }
@@ -4174,9 +4174,9 @@ class Component extends DCLogic {
     const box = this.BOXES.find(b => b.id === boxId), dept = this.state.pubPinVerified || (box ? box.dept : ''); // the ward that entered its PIN; refused if the box has moved on
     const today = at.date, nowT = at.time;
     try {
-      const result = await window.EB_Sync.logUsageListTx(boxId, dept, items, hn, patient, today, nowT, given, this._pubTry, by, at.round);
+      const was = this._was(boxId), result = await window.EB_Sync.logUsageListTx(boxId, dept, items, hn, patient, today, nowT, given, this._pubTry, by, at.round);
       this._pubTry = '';
-      this.BOX_DRUGS = { ...(this.BOX_DRUGS || {}), [boxId]: this.withHad(result.drugs) };
+      this._show(boxId, was, null, result.drugs);
       this.setState(s => ({
         boxDrugs: { ...(s.boxDrugs || {}), [boxId]: this.BOX_DRUGS[boxId] },
         pubUsageBusy: false, pubUsageConfirmOpen: false, pubUse: {}, pubGiven: '', pubUsageDone: { items, hn, patient, given, by, time: nowT },
@@ -4942,6 +4942,10 @@ class Component extends DCLogic {
     // another screen, or another box opened: start at its top, not where the last one was scrolled to
     const st = this.state, m = st.formMode, at = st.screen + (st.screen === 'entry' ? m + (m === 'register' ? st.regLanding : m === 'dispense' ? st.dispLanding : st.retLanding) : '');
     if (at !== this._scrollAt) { this._scrollAt = at; const el = !st.highlightAlert && document.querySelector('.page-content'); if (el) el.scrollTop = 0; }
+    // nothing on the form can be changed while it is being saved: on a slow connection a lot
+    // changed meanwhile was thrown away with the success message, as if it had been saved too
+    const pg = document.querySelector('.page-content'), hold = !!(st.authed && (st.submitting || st.edSaving));
+    if (pg && pg.inert !== hold) pg.inert = hold;
     this._armBack();
     if (st.authed) { const t = this._trail = this._trail || [], l = t.length; if (t[l - 1] !== st.screen) { if (t[l - 2] === st.screen) t.pop(); else t.push(st.screen); if (t.length > 12) t.shift(); } }
     if (this._resume && st.usersSynced && !st.authed) this._doResume();
@@ -5205,6 +5209,15 @@ class Component extends DCLogic {
   // Timers stand still while a computer sleeps or a phone keeps the app in the
   // background, so the elapsed time is checked too: a session left overnight used
   // to come back open under the previous person's name.
+  // What a save changed is shown at once, without waiting for the live list. On a bad
+  // connection the answer can come half a minute later, and the live list may have moved on
+  // (the ward opened the box meanwhile): then it is newer than our copy and stays.
+  _was(id) { const c = x => JSON.stringify(x === undefined ? null : x); return { c, b: c(this.BOXES.find(b => b.id === id)), d: c((this.BOX_DRUGS || {})[id]) }; }
+  _show(id, was, box, drugs) {
+    const now = this.BOXES.find(b => b.id === id), old = JSON.parse(was.b) || {};
+    if (box && now && Object.keys(box).every(k => was.c(now[k]) === was.c(old[k]))) this.BOXES = this.BOXES.map(b => b.id === id ? this.cleanBox({ ...b, ...box }) : b);
+    if (drugs && was.c((this.BOX_DRUGS || {})[id]) === was.d) this.BOX_DRUGS = { ...(this.BOX_DRUGS || {}), [id]: this.withHad(drugs) };
+  }
   _saving() { return !!this._multiRun || !!(window.EB_Sync && window.EB_Sync.saving && window.EB_Sync.saving()); }
   // A save on a bad connection can take most of a minute, and its audit entry is written
   // after the answer: logging out meanwhile left it without a name, or under the next one.
@@ -6506,6 +6519,8 @@ class Component extends DCLogic {
       return;
     }
     this._savingDrugs = true;
+    this.setState({ edSaving: true });
+    const was = this._was(id);
     // await + check before exiting edit mode/flashing success/logging —
     // same reasoning as dispense/register/reject: a failed write must never claim
     // success in the UI or leave a false "แก้ไขยา" record in the append-only audit_log.
@@ -6519,6 +6534,7 @@ class Component extends DCLogic {
       await window.EB_Sync.saveEditDrugsTx(id, expectedDrugs, drugs, boxFields, this._canVerifyReg());
     } catch (err) {
       this._savingDrugs = false;
+      this.setState({ edSaving: false });
       if (err && err.code === 'BOX_VERIFIED') {
         this.flash('กล่องนี้เพิ่งถูกยืนยัน — เฉพาะเภสัชกรหรือแอดมินที่แก้ไขยาได้ กด "ยกเลิก" เพื่อออก');
       } else if (err && err.code === 'CONCURRENT_CHANGE') {
@@ -6531,10 +6547,9 @@ class Component extends DCLogic {
     this._savingDrugs = false;
     // both writes are already committed server-side (atomically) at this
     // point — update the local caches to match, no rollback needed.
-    this.BOX_DRUGS = { ...(this.BOX_DRUGS || {}), [id]: drugs };
-    if (boxToSync && boxFields) this.BOXES = this.BOXES.map(b => b.id === id ? { ...b, ...boxFields } : b);
+    this._show(id, was, boxFields, drugs);
     this._bdBackup = null;
-    this.setState({ editDrugs: false, saveSuccess: Date.now(), boxDrugs: null });
+    this.setState({ editDrugs: false, edSaving: false, saveSuccess: Date.now(), boxDrugs: null });
     clearTimeout(this._saveSuccessT);
     this._saveSuccessT = setTimeout(() => this.setState({ saveSuccess: null }), 1600);
     this.flash('บันทึกข้อมูลยาในกล่องแล้ว · คำนวณวันหมดอายุและวันส่งคืนใหม่อัตโนมัติ');
@@ -7608,9 +7623,8 @@ footer{margin-top:26px;display:flex;gap:40px;font-size:14px}@media print{button{
     this.setState({ undo: { ...m, busy: true, err: '' } });
     const b = this.BOXES.find(x => x.id === m.id) || { id: m.id }, by = this.state.currentUser.name, today = this.isoOf(this.TODAY), time = this.nowTime(), dept = m.seen.dept || '—';
     try {
-      const res = await window.EB_Sync.undoTx(m.id, m.k, { by, reason, date: today, time, dept: m.dept }, m.seen);
-      this.BOXES = this.BOXES.map(x => x.id === m.id ? this.cleanBox({ ...x, ...res.box }) : x);
-      if (res.drugs) this.BOX_DRUGS = { ...(this.BOX_DRUGS || {}), [m.id]: this.withHad(res.drugs) };
+      const was = this._was(m.id), res = await window.EB_Sync.undoTx(m.id, m.k, { by, reason, date: today, time, dept: m.dept }, m.seen);
+      this._show(m.id, was, res.box, res.drugs);
       const act = { dispense: 'ยกเลิกการจ่าย', dept: 'แก้หน่วยงานที่จ่าย', return: 'ยกเลิกการรับคืน' }[m.k];
       const what = m.k === 'dept' ? `จาก ${dept} เป็น ${m.dept}` : m.k === 'dispense' ? `จ่ายให้ ${dept} วันที่ ${this.fmtISO(m.seen.dispense)} โดย ${b.dispenser || '-'}` : `รับคืนวันที่ ${this.fmtISO(b.retDate)} โดย ${m.seen.receiver}`;
       this.logAction({ cat: 'undo', action: act, eb: m.id, dept: m.k === 'dept' ? m.dept : dept, drug: `${what} · เหตุผล: ${reason}`, ...(m.k === 'dept' ? { from: dept } : {}), ...(m.k === 'return' ? { less: res.less || '', ...(res.box.openedAt ? { open: 1 } : {}) } : {}) });
@@ -7642,8 +7656,8 @@ footer{margin-top:26px;display:flex;gap:40px;font-size:14px}@media print{button{
     this.setState({ voidUse: { ...m, busy: true, err: '' } });
     const u = m.u, by = this.state.currentUser.name;
     try {
-      const res = await window.EB_Sync.voidUsageTx(u.id, { by, reason, date: this.isoOf(this.TODAY), time: this.nowTime() });
-      if (res.drugs) this.BOX_DRUGS = { ...(this.BOX_DRUGS || {}), [u.boxId]: this.withHad(res.drugs) };
+      const was = this._was(u.boxId), res = await window.EB_Sync.voidUsageTx(u.id, { by, reason, date: this.isoOf(this.TODAY), time: this.nowTime() });
+      this._show(u.boxId, was, null, res.drugs);
       const text = `${u.drugName} จำนวน ${u.qty} (บันทึกไว้ ${this.fmtISO(u.recordedAt)} ${u.recordedTime || ''}) · เหตุผล: ${reason} · ${res.restored ? 'คืนจำนวนเข้ากล่องแล้ว' : 'ไม่ได้ปรับจำนวนยาในกล่อง'}`;
       this.logAction({ cat: 'usage', action: 'ยกเลิกรายการใช้ยา', eb: u.boxId, dept: u.dept || '—', drug: text, of: `${u.recordedAt || ''} ${u.recordedTime || ''}`.trim() });
       this.logBoxHist(u.boxId, `ยกเลิกรายการใช้ยา: ${text}`);
@@ -7917,7 +7931,7 @@ footer{margin-top:26px;display:flex;gap:40px;font-size:14px}@media print{button{
       retEB: '', retReceiver: '', retDate: '', retDrugUsage: {}, utWho: null,
       swapRetDrugUsage: {}, submitting: false, capsOn: false,
       selectedEB: 'EB-1', boxDrugs: null,
-      boxMeta: {}, editDrugs: false, saveSuccess: null, showChangePw: false, showAddUser: false, editUser: '', nuBusy: false,
+      boxMeta: {}, editDrugs: false, edSaving: false, saveSuccess: null, showChangePw: false, showAddUser: false, editUser: '', nuBusy: false,
       changePwUsername: null, changePwOld: '', changePwNew: '', changePwConfirm: '', changePwError: '',
       showResetBoxes: false, resetBoxesConfirmText: '', boxEd: null, boxRn: null,
       deptPinInputs: { ER: '', WARD: '', LR: '' }, deptPinMsg: '',
@@ -8735,7 +8749,7 @@ footer{margin-top:26px;display:flex;gap:40px;font-size:14px}@media print{button{
     this._txErr = null;
     if (this._isOffline()) { this._txErr = {}; return false; }
     if (!window.EB_Sync) { this.flash('⚠️ ระบบซิงค์ยังไม่พร้อม — กรุณารีเฟรชหน้าแล้วลองใหม่'); return false; }
-    const expect = {};
+    const expect = {}, was = this._was(box.id);
     ['dispense', 'receiver', 'preparedAt', 'registeredAt', 'stdAt', 'retired'].forEach(k => { expect[k] = box[k] || ''; });
     try { await window.EB_Sync.boxTx(box.id, expect, fields, drugs, expectDrugs); }
     catch (err) {
@@ -8747,8 +8761,7 @@ footer{margin-top:26px;display:flex;gap:40px;font-size:14px}@media print{button{
         : '⚠️ บันทึกไม่สำเร็จ — ตรวจสอบการเชื่อมต่ออินเทอร์เน็ตแล้วลองใหม่');
       return false;
     }
-    this.BOXES = this.BOXES.map(b => b.id === box.id ? { ...b, ...fields } : b);
-    if (drugs) this.BOX_DRUGS = { ...(this.BOX_DRUGS || {}), [box.id]: drugs };
+    this._show(box.id, was, fields, drugs);
     return true;
   }
   // Dispense one box: save, then log. The single form and "several boxes" use the same.
@@ -8777,9 +8790,9 @@ footer{margin-top:26px;display:flex;gap:40px;font-size:14px}@media print{button{
   async _returnOne(box, drugs, usage, by, date, who) {
     const id = box.id, back = { receiver: by, retDate: date, check: null, openedAt: '', preparedAt: '', registeredAt: '', checker: '', prepStartedAt: '', verifyStartedAt: '' };
     const exp = this.boxExpiryISO(id, { [id]: drugs }); // of what was really in the box: a used-up lot is not late
+    const was = this._was(id);
     const res = await window.EB_Sync.returnBoxAndDrugsTx(id, back, usage, drugs, { by, date: this.isoOf(this.TODAY), time: this.nowTime(), ...who });
-    this.BOXES = this.BOXES.map(b => b.id === id ? { ...b, ...back } : b);
-    if (res.drugs) this.BOX_DRUGS = { ...(this.BOX_DRUGS || {}), [id]: this.withHad(res.drugs) };
+    this._show(id, was, back, res.drugs);
     const used = this._returnUsageText([], drugs, usage);
     if (used) this.logBoxHist(id, `บันทึกยาที่ใช้: ${used}`);
     this.logAction({ cat: 'return', action: 'รับคืน', eb: id, dept: box.dept || '—', drug: `รับคืน วันที่ ${this.fmtISO(date)} · โดย ${by || '-'}`, on: date, out: box.dispense || '' });
@@ -9066,6 +9079,7 @@ footer{margin-top:26px;display:flex;gap:40px;font-size:14px}@media print{button{
         // atomic: swap box marked returned + its drug quantities decremented
         // together, both re-read fresh from the server — see returnBoxAndDrugsTx
         let _swResult;
+        const _swWas = this._was(resolvedSwapEB);
         try {
           // returning ALSO resets preparedAt/registeredAt/checker — a box that was
           // just out and used is no longer guaranteed full/verified, so it must go
@@ -9087,8 +9101,7 @@ footer{margin-top:26px;display:flex;gap:40px;font-size:14px}@media print{button{
           if (this.state.screen === 'entry' && err.code !== 'NOT_OUT') this.setState({ formMode: 'return', retLanding: false, retEB: resolvedSwapEB, retReceiver: swapReceiver, retDate: swapReturnDate, retDrugUsage: err.code === 'DRUGS_CHANGED' ? {} : _swUsageCheck });
           return;
         }
-        this.BOXES = this.BOXES.map(b => b.id === resolvedSwapEB ? { ...b, receiver: swapReceiver, retDate: swapReturnDate, check: null, openedAt: '', preparedAt: '', registeredAt: '', checker: '', prepStartedAt: '', verifyStartedAt: '' } : b);
-        if (_swResult.drugs) this.BOX_DRUGS = { ...(this.BOX_DRUGS || {}), [resolvedSwapEB]: this.withHad(_swResult.drugs) };
+        this._show(resolvedSwapEB, _swWas, { receiver: swapReceiver, retDate: swapReturnDate, check: null, openedAt: '', preparedAt: '', registeredAt: '', checker: '', prepStartedAt: '', verifyStartedAt: '' }, _swResult.drugs);
         const _swSummary = _swPrevDrugsCheck.map((drug, di) => {
           const _used = Object.values((_swUsageCheck[di] || {})).reduce((s, q) => s + q, 0);
           return _used > 0 ? `${drug.name} ใช้ ${_used}` : null;
@@ -11845,7 +11858,7 @@ td.l{text-align:left;padding-left:4px}
         h('button', { key: 'savebtn_' + (st.saveSuccess || 0), onClick: () => this.saveEditDrugs(),
           className: 'btn-primary' + (st.saveSuccess ? ' btn-saving' : ''),
           style: { display: 'inline-flex', alignItems: 'center', gap: 7, height: 36, padding: '0 16px', borderRadius: 10, border: 'none', background: 'linear-gradient(135deg, #1A6FA3, #168C84)', color: '#fff', fontFamily: 'inherit', fontSize: 13, fontWeight: 600, cursor: 'pointer', marginRight: 8, boxShadow: '0 4px 12px rgba(26,111,163,.26)' } },
-          h('span', { style: { display: 'flex' }, dangerouslySetInnerHTML: { __html: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>' } }), h('span', null, 'บันทึก')),
+          h('span', { style: { display: 'flex' }, dangerouslySetInnerHTML: { __html: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>' } }), h('span', null, st.edSaving ? 'กำลังบันทึก' : 'บันทึก')),
         h('button', { onClick: () => this.cancelEditDrugs(),
           style: { height: 36, padding: '0 14px', borderRadius: 10, border: '1.5px solid #DBE4EB', background: '#fff', color: '#4A5C6A', fontFamily: 'inherit', fontSize: 13, fontWeight: 600, cursor: 'pointer' } }, 'ยกเลิก'));
     }
@@ -12362,8 +12375,9 @@ td.l{text-align:left;padding-left:4px}
         return true;
       });
       const hdr = ['ลำดับ', 'วันที่', 'เวลา', 'กล่อง EB', 'ยา', 'จำนวน', 'หน่วยงาน', 'HN', 'ชื่อผู้ป่วย', 'ที่มา', 'เวลาที่ใช้ยา (ถ้าบันทึกย้อนหลัง)'];
-      // numbers go out as they are: a cancelled entry's counter-row is negative
-      const esc = (v) => { if (typeof v === 'number') return '"' + v + '"'; let s = String(v == null ? '' : v); if (s.length > 0 && '=+-@\t\r'.includes(s[0])) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; };
+      // numbers go out as they are: a cancelled entry's counter-row is negative. An HN like
+      // 0012345 goes out as ="0012345", or Excel drops the zeros and it is another patient
+      const esc = (v) => { if (typeof v === 'number') return '"' + v + '"'; if (/^(0\d+|\d{12,})$/.test(v)) return '"=""' + v + '"""'; let s = String(v == null ? '' : v); if (s.length > 0 && '=+-@\t\r'.includes(s[0])) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; };
       const lines = [hdr.map(esc).join('\t')];
       _ulFilteredComplete.forEach((u, i) => lines.push([_ulFilteredComplete.length - i, u.recordedAt || '', u.recordedTime || '', u.boxId || '', u.drugName || '', u.qty || 0, u.dept || '', u.hn || '', u.patientName || '', u.voidOf ? `ยกเลิกรายการ โดย ${u.by || '—'}: ${u.reason || ''}` : u.source === 'return' ? `กรอกตอนรับคืน โดย ${u.by || '—'}` : `สแกน QR${u.by ? ' โดย ' + u.by : ''}`, u.givenAt || ''].map(esc).join('\t')));
       this._downloadExcelText(lines.join('\r\n'), `EB_usage_log_${this.isoOf(this.TODAY)}.csv`);

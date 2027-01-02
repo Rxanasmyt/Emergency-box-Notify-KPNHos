@@ -20,16 +20,24 @@ function usageFromLog(log, use) {
 function monthData({ use, log, ready }) {
   const by = {}, out = {};
   use.concat(usageFromLog(log, use)).forEach(u => { const q = Number(u.qty) || 0; if (q) by[u.drugName || '—'] = (by[u.drugName || '—'] || 0) + q; }); // a cancelled entry has a negative twin
-  log.filter(r => r.cat === 'dispense').forEach(r => { const d = r.dept || '—'; out[d] = (out[d] || 0) + 1; });
-  // entered for the wrong box or ward and put right later
-  const undo = a => log.filter(r => r.cat === 'undo' && r.action === a), less = d => { if (out[d] && !--out[d]) delete out[d]; };
-  undo('ยกเลิกการจ่าย').forEach(r => less(r.dept));
-  undo('แก้หน่วยงานที่จ่าย').forEach(r => { if (out[r.from]) { less(r.from); out[r.dept] = (out[r.dept] || 0) + 1; } });
+  // In the order it happened, box by box: something entered for the wrong box or ward and put
+  // right later does not count, and putting right what belongs to the month before changes nothing here.
+  const last = {}, at = r => `${r.date || ''} ${r.time || ''}`, is = (r, c, a) => r.cat === c && (!a || r.action === a);
+  let back = 0;
+  log.slice().sort((a, b) => at(a) < at(b) ? -1 : at(a) > at(b) ? 1 : is(a, 'undo') - is(b, 'undo')).forEach(r => {
+    const x = last[r.eb] = last[r.eb] || { out: [], back: 0 }, d = r.dept || '—', n = x.out.length - 1;
+    if (is(r, 'dispense')) x.out.push(d);
+    else if (is(r, 'return')) x.back++;
+    else if (is(r, 'undo', 'ยกเลิกการจ่าย')) x.out.pop();
+    else if (is(r, 'undo', 'แก้หน่วยงานที่จ่าย')) { if (n >= 0) x.out[n] = d; }
+    else if (is(r, 'undo', 'ยกเลิกการรับคืน') && x.back) x.back--;
+  });
+  Object.values(last).forEach(x => { back += x.back; x.out.forEach(d => { out[d] = (out[d] || 0) + 1; }); });
   const pct = ready.map(r => Number(r.readyPct)).filter(n => isFinite(n));
   return {
     drugs: Object.entries(by).filter(x => x[1] > 0).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])),
     out: Object.entries(out).sort((a, b) => b[1] - a[1]),
-    back: Math.max(0, log.filter(r => r.cat === 'return').length - undo('ยกเลิกการรับคืน').length),
+    back,
     bad: log.filter(r => r.cat === 'check' && r.action === 'ตรวจพบปัญหา (QR)').length,
     ready: pct.length ? Math.round(pct.reduce((a, b) => a + b, 0) / pct.length) : null,
   };

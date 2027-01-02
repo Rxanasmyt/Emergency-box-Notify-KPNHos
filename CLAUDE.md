@@ -1031,3 +1031,8 @@ Direct request, after the admin shared a screenshot of a different hospital app'
   4. The handover text lists correction requests of the wards, without the free-text reason (it could hold patient data).
   5. `networkFirst` uses the stored copy for an answer of 500 or more (an error page of a proxy used to replace the app).
   6. The refill list and the 12-month swap plan agree with an independent model.
+- **v3.3.0 — a late answer never replaces newer live data, forms locked while saving, HN zeros in the CSV.** Where this disagrees with older notes above, this wins:
+  1. After a save the change is put into `BOXES`/`BOX_DRUGS` at once. With a lost answer that can be half a minute later, when the live list may already be newer: a box the ward had opened meanwhile went back to "not opened" on that screen, and the QR page showed more drugs than were left, until the next change of any box. Use `const was = this._was(id)` before the save and `this._show(id, was, fields, drugs)` after it, never `this.BOXES = this.BOXES.map(…)` by hand.
+  2. `.page-content` is `inert` while `submitting` or `edSaving` (the drug editor): a lot changed during a slow save disappeared with the success message.
+  3. Usage CSV: an HN such as 0012345 is written as `="0012345"`; Excel dropped the zeros, which makes it another patient.
+  4. Monthly LINE summary: corrections are followed box by box in order. Cancelling a dispense of the month before used to take one off this month.
