@@ -3470,7 +3470,7 @@ class Component extends DCLogic {
   // and daysLeft shown in the alert banner could differ by ±1 from what
   // register/detail screens compute for the very same lot.
   // Must equal sw.js's CACHE_NAME suffix — .github/scripts/check-syntax.js fails the deploy if they differ.
-  get APP_VERSION() { return '3.3.0'; }
+  get APP_VERSION() { return '3.3.1'; }
   // Worked out once a minute: a single render asks for it hundreds of times, and
   // toLocaleString made that 85% of all the time spent drawing a screen.
   get TODAY() {
@@ -3808,14 +3808,14 @@ class Component extends DCLogic {
     const boxId = this.state.publicBoxId, dept = this.state.pubPinVerified;
     this.setState({ pubUsageBusy: true, pubUsageMsg: '' });
     try {
-      const was = this._was(boxId), r = await window.EB_Sync.openBoxTx(boxId, dept, date, time, at.round);
+      const was = this._was(boxId), r = await window.EB_Sync.openBoxTx(boxId, dept, date, time, at.round), lag = this._savedAt().lag;
       this._show(boxId, was, { openedAt: r.openedAt, openedTime: r.openedTime, cycle: r.cycle });
       this.setState({ pubUsageBusy: false });
       this._pubTell('open', held);
       if (!r.openedNow) return;
       const person = `หน่วยงาน ${dept} (สแกน QR)`;
-      this.logAction({ cat: 'usage', action: 'แจ้งเปิดกล่อง (QR)', eb: boxId, dept, drug: 'เปิดกล่องใช้งาน', person });
-      this.logBoxHist(boxId, `หน่วยงาน ${dept} แจ้งเปิดกล่องใช้งาน`, person);
+      this.logAction({ cat: 'usage', action: 'แจ้งเปิดกล่อง (QR)', eb: boxId, dept, drug: 'เปิดกล่องใช้งาน', person, date, time, lag });
+      this.logBoxHist(boxId, `หน่วยงาน ${dept} แจ้งเปิดกล่องใช้งาน`, person, { date, time, lag });
       this._sendLine({ ...this.BOXES.find(b => b.id === boxId), ...r.box }, 'lineOpen');
     } catch (err) {
       if (this._pubNoAnswer(err)) { this._pubHold('open', at); return; }
@@ -3843,9 +3843,9 @@ class Component extends DCLogic {
       this.setState({ pubUsageBusy: false, pubChkDone: check });
       this._pubTell('check', held);
       const text = c.ok ? 'ปกติ' : `พบปัญหา: ${this.checkText(check)}`;
-      this.logAction({ cat: 'check', action: c.ok ? 'ตรวจเช็กกล่อง (QR)' : 'ตรวจพบปัญหา (QR)', eb: boxId, dept, drug: text, person: `${by} · หน่วยงาน ${dept}` });
+      this.logAction({ cat: 'check', action: c.ok ? 'ตรวจเช็กกล่อง (QR)' : 'ตรวจพบปัญหา (QR)', eb: boxId, dept, drug: text, person: `${by} · หน่วยงาน ${dept}`, date: at.date, time: at.time });
       if (!c.ok) {
-        this.logBoxHist(boxId, `หน่วยงานตรวจ${text}`, by);
+        this.logBoxHist(boxId, `หน่วยงานตรวจ${text}`, by, at);
         if (!(res && res.repeat)) this._sendLine({ ...this.BOXES.find(b => b.id === boxId), ...res.box }, 'lineBad');
       }
     } catch (err) {
@@ -3966,8 +3966,8 @@ class Component extends DCLogic {
       this.flash('แจ้งแล้วว่าเปิดกล่องแต่ไม่ได้ใช้ยา');
       if (r.already) return;
       const person = `${by ? by + ' · ' : ''}หน่วยงาน ${dept} (สแกน QR)`;
-      this.logAction({ cat: 'usage', action: 'แจ้งว่าไม่ได้ใช้ยา (QR)', eb: boxId, dept, drug: 'เปิดกล่องแต่ไม่ได้ใช้ยา', person });
-      this.logBoxHist(boxId, `หน่วยงาน ${dept} แจ้งว่าเปิดกล่องแต่ไม่ได้ใช้ยา`, person);
+      this.logAction({ cat: 'usage', action: 'แจ้งว่าไม่ได้ใช้ยา (QR)', eb: boxId, dept, drug: 'เปิดกล่องแต่ไม่ได้ใช้ยา', person, date: at.date, time: at.time });
+      this.logBoxHist(boxId, `หน่วยงาน ${dept} แจ้งว่าเปิดกล่องแต่ไม่ได้ใช้ยา`, person, at);
     } catch (e) { no(e && /^(NOT_OUT|USED)$/.test(e.code || '') ? e.message : 'แจ้งไม่สำเร็จ ตรวจสอบสัญญาณอินเทอร์เน็ตแล้วลองใหม่'); }
   }
   // the entries of this opening, once the PIN has been entered
@@ -4174,7 +4174,7 @@ class Component extends DCLogic {
     const box = this.BOXES.find(b => b.id === boxId), dept = this.state.pubPinVerified || (box ? box.dept : ''); // the ward that entered its PIN; refused if the box has moved on
     const today = at.date, nowT = at.time;
     try {
-      const was = this._was(boxId), result = await window.EB_Sync.logUsageListTx(boxId, dept, items, hn, patient, today, nowT, given, this._pubTry, by, at.round);
+      const was = this._was(boxId), result = await window.EB_Sync.logUsageListTx(boxId, dept, items, hn, patient, today, nowT, given, this._pubTry, by, at.round), lag = this._savedAt().lag;
       this._pubTry = '';
       this._show(boxId, was, null, result.drugs);
       this.setState(s => ({
@@ -4188,8 +4188,8 @@ class Component extends DCLogic {
       // attributed to the department.
       const person = `${by ? by + ' · ' : ''}หน่วยงาน ${dept || '-'} (สแกน QR)`;
       const desc = `${items.map(it => `${it.name} จำนวน ${it.qty}`).join(', ')} · HN ${hn}${patient ? ' · ผู้ป่วย ' + patient : ''}${given ? ' · ' + this._givenText({ givenAt: given, recordedAt: today }) : ''}`;
-      this.logAction({ cat: 'usage', action: 'เปิดใช้งาน/บันทึกใช้ยา (QR)', eb: boxId, dept: dept || '—', drug: desc, person });
-      this.logBoxHist(boxId, `บันทึกใช้ยาผ่าน QR: ${desc}`, person);
+      this.logAction({ cat: 'usage', action: 'เปิดใช้งาน/บันทึกใช้ยา (QR)', eb: boxId, dept: dept || '—', drug: desc, person, date: today, time: nowT, lag });
+      this.logBoxHist(boxId, `บันทึกใช้ยาผ่าน QR: ${desc}`, person, { date: today, time: nowT, lag });
       // LINE card to the pharmacy on the FIRST entry of a dispense cycle only,
       // without HN/patient name. Never blocks or undoes the record above.
       if (result.openedNow) this._sendLine({ ...box, ...result.box }, 'lineOpen', { drugName: items.length > 1 ? items.map(it => `${it.name} × ${it.qty}`).join(', ') : items[0].name, qty: String(items.reduce((n, it) => n + it.qty, 0)) });
@@ -5714,14 +5714,24 @@ class Component extends DCLogic {
   // whoOverride lets a caller with no logged-in currentUser (the public QR page,
   // which only has a department PIN, not an individual account) attribute the
   // entry to something more useful than the generic 'ระบบ' fallback.
-  logBoxHist(boxId, text, whoOverride) {
+  _now() { return { date: this.isoOf(this.TODAY), time: this.nowTime() }; }
+  // Date and time for the log of the save that has just been confirmed. Call it first
+  // thing after the save: normally that is now, but when the answer was late it is the
+  // moment the save went out, or the entry stood after what other devices did meanwhile.
+  _savedAt() {
+    const f = (window.EB_Sync || {}).sentAt, lag = f ? Date.now() - (f() || Date.now()) : 0;
+    if (!(lag > 1500 && lag < 9e5)) return this._now();
+    const d = new Date(new Date(Date.now() - lag).toLocaleString('en-US', { timeZone: 'Asia/Bangkok' })), two = n => String(n).padStart(2, '0');
+    return { date: this.isoOf(d), time: `${two(d.getHours())}:${two(d.getMinutes())}`, lag };
+  }
+  logBoxHist(boxId, text, whoOverride, t = this._now()) {
     const who = whoOverride || (this.state.currentUser ? this.state.currentUser.name : 'ระบบ');
-    const stamp = `${this.isoOf(this.TODAY)} · ${this.nowTime()}`;
+    const stamp = `${t.date} · ${t.time}`;
     // update in-state for immediate UI feedback before Firestore snapshot returns
     this.setState(s => { const bh = { ...(s.boxHist || {}) }; bh[boxId] = [{ text, who, stamp }, ...((bh[boxId]) || [])].slice(0, 50); return { boxHist: bh }; });
     // persist to Firestore so history survives refresh — same rationale as
     // logAction() above for surfacing rather than swallowing a write failure
-    if (window.EB_Sync) window.EB_Sync.logAudit({ cat: 'boxhist', action: text, eb: boxId, dept: '—', drug: '—', person: who, date: this.isoOf(this.TODAY), time: this.nowTime() }).catch(() => { this._logKpiWriteFailure('logBoxHist', { eb: boxId }); this.flash('⚠️ บันทึกประวัติกล่องไม่สำเร็จ — ตรวจสอบการเชื่อมต่ออินเทอร์เน็ต'); });
+    if (window.EB_Sync) window.EB_Sync.logAudit({ cat: 'boxhist', action: text, eb: boxId, dept: '—', drug: '—', person: who, date: t.date, time: t.time, ...(t.lag ? { lag: t.lag } : {}) }).catch(() => { this._logKpiWriteFailure('logBoxHist', { eb: boxId }); this.flash('⚠️ บันทึกประวัติกล่องไม่สำเร็จ — ตรวจสอบการเชื่อมต่ออินเทอร์เน็ต'); });
   }
   // ---------- KPI dashboard (admin-only) ----------
   // Computes the same date-range shape as the History/Admin-audit screens'
@@ -6020,15 +6030,17 @@ class Component extends DCLogic {
     if (!action) { this.setState({ expiryActionModalError: 'กรุณาเลือกการดำเนินการ' }); return; }
     if (/^อื่นๆ/.test(action) && !(m.note || '').trim()) { this.setState({ expiryActionModalError: 'กรุณาระบุรายละเอียดในหมายเหตุ' }); return; }
     if (!window.EB_Sync || !window.EB_Sync.syncExpiryAction) return;
-    this._savingAct = true;
+    this._savingAct = true; this.setState({ actBusy: true });
+    // closes or marks this dialog, never one opened for something else meanwhile
+    const done = (err) => { const x = this.state.expiryActionModal; if (x && x.boxId === m.boxId && x.drugName === m.drugName && x.expiry === m.expiry) this.setState({ expiryActionModal: err ? x : null, expiryActionModalError: err || '' }); else if (err) this.flash(err); };
     try {
       const r = await window.EB_Sync.syncExpiryAction(m.boxId, m.drugName, m.expiry, {
         status: 'resolved', severity: m.severity, action, note: (m.note || '').trim(),
         resolvedBy: this.state.currentUser.name, resolvedAt: `${this.isoOf(this.TODAY)} ${this.nowTime()}`,
       });
-      if (r && r.taken) { this.setState({ expiryActionModal: null, expiryActionModalError: '' }); this.flash(this._takenText(r.taken)); return; }
+      if (r && r.taken) { done(); this.flash(this._takenText(r.taken)); return; }
       this.logAction({ cat: 'other', action: 'บันทึกการจัดการยาใกล้หมดอายุ', eb: m.boxId, dept: '—', drug: `${m.drugName}: ${action}${m.note ? ' — ' + m.note : ''}` });
-      this.setState({ expiryActionModal: null, expiryActionModalError: '' });
+      done();
       // the record alone does not change the box: if the lot stays in the app, the
       // alert comes back on the day it expires
       this.flash('บันทึกการดำเนินการแล้ว ถ้าเอายาออกจากกล่องแล้ว อย่าลืมแก้ล็อตในหน้ารายละเอียดกล่อง');
@@ -6037,8 +6049,8 @@ class Component extends DCLogic {
       // never report a resolution that didn't actually save.
       this._triggerResolutionAlert('expiry', m.boxId, m.drugName, action, (m.note || '').trim(), this.state.currentUser.name);
     } catch (err) {
-      this.setState({ expiryActionModalError: this._failText(err, '⚠️ บันทึกไม่สำเร็จ — ตรวจสอบการเชื่อมต่ออินเทอร์เน็ต') });
-    } finally { this._savingAct = false; }
+      done(this._failText(err, '⚠️ บันทึกไม่สำเร็จ — ตรวจสอบการเชื่อมต่ออินเทอร์เน็ต'));
+    } finally { this._savingAct = false; this.setState({ actBusy: false }); }
   }
   // Closes the loop on the real-time "box opened" LINE alert (usage-alert.yml,
   // fired the moment a ward's first paperless usage-log entry lands on a
@@ -6086,7 +6098,9 @@ class Component extends DCLogic {
     if (!action) { this.setState({ boxOpenActionModalError: 'กรุณาเลือกการดำเนินการ' }); return; }
     if (/^อื่นๆ/.test(action) && !(m.note || '').trim()) { this.setState({ boxOpenActionModalError: 'กรุณาระบุรายละเอียดในหมายเหตุ' }); return; }
     if (!window.EB_Sync || !window.EB_Sync.syncBoxOpenAction) return;
-    this._savingAct = true;
+    this._savingAct = true; this.setState({ actBusy: true });
+    // closes or marks this dialog, never one opened for something else meanwhile
+    const done = (err) => { const x = this.state.boxOpenActionModal; if (x && x.boxId === m.boxId && x.openedAt === m.openedAt) this.setState({ boxOpenActionModal: err ? x : null, boxOpenActionModalError: err || '' }); else if (err) this.flash(err); };
     const _b = this.BOXES.find(b => b.id === m.boxId && b.openedAt === m.openedAt);
     const wait = action === this.OPEN_WAIT, at = `${this.isoOf(this.TODAY)} ${this.nowTime()}`;
     try {
@@ -6094,16 +6108,16 @@ class Component extends DCLogic {
         ...(_b ? this._openBase(_b) : { dept: m.dept }), action, note: (m.note || '').trim(),
         ...(wait ? { status: 'acknowledged', ackBy: this.state.currentUser.name, ackAt: at } : { status: 'resolved', resolvedBy: this.state.currentUser.name, resolvedAt: at }),
       });
-      if (r && r.taken) { this.setState({ boxOpenActionModal: null, boxOpenActionModalError: '' }); this.flash(this._takenText(r.taken)); return; }
+      if (r && r.taken) { done(); this.flash(this._takenText(r.taken)); return; }
       this.logAction({ cat: 'other', action: 'บันทึกการจัดการกล่องที่เปิดใช้งาน', eb: m.boxId, dept: m.dept || '—', drug: `${action}${m.note ? ' — ' + m.note : ''}` });
-      this.setState({ boxOpenActionModal: null, boxOpenActionModalError: '' });
+      done();
       this.flash(wait ? 'บันทึกแล้ว งานนี้ยังเปิดอยู่จนกว่าจะแลกหรือรับคืนกล่อง' : 'บันทึกการดำเนินการแล้ว');
       // Follow-up confirmation into the same LINE group the original
       // "box opened" alert went to — same reasoning as saveExpiryResolution.
       if (!wait) this._triggerResolutionAlert('boxopen', m.boxId, m.dept || '—', action, (m.note || '').trim(), this.state.currentUser.name);
     } catch (err) {
-      this.setState({ boxOpenActionModalError: this._failText(err, '⚠️ บันทึกไม่สำเร็จ — ตรวจสอบการเชื่อมต่ออินเทอร์เน็ต') });
-    } finally { this._savingAct = false; }
+      done(this._failText(err, '⚠️ บันทึกไม่สำเร็จ — ตรวจสอบการเชื่อมต่ออินเทอร์เน็ต'));
+    } finally { this._savingAct = false; this.setState({ actBusy: false }); }
   }
   // A report must never be built from numbers that are still loading or failed.
   _kpiNotReady() {
@@ -6547,14 +6561,15 @@ class Component extends DCLogic {
     this._savingDrugs = false;
     // both writes are already committed server-side (atomically) at this
     // point — update the local caches to match, no rollback needed.
+    const at = this._savedAt();
     this._show(id, was, boxFields, drugs);
     this._bdBackup = null;
     this.setState({ editDrugs: false, edSaving: false, saveSuccess: Date.now(), boxDrugs: null });
     clearTimeout(this._saveSuccessT);
     this._saveSuccessT = setTimeout(() => this.setState({ saveSuccess: null }), 1600);
     this.flash('บันทึกข้อมูลยาในกล่องแล้ว · คำนวณวันหมดอายุและวันส่งคืนใหม่อัตโนมัติ');
-    this.logAction({ cat: 'edit', action: 'แก้ไขยา', eb: id, dept: '—', drug: `ปรับจำนวน/วันหมดอายุ · ใกล้หมดอายุสุด: ${near}` });
-    this.logBoxHist(id, 'แก้ไขจำนวน/วันหมดอายุยา');
+    this.logAction({ cat: 'edit', action: 'แก้ไขยา', eb: id, dept: '—', drug: `ปรับจำนวน/วันหมดอายุ · ใกล้หมดอายุสุด: ${near}`, ...at });
+    this.logBoxHist(id, 'แก้ไขจำนวน/วันหมดอายุยา', '', at);
   }
   setDrugField(boxId, idx, field, value) {
     // reprint required if drug data changes after the label was printed — a
@@ -6886,14 +6901,16 @@ ${x.b.dispense ? `<h2>การใช้ยา</h2>${x.use.length ? `<table><the
   // the label for the box again, now with the names the system already has
   async printSheetLabel(id) {
     const x = this._sheetOf(id); if (!x || !x.label || (this.state.currentUser || {}).role === 'nurse') return;
+    const win = this._pdfWin(); if (!win) return;
     this.flash('กำลังสร้าง PDF');
     try {
       await this._ensurePdfLibs();
       const doc = await this._buildEBFormPDF(id, x.mfg, x.b.preparer, { [id]: x.drugs }, 0, { dept: x.out ? x.dept : '', checker: `${x.b.checker}  (ยืนยันในระบบ ${this._ppAt(x.b.registeredAt, x.b.verifiedTime)})` });
       doc.autoPrint();
-      if (!window.open(doc.output('bloburl'), '_blank')) { this.flash('กรุณาอนุญาต Pop-up เพื่อพิมพ์'); return; }
+      if (win.closed) return;
+      win.location.href = doc.output('bloburl');
       this.logBoxHist(id, 'พิมพ์ใบกล่อง EB ซ้ำ (PDF)');
-    } catch (err) { console.error('[PDF] reprint:', err); this.flash('⚠️ สร้าง PDF ไม่สำเร็จ — ตรวจสอบการเชื่อมต่ออินเทอร์เน็ตแล้วลองใหม่'); }
+    } catch (err) { win.close(); console.error('[PDF] reprint:', err); this.flash('⚠️ สร้าง PDF ไม่สำเร็จ — ตรวจสอบการเชื่อมต่ออินเทอร์เน็ตแล้วลองใหม่'); }
   }
   async rejectReg(boxId, reason, items) {
     if (!this._canVerifyReg()) return;
@@ -6914,9 +6931,10 @@ ${x.b.dispense ? `<h2>การใช้ยา</h2>${x.use.length ? `<table><the
     // must time itself fresh from จพ.'s NEXT reopen, not from the original
     // (now-invalidated) attempt that got rejected, which would otherwise
     // report an absurdly inflated duration spanning the whole reject wait
-    const ok = await this._boxTx(box, { preparedAt: '', registeredAt: '', checker: '', rejectedReason: reason || '', rejectedItems: items || [], rejectedAt: this.isoOf(this.TODAY), prepStartedAt: '', verifyStartedAt: '' },
+    const t = this._now(), ok = await this._boxTx(box, { preparedAt: '', registeredAt: '', checker: '', rejectedReason: reason || '', rejectedItems: items || [], rejectedAt: t.date, prepStartedAt: '', verifyStartedAt: '' },
       freshDrugs.map(d => ({ ...d, verified: false })), freshDrugs);
     if (!ok) return;
+    const at = this._savedAt();
     // a successful reject IS a save — clear the dirty flag so go()/go2()/
     // regBackToLanding's "unsaved changes" confirm doesn't false-positive on
     // the very next navigation even though nothing is actually unsaved anymore
@@ -6934,8 +6952,8 @@ ${x.b.dispense ? `<h2>การใช้ยา</h2>${x.use.length ? `<table><the
     // nominally theirs to fill in, instead of moving on to the next pending box.
     this.setState({ regRejectReason: '', regBad: {}, regChecker: '', regLanding: true });
     this.flash(`ตีกลับกล่อง ${boxId} ให้จพ.แก้ไขใหม่แล้ว`);
-    this.logAction({ cat: 'register', action: 'ตีกลับให้แก้ไข', eb: boxId, dept: '—', drug: reason ? `เหตุผล: ${reason}` : 'เภสัชกร/แอดมินตีกลับให้จพ.แก้ไขใหม่' });
-    this.logBoxHist(boxId, `เภสัชกร/แอดมินตีกลับให้จพ.แก้ไข${reason ? ' — ' + reason : ''}`);
+    this.logAction({ cat: 'register', action: 'ตีกลับให้แก้ไข', eb: boxId, dept: '—', drug: reason ? `เหตุผล: ${reason}` : 'เภสัชกร/แอดมินตีกลับให้จพ.แก้ไขใหม่', ...at });
+    this.logBoxHist(boxId, `เภสัชกร/แอดมินตีกลับให้จพ.แก้ไข${reason ? ' — ' + reason : ''}`, '', at);
     this._triggerStepAlert('reject', boxId, (this.state.currentUser || {}).name, reason);
   }
   // A 'verified' (พร้อมจ่าย) box has no other path back to Stage 1 — selecting
@@ -6981,9 +6999,10 @@ ${x.b.dispense ? `<h2>การใช้ยา</h2>${x.use.length ? `<table><the
         const ok = await this._boxTx(freshBox, { preparedAt: '', registeredAt: '', checker: '', prepStartedAt: '', verifyStartedAt: '' },
           freshDrugs.map(d => ({ ...d, verified: false })), freshDrugs);
         if (!ok) return;
+        const at = this._savedAt();
         this.flash(`เปิดกล่อง ${boxId} กลับไปแก้ไขใหม่แล้ว — รอจพ.จัดเตรียม + เภสัชกรตรวจสอบอีกครั้ง`);
-        this.logAction({ cat: 'register', action: 'แก้ไขลงทะเบียนใหม่', eb: boxId, dept: '—', drug: `เปิดกล่องที่ยืนยันแล้วกลับไป Stage 1 (โดย ${actorName})` });
-        this.logBoxHist(boxId, `${actorName} เปิดกล่องที่ยืนยันแล้วกลับไปแก้ไขใหม่`);
+        this.logAction({ cat: 'register', action: 'แก้ไขลงทะเบียนใหม่', eb: boxId, dept: '—', drug: `เปิดกล่องที่ยืนยันแล้วกลับไป Stage 1 (โดย ${actorName})`, ...at });
+        this.logBoxHist(boxId, `${actorName} เปิดกล่องที่ยืนยันแล้วกลับไปแก้ไขใหม่`, '', at);
       },
     });
   }
@@ -7623,12 +7642,12 @@ footer{margin-top:26px;display:flex;gap:40px;font-size:14px}@media print{button{
     this.setState({ undo: { ...m, busy: true, err: '' } });
     const b = this.BOXES.find(x => x.id === m.id) || { id: m.id }, by = this.state.currentUser.name, today = this.isoOf(this.TODAY), time = this.nowTime(), dept = m.seen.dept || '—';
     try {
-      const was = this._was(m.id), res = await window.EB_Sync.undoTx(m.id, m.k, { by, reason, date: today, time, dept: m.dept }, m.seen);
+      const was = this._was(m.id), res = await window.EB_Sync.undoTx(m.id, m.k, { by, reason, date: today, time, dept: m.dept }, m.seen), at = this._savedAt();
       this._show(m.id, was, res.box, res.drugs);
       const act = { dispense: 'ยกเลิกการจ่าย', dept: 'แก้หน่วยงานที่จ่าย', return: 'ยกเลิกการรับคืน' }[m.k];
       const what = m.k === 'dept' ? `จาก ${dept} เป็น ${m.dept}` : m.k === 'dispense' ? `จ่ายให้ ${dept} วันที่ ${this.fmtISO(m.seen.dispense)} โดย ${b.dispenser || '-'}` : `รับคืนวันที่ ${this.fmtISO(b.retDate)} โดย ${m.seen.receiver}`;
-      this.logAction({ cat: 'undo', action: act, eb: m.id, dept: m.k === 'dept' ? m.dept : dept, drug: `${what} · เหตุผล: ${reason}`, ...(m.k === 'dept' ? { from: dept } : {}), ...(m.k === 'return' ? { less: res.less || '', ...(res.box.openedAt ? { open: 1 } : {}) } : {}) });
-      this.logBoxHist(m.id, `${act} (${what}) เหตุผล: ${reason}`);
+      this.logAction({ cat: 'undo', action: act, eb: m.id, dept: m.k === 'dept' ? m.dept : dept, drug: `${what} · เหตุผล: ${reason}`, ...(m.k === 'dept' ? { from: dept } : {}), ...(m.k === 'return' ? { less: res.less || '', ...(res.box.openedAt ? { open: 1 } : {}) } : {}), ...at });
+      this.logBoxHist(m.id, `${act} (${what}) เหตุผล: ${reason}`, '', at);
       if (m.k === 'return') {
         if (res.retDay) window.EB_Sync.logKpiEvent({ type: 'return_undo', date: res.retDay, boxId: m.id }).catch(() => {});
         this._lineAfterSave('return-alert.yml', { boxId: m.id, dept: m.seen.dept, receiver: by, retDate: today, usage: '', time, swapBox: '', cancel: reason });
@@ -7654,13 +7673,13 @@ footer{margin-top:26px;display:flex;gap:40px;font-size:14px}@media print{button{
     if (this._voiding) return;
     this._voiding = true;
     this.setState({ voidUse: { ...m, busy: true, err: '' } });
-    const u = m.u, by = this.state.currentUser.name;
+    const t = this._now(), u = m.u, by = this.state.currentUser.name;
     try {
-      const was = this._was(u.boxId), res = await window.EB_Sync.voidUsageTx(u.id, { by, reason, date: this.isoOf(this.TODAY), time: this.nowTime() });
+      const was = this._was(u.boxId), res = await window.EB_Sync.voidUsageTx(u.id, { by, reason, ...t }), at = this._savedAt();
       this._show(u.boxId, was, null, res.drugs);
       const text = `${u.drugName} จำนวน ${u.qty} (บันทึกไว้ ${this.fmtISO(u.recordedAt)} ${u.recordedTime || ''}) · เหตุผล: ${reason} · ${res.restored ? 'คืนจำนวนเข้ากล่องแล้ว' : 'ไม่ได้ปรับจำนวนยาในกล่อง'}`;
-      this.logAction({ cat: 'usage', action: 'ยกเลิกรายการใช้ยา', eb: u.boxId, dept: u.dept || '—', drug: text, of: `${u.recordedAt || ''} ${u.recordedTime || ''}`.trim() });
-      this.logBoxHist(u.boxId, `ยกเลิกรายการใช้ยา: ${text}`);
+      this.logAction({ cat: 'usage', action: 'ยกเลิกรายการใช้ยา', eb: u.boxId, dept: u.dept || '—', drug: text, of: `${u.recordedAt || ''} ${u.recordedTime || ''}`.trim(), ...at });
+      this.logBoxHist(u.boxId, `ยกเลิกรายการใช้ยา: ${text}`, '', at);
       this.setState(s => ({ voidUse: null, ...(res.drugs && !s.editDrugs ? { boxDrugs: { ...(s.boxDrugs || {}), [u.boxId]: this.BOX_DRUGS[u.boxId] } } : {}) }));
       this.flash(res.restored ? `ยกเลิกรายการแล้ว คืน ${u.drugName} ${u.qty} หน่วยเข้ากล่อง` : '⚠️ ยกเลิกรายการแล้ว จำนวนยาในกล่องไม่ได้ปรับ กรุณาตรวจนับยาในกล่องด้วย');
     } catch (e) {
@@ -7945,7 +7964,7 @@ footer{margin-top:26px;display:flex;gap:40px;font-size:14px}@media print{button{
       aBox: '', histAt: null, aFilter: 'all', aQuery: '', aDatePreset: 'all', aFiscalYear: 0, aDateFrom: '', aDateTo: '',
       boxHist: {},
       expiryAlerts: [], showExpiryBanner: false, _dismissedAlertKeys: [],
-      expiryActions: {}, expiryActionModal: null,
+      actBusy: false, expiryActions: {}, expiryActionModal: null,
       boxOpenActions: {}, boxOpenActionModal: null,
       detailUsageLog: [], allUsageLog: [], ulFilterDept: 'all', ulQuery: '', ulDateFrom: '', ulDateTo: '',
       detailBoxHistFull: null, detailBoxHistBoxId: null,
@@ -8087,7 +8106,7 @@ footer{margin-top:26px;display:flex;gap:40px;font-size:14px}@media print{button{
   // Runs an account action once at a time: a second click while the first is
   // still saving would write (and log) it twice.
   async _once(fn) {
-    if (this._acting) return;
+    if (this._acting) { this.flash('กำลังบันทึกรายการก่อนหน้าอยู่ รอสักครู่'); return; }
     this._acting = true;
     try { return await fn(); } finally { this._acting = false; }
   }
@@ -8137,14 +8156,16 @@ footer{margin-top:26px;display:flex;gap:40px;font-size:14px}@media print{button{
     if (!window.EB_Sync) { this.setState({ changePwError: '⚠️ ระบบซิงค์ยังไม่พร้อม — กรุณารีเฟรชหน้าแล้วลองใหม่' }); return; }
     const hashed = await this.hashPw(changePwNew.trim());
     const uFresh = this.state.users.find(x => x.username === changePwUsername) || u; // re-fetch after async gap
+    const mine = x => x.showChangePw && x.changePwUsername === changePwUsername; // not another user's dialog opened meanwhile
     const updated = { ...uFresh, password: hashed };
     try {
       await window.EB_Sync.patchUser(uFresh, { password: hashed });
     } catch (err) {
-      this.setState({ changePwError: this._failText(err, '⚠️ บันทึกไม่สำเร็จ — ตรวจสอบการเชื่อมต่ออินเทอร์เน็ต') });
+      const text = this._failText(err, '⚠️ บันทึกไม่สำเร็จ — ตรวจสอบการเชื่อมต่ออินเทอร์เน็ต');
+      if (mine(this.state)) this.setState({ changePwError: text }); else this.flash(text);
       return;
     }
-    this.setState(s => ({ users: s.users.map(x => x.username === changePwUsername ? updated : x), currentUser: isSelf ? updated : s.currentUser, showChangePw: false, changePwUsername: null, changePwOld: '', changePwNew: '', changePwConfirm: '', changePwError: '' }));
+    this.setState(s => ({ users: s.users.map(x => x.username === changePwUsername ? updated : x), currentUser: isSelf ? updated : s.currentUser, ...(mine(s) ? { showChangePw: false, changePwUsername: null, changePwOld: '', changePwNew: '', changePwConfirm: '', changePwError: '' } : {}) }));
     if (isSelf) this._sessKey(updated).then(k => { this._sessK = k; }).catch(() => {}); // or the next reload asks for the login again
     this.flash(`เปลี่ยนรหัสผ่านของ ${uFresh.name} เรียบร้อย`);
     this.logAction({ cat: 'user', action: 'เปลี่ยนรหัสผ่าน', eb: '—', dept: uFresh.dept, drug: `เปลี่ยนรหัสผ่าน ${uFresh.name} (${uFresh.username})` });
@@ -8210,16 +8231,18 @@ footer{margin-top:26px;display:flex;gap:40px;font-size:14px}@media print{button{
       const nu = { id, name: nu_name.trim(), username: nu_username.trim(), password: hashed, role: nu_role, dept: nu_dept.trim() || '-', status: 'active', lastLogin: 'ยังไม่เคยเข้าระบบ' };
       if (!window.EB_Sync) { this.flash('⚠️ ระบบซิงค์ยังไม่พร้อม — กรุณารีเฟรชหน้าแล้วลองใหม่'); return; }
       try {
+        this.setState({ nuBusy: true });
         await window.EB_Sync.syncUsers(nu);
       } catch (err) {
         this.flash(err && err.code === 'USER_EXISTS' ? 'username นี้มีอยู่แล้ว (เพิ่มจากเครื่องอื่นเมื่อสักครู่)' : this._failText(err, '⚠️ เพิ่มผู้ใช้ไม่สำเร็จ — ตรวจสอบการเชื่อมต่ออินเทอร์เน็ต'));
         return;
       }
-      this.setState(s => ({ users: [...s.users.filter(x => x.username !== nu.username), nu], showAddUser: false, nu_name: '', nu_username: '', nu_role: 'technician', nu_dept: 'ห้องยา', nu_pass: '' }));
+      this.setState(s => ({ users: [...s.users.filter(x => x.username !== nu.username), nu], ...(s.showAddUser && !s.editUser && s.nu_username.trim() === nu.username ? { showAddUser: false, nu_name: '', nu_username: '', nu_role: 'technician', nu_dept: 'ห้องยา', nu_pass: '' } : {}) }));
       this.flash(nu_pass.trim() ? 'เพิ่มผู้ใช้ใหม่เรียบร้อย' : 'เพิ่มผู้ใช้ใหม่เรียบร้อย · รหัสผ่านเริ่มต้น: 1234');
       this.logAction({ cat: 'user', action: 'จัดการผู้ใช้', eb: '—', dept: nu.dept, drug: `เพิ่มผู้ใช้ใหม่ ${nu.name} (${(this.ROLES[nu_role] || {label: nu_role}).label})` });
     } finally {
       this._addingUser = false;
+      this.setState({ nuBusy: false });
     }
   }
   // Name and department only. The name is what every record is signed with, so a
@@ -8240,7 +8263,7 @@ footer{margin-top:26px;display:flex;gap:40px;font-size:14px}@media print{button{
       this.setState({ nuBusy: true });
       try { await window.EB_Sync.patchUser(u, f); }
       catch (err) { this.setState({ nuBusy: false }); this.flash(this._failText(err, '⚠️ บันทึกไม่สำเร็จ — ตรวจสอบการเชื่อมต่ออินเทอร์เน็ต')); return; }
-      this.setState(x => ({ ...done, users: x.users.map(y => y.username === u.username ? { ...y, ...f } : y) }));
+      this.setState(x => ({ ...(x.editUser === u.username ? done : { nuBusy: false }), users: x.users.map(y => y.username === u.username ? { ...y, ...f } : y) }));
       this.flash(`แก้ไขข้อมูล ${name} เรียบร้อย`);
       this.logAction({ cat: 'user', action: 'จัดการผู้ใช้', eb: '—', dept, drug: `แก้ไขข้อมูล ${u.username}: ${[f.name && `ชื่อ ${u.name} → ${f.name}`, f.dept && `หน่วยงาน ${u.dept || '-'} → ${f.dept}`].filter(Boolean).join(' · ')}` });
     });
@@ -8767,20 +8790,23 @@ footer{margin-top:26px;display:flex;gap:40px;font-size:14px}@media print{button{
   // Dispense one box: save, then log. The single form and "several boxes" use the same.
   async _dispenseOne(box, dept, date, by) {
     this._txErr = null;
+    const t = this._now();
     if (!this._multiCan('dispense', box)) { this.flash(`⚠️ ${box.id} ไม่ได้อยู่ในสถานะพร้อมจ่ายแล้ว ยังไม่ได้บันทึก`); return false; }
-    if (!await this._boxTx(box, { dept, dispense: date, dispenser: by, dispensedTime: `${this.isoOf(this.TODAY)} ${this.nowTime()}`, receiver: '', retDate: '', openedAt: '', openedTime: '', cycle: '', usedAt: '', check: null })) return false;
-    this.logAction({ cat: 'dispense', action: 'จ่าย', eb: box.id, dept, drug: this.nearDrugOf(box.id), on: date });
-    this.logBoxHist(box.id, `จ่ายให้ ${dept} (โดย ${by || '-'})`);
+    if (!await this._boxTx(box, { dept, dispense: date, dispenser: by, dispensedTime: `${t.date} ${t.time}`, receiver: '', retDate: '', openedAt: '', openedTime: '', cycle: '', usedAt: '', check: null })) return false;
+    const at = this._savedAt();
+    this.logAction({ cat: 'dispense', action: 'จ่าย', eb: box.id, dept, drug: this.nearDrugOf(box.id), on: date, ...at });
+    this.logBoxHist(box.id, `จ่ายให้ ${dept} (โดย ${by || '-'})`, '', at);
     return true;
   }
   // Stage 1: save, then log. Always one box, from its own form.
   async _prepareOne(box, mfg, by, drugs) {
     const id = box.id, started = box.prepStartedAt; // read before the save clears it
-    const B = { [id]: drugs };
-    if (!await this._boxTx(box, { expiry: this.regNearISOof(id, B) || '', nearDrug: this.nearDrugOf(id, B) || '', mfg, preparer: by, preparedAt: this.isoOf(this.TODAY), preparedTime: this.nowTime(), checker: '', registeredAt: '', rejectedReason: '', rejectedAt: '', rejectedItems: [], dispense: '', dispenser: '', receiver: '', retDate: '', openedAt: '', prepStartedAt: '' },
+    const t = this._now(), B = { [id]: drugs };
+    if (!await this._boxTx(box, { expiry: this.regNearISOof(id, B) || '', nearDrug: this.nearDrugOf(id, B) || '', mfg, preparer: by, preparedAt: t.date, preparedTime: t.time, checker: '', registeredAt: '', rejectedReason: '', rejectedAt: '', rejectedItems: [], dispense: '', dispenser: '', receiver: '', retDate: '', openedAt: '', prepStartedAt: '' },
       drugs.map(d => ({ ...d, verified: false, lots: (d.lots || []).map(({ depleted, ...l }) => l) })))) return false;
-    this.logAction({ cat: 'register', action: 'จัดเตรียมกล่อง', eb: id, dept: '—', drug: 'จพ.จัดยาเข้ากล่อง รอเภสัชกรตรวจสอบ' });
-    this.logBoxHist(id, `จัดเตรียมกล่อง (จัดโดย ${by || '-'}) — รอเภสัชกรตรวจสอบ`);
+    const at = this._savedAt();
+    this.logAction({ cat: 'register', action: 'จัดเตรียมกล่อง', eb: id, dept: '—', drug: 'จพ.จัดยาเข้ากล่อง รอเภสัชกรตรวจสอบ', ...at });
+    this.logBoxHist(id, `จัดเตรียมกล่อง (จัดโดย ${by || '-'}) — รอเภสัชกรตรวจสอบ`, '', at);
     this._logKpiRegTiming(id, 'prepared', started);
     return true;
   }
@@ -8790,13 +8816,13 @@ footer{margin-top:26px;display:flex;gap:40px;font-size:14px}@media print{button{
   async _returnOne(box, drugs, usage, by, date, who) {
     const id = box.id, back = { receiver: by, retDate: date, check: null, openedAt: '', preparedAt: '', registeredAt: '', checker: '', prepStartedAt: '', verifyStartedAt: '' };
     const exp = this.boxExpiryISO(id, { [id]: drugs }); // of what was really in the box: a used-up lot is not late
-    const was = this._was(id);
-    const res = await window.EB_Sync.returnBoxAndDrugsTx(id, back, usage, drugs, { by, date: this.isoOf(this.TODAY), time: this.nowTime(), ...who });
+    const was = this._was(id), t = this._now();
+    const res = await window.EB_Sync.returnBoxAndDrugsTx(id, back, usage, drugs, { by, ...t, ...who }), at = this._savedAt();
     this._show(id, was, back, res.drugs);
     const used = this._returnUsageText([], drugs, usage);
-    if (used) this.logBoxHist(id, `บันทึกยาที่ใช้: ${used}`);
-    this.logAction({ cat: 'return', action: 'รับคืน', eb: id, dept: box.dept || '—', drug: `รับคืน วันที่ ${this.fmtISO(date)} · โดย ${by || '-'}`, on: date, out: box.dispense || '' });
-    this.logBoxHist(id, `รับคืนเข้าห้องยา วันที่ ${this.fmtISO(date)} (โดย ${by || '-'})`);
+    if (used) this.logBoxHist(id, `บันทึกยาที่ใช้: ${used}`, '', at);
+    this.logAction({ cat: 'return', action: 'รับคืน', eb: id, dept: box.dept || '—', drug: `รับคืน วันที่ ${this.fmtISO(date)} · โดย ${by || '-'}`, on: date, out: box.dispense || '', ...at });
+    this.logBoxHist(id, `รับคืนเข้าห้องยา วันที่ ${this.fmtISO(date)} (โดย ${by || '-'})`, '', at);
     this._logKpiReturnLateness(id, exp, date);
     this._closeOpened(box, by, 'รับคืนกล่องเข้าห้องยาแล้ว'); // undoTx looks for this text
     return used;
@@ -8975,17 +9001,18 @@ footer{margin-top:26px;display:flex;gap:40px;font-size:14px}@media print{button{
         // logging "ยืนยันสำเร็จ" to the append-only audit_log before confirming
         // the write actually landed would leave a permanent false record.
         // capture before the write below clears it on the box object we send
-        const verifyStartedAt = box.verifyStartedAt;
+        const verifyStartedAt = box.verifyStartedAt, t = this._now();
         // expectDrugs = the lots on THIS screen (minus ticks): if someone edited
         // the box while the pharmacist was checking it, what was checked is not
         // what would be saved, so the save is refused.
-        const regOk = await this._boxTx(box, { expiry: nearISO || '', nearDrug: near || '', checker: regChecker, registeredAt: this.isoOf(this.TODAY), verifiedTime: this.nowTime(), verifyStartedAt: '' },
+        const regOk = await this._boxTx(box, { expiry: nearISO || '', nearDrug: near || '', checker: regChecker, registeredAt: t.date, verifiedTime: t.time, verifyStartedAt: '' },
           freshDrugs.map(d => ({ ...d, verified: true })), BD[regEB] || freshDrugs);
         if (!regOk) { this.setState({ submitting: false, regHadConfirm: hadConfirmed }); return; }
+        const at = this._savedAt();
         msg = `ตรวจสอบและยืนยันลงทะเบียน ${regEB} สำเร็จ · ตรวจพบยาใกล้หมดอายุสุด: ${near || 'ไม่มีข้อมูล'}`;
         regSub = 'ตรวจสอบครบแล้ว · พร้อมจ่าย'; nextOf = ['verify', regEB];
-        this.logAction({ cat: 'register', action: 'ตรวจสอบ/ยืนยันลงทะเบียน', eb: regEB, dept: '—', drug: `เภสัชกรตรวจสอบยาครบทุกรายการ · ใกล้หมดอายุสุด: ${near}${this._samePerson(box.preparer, regChecker) ? ' · ผู้จัดและผู้ตรวจเป็นคนเดียวกัน' : ''}` });
-        this.logBoxHist(regEB, `ยืนยันลงทะเบียน — ผ่านการตรวจสอบ (ตรวจโดย ${regChecker || '-'})`);
+        this.logAction({ cat: 'register', action: 'ตรวจสอบ/ยืนยันลงทะเบียน', eb: regEB, dept: '—', drug: `เภสัชกรตรวจสอบยาครบทุกรายการ · ใกล้หมดอายุสุด: ${near}${this._samePerson(box.preparer, regChecker) ? ' · ผู้จัดและผู้ตรวจเป็นคนเดียวกัน' : ''}`, ...at });
+        this.logBoxHist(regEB, `ยืนยันลงทะเบียน — ผ่านการตรวจสอบ (ตรวจโดย ${regChecker || '-'})`, '', at);
         this._logKpiRegTiming(regEB, 'verified', verifyStartedAt);
         this._logKpiStage2Wait(regEB, box.preparedAt, this.isoOf(this.TODAY));
         this._logKpiHadCheck(regEB, freshDrugs.filter(d => d.had).length, hadConfirmed);
@@ -9101,14 +9128,15 @@ footer{margin-top:26px;display:flex;gap:40px;font-size:14px}@media print{button{
           if (this.state.screen === 'entry' && err.code !== 'NOT_OUT') this.setState({ formMode: 'return', retLanding: false, retEB: resolvedSwapEB, retReceiver: swapReceiver, retDate: swapReturnDate, retDrugUsage: err.code === 'DRUGS_CHANGED' ? {} : _swUsageCheck });
           return;
         }
+        const _swAt = this._savedAt();
         this._show(resolvedSwapEB, _swWas, { receiver: swapReceiver, retDate: swapReturnDate, check: null, openedAt: '', preparedAt: '', registeredAt: '', checker: '', prepStartedAt: '', verifyStartedAt: '' }, _swResult.drugs);
         const _swSummary = _swPrevDrugsCheck.map((drug, di) => {
           const _used = Object.values((_swUsageCheck[di] || {})).reduce((s, q) => s + q, 0);
           return _used > 0 ? `${drug.name} ใช้ ${_used}` : null;
         }).filter(Boolean);
-        if (_swSummary.length > 0) this.logBoxHist(resolvedSwapEB, `บันทึกยาที่ใช้: ${_swSummary.join(', ')}`);
-        this.logAction({ cat: 'return', action: 'รับคืน', eb: resolvedSwapEB, dept: swBox.dept || formDept, drug: `รับคืน วันที่ ${this.fmtISO(swapReturnDate)} · โดย ${swapReceiver || '-'}`, on: swapReturnDate, out: swBox.dispense || '' });
-        this.logBoxHist(resolvedSwapEB, `รับคืนจาก ${swBox.dept || formDept} วันที่ ${this.fmtISO(swapReturnDate)} (โดย ${swapReceiver || '-'})`);
+        if (_swSummary.length > 0) this.logBoxHist(resolvedSwapEB, `บันทึกยาที่ใช้: ${_swSummary.join(', ')}`, '', _swAt);
+        this.logAction({ cat: 'return', action: 'รับคืน', eb: resolvedSwapEB, dept: swBox.dept || formDept, drug: `รับคืน วันที่ ${this.fmtISO(swapReturnDate)} · โดย ${swapReceiver || '-'}`, on: swapReturnDate, out: swBox.dispense || '', ..._swAt });
+        this.logBoxHist(resolvedSwapEB, `รับคืนจาก ${swBox.dept || formDept} วันที่ ${this.fmtISO(swapReturnDate)} (โดย ${swapReceiver || '-'})`, '', _swAt);
         this._logKpiReturnLateness(resolvedSwapEB, this.boxExpiryISO(resolvedSwapEB, { [resolvedSwapEB]: _swPrevDrugsCheck }), swapReturnDate);
         this._triggerReturnAlert(resolvedSwapEB, swBox.dept || formDept, swapReceiver, swapReturnDate, this._returnUsageText(_swQr, _swPrevDrugsCheck, _swUsageCheck), dispEB);
         this._closeOpened(swBox, swapReceiver, 'แลกกล่องใหม่ให้หน่วยงานแล้ว'); // undoTx looks for this text
@@ -9492,6 +9520,14 @@ td.l{text-align:left;padding-left:4px}
   // consistently honored across different computers/browsers/printer
   // drivers than an HTML page's @page CSS hint — this is what actually fixes
   // the "prints a different size from a different computer" complaint.
+  // Opened in the click itself: after the seconds the first PDF takes on a slow
+  // network the browser no longer lets a page open a window.
+  _pdfWin() {
+    const win = window.open('', '_blank');
+    if (!win) { this.flash('กรุณาอนุญาต Pop-up เพื่อพิมพ์'); return null; }
+    win.document.write('<meta charset="utf-8"><title>ใบกล่องยา</title><p style="font:16px sans-serif;padding:24px">กำลังสร้างใบกล่อง…</p>');
+    return win;
+  }
   async printEBFormPDF() {
     const st = this.state;
     const eb = st.regEB;
@@ -9501,6 +9537,7 @@ td.l{text-align:left;padding-left:4px}
     if (!(st.regPreparer || '').trim()) missing.push('ผู้จัดเตรียม');
     if (missing.length) { this.flash(`กรอกข้อมูลให้ครบก่อนพิมพ์: ${missing.join(', ')}`); return; }
 
+    const win = this._pdfWin(); if (!win) return;
     this.flash('⏳ กำลังสร้าง PDF...');
     // Capture the fields that are flat, non-box-scoped state (mfg/preparer —
     // unlike boxDrugs/BOX_DRUGS, which are keyed by box id and so stay correct
@@ -9515,21 +9552,26 @@ td.l{text-align:left;padding-left:4px}
     const mfgSnap = st.regMfg;
     const preparerSnap = (st.regPreparer || '').trim();
     const boxDrugsSnap = st.boxDrugs || this.BOX_DRUGS || {};
+    const _sig = () => JSON.stringify([this.state.regMfg, (this.state.regPreparer || '').trim(), (((this.state.boxDrugs || this.BOX_DRUGS || {})[eb]) || []).map(d => [d.name, (d.lots || []).map(l => [l.qty, l.expiry])])]), _was = _sig();
     try {
       await this._ensurePdfLibs();
       const doc = await this._buildEBFormPDF(eb, mfgSnap, preparerSnap, boxDrugsSnap);
       doc.autoPrint();
-      const url = doc.output('bloburl');
-      const win = window.open(url, '_blank');
-      if (!win) { alert('กรุณาอนุญาต Pop-up เพื่อใช้งานการพิมพ์'); return; }
+      if (win.closed) return; // the user gave up
+      win.location.href = doc.output('bloburl');
       // guard against the user switching to a DIFFERENT box while the PDF was
       // being generated (font fetch/build is real async I/O) — must mark the
       // box that was actually printed (the captured `eb`), never
       // this.state.regEB read fresh after the await, or a box switched to
       // mid-generation would get falsely marked "printed"/logged instead
-      if (this.state.regEB === eb) this.setState({ regPrinted: true });
+      // a lot changed while the file was being made is not on this label
+      if (this.state.regEB === eb) {
+        if (_sig() === _was) this.setState({ regPrinted: true });
+        else this.flash('⚠️ ข้อมูลเปลี่ยนระหว่างสร้างใบ ใบที่ได้เป็นข้อมูลเดิม กรุณาพิมพ์ใหม่');
+      }
       this.logBoxHist(eb, 'พิมพ์ใบกล่อง EB (PDF)');
     } catch (err) {
+      win.close();
       console.error('[PDF] print error:', err);
       this.flash('⚠️ สร้าง PDF ไม่สำเร็จ — ตรวจสอบการเชื่อมต่ออินเทอร์เน็ตแล้วลองใหม่');
     }
@@ -10437,12 +10479,12 @@ td.l{text-align:left;padding-left:4px}
     const resolveDlg = o => h('div', { className: 'rf-ov', onClick: o.close },
       h('div', { className: 'rf rv', role: 'dialog', 'aria-modal': 'true', 'aria-label': o.label, onClick: e => e.stopPropagation() },
         h('div', { className: 'rf-head' }, h('div', null, h('h2', null, 'บันทึกการดำเนินการ'), h('p', null, o.sub)), h('button', { type: 'button', className: 'rf-x', 'aria-label': 'ปิด', onClick: o.close }, '×')),
-        h('div', { className: 'rf-body' },
+        h('div', { className: 'rf-body', inert: st.actBusy ? '' : undefined },
           h('div', { className: 'rv-opts', role: 'radiogroup', 'aria-label': 'การดำเนินการ' }, ...o.opts.map(v => h('label', { key: v, className: o.m.action === v ? 'on' : '' },
             h('input', { type: 'radio', name: o.name, value: v, checked: o.m.action === v, onChange: o.set('action') }), h('span', null, v, (o.hints || {})[v] ? h('small', null, o.hints[v]) : null)))),
           h('label', { className: 'rv-note' }, o.m.action === OTHER ? 'หมายเหตุ (จำเป็น)' : 'หมายเหตุ (ถ้ามี)', h('textarea', { value: o.m.note, rows: 2, maxLength: 300, onChange: o.set('note') })),
           o.err ? h('div', { className: 'rv-err', role: 'alert' }, o.err) : null),
-        h('div', { className: 'rf-foot' }, h('button', { type: 'button', className: 'rf-print', onClick: o.save }, 'บันทึก'))));
+        h('div', { className: 'rf-foot' }, h('button', { type: 'button', className: 'rf-print', disabled: !!st.actBusy, onClick: o.save }, st.actBusy ? 'กำลังบันทึก…' : 'บันทึก'))));
     // Resolve-action modal — action type + optional free-text note. Only
     // ever open for pharmacist/admin (openResolveExpiryModal itself is also
     // gated, this is defense in depth matching every other modal in the app).
@@ -12083,7 +12125,7 @@ td.l{text-align:left;padding-left:4px}
     const _tab = st.usTab || 'acc';
     vals.usBox = _tab === 'box'; vals.boxAdminEl = _tab === 'box' && screen === 'users' ? this._boxAdminEl() : null; vals.boxEdEl = st.boxEd ? this._boxEdEl() : st.boxRn ? h('div', { className: 'rf-ov', onClick: () => { if (!st.boxRn.busy) this.setState({ boxRn: null }); } },
       h('form', { className: 'rf vu', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'เปลี่ยนชื่อกล่อง', onClick: e => e.stopPropagation(), onSubmit: e => { e.preventDefault(); this.saveRename(); } },
-        h('div', { className: 'rf-head' }, h('div', null, h('h2', null, `เปลี่ยนชื่อ ${st.boxRn.id}`), h('p', null, 'รายการยาและล็อตเดิมย้ายไปด้วย')), h('button', { type: 'button', className: 'rf-x', 'aria-label': 'ปิด', onClick: () => this.setState({ boxRn: null }) }, '×')),
+        h('div', { className: 'rf-head' }, h('div', null, h('h2', null, `เปลี่ยนชื่อ ${st.boxRn.id}`), h('p', null, 'รายการยาและล็อตเดิมย้ายไปด้วย')), h('button', { type: 'button', className: 'rf-x', 'aria-label': 'ปิด', disabled: !!st.boxRn.busy, onClick: () => this.setState({ boxRn: null }) }, '×')),
         h('div', { className: 'rf-body be-b' }, h('div', { className: 'be-top one' }, h('label', null, 'ชื่อใหม่', h('input', { type: 'text', className: 'be-no', value: st.boxRn.v, maxLength: 16, autoComplete: 'off', onChange: e => this.setState({ boxRn: { ...st.boxRn, v: e.target.value, err: '' } }) }))),
           h('ul', { className: 'be-n' }, h('li', null, 'ต้องพิมพ์ QR และใบกล่องใหม่ แล้วให้เภสัชกรตรวจอีกครั้งก่อนจ่าย'), h('li', null, `ประวัติที่ผ่านมายังอยู่ในชื่อ ${st.boxRn.id}`), h('li', null, 'QR เดิมจะบอกชื่อใหม่เมื่อมีคนสแกน'))),
         h('div', { className: 'rf-foot' }, st.boxRn.err ? h('p', { className: 'be-err', role: 'alert' }, st.boxRn.err) : null, h('button', { type: 'submit', className: 'rf-print', disabled: !!st.boxRn.busy }, st.boxRn.busy ? 'กำลังบันทึก…' : 'บันทึกชื่อใหม่')))) : null;
@@ -12113,7 +12155,7 @@ td.l{text-align:left;padding-left:4px}
     vals.changePwModalEl = !st.showChangePw ? null : h('div', { className: 'rf-ov', style: { zIndex: 1200 }, onClick: _pwClose },
       h('form', { className: 'rf rv', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'เปลี่ยนรหัสผ่าน', onClick: e => e.stopPropagation(), onSubmit: e => { e.preventDefault(); this.saveChangePw(); } },
         h('div', { className: 'rf-head' }, h('div', null, h('h2', null, 'เปลี่ยนรหัสผ่าน'), h('p', null, cpwTarget ? `${cpwTarget.name} (${cpwTarget.username})` : '')), h('button', { type: 'button', className: 'rf-x', 'aria-label': 'ปิด', onClick: _pwClose }, '×')),
-        h('div', { className: 'rf-body' },
+        h('div', { className: 'rf-body', inert: st.changePwBusy ? '' : undefined },
           _pwSelf ? _pwField('changePwOld', 'รหัสผ่านเดิม', 'รหัสผ่านที่ใช้อยู่ปัจจุบัน', true) : null,
           _pwField('changePwNew', 'รหัสผ่านใหม่', 'อย่างน้อย 4 ตัวอักษร', !_pwSelf),
           _pwField('changePwConfirm', 'ยืนยันรหัสผ่านใหม่', 'กรอกซ้ำอีกครั้ง'),
@@ -12159,7 +12201,7 @@ td.l{text-align:left;padding-left:4px}
       vals.userDlgEl = !st.showAddUser ? null : h('div', { className: 'rf-ov', style: { zIndex: 1200 }, onClick: vals.closeAddUser },
         h('form', { className: 'rf rv', role: 'dialog', 'aria-modal': 'true', 'aria-label': ed ? 'แก้ไขผู้ใช้งาน' : 'เพิ่มผู้ใช้งาน', onClick: e => e.stopPropagation(), onSubmit: e => { e.preventDefault(); if (ed) this.saveEditUser(); else this.addUser(); } },
           h('div', { className: 'rf-head' }, h('div', null, h('h2', null, ed ? 'แก้ไขผู้ใช้งาน' : 'เพิ่มผู้ใช้งานใหม่'), h('p', null, ed ? `username ${ed}` : 'ชื่อจะแสดงเป็นผู้ลงชื่อในทุกรายการ')), h('button', { type: 'button', className: 'rf-x', 'aria-label': 'ปิด', onClick: vals.closeAddUser }, '×')),
-          h('div', { className: 'rf-body' },
+          h('div', { className: 'rf-body', inert: st.nuBusy ? '' : undefined },
             field('ชื่อ-สกุล', 'nu_name', { placeholder: 'เช่น ภก. สมศรี', maxLength: 80 }),
             ed ? null : field('Username', 'nu_username', { placeholder: 'เช่น pharm03', autoCapitalize: 'none', spellCheck: false, maxLength: 40 }),
             ed ? null : h('div', { className: 'nu-g' }, h('span', { id: 'nu-r' }, 'บทบาท'), h('div', { className: 'nu-o', role: 'radiogroup', 'aria-labelledby': 'nu-r' }, ...roleOrder.map(rk => h('button', { key: rk, type: 'button', role: 'radio', 'aria-checked': st.nu_role === rk ? 'true' : 'false',

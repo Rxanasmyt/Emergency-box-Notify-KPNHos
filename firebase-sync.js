@@ -333,7 +333,8 @@ function listenBoxes(){
 function _newestFirst(a,b){
   const ka=(a.date||'')+' '+(a.time||''),kb=(b.date||'')+' '+(b.time||'');
   if(ka!==kb)return kb<ka?-1:1;
-  const ms=x=>x.createdAt===null?Infinity:x.createdAt&&x.createdAt.toMillis?x.createdAt.toMillis():0,ma=ms(a),mb=ms(b);
+  const ms=x=>x.createdAt===null?Infinity:x.createdAt&&x.createdAt.toMillis?x.createdAt.toMillis()-(+x.lag||0):0, // lag: written down that much after the save itself
+    ma=ms(a),mb=ms(b);
   return ma===mb?0:mb-ma;
 }
 function listenAudit(){
@@ -577,16 +578,19 @@ function _slowMsg(){if(component&&component.flash)component.flash('สัญญ�
 // failed and saves again; the same sig then carries on with the same mark, so a save that
 // did get through is recognised instead of being entered twice (or refused).
 const _lost={};
+// When the last save really went out (ms), not when its answer came back: that can be
+// most of a minute later, and the audit entry then stood after what others did meanwhile.
+let _sentAt=0;
 function _runTx(ref,fn,{done,quiet,sig}={}){
   if(!quiet)_open++;
-  const old=sig&&_lost[sig],op=old?old.op:db.collection(C.boxes).doc().id;let wrote=!!old,last=old&&old.last;
+  const old=sig&&_lost[sig],op=old?old.op:db.collection(C.boxes).doc().id;let wrote=!!old,last=old&&old.last,sent=old&&old.sent;
   const slow=quiet?0:setTimeout(_slowMsg,7000);
   const own=e=>/^[A-Z_]+$/.test((e&&e.code)||''); // our own refusals are in capitals
   const go=()=>db.runTransaction(tx=>{
     const run=()=>{
       let w=false,before=[];const t={get:r=>tx.get(r).then(s=>{if(ref&&r.path===ref.path&&s.exists)before=s.data().ops;return s;})};
       ['set','update','delete'].forEach(k=>{t[k]=(...x)=>{w=true;tx[k](...x);return t;};});
-      return fn(t,op).then(r=>{if(w){if(!done)tx.set(ref,{op,ops:[...(Array.isArray(before)?before:[]).slice(-7),op]},{merge:true});wrote=true;last=r;}return r;});
+      return fn(t,op).then(r=>{if(w){if(!done)tx.set(ref,{op,ops:[...(Array.isArray(before)?before:[]).slice(-7),op]},{merge:true});wrote=true;last=r;sent=Date.now();}return r;});
     };
     if(!wrote)return run();
     return (done?done(tx,op):tx.get(ref).then(s=>{const b=s.exists?s.data():{};return b.op===op||(Array.isArray(b.ops)&&b.ops.includes(op));})).then(mine=>mine?last:run());
@@ -596,8 +600,8 @@ function _runTx(ref,fn,{done,quiet,sig}={}){
   // for background marks and on the QR page, which holds the entry and tries again itself.
   const looks=quiet||(component&&component.state&&component.state.publicView)?1:4;
   const look=n=>e=>wrote&&!own(e)&&n<looks?new Promise(ok=>setTimeout(ok,(window.__ebRetry||2500)*2**n)).then(go).catch(look(n+1)):Promise.reject(e);
-  return go().catch(look(0)).then(r=>{if(sig)delete _lost[sig];return r;},e=>{
-    if(sig){if(wrote&&!own(e))_lost[sig]={op,last};else delete _lost[sig];}
+  return go().catch(look(0)).then(r=>{if(sig)delete _lost[sig];if(!quiet)_sentAt=sent||Date.now();return r;},e=>{
+    if(sig){if(wrote&&!own(e))_lost[sig]={op,last,sent};else delete _lost[sig];}
     if(wrote&&!own(e)&&e)e.unsure=true; // it may have been saved all the same
     throw e;
   }).finally(()=>{clearTimeout(slow);if(!quiet)_open--;});
@@ -1377,5 +1381,5 @@ function fetchBackup(){
     return [name,rows];
   }))).then(Object.fromEntries);
 }
-window.EB_Sync={saving:()=>_open>0,roundOf:_roundOf,fetchBackup,startLoginBoxes,stopLoginBoxes,whenAuthReady,initUsersOnly,initFirebaseSync,startPublicSync,stopSync,stopAll,logAudit,syncBoxes,syncUsers,patchUser,deleteUser,guardedAdminChangeTx,boxTx,syncBoxDrugs,resetBoxesBatch,returnBoxAndDrugsTx,undoInfo,undoTx,saveEditDrugsTx,saveBoxStdTx,setBoxRetiredTx,renameBoxTx,lineTx,remindTx,openBoxTx,logUsageListTx,voidUsageTx,noUseTx,askFixTx,keepFixTx,logBoxCheckTx,ackBoxCheckTx,listenUsageLog,listenAllUsageLog,getDeptPins,syncDeptPins,fetchAuditRange,fetchUsageLogRange,fetchBoxHistory,fetchSheets,logKpiEvent,fetchKpiEvents,listenKpiEvents,logKpiInvestigation,fetchKpiInvestigations,listenKpiInvestigations,syncExpiryAction,listenExpiryActions,syncBoxOpenAction,listenBoxOpenActions};
+window.EB_Sync={saving:()=>_open>0,sentAt:()=>_sentAt,roundOf:_roundOf,fetchBackup,startLoginBoxes,stopLoginBoxes,whenAuthReady,initUsersOnly,initFirebaseSync,startPublicSync,stopSync,stopAll,logAudit,syncBoxes,syncUsers,patchUser,deleteUser,guardedAdminChangeTx,boxTx,syncBoxDrugs,resetBoxesBatch,returnBoxAndDrugsTx,undoInfo,undoTx,saveEditDrugsTx,saveBoxStdTx,setBoxRetiredTx,renameBoxTx,lineTx,remindTx,openBoxTx,logUsageListTx,voidUsageTx,noUseTx,askFixTx,keepFixTx,logBoxCheckTx,ackBoxCheckTx,listenUsageLog,listenAllUsageLog,getDeptPins,syncDeptPins,fetchAuditRange,fetchUsageLogRange,fetchBoxHistory,fetchSheets,logKpiEvent,fetchKpiEvents,listenKpiEvents,logKpiInvestigation,fetchKpiInvestigations,listenKpiInvestigations,syncExpiryAction,listenExpiryActions,syncBoxOpenAction,listenBoxOpenActions};
 })();
