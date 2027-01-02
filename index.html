@@ -2047,6 +2047,7 @@ body:has(.pb) .app-toast { top: calc(12px + env(safe-area-inset-top, 0px)); bott
   .hist-tools > button { flex: 1 1 40%; } html.tx1 .sc-line .sc-pick, html.tx2 .sc-line .sc-pick { flex: 1 1 auto; } }
 /* on the login screen it must stand in front of the backdrop */
 .clk { position: relative; z-index: 5; }
+.th-kb.th-kb { display: block; flex-basis: 100%; margin-top: 6px; font-size: 13px; font-weight: 600; line-height: 1.45; color: #95600C; } .on-dark .th-kb.th-kb { color: #FFD08A; }
 </style>
 </helmet>
 
@@ -2263,7 +2264,7 @@ body:has(.pb) .app-toast { top: calc(12px + env(safe-area-inset-top, 0px)); bott
         <label style="display: block; font-size: 12.5px; font-weight: 600; color: rgba(255,255,255,.75); margin-bottom: 7px;">รหัสพนักงาน / Username</label>
         <div style="position: relative; margin-bottom: 16px;">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" style="position: absolute; left: 14px; top: 50%; transform: translateY(-50%);"><circle cx="12" cy="8" r="4" stroke="#5C6D7B" stroke-width="1.8"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0" stroke="#5C6D7B" stroke-width="1.8" stroke-linecap="round"/></svg>
-          <input type="text" value="{{ loginUser }}" onInput="{{ setLoginUser }}" placeholder="กรอก username" autocomplete="username" style="width: 100%; height: 50px; border: 1.5px solid #DBE4EB; border-radius: 12px; padding: 0 14px 0 42px; font-size: 14.5px; color: #15242E; background: #fff; outline: none;">
+          <input type="text" value="{{ loginUser }}" onInput="{{ setLoginUser }}" placeholder="กรอก username" aria-label="รหัสพนักงาน" autocapitalize="none" spellcheck="false" autocomplete="username" style="width: 100%; height: 50px; border: 1.5px solid #DBE4EB; border-radius: 12px; padding: 0 14px 0 42px; font-size: 14.5px; color: #15242E; background: #fff; outline: none;">
         </div>
 
         <label style="display: block; font-size: 12.5px; font-weight: 600; color: rgba(255,255,255,.75); margin-bottom: 7px;">รหัสผ่าน</label>
@@ -3482,7 +3483,7 @@ class Component extends DCLogic {
   // and daysLeft shown in the alert banner could differ by ±1 from what
   // register/detail screens compute for the very same lot.
   // Must equal sw.js's CACHE_NAME suffix — .github/scripts/check-syntax.js fails the deploy if they differ.
-  get APP_VERSION() { return '3.3.6'; }
+  get APP_VERSION() { return '3.3.7'; }
   // Worked out once a minute: a single render asks for it hundreds of times, and
   // toLocaleString made that 85% of all the time spent drawing a screen.
   get TODAY() {
@@ -4050,7 +4051,7 @@ class Component extends DCLogic {
     clearTimeout(this._pubPinLockT); clearInterval(this._pubPinLockCountI); this._pubWant = null;
     this.setState(s => ({ pubOpenFlow: false, pubUsageConfirmOpen: false, ...(s.pubUsageDone ? { pubUsageDone: null, pubUsageHN: '', pubUsagePatient: '' } : {}) }));
   }
-  setPubPinInput(v) { this.setState({ pubPinInput: String(v).replace(/\D/g, ''), pubPinError: '' }); }
+  setPubPinInput(v) { this.setState({ pubPinInput: this._digits(v), pubPinError: /[^\d๐-๙]/.test(v) ? 'PIN เป็นตัวเลขเท่านั้น ถ้าพิมพ์ตัวเลขไม่ขึ้น ให้เปลี่ยนแป้นพิมพ์เป็นภาษาอังกฤษ' : '' }); }
   // A 4-8 digit numeric PIN (saveDeptPins()'s own validation range) has as
   // few as 10,000 possibilities — this page has no login, so with zero
   // attempt-limiting anyone who has merely SCANNED a box's (not-secret,
@@ -4144,7 +4145,7 @@ class Component extends DCLogic {
   _pubEdited() { this._pubTry = ''; this._pubUnhold('use'); }
   setPubUse(drugIdx, lotIdx, name, expiry, max, qty) {
     this._pubEdited();
-    const k = drugIdx + '_' + lotIdx, n = Math.max(0, Math.min(parseInt(String(qty).replace(/\D/g, ''), 10) || 0, max));
+    const k = drugIdx + '_' + lotIdx, n = Math.max(0, Math.min(parseInt(this._digits(qty), 10) || 0, max));
     this.setState(s => {
       const u = { ...s.pubUse };
       if (n) u[k] = { drugIdx, lotIdx, qty: n, name, expiry: expiry || '' }; else delete u[k];
@@ -7747,6 +7748,12 @@ ${parts.map(B => `<table class="m"><thead><tr><th>รายการยา</th>$
   }
   // one HN, one spelling: Thai digits and spaces would make the same patient look like two
   _hn(v) { return String(v || '').replace(/[๐-๙]/g, c => c.charCodeAt(0) - 0xE50).replace(/\s/g, ''); }
+  _digits(v) { return this._hn(v).replace(/\D/g, ''); }
+  // A keyboard left on Thai types "ๅ/-ภ" for 1234. In a password field nobody sees that:
+  // five "wrong" tries locked the account, or a new password was saved in Thai letters.
+  _thPw(v) { return /[\u0E00-\u0E7F]/.test(v || '') ? this._h('small', { className: 'th-kb', role: 'status' }, '⚠️ แป้นพิมพ์เป็นภาษาไทยอยู่ เปลี่ยนเป็นภาษาอังกฤษแล้วพิมพ์ใหม่') : null; }
+  // HN: only when every character is a digit key of the Thai layout ("ไม่ทราบ" is a real answer)
+  _thHn(v) { const x = String(v || '').trim(); return /^[ๅ\/\-ภถุึคตจ\d]+$/.test(x) && /[\u0E00-\u0E4F]/.test(x) ? this._h('small', { className: 'th-kb', role: 'status' }, '⚠️ แป้นพิมพ์เป็นภาษาไทยอยู่ ตัวเลข HN จึงไม่ถูกต้อง') : null; }
   // patient typed next to the usage on the return form; belongs to that box only
   _utWho(box) { const w = this.state.utWho; return w && w.box === box ? { hn: this._hn(w.hn), patient: w.patient.trim() } : {}; }
   _usageTotals(rows) {
@@ -10346,7 +10353,7 @@ td.l{text-align:left;padding-left:4px}
       value: st.loginPass,
       onInput: (e) => this.setState({ loginPass: e.target.value, loginError: '', loginWait: false }),
       onKeyUp: (e) => { this.capsCheck(e); if (e.key === 'Enter') this.doLogin(); },
-      placeholder: '••••••••',
+      placeholder: '••••••••', 'aria-label': 'รหัสผ่าน',
       autoComplete: 'current-password',
       style: { width: '100%', height: 50, border: '1.5px solid #DBE4EB', borderRadius: 12, padding: '0 46px 0 42px', fontSize: 14.5, color: '#15242E', background: '#fff', outline: 'none' },
     });
@@ -10360,7 +10367,8 @@ td.l{text-align:left;padding-left:4px}
         : '<svg width="19" height="19" viewBox="0 0 24 24" fill="none"><path d="M3 12s4-6 9-6 9 6 9 6-4 6-9 6-9-6-9-6z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="12" r="2.6" stroke="currentColor" stroke-width="1.8"/></svg>' },
     });
 
-    vals.capsWarnEl = st.capsOn ? h('div', { style: { display: 'flex', alignItems: 'center', gap: 7, fontSize: 12, color: '#95600C', marginTop: 2 } },
+    const _thLogin = this._thPw(st.loginPass) || this._thPw(st.loginUser);
+    vals.capsWarnEl = _thLogin ? h('div', { className: 'on-dark' }, _thLogin) : st.capsOn ? h('div', { style: { display: 'flex', alignItems: 'center', gap: 7, fontSize: 12.5, color: '#FFD08A', marginTop: 2 } },
       h('span', { dangerouslySetInnerHTML: { __html: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M12 4l7 7h-4v5H9v-5H5l7-7z" stroke="#EE8A2B" stroke-width="1.8" stroke-linejoin="round"/><rect x="9" y="18" width="6" height="2.6" rx="1" stroke="#EE8A2B" stroke-width="1.8"/></svg>' }, style: { display: 'flex' } }),
       h('span', null, 'Caps Lock เปิดอยู่')) : null;
 
@@ -10769,7 +10777,7 @@ td.l{text-align:left;padding-left:4px}
     // ===== Department PIN management (paperless usage logging) =====
     vals.deptPinInputsEl = h(React.Fragment, null, ...['ER', 'WARD', 'LR'].map(dept => h('label', { key: dept },
       h('span', null, this._placeChip(dept), ' ' + this.deptPlace(dept).th, h('em', { className: st.deptPinsSet[dept] ? 'ok' : '' }, st.deptPinsSet[dept] ? 'ตั้งไว้แล้ว' : 'ยังไม่ตั้ง')),
-      h('input', { type: 'text', inputMode: 'numeric', autoComplete: 'off', maxLength: 8, value: st.deptPinInputs[dept], placeholder: st.deptPinsSet[dept] ? 'กรอกใหม่เพื่อเปลี่ยน' : 'ตัวเลข 4-8 หลัก', onChange: (e) => this.setDeptPinInput(dept, e.target.value.replace(/\D/g, '')) }))));
+      h('input', { type: 'text', inputMode: 'numeric', autoComplete: 'off', maxLength: 8, value: st.deptPinInputs[dept], placeholder: st.deptPinsSet[dept] ? 'กรอกใหม่เพื่อเปลี่ยน' : 'ตัวเลข 4-8 หลัก', onChange: (e) => this.setDeptPinInput(dept, this._digits(e.target.value)) }))));
     vals.saveDeptPins = () => this.saveDeptPins();
     vals.deptPinMsg = st.deptPinMsg;
     vals.deptPinMsgColor = st.deptPinMsgOk ? '#0B6E59' : '#B42121';
@@ -11004,7 +11012,7 @@ td.l{text-align:left;padding-left:4px}
           !isOut ? null : h('div', { className: 'pu-f' }, h('h3', null, 'บันทึกการใช้ยา'),
             !verified ? h('button', { type: 'button', className: 'pu-pin', onClick: () => this.pubWrite() }, h('b', null, `ใส่ PIN ของ ${pubBox.dept || 'หน่วยงาน'}`), h('span', null, 'เพื่อกรอก HN และดูรายการที่บันทึกไว้'))
             : h(React.Fragment, null,
-              h('div', { className: 'pu-k' }, h('label', { htmlFor: 'pbHn' }, 'HN ผู้ป่วย'), h('input', { id: 'pbHn', className: noHn ? 'bad' : '', 'aria-invalid': noHn, inputMode: 'numeric', autoComplete: 'off', value: st.pubUsageHN, onChange: e => this.setPubUsageHN(e.target.value) })),
+              h('div', { className: 'pu-k' }, h('label', { htmlFor: 'pbHn' }, 'HN ผู้ป่วย'), h('input', { id: 'pbHn', className: noHn ? 'bad' : '', 'aria-invalid': noHn, inputMode: 'numeric', autoComplete: 'off', value: st.pubUsageHN, onChange: e => this.setPubUsageHN(e.target.value) }), this._thHn(st.pubUsageHN)),
               noHn ? msg : null,
               pts.length && !st.pubUsageHN ? h('div', { className: 'pb-pts', role: 'group', 'aria-label': 'ผู้ป่วยที่บันทึกไว้แล้วในรอบนี้' }, h('span', null, 'ผู้ป่วยเดิม'), ...pts.map(u => h('button', { key: u.hn, type: 'button', onClick: () => { this._pubEdited(); this.setState({ pubUsageHN: u.hn, pubUsagePatient: u.patientName || '', pubUsageMsg: '' }); } }, `HN ${u.hn}`))) : null,
               h('div', { className: 'pu-k' }, h('label', { htmlFor: 'pbPt' }, 'ชื่อผู้ป่วย'), h('input', { id: 'pbPt', placeholder: 'ถ้ามี', autoComplete: 'off', value: st.pubUsagePatient, onChange: e => this.setPubUsagePatient(e.target.value) })),
@@ -11349,14 +11357,14 @@ td.l{text-align:left;padding-left:4px}
               h('div', { className: 'ut-x' }, h('span', null, `มี ${have}`), h('span', { className: l.expiry && l.expiry < today ? 'bad' : '' }, l.expiry ? `หมดอายุ ${this.fmtISO(l.expiry)}` : 'ไม่มีวันหมดอายุ'), l.lot ? h('span', null, `#${l.lot}`) : null),
               have ? h('div', { className: 'ut-st' },
                 h('button', { type: 'button', 'aria-label': `ลด ${name}`, disabled: u <= 0, onClick: () => set(di, li, u - 1) }, '−'),
-                h('input', { 'aria-label': `จำนวนที่ใช้ ${name}`, type: 'text', inputMode: 'numeric', value: u, onFocus: e => e.target.select(), onChange: e => set(di, li, Math.min(have, parseInt(e.target.value.replace(/\D/g, '') || '0', 10))) }),
+                h('input', { 'aria-label': `จำนวนที่ใช้ ${name}`, type: 'text', inputMode: 'numeric', value: u, onFocus: e => e.target.select(), onChange: e => set(di, li, Math.min(have, parseInt(this._digits(e.target.value) || '0', 10))) }),
                 h('button', { type: 'button', 'aria-label': `เพิ่ม ${name}`, disabled: u >= have, onClick: () => set(di, li, Math.min(have, u + 1)) }, '+')) : null,
               h('div', { className: 'ut-r' }, !have ? 'ใช้หมดแล้ว' : u === have ? 'หมด' : `เหลือ ${have - u}`));
           }))))),
         Object.values(usage || {}).some(d => Object.values(d).some(q => q > 0)) ? (() => {
           const w = setWho ? who || { hn: '', patient: '' } : st.utWho && st.utWho.box === boxId ? st.utWho : { box: boxId, hn: '', patient: '' }, put = p => setWho ? setWho({ ...w, ...p }) : this.setState({ utWho: { ...w, ...p } });
           return h('div', { className: 'ut-who' },
-            h('label', null, 'HN ผู้ป่วย (ถ้าทราบ)', h('input', { inputMode: 'numeric', autoComplete: 'off', maxLength: 30, value: w.hn, onChange: e => put({ hn: e.target.value }) })),
+            h('label', null, 'HN ผู้ป่วย (ถ้าทราบ)', h('input', { inputMode: 'numeric', autoComplete: 'off', maxLength: 30, value: w.hn, onChange: e => put({ hn: e.target.value }) }), this._thHn(w.hn)),
             h('label', null, 'ชื่อผู้ป่วย (ถ้าทราบ)', h('input', { autoComplete: 'off', maxLength: 120, value: w.patient, onChange: e => put({ patient: e.target.value }) })));
         })() : null);
     };
@@ -12231,7 +12239,7 @@ td.l{text-align:left;padding-left:4px}
     const cpwTarget = st.changePwUsername ? (st.users || []).find(u => u.username === st.changePwUsername) : null;
     const _pwSelf = !!st.currentUser && st.currentUser.username === st.changePwUsername;
     const _pwField = (key, label, ph, first) => h('label', { className: 'pw-f' }, label,
-      h('input', { type: st.changePwShow ? 'text' : 'password', value: st[key], placeholder: ph, autoFocus: !!first, autoComplete: key === 'changePwOld' ? 'current-password' : 'new-password', onInput: e => this.setState({ [key]: e.target.value, changePwError: '' }) }));
+      h('input', { type: st.changePwShow ? 'text' : 'password', value: st[key], placeholder: ph, autoFocus: !!first, autoComplete: key === 'changePwOld' ? 'current-password' : 'new-password', onInput: e => this.setState({ [key]: e.target.value, changePwError: '' }) }), this._thPw(st[key]));
     const _pwClose = () => this.setState({ showChangePw: false, changePwOld: '', changePwNew: '', changePwConfirm: '', changePwError: '', changePwShow: false });
     vals.changePwModalEl = !st.showChangePw ? null : h('div', { className: 'rf-ov', style: { zIndex: 1200 }, onClick: _pwClose },
       h('form', { className: 'rf rv', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'เปลี่ยนรหัสผ่าน', onClick: e => e.stopPropagation(), onSubmit: e => { e.preventDefault(); this.saveChangePw(); } },
@@ -12277,7 +12285,7 @@ td.l{text-align:left;padding-left:4px}
     // add-user modal fields
     {
       const ed = st.editUser, set = f => e => this.setState({ [f]: e.target.value });
-      const field = (label, f, o) => h('label', { className: 'pw-f' }, label, h('input', { type: 'text', value: st[f], onInput: set(f), autoComplete: 'off', ...o }));
+      const field = (label, f, o) => h('label', { className: 'pw-f' }, label, h('input', { type: 'text', value: st[f], onInput: set(f), autoComplete: 'off', ...o }), f === 'nu_pass' ? this._thPw(st[f]) : null);
       const depts = ['ห้องยา', 'ER', 'WARD', 'LR'], wardless = st.nu_role === 'nurse' && !depts.slice(1).includes(st.nu_dept.trim().toUpperCase());
       vals.userDlgEl = !st.showAddUser ? null : h('div', { className: 'rf-ov', style: { zIndex: 1200 }, onClick: vals.closeAddUser },
         h('form', { className: 'rf rv', role: 'dialog', 'aria-modal': 'true', 'aria-label': ed ? 'แก้ไขผู้ใช้งาน' : 'เพิ่มผู้ใช้งาน', onClick: e => e.stopPropagation(), onSubmit: e => { e.preventDefault(); if (ed) this.saveEditUser(); else this.addUser(); } },

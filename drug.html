@@ -52,7 +52,7 @@
   .section h3{font-size:14.5px;margin:12px 0 7px;color:var(--grn);}.section h3.no{color:var(--red);}
   .section li{list-style:none;}
   .ind li{padding:7px 0;font-size:15px;font-weight:600;}.ind li+li{border-top:1px solid var(--line);}.ind small{display:block;font-size:13.5px;font-weight:400;color:var(--sub);}
-  .dose{display:grid;grid-template-columns:minmax(104px,30%) 1fr;font-size:15px;}
+  .dose{display:grid;grid-template-columns:minmax(118px,30%) 1fr;font-size:15px;}
   .dose dt,.dose dd{padding:10px 0;white-space:pre-line;overflow-wrap:anywhere;}
   .dose dt{padding-right:14px;font-weight:600;color:var(--sub);font-size:14px;}
   .dose dt~dt,.dose dt~dt+dd{border-top:1px solid var(--line);}
@@ -121,7 +121,7 @@ const DRUGS = {
       { label: 'Hypocalcemia\nNeonates', value: '200–800 mg/kg/day IV continuous infusion หรือแบ่งให้ 4 ครั้ง (Max 1 g/dose)' },
       { label: 'Hypocalcemia\nInfants/Children', value: '200–500 mg/kg/day IV continuous infusion หรือแบ่งให้ 4 ครั้ง (Max 2–3 g/dose)' },
       { label: 'Hypocalcemia\nAdult', value: 'IV 2–15 g/24 hr แบบ continuous infusion หรือแบ่งให้ 4 ครั้ง' },
-      { label: 'วิธีให้', value: 'IV เท่านั้น: Direct IV (over 5–10 min) หรือ Infusion (rate ≤50 mg/mL นานกว่า 1 hr)\nห้ามบริหารแบบ SC หรือ IM เพราะทำให้เนื้อเยื่อ/กล้ามเนื้อตาย' },
+      { label: 'วิธีให้', value: 'IV เท่านั้น: Direct IV (over 5–10 min) หรือ Infusion (rate ≤50 mg/mL นานกว่า 1 hr หรือไม่เกิน 120–240 mg/kg/hr หรือ 0.6–1.2 mEq/kg/hr)\nห้ามบริหารแบบ SC หรือ IM เพราะทำให้เนื้อเยื่อ/กล้ามเนื้อตาย' },
     ],
     compatible: ['SWI', 'D5W เท่านั้น — ห้ามผสมใน NSS จะทำให้ Ca ขับออกเร็ว'],
     incompatible: ['Bicarbonates', 'Carbonates', 'Phosphates', 'Sulfates', 'Clindamycin Phosphate', 'Amphotericin B'],
@@ -219,6 +219,7 @@ const DRUGS = {
       'แจ้งแพทย์เมื่อ: HR >100 หรือ <60/min หรือผู้ป่วยบ่นใจสั่น',
       'แจ้งแพทย์เมื่อ: BP <90/60 หรือ >140/100 mmHg',
       'การแก้ไข Severe alkalosis: หยุดยา อาจให้ Calcium Gluconate',
+      'การแก้ไข Hypernatremia: ให้ยาขับปัสสาวะและน้ำ',
       'การแก้ไข Tetany: Calcium Gluconate | ภาวะชัก: Diazepam 0.1–0.25 mg/kg/dose',
     ],
     pregnancy: 'C',
@@ -450,10 +451,13 @@ const DRUGS = {
       { label: 'VT มีชีพจร', en: 'Stable Ventricular Tachycardia', icon: '💓' },
     ],
     doses: [
-      { label: 'Cardiac arrest', value: 'IV push 300 mg + D5W 20–30 mL ช้าๆ 3–5 นาที; ซ้ำ 150 mg ใน 5 นาที; Max 2.1 g/24 hr' },
+      { label: 'Cardiac arrest', value: 'IV push 300 mg + D5W 20–30 mL ช้าๆ 3–5 นาที; ซ้ำ 150 mg + D5W 20–30 mL ภายใน 5 นาที; Max 2.1 g/24 hr' },
       { label: 'Stable VT Rapid', value: '150 mg/3 mL (1 amp) + D5W 100 mL IV drip 30 mg/min (~10 นาที)' },
+      { label: 'การผสม 900 mg', value: 'หลัง Rapid phase ให้ยา 900 mg (ผสม 6 amp = 18 mL ใน D5W 500 mL) โดยแบ่งการให้เป็น 2 ช่วง คือ Slow และ Maintenance' },
       { label: 'Stable VT Slow', value: '360 mg ใน D5W 200 mL IV drip 6 ชม. (33 mL/hr)' },
       { label: 'Stable VT Maint.', value: '540 mg ใน D5W 300 mL IV drip 18 ชม. (17 mL/hr)' },
+      { label: 'หลัง 24 ชม. แรก', value: 'ให้ Maintenance ต่อจนอาการผู้ป่วยดีขึ้น\nอาจให้ infusion เสริมเมื่อมี recurrent arrhythmia ครั้งละ 150 mg ซ้ำได้ทุก 10 นาที หรือตามความจำเป็น แต่ไม่เกินขนาดสูงสุดวันละ 2.2 g' },
+      { label: 'ตับ/ไตผิดปกติ', value: 'ไม่ต้องปรับขนาดยา' },
       { label: 'ความเข้มข้น', value: '≤2 mg/mL (>2 mg/mL ใช้ขวดแก้วเท่านั้น; max 6 mg/mL)' },
     ],
     compatible: ['D5W เท่านั้น'],
