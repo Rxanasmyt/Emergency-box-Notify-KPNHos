@@ -77,12 +77,14 @@ function boxRow(s) {
 }
 const chunk = (a, n) => a.length ? [a.slice(0, n), ...chunk(a.slice(n), n)] : [];
 
-function buildDaily({ rows, summaries, full, dateText }) {
+const bytes = x => Buffer.byteLength(JSON.stringify(x)); // LINE counts bytes: a Thai letter is 3
+function buildDaily(d, max = ROWS) {
+  const { rows, summaries, full, dateText } = d;
   const ready = summaries.filter(s => s.stage === 'verified').length, all = summaries.length, stock = summaries.filter(s => s.stage === 'verified' && !s.isOut).length;
   const urgent = rows.filter(r => r.items[0].tone === 'bad').length;
   const title = rows.length ? `งานวันนี้ ${rows.length} กล่อง` : 'วันนี้ไม่มีงานค้าง';
   const lead = rows.length ? (urgent ? `ด่วน ${urgent} กล่อง แตะรายการเพื่อเปิดในแอป` : 'ไม่มีงานด่วน แตะรายการเพื่อเปิดในแอป') : 'ทุกกล่องตรวจสอบแล้ว ไม่มียาที่ต้องเปลี่ยน';
-  const shown = rows.length > ROWS + 1 ? rows.slice(0, ROWS) : rows, more = rows.slice(shown.length);
+  const shown = rows.length > max + 1 || max < ROWS ? rows.slice(0, max) : rows, more = rows.slice(shown.length);
   const where = {};
   summaries.forEach(s => { const p = s.isOut ? s.dept || 'หน่วยงาน' : 'ห้องยา'; where[p] = (where[p] || 0) + 1; });
   const places = Object.keys(where).sort((a, b) => (a === 'ห้องยา' ? 0 : 1) - (b === 'ห้องยา' ? 0 : 1) || a.localeCompare(b, 'th'));
@@ -102,13 +104,14 @@ function buildDaily({ rows, summaries, full, dateText }) {
     ] },
     footer: { type: 'box', layout: 'vertical', paddingAll: '12px', contents: [L.button('เปิดแอป', L.link())] },
   };
+  if (max > 2 && bytes(first) > 29000) return buildDaily(d, max - 1); // one page may have 30 KB
   const pages = full ? chunk(summaries, 10) : [];
   const bubbles = [first, ...pages.slice(0, 9).map((p, i) => ({
     type: 'bubble', size: 'mega',
     header: { type: 'box', layout: 'vertical', backgroundColor: '#14506E', paddingAll: '18px', contents: [L.text(`สถานะทุกกล่อง${pages.length > 1 ? ` (${i + 1}/${pages.length})` : ''}`, { size: 'lg', weight: 'bold', color: '#FFFFFF' })] },
     body: { type: 'box', layout: 'vertical', paddingAll: '16px', paddingTop: '6px', contents: p.flatMap((s, j) => [...(j ? [line] : []), boxRow(s)]) },
   }))];
-  while (bubbles.length > 1 && JSON.stringify(bubbles).length > 48000) bubbles.pop(); // LINE refuses a card over 50 KB
+  while (bubbles.length > 1 && bytes(bubbles) > 48000) bubbles.pop(); // LINE refuses a card over 50 KB
   const plain = [`${title} (${dateText})`, ...rows.map(r => `• ${r.boxId} (${r.place}): ${r.items.map(x => x.title + (x.detail ? ` (${x.detail.replace(/\n/g, ', ')})` : '')).join(' / ')}`), `กล่องพร้อมใช้งาน ${ready} จาก ${all}`, L.link()].join('\n');
   return {
     // what the phone shows before the chat is opened

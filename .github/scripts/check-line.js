@@ -29,8 +29,8 @@ function problems(card) {
     (n.contents || []).forEach(walk);
   };
   walk(card);
-  (card.type === 'carousel' ? card.contents : [card]).forEach(b => { if (JSON.stringify(b).length > 30000) bad.push('page over 30 KB'); });
-  if (JSON.stringify(card).length > 50000) bad.push('card over 50 KB');
+  (card.type === 'carousel' ? card.contents : [card]).forEach(b => { if (Buffer.byteLength(JSON.stringify(b)) > 30000) bad.push('page over 30 KB'); });
+  if (Buffer.byteLength(JSON.stringify(card)) > 50000) bad.push('card over 50 KB');
   return bad;
 }
 
@@ -48,6 +48,8 @@ function samples() {
     'daily, quiet': daily({}, [box('EB-1')], true),
     'daily, 60 boxes': daily({}, Array.from({ length: 60 }, (_, i) => box(`กล่องยาสำรอง ${i}`, { stage: 'none', retDate: t })), true),
   };
+  const many = Array.from({ length: 24 }, (_, i) => box(`กล่องยาสำรอง ${i}`, { isOut: true, dept: 'WARD', dispense: day(-40) })), long = 'ซีลขาด ยาแตกเสียหาย จำนวนยาไม่ครบ '.repeat(6);
+  out['daily, 24 boxes with everything'] = daily({ expiry: many.flatMap(b => [lot(b.boxId, -3, true), { ...lot(b.boxId, 3, true), drugName: 'Amiodarone hydrochloride 150mg/3ml', actionStatus: 'again' }]), opened: many.map(b => ({ boxId: b.boxId, openedAt: t, actionStatus: 'none', daysUnresolved: 1, noUsage: true })), problems: many.map(b => ({ boxId: b.boxId, text: long, actionStatus: 'none', daysUnresolved: 2 })) }, many, true);
   for (const r of [ready, [], null]) for (const qty of ['0', '3']) {
     out[`opened ${qty} ${r && r.length}`] = B('usage-alert')({ ...who, drugName: 'A inj. × 2, B inj. × 1', qty, ready: r });
     out[`problem ${qty} ${r && r.length}`] = B('problem-alert')({ ...who, problem: 'ซีลขาด', by: qty === '0' ? '' : 'ผู้ตรวจ', ready: r });

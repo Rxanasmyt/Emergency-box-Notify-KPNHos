@@ -29,6 +29,7 @@
 #boot img{width:84px;height:84px}#boot i{display:block;width:150px;height:4px;border-radius:2px;overflow:hidden;background:rgba(255,255,255,.2)}#boot i::after{content:'';display:block;width:40%;height:100%;border-radius:2px;background:#6FE3C0;animation:bootbar 1.3s ease-in-out infinite}
 @keyframes bootbar{0%{transform:translateX(-100%)}100%{transform:translateX(250%)}}#boot p{margin:0;font-weight:400;font-size:15px}#boot button{min-height:46px;padding:0 24px;border:0;border-radius:12px;background:#fff;color:#14506E;font:inherit;cursor:pointer}#boot [hidden]{display:none}
 body:has(#dc-root) #boot{display:none}html.resuming body #boot{display:flex;z-index:2000}@media (prefers-reduced-motion:reduce){#boot i::after{width:100%;animation:none}}
+@media (max-width: 480px) { .lg-id .eb-chips { grid-template-columns: repeat(2, 1fr) !important; } }
 </style>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Emergency Box Management & Alert System</title>
@@ -3470,7 +3471,7 @@ class Component extends DCLogic {
   // and daysLeft shown in the alert banner could differ by ±1 from what
   // register/detail screens compute for the very same lot.
   // Must equal sw.js's CACHE_NAME suffix — .github/scripts/check-syntax.js fails the deploy if they differ.
-  get APP_VERSION() { return '3.3.1'; }
+  get APP_VERSION() { return '3.3.2'; }
   // Worked out once a minute: a single render asks for it hundreds of times, and
   // toLocaleString made that 85% of all the time spent drawing a screen.
   get TODAY() {
@@ -4210,8 +4211,13 @@ class Component extends DCLogic {
     let pat = (this.state.ghPAT || '').trim();
     try { for (let i = 0; i < 2 && !pat; i++) pat = await window.EB_Notify.loadGithubPAT(); } catch (_) {}
     if (!pat) return null; // LINE is not set up
+    let refused = false;
     for (let i = 0; i < 2; i++) {
-      if (i) await new Promise(ok => setTimeout(ok, 300));
+      if (i) {
+        await new Promise(ok => setTimeout(ok, 300));
+        // refused: the admin may have put in a new token since this screen logged in
+        if (refused) try { const now = await window.EB_Notify.loadGithubPAT(); if (now && now !== pat) { pat = now; if (this.state.authed) this.setState({ ghPAT: now }); } } catch (_) {}
+      }
       try {
         const res = await fetch(`https://api.github.com/repos/Rxanasmyt/Emergency-box-Notify-KPNHos/actions/workflows/${file}/dispatches`, {
           method: 'POST', keepalive: true, signal: this._giveUp(15000),
@@ -4219,6 +4225,7 @@ class Component extends DCLogic {
           body: JSON.stringify({ ref: 'claude/eloquent-heisenberg-vqrypu', inputs }),
         });
         if (res.ok) return true;
+        refused = res.status === 401 || res.status === 403 || res.status === 404;
         console.warn(`[LINE] ${file} refused:`, res.status);
       } catch (e) { console.warn(`[LINE] ${file} error:`, e.message); }
     }
@@ -7337,21 +7344,23 @@ footer{margin-top:26px;display:flex;gap:40px;font-size:14px}@media print{button{
   // what is in every box right now, page 2 a blank form to copy in afterwards.
   printFallback() {
     const names = [...new Set([...this.DRUGS.map(d => d.name), ...this.BOXES.flatMap(b => ((this.BOX_DRUGS || {})[b.id] || []).map(d => d.name))])];
-    const two = (iso) => { const d = this.parse(iso); return d ? `${d.getDate()} ${this.TH_MONTHS[d.getMonth()]} ${String(d.getFullYear() + 543).slice(-2)}` : ''; };
     const at = (b) => b.dispense && !b.receiver ? `อยู่ที่ ${b.dept || '—'}` : { verified: 'พร้อมจ่าย', prepared: 'รอตรวจสอบ', none: b.rejectedAt ? 'ถูกตีกลับ' : 'รอจัดเตรียม' }[this._regStage(b)];
     const exp = (b) => this.boxExpiryISO(b.id, this.BOX_DRUGS);
-    const row = (t, f) => `<tr class="k"><th>${t}</th>${this.BOXES.map(b => `<td>${this._esc(f(b) || '—')}</td>`).join('')}</tr>`;
+    const row = (t, f, B) => `<tr class="k"><th>${t}</th>${B.map(b => `<td>${this._esc(f(b) || '—')}</td>`).join('')}</tr>`;
     const cell = (b, n) => {
       const d = ((this.BOX_DRUGS || {})[b.id] || []).find(x => x.name === n);
       if (!d) return '<td>—</td>';
       const lots = (d.lots || []).filter(l => l.qty > 0);
-      return `<td>${lots.length ? lots.map(l => `<b>${l.qty}</b> ${l.expiry ? two(l.expiry) : 'ไม่มีวันที่'}`).join('<br>') : '<b>หมด</b>'}</td>`;
+      return `<td>${lots.length ? lots.map(l => `<b>${l.qty}</b><i>${l.expiry ? this._dNum(l.expiry) : 'ไม่มีวันที่'}</i>`).map(x => `<div>${x}</div>`).join('') : '<b>หมด</b>'}</td>`;
     };
     const had = new Set(this._drugCatalog().filter(d => d.had).map(d => d.name));
     const blank = (n, c) => Array.from({ length: n }, () => `<tr>${'<td></td>'.repeat(c)}</tr>`).join('');
-    this._printSheet('ใบสำรองกล่องยาฉุกเฉิน ใช้เมื่อระบบขัดข้อง', `<style>@page{size:A4 landscape;margin:9mm}table{font-size:11.5px;line-height:1.35;table-layout:fixed}th,td{padding:4px 5px}.m th:first-child{width:15%}.k td{font-weight:700}.w td{height:30px}h2{font-size:16px;margin:0 0 4px}.p2{break-before:page;padding-top:4px}.p2 p{margin:0 0 8px;font-size:13px}</style>
-<table class="m"><thead><tr><th>รายการยา</th>${this.BOXES.map(b => `<th>${this._esc(b.id)}</th>`).join('')}</tr></thead><tbody>${row('สถานะ', at)}${row('ส่งคืนภายใน', b => exp(b) ? two(this.returnDateISO(exp(b))) : '')}${names.map(n => `<tr><th>${this._esc(n)}${had.has(n) ? ' (HAD)' : ''}</th>${this.BOXES.map(b => cell(b, n)).join('')}</tr>`).join('')}</tbody></table>
-<p style="font-size:12px;margin:8px 0 0">ตัวหนาคือจำนวน ตามด้วยวันหมดอายุ (วัน เดือน ปี พ.ศ.) ข้อมูล ณ เวลาที่พิมพ์ด้านบน ควรพิมพ์ใหม่ทุกสัปดาห์</p>
+    // more than 10 boxes side by side can not be read: the rest goes into another table
+    const N = this.BOXES.length, per = Math.ceil(N / Math.ceil(N / 10)), parts = [];
+    for (let i = 0; i < N; i += per) parts.push(this.BOXES.slice(i, i + per));
+    this._printSheet('ใบสำรองกล่องยาฉุกเฉิน ใช้เมื่อระบบขัดข้อง', `<style>@page{size:A4 landscape;margin:9mm}table{font-size:11.5px;line-height:1.35;table-layout:fixed}th,td{padding:4px 5px}.m th:first-child{width:13%}.m td{padding:4px 3px}.m+.m{break-before:page}.m th,.m td{overflow-wrap:anywhere}.m td b{display:inline-block;min-width:18px;margin-right:3px;padding-right:3px;border-right:1px solid #777;font-size:13px;text-align:right}.m td i{font-style:normal;font-size:11px;white-space:nowrap}.k td{font-weight:700}.w td{height:30px}h2{font-size:16px;margin:0 0 4px}.p2{break-before:page;padding-top:4px}.p2 p{margin:0 0 8px;font-size:13px}</style>
+${parts.map(B => `<table class="m"><thead><tr><th>รายการยา</th>${B.map(b => `<th>${this._esc(b.id)}</th>`).join('')}</tr></thead><tbody>${row('สถานะ', at, B)}${row('ส่งคืนภายใน (พ.ศ.)', b => exp(b) ? this._dNum(this.returnDateISO(exp(b)), 543) : '', B)}${names.filter(n => parts.length < 2 || B.some(b => ((this.BOX_DRUGS || {})[b.id] || []).some(d => d.name === n))).map(n => `<tr><th>${this._esc(n)}${had.has(n) ? ' (HAD)' : ''}</th>${B.map(b => cell(b, n)).join('')}</tr>`).join('')}</tbody></table>`).join('')}
+<p style="font-size:12px;margin:8px 0 0">ตัวหนาหน้าเส้นคือจำนวน หลังเส้นคือวันหมดอายุเป็น ค.ศ. เหมือนบนหลอดยา ข้อมูล ณ เวลาที่พิมพ์ด้านบน ควรพิมพ์ใหม่ทุกสัปดาห์</p>
 <div class="p2"><h2>แบบบันทึกชั่วคราว</h2><p>เขียนทุกครั้งที่จ่าย รับคืน หรือใช้ยาระหว่างระบบขัดข้อง เมื่อระบบกลับมาแล้วให้กรอกย้อนหลังในแอปตามวันที่จริง แล้วทำเครื่องหมายช่องสุดท้าย</p>
 <table class="w"><thead><tr><th style="width:9%">วันที่</th><th style="width:7%">เวลา</th><th style="width:7%">กล่อง</th><th style="width:13%">จ่าย / รับคืน / ใช้ยา</th><th style="width:9%">หน่วยงาน</th><th>ยาที่ใช้และจำนวน</th><th style="width:10%">HN</th><th style="width:15%">ผู้บันทึก</th><th style="width:8%">ลงแอปแล้ว</th></tr></thead><tbody>${blank(15, 9)}</tbody></table></div>`);
   }

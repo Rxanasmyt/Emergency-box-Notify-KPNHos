@@ -1,4 +1,4 @@
-const CACHE_NAME = 'eb-notify-v3.3.1';
+const CACHE_NAME = 'eb-notify-v3.3.2';
 // Libraries and fonts never change under the same name. They live in their own
 // cache, which a new version of the app does not throw away.
 const LIB_CACHE = 'eb-lib-1';
@@ -36,10 +36,12 @@ self.addEventListener('fetch', event => {
   if (/\/(index\.html)?$/.test(url.pathname)) { event.respondWith(networkFirst(event.request, { cache: 'no-cache' }, './index.html')); return; }
   event.respondWith(networkFirst(event.request));
 });
+// Hosting answers a file it does not have with the app page (200): that must not be kept
+// as if it were the library or font.
 async function cacheFirst(request, name) {
   const cached = await caches.match(request);
   if (cached) return cached;
-  try { const r = await fetch(request); if (r.ok) { const c = await caches.open(name || CACHE_NAME); c.put(request, r.clone()); } return r; } catch(e) { return offlineFallback(); }
+  try { const r = await fetch(request); if (r.ok && !(r.headers.get('content-type') || '').includes('text/html')) { const c = await caches.open(name || CACHE_NAME); c.put(request, r.clone()); } return r; } catch(e) { return offlineFallback(); }
 }
 async function drugPage(request) {
   const c = await caches.open(CACHE_NAME), cached = await c.match('./drug.html');
