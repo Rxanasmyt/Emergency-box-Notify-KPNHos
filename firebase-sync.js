@@ -428,9 +428,15 @@ function syncBoxes(box){
 // on a connection that hangs, set()/update() neither succeeds nor fails, and the change
 // could land hours later (an old password or role coming back) with no audit entry.
 // For a function that gives the same result when it is run twice.
+// Without an answer it is run again after 2.5, 5, 10 and 20 s like _runTx: a password that
+// had been changed was reported as "not saved", and its owner kept trying the old one.
+// fn must read something first, so that a missing connection fails at once.
 function _plainTx(fn,quiet){
-  const slow=quiet?0:setTimeout(_slowMsg,7000);
-  return db.runTransaction(tx=>Promise.resolve(fn(tx))).finally(()=>clearTimeout(slow));
+  const slow=quiet?0:setTimeout(_slowMsg,7000);let sent=false;
+  const own=e=>/^[A-Z_]+$/.test((e&&e.code)||'');
+  const go=()=>db.runTransaction(tx=>Promise.resolve(fn(tx)).then(r=>{sent=true;return r;}));
+  const look=n=>e=>sent&&!own(e)&&n<(quiet?1:4)?new Promise(ok=>setTimeout(ok,(window.__ebRetry||2500)*2**n)).then(go).catch(look(n+1)):Promise.reject(e);
+  return go().catch(look(0)).catch(e=>{if(sent&&!own(e)&&e)e.unsure=true;throw e;}).finally(()=>clearTimeout(slow));
 }
 // Create a user. Two admins adding the same username at once: the second used to
 // overwrite the first one's password and role.
@@ -443,7 +449,7 @@ function syncUsers(user){
   return _runTx(ref,tx=>tx.get(ref).then(s=>{
     if(s.exists)throw _txErr('USER_EXISTS','username นี้มีอยู่แล้ว');
     tx.set(ref,data);
-  })).catch(err=>{console.error('[Sync] User write failed:',err.message);throw err;});
+  }),{sig:'user|'+JSON.stringify(data)}).catch(err=>{console.error('[Sync] User write failed:',err.message);throw err;});
 }
 // Change only the named fields of an EXISTING user, never the whole record, so a
 // late write can not bring back a deleted account or an old password/role/status.
@@ -476,7 +482,8 @@ function deleteUser(user){
   if(!db)return Promise.reject(new Error('no-db'));
   const docId=user.uid||user.username;
   if(!docId)return Promise.reject(new Error('deleteUser: missing uid and username'));
-  return _plainTx(tx=>{tx.delete(db.collection(C.users).doc(docId));}).catch(err=>{console.error('[Sync] User delete failed:',err.message);throw err;});
+  const ref=db.collection(C.users).doc(docId);
+  return _plainTx(tx=>tx.get(ref).then(()=>{tx.delete(ref);})).catch(err=>{console.error('[Sync] User delete failed:',err.message);throw err;});
 }
 // setUserRole/toggleUserStatus/deleteUser's "keep at least 1 active admin"
 // guard was previously a plain client-side count against state.users (a
@@ -530,6 +537,8 @@ function guardedAdminChangeTx(username,candidateUsernames,action,fields){
     });
     if(activeOthers===0){const err=new Error('ต้องมีแอดมินที่ใช้งานได้อย่างน้อย 1 คนเสมอ');err.code='LAST_ADMIN';throw err;}
     if(action==='delete')tx.delete(userRef);
+    // deleted on another device meanwhile: writing would leave an account with only a role
+    else if(!snaps.find(x=>x.id===username).exists)throw _txErr('NO_USER','ไม่พบบัญชีนี้แล้ว อาจถูกลบไปจากเครื่องอื่น');
     else tx.set(userRef,fields,{merge:true});
   })).catch(err=>{if(err.code!=='LAST_ADMIN')console.error('[Sync] guardedAdminChangeTx failed:',err.message);throw err;});
 }
@@ -717,7 +726,7 @@ function saveBoxStdTx(boxId,{create,expect,drugs,fields,had,others}){
     tx.set(dr(boxId),{boxId,drugs,updatedAt:at},{merge:true});
     if(fields||!create)tx.set(boxRef,{...fields,...(create?{}:{undoRet:null})},{merge:true});
     rest.forEach((s,i)=>{const l=s.exists&&s.data().drugs;if(Array.isArray(l))tx.set(dr(ids[i]),{drugs:l.map(d=>d&&Object.prototype.hasOwnProperty.call(had,d.name)?{...d,had:had[d.name]}:d),updatedAt:at},{merge:true});});
-  })).catch(err=>{if(!err.code||!/^(BOX_|DRUGS_)/.test(err.code))console.error('[Sync] saveBoxStdTx failed:',err.message);throw err;});
+  }),{sig:'std|'+JSON.stringify([boxId,drugs,{...fields,stdAt:0},had||0])}).catch(err=>{if(!err.code||!/^(BOX_|DRUGS_)/.test(err.code))console.error('[Sync] saveBoxStdTx failed:',err.message);throw err;});
 }
 // Out of use / back in use. Either way the box has to be prepared and verified again.
 function setBoxRetiredTx(boxId,retired){
@@ -727,7 +736,7 @@ function setBoxRetiredTx(boxId,retired){
     if(!s.exists)throw _txErr('BOX_GONE','box missing');
     const b=s.data();if(b.dispense&&!b.receiver)throw _txErr('BOX_OUT','box is out');
     tx.update(ref,{retired:!!retired,preparedAt:'',registeredAt:'',checker:'',prepStartedAt:'',verifyStartedAt:'',rejectedAt:'',rejectedReason:'',rejectedItems:[]});
-  }));
+  }),{sig:'off|'+boxId+'|'+!!retired});
 }
 // The name is the record id, so a new name is a new record: box and drugs are
 // copied, the old record stays (history, old QR) and points to the new one. The
@@ -743,7 +752,7 @@ function renameBoxTx(oldId,newId){
     const drugs=((od.exists&&od.data().drugs)||[]).map(x=>x&&typeof x==='object'?{...x,verified:false}:x);
     tx.set(b(newId),{...o,...clear});tx.set(d(newId),{boxId:newId,drugs,updatedAt:at});
     tx.update(b(oldId),{...clear,retired:true,renamedTo:newId});
-  }));
+  }),{sig:'name|'+oldId+'|'+newId});
 }
 // Dispensed or returned the wrong box: which correction is possible now.
 // why: '' = possible, 'opened'/'checked' = the ward already has it in its hands,
@@ -1198,11 +1207,13 @@ function listenKpiEvents(fromISO,toISO,cb){
 // Admin's manual log of audit-trail investigations (KPI 4.2 — a system
 // cannot auto-detect whether an investigation was "successful", so this is a
 // deliberately simple hand-entered record, append-only like the rest).
+const _inv={};
 function logKpiInvestigation(entry){
   if(!db)return Promise.reject(new Error('no-db'));
-  const ref=db.collection(C.kpiInvestigations).doc();
+  // pressed again after "no answer": the same record, not a second one
+  const k=JSON.stringify(entry),ref=_inv[k]||(_inv[k]=db.collection(C.kpiInvestigations).doc());
   // append-only: a repeat after a lost answer must not write the same record again
-  return _plainTx(tx=>tx.get(ref).then(s=>{if(!s.exists)tx.set(ref,{...entry,createdAt:firebase.firestore.FieldValue.serverTimestamp()});})).catch(err=>{console.warn('[Sync] KPI investigation write failed:',err.message);throw err;});
+  return _plainTx(tx=>tx.get(ref).then(s=>{if(!s.exists)tx.set(ref,{...entry,createdAt:firebase.firestore.FieldValue.serverTimestamp()});})).then(()=>{delete _inv[k];}).catch(err=>{console.warn('[Sync] KPI investigation write failed:',err.message);throw err;});
 }
 function fetchKpiInvestigations(fromISO,toISO){
   if(!db)return Promise.reject(new Error('no-db'));
@@ -1279,7 +1290,7 @@ function _stepTx(ref,keys,patch,same,quiet){
     if(cur)['action','ackBy','ackAt','resolvedBy','resolvedAt','readyAt'].forEach(k=>{if(p[k]==='')delete p[k];});
     tx.set(ref,{...keys,...p,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
     return{};
-  }),{quiet});
+  }),{quiet,sig:'step|'+ref.path+'|'+JSON.stringify({...patch,ackAt:0,readyAt:0,resolvedAt:0,firstSeenAt:0})});
 }
 function syncExpiryAction(boxId,drugName,expiry,patch){
   if(!db)return Promise.reject(new Error('no-db'));
@@ -1342,7 +1353,8 @@ function getDeptPins(){
 }
 function syncDeptPins(pins){
   if(!db)return Promise.reject(new Error('no-db'));
-  return _plainTx(tx=>{tx.set(db.collection(C.appSettings).doc('dept_pins'),pins,{merge:true});})
+  const ref=db.collection(C.appSettings).doc('dept_pins');
+  return _plainTx(tx=>tx.get(ref).then(()=>{tx.set(ref,pins,{merge:true});}))
     .catch(err=>{console.error('[Sync] syncDeptPins failed:',err.message);throw err;});
 }
 // Every collection, straight from the server: {collection:{id:fields}}. Password

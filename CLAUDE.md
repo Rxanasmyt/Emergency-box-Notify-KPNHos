@@ -1017,3 +1017,10 @@ Direct request, after the admin shared a screenshot of a different hospital app'
   3. `box.op` only knew the LAST save, so a colleague's save in between made the first one unrecognisable: no audit entry, and "changed on another device" for one's own save. `_runTx` also keeps `box.ops`, the last 8 marks. Ignore both fields when comparing boxes.
   4. Without an answer `_runTx` looks again after 2.5, 5, 10 and 20 s (once on the QR page and for background marks). If there is still none, the error has `unsure` and the text says it may have been saved, check first.
   5. Corrections asked for/answered and the acknowledgement of a problem have a `sig` too. A new box transaction that reads the box must do so through `tx.get`, which is where `ops` is picked up.
+- **v3.2.8 — account, PIN and acknowledgement saves whose answer got lost; KPI cards checked against a model.** Where this disagrees with older notes above, this wins:
+  1. `_plainTx` looks again after 2.5, 5, 10 and 20 s like `_runTx` and marks the error `unsure`. Before, a changed password could be reported as "not saved" and its owner kept trying the old one. Its function must READ something first, so that a missing connection still fails at once.
+  2. `_stepTx`, new users, standard lists, renaming and taking out of use have a `sig`: pressing again after "no answer" used to be refused with one's own first save ("already done by …", "name in use"), without an audit entry or the LINE message. A KPI investigation pressed again keeps its id.
+  3. **`_failText(err, text)`** is the text for a failed save: it says "may have been saved, check first" when `err.unsure`. Use it in every new `catch` of a user action.
+  4. `guardedAdminChangeTx` refuses (`NO_USER`) when the account was deleted meanwhile; it left an account with only a role.
+  5. After changing one's own password the next reload keeps the login (`_sessK`).
+  6. The KPI cards agree with an independent model over random events, all presets, past fiscal year, custom ranges and the comparison with the previous period. Repeat that after changing `_kpiCards`, `_kpiNums` or `_kpiPrevRange`.

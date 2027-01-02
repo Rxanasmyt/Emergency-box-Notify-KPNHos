@@ -3470,7 +3470,7 @@ class Component extends DCLogic {
   // and daysLeft shown in the alert banner could differ by ±1 from what
   // register/detail screens compute for the very same lot.
   // Must equal sw.js's CACHE_NAME suffix — .github/scripts/check-syntax.js fails the deploy if they differ.
-  get APP_VERSION() { return '3.2.7'; }
+  get APP_VERSION() { return '3.2.8'; }
   // Worked out once a minute: a single render asks for it hundreds of times, and
   // toLocaleString made that 85% of all the time spent drawing a screen.
   get TODAY() {
@@ -3869,7 +3869,7 @@ class Component extends DCLogic {
       this.flash(r.already ? `${r.ack.by} รับทราบไว้แล้ว` : `รับทราบปัญหาของ ${boxId} แล้ว หน่วยงานจะเห็นบนหน้า QR`);
       return true;
     } catch (e) {
-      this.flash(e && e.code === 'CHECK_CHANGED' ? e.message : 'รับทราบไม่สำเร็จ — ตรวจสอบการเชื่อมต่ออินเทอร์เน็ต');
+      this.flash(e && e.code === 'CHECK_CHANGED' ? e.message : this._failText(e, 'รับทราบไม่สำเร็จ — ตรวจสอบการเชื่อมต่ออินเทอร์เน็ต'));
       return false;
     } finally { this._ackingCheck = false; }
   }
@@ -4021,7 +4021,7 @@ class Component extends DCLogic {
       this.BOXES = this.BOXES.map(b => b.id === boxId ? { ...b, fix: r.fix } : b);
       this.logAction({ cat: 'usage', action: 'ยืนยันว่ารายการใช้ยาถูกต้อง', eb: boxId, dept: (this.BOXES.find(b => b.id === boxId) || {}).dept || '—', drug: `${x.drug} × ${x.qty}` });
       this.flash('ยืนยันรายการเดิมแล้ว หน่วยงานจะเห็นบนหน้า QR');
-    } catch (e) { this.flash(e && e.code === 'ALREADY' ? '⚠️ ' + e.message : '⚠️ บันทึกไม่สำเร็จ — ตรวจสอบการเชื่อมต่ออินเทอร์เน็ตแล้วลองใหม่'); }
+    } catch (e) { this.flash(e && e.code === 'ALREADY' ? '⚠️ ' + e.message : this._failText(e, '⚠️ บันทึกไม่สำเร็จ — ตรวจสอบการเชื่อมต่ออินเทอร์เน็ตแล้วลองใหม่')); }
     finally { this._keepingFix = false; }
   }
   closePubUsageFlow() {
@@ -5921,7 +5921,7 @@ class Component extends DCLogic {
       // the live listener already delivers the new row; adding it here too showed it twice
       this.setState(() => ({ kpiInvDate: '', kpiInvDesc: '', kpiInvOutcome: '', kpiInvMsg: 'บันทึกแล้ว' }));
     } catch (err) {
-      this.setState({ kpiInvMsg: 'บันทึกไม่สำเร็จ — ตรวจสอบการเชื่อมต่ออินเทอร์เน็ต' });
+      this.setState({ kpiInvMsg: this._failText(err, 'บันทึกไม่สำเร็จ — ตรวจสอบการเชื่อมต่ออินเทอร์เน็ต') });
     } finally { this._savingAct = false; }
   }
   // Closes the loop on a near-expiry/expired LINE alert: acknowledge it was
@@ -5966,7 +5966,7 @@ class Component extends DCLogic {
       this.flash(r && r.taken ? this._takenText(r.taken) : `รับทราบแจ้งเตือน ${a.boxId} · ${a.drugName} แล้ว`);
       return true;
     } catch (err) {
-      this.flash('⚠️ บันทึกการรับทราบไม่สำเร็จ — ตรวจสอบการเชื่อมต่ออินเทอร์เน็ต');
+      this.flash(this._failText(err, '⚠️ บันทึกการรับทราบไม่สำเร็จ — ตรวจสอบการเชื่อมต่ออินเทอร์เน็ต'));
       return false; // ackTask() must not tick a row whose write failed
     }
   }
@@ -6007,7 +6007,7 @@ class Component extends DCLogic {
       // never report a resolution that didn't actually save.
       this._triggerResolutionAlert('expiry', m.boxId, m.drugName, action, (m.note || '').trim(), this.state.currentUser.name);
     } catch (err) {
-      this.setState({ expiryActionModalError: '⚠️ บันทึกไม่สำเร็จ — ตรวจสอบการเชื่อมต่ออินเทอร์เน็ต' });
+      this.setState({ expiryActionModalError: this._failText(err, '⚠️ บันทึกไม่สำเร็จ — ตรวจสอบการเชื่อมต่ออินเทอร์เน็ต') });
     } finally { this._savingAct = false; }
   }
   // Closes the loop on the real-time "box opened" LINE alert (usage-alert.yml,
@@ -6034,7 +6034,7 @@ class Component extends DCLogic {
       this.flash(r && r.taken ? this._takenText(r.taken) : ready ? `แจ้งแล้วว่ากล่องใหม่พร้อมแลกกับ ${box.id} หน่วยงานเห็นบนหน้า QR` : `รับทราบการเปิดใช้งาน ${box.id} แล้ว`);
       return true;
     } catch (err) {
-      this.flash('⚠️ บันทึกการรับทราบไม่สำเร็จ — ตรวจสอบการเชื่อมต่ออินเทอร์เน็ต');
+      this.flash(this._failText(err, '⚠️ บันทึกการรับทราบไม่สำเร็จ — ตรวจสอบการเชื่อมต่ออินเทอร์เน็ต'));
       return false;
     }
   }
@@ -6072,7 +6072,7 @@ class Component extends DCLogic {
       // "box opened" alert went to — same reasoning as saveExpiryResolution.
       if (!wait) this._triggerResolutionAlert('boxopen', m.boxId, m.dept || '—', action, (m.note || '').trim(), this.state.currentUser.name);
     } catch (err) {
-      this.setState({ boxOpenActionModalError: '⚠️ บันทึกไม่สำเร็จ — ตรวจสอบการเชื่อมต่ออินเทอร์เน็ต' });
+      this.setState({ boxOpenActionModalError: this._failText(err, '⚠️ บันทึกไม่สำเร็จ — ตรวจสอบการเชื่อมต่ออินเทอร์เน็ต') });
     } finally { this._savingAct = false; }
   }
   // A report must never be built from numbers that are still loading or failed.
@@ -6507,7 +6507,7 @@ class Component extends DCLogic {
       } else if (err && err.code === 'CONCURRENT_CHANGE') {
         this.flash('⚠️ ข้อมูลยาของกล่องนี้เปลี่ยนไประหว่างที่คุณแก้ไข (อาจมีการรับคืน/บันทึกใช้ยาเข้ามาใหม่) — กด "ยกเลิก" แล้วแก้ไขใหม่อีกครั้ง เพื่อไม่ให้ข้อมูลล่าสุดหาย');
       } else {
-        this.flash('⚠️ บันทึกไม่สำเร็จ — ตรวจสอบการเชื่อมต่ออินเทอร์เน็ตแล้วลองใหม่');
+        this.flash(this._failText(err, '⚠️ บันทึกไม่สำเร็จ — ตรวจสอบการเชื่อมต่ออินเทอร์เน็ตแล้วลองใหม่'));
       }
       return;
     }
@@ -7606,7 +7606,7 @@ footer{margin-top:26px;display:flex;gap:40px;font-size:14px}@media print{button{
       this._syncChipStates();
       this.flash(m.k === 'dept' ? `แก้แล้ว ${m.id} อยู่ที่ ${m.dept}` : m.k === 'dispense' ? `ยกเลิกการจ่ายแล้ว ${m.id} อยู่ห้องยา พร้อมจ่าย` : `ยกเลิกการรับคืนแล้ว ${m.id} อยู่ที่ ${dept}`);
     } catch (e) {
-      bad(e && e.code === 'BOX_CHANGED' ? `${m.id} เพิ่งถูกเปลี่ยนจากเครื่องอื่น ยังไม่ได้แก้อะไร ปิดหน้าต่างนี้แล้วตรวจสอบสถานะล่าสุด` : 'บันทึกไม่สำเร็จ ตรวจสอบสัญญาณอินเทอร์เน็ตแล้วลองใหม่');
+      bad(e && e.code === 'BOX_CHANGED' ? `${m.id} เพิ่งถูกเปลี่ยนจากเครื่องอื่น ยังไม่ได้แก้อะไร ปิดหน้าต่างนี้แล้วตรวจสอบสถานะล่าสุด` : this._failText(e, 'บันทึกไม่สำเร็จ ตรวจสอบสัญญาณอินเทอร์เน็ตแล้วลองใหม่'));
     } finally { this._undoing = false; }
   }
   get VOID_WHY() { return ['เลือกยาผิด', 'จำนวนผิด', 'HN หรือผู้ป่วยผิด', 'บันทึกซ้ำ', 'อื่นๆ']; }
@@ -7633,7 +7633,7 @@ footer{margin-top:26px;display:flex;gap:40px;font-size:14px}@media print{button{
       this.setState(s => ({ voidUse: null, ...(res.drugs && !s.editDrugs ? { boxDrugs: { ...(s.boxDrugs || {}), [u.boxId]: this.BOX_DRUGS[u.boxId] } } : {}) }));
       this.flash(res.restored ? `ยกเลิกรายการแล้ว คืน ${u.drugName} ${u.qty} หน่วยเข้ากล่อง` : '⚠️ ยกเลิกรายการแล้ว จำนวนยาในกล่องไม่ได้ปรับ กรุณาตรวจนับยาในกล่องด้วย');
     } catch (e) {
-      this.setState({ voidUse: { ...m, busy: false, err: e && (e.code === 'ALREADY' || e.code === 'NOT_FOUND') ? e.message : 'ยกเลิกไม่สำเร็จ ตรวจสอบสัญญาณอินเทอร์เน็ตแล้วลองใหม่' } });
+      this.setState({ voidUse: { ...m, busy: false, err: e && (e.code === 'ALREADY' || e.code === 'NOT_FOUND') ? e.message : this._failText(e, 'ยกเลิกไม่สำเร็จ ตรวจสอบสัญญาณอินเทอร์เน็ตแล้วลองใหม่') } });
     } finally { this._voiding = false; }
   }
   // one HN, one spelling: Thai digits and spaces would make the same patient look like two
@@ -8001,7 +8001,7 @@ footer{margin-top:26px;display:flex;gap:40px;font-size:14px}@media print{button{
           else await window.EB_Sync.patchUser(freshU, { role });
         } catch (err) {
           if (err && err.code === 'LAST_ADMIN') this.flash('⚠️ ไม่สามารถลดบทบาทได้ — ต้องมีแอดมินที่ใช้งานได้อย่างน้อย 1 คนเสมอ');
-          else this.flash(err && err.code === 'NO_USER' ? '⚠️ ' + err.message : '⚠️ เปลี่ยนบทบาทไม่สำเร็จ — ตรวจสอบการเชื่อมต่ออินเทอร์เน็ต');
+          else this.flash(this._failText(err, '⚠️ เปลี่ยนบทบาทไม่สำเร็จ — ตรวจสอบการเชื่อมต่ออินเทอร์เน็ต'));
           return;
         }
         this.setState(s => ({ users: s.users.map(x => x.username === username ? { ...x, role } : x) }));
@@ -8037,7 +8037,7 @@ footer{margin-top:26px;display:flex;gap:40px;font-size:14px}@media print{button{
       else await window.EB_Sync.patchUser(targetUser, { status: newStatus });
     } catch (err) {
       if (err && err.code === 'LAST_ADMIN') this.flash('⚠️ ไม่สามารถระงับบัญชีนี้ได้ — ต้องมีแอดมินที่ใช้งานได้อย่างน้อย 1 คนเสมอ');
-      else this.flash(err && err.code === 'NO_USER' ? '⚠️ ' + err.message : '⚠️ บันทึกไม่สำเร็จ — ตรวจสอบการเชื่อมต่ออินเทอร์เน็ต');
+      else this.flash(this._failText(err, '⚠️ บันทึกไม่สำเร็จ — ตรวจสอบการเชื่อมต่ออินเทอร์เน็ต'));
       return;
     }
     this.setState(s => ({ users: s.users.map(u => u.username === username ? changed : u) }));
@@ -8108,10 +8108,11 @@ footer{margin-top:26px;display:flex;gap:40px;font-size:14px}@media print{button{
     try {
       await window.EB_Sync.patchUser(uFresh, { password: hashed });
     } catch (err) {
-      this.setState({ changePwError: err && err.code === 'NO_USER' ? err.message : '⚠️ บันทึกไม่สำเร็จ — ตรวจสอบการเชื่อมต่ออินเทอร์เน็ต' });
+      this.setState({ changePwError: this._failText(err, '⚠️ บันทึกไม่สำเร็จ — ตรวจสอบการเชื่อมต่ออินเทอร์เน็ต') });
       return;
     }
     this.setState(s => ({ users: s.users.map(x => x.username === changePwUsername ? updated : x), currentUser: isSelf ? updated : s.currentUser, showChangePw: false, changePwUsername: null, changePwOld: '', changePwNew: '', changePwConfirm: '', changePwError: '' }));
+    if (isSelf) this._sessKey(updated).then(k => { this._sessK = k; }).catch(() => {}); // or the next reload asks for the login again
     this.flash(`เปลี่ยนรหัสผ่านของ ${uFresh.name} เรียบร้อย`);
     this.logAction({ cat: 'user', action: 'เปลี่ยนรหัสผ่าน', eb: '—', dept: uFresh.dept, drug: `เปลี่ยนรหัสผ่าน ${uFresh.name} (${uFresh.username})` });
   }
@@ -8134,7 +8135,7 @@ footer{margin-top:26px;display:flex;gap:40px;font-size:14px}@media print{button{
       else await window.EB_Sync.deleteUser(u);
     } catch (err) {
       if (err && err.code === 'LAST_ADMIN') this.flash('⚠️ ไม่สามารถลบบัญชีนี้ได้ — ต้องมีแอดมินที่ใช้งานได้อย่างน้อย 1 คนเสมอ');
-      else this.flash('⚠️ ลบบัญชีไม่สำเร็จ — ตรวจสอบการเชื่อมต่ออินเทอร์เน็ต');
+      else this.flash(this._failText(err, '⚠️ ลบบัญชีไม่สำเร็จ — ตรวจสอบการเชื่อมต่ออินเทอร์เน็ต'));
       return;
     }
     this.setState(s => ({ users: s.users.filter(x => x.username !== username) }));
@@ -8178,7 +8179,7 @@ footer{margin-top:26px;display:flex;gap:40px;font-size:14px}@media print{button{
       try {
         await window.EB_Sync.syncUsers(nu);
       } catch (err) {
-        this.flash(err && err.code === 'USER_EXISTS' ? 'username นี้มีอยู่แล้ว (เพิ่มจากเครื่องอื่นเมื่อสักครู่)' : '⚠️ เพิ่มผู้ใช้ไม่สำเร็จ — ตรวจสอบการเชื่อมต่ออินเทอร์เน็ต');
+        this.flash(err && err.code === 'USER_EXISTS' ? 'username นี้มีอยู่แล้ว (เพิ่มจากเครื่องอื่นเมื่อสักครู่)' : this._failText(err, '⚠️ เพิ่มผู้ใช้ไม่สำเร็จ — ตรวจสอบการเชื่อมต่ออินเทอร์เน็ต'));
         return;
       }
       this.setState(s => ({ users: [...s.users.filter(x => x.username !== nu.username), nu], showAddUser: false, nu_name: '', nu_username: '', nu_role: 'technician', nu_dept: 'ห้องยา', nu_pass: '' }));
@@ -8205,7 +8206,7 @@ footer{margin-top:26px;display:flex;gap:40px;font-size:14px}@media print{button{
       if (this._isOffline()) return;
       this.setState({ nuBusy: true });
       try { await window.EB_Sync.patchUser(u, f); }
-      catch (err) { this.setState({ nuBusy: false }); this.flash(err && err.code === 'NO_USER' ? '⚠️ ' + err.message : '⚠️ บันทึกไม่สำเร็จ — ตรวจสอบการเชื่อมต่ออินเทอร์เน็ต'); return; }
+      catch (err) { this.setState({ nuBusy: false }); this.flash(this._failText(err, '⚠️ บันทึกไม่สำเร็จ — ตรวจสอบการเชื่อมต่ออินเทอร์เน็ต')); return; }
       this.setState(x => ({ ...done, users: x.users.map(y => y.username === u.username ? { ...y, ...f } : y) }));
       this.flash(`แก้ไขข้อมูล ${name} เรียบร้อย`);
       this.logAction({ cat: 'user', action: 'จัดการผู้ใช้', eb: '—', dept, drug: `แก้ไขข้อมูล ${u.username}: ${[f.name && `ชื่อ ${u.name} → ${f.name}`, f.dept && `หน่วยงาน ${u.dept || '-'} → ${f.dept}`].filter(Boolean).join(' · ')}` });
@@ -8222,6 +8223,11 @@ footer{margin-top:26px;display:flex;gap:40px;font-size:14px}@media print{button{
   }
   setDeptPinInput(dept, value) {
     this.setState(s => ({ deptPinInputs: { ...s.deptPinInputs, [dept]: value } }));
+  }
+  // what to tell the user when a save was refused or got no answer
+  _failText(err, text) {
+    if (err && err.code === 'NO_USER') return '⚠️ ' + err.message;
+    return err && err.unsure ? '⚠️ สัญญาณขาดระหว่างบันทึก อาจบันทึกไปแล้ว ตรวจสอบก่อนทำซ้ำ' : text;
   }
   async saveDeptPins() {
     if (this._isOffline()) return;
@@ -8241,8 +8247,8 @@ footer{margin-top:26px;display:flex;gap:40px;font-size:14px}@media print{button{
       if (!window.EB_Sync) { this.setState({ deptPinMsg: 'ระบบซิงค์ยังไม่พร้อม', deptPinMsgOk: false }); return; }
       try {
         await window.EB_Sync.syncDeptPins(toSave);
-      } catch (_) {
-        this.setState({ deptPinMsg: 'บันทึกไม่สำเร็จ — ตรวจสอบการเชื่อมต่ออินเทอร์เน็ตแล้วลองใหม่', deptPinMsgOk: false });
+      } catch (err) {
+        this.setState({ deptPinMsg: this._failText(err, 'บันทึกไม่สำเร็จ — ตรวจสอบการเชื่อมต่ออินเทอร์เน็ตแล้วลองใหม่'), deptPinMsgOk: false });
         return;
       }
       const savedDepts = Object.keys(toSave);
@@ -8319,7 +8325,7 @@ footer{margin-top:26px;display:flex;gap:40px;font-size:14px}@media print{button{
     try { await window.EB_Sync.renameBoxTx(m.id, n); }
     catch (e) {
       const c = e && e.code;
-      this.setState(s => s.boxRn ? { boxRn: { ...s.boxRn, busy: false, err: c === 'BOX_EXISTS' ? `มี ${n} อยู่แล้ว ใช้ชื่ออื่น` : c === 'BOX_OUT' ? `${m.id} เพิ่งถูกจ่ายออก เปลี่ยนชื่อได้หลังรับคืน` : 'บันทึกไม่สำเร็จ ตรวจสอบอินเทอร์เน็ตแล้วลองใหม่' } } : {});
+      this.setState(s => s.boxRn ? { boxRn: { ...s.boxRn, busy: false, err: c === 'BOX_EXISTS' ? `มี ${n} อยู่แล้ว ใช้ชื่ออื่น` : c === 'BOX_OUT' ? `${m.id} เพิ่งถูกจ่ายออก เปลี่ยนชื่อได้หลังรับคืน` : this._failText(e, 'บันทึกไม่สำเร็จ ตรวจสอบอินเทอร์เน็ตแล้วลองใหม่') } } : {});
       return;
     }
     this.setState({ boxRn: null, boxDrugs: null });
@@ -8379,7 +8385,7 @@ footer{margin-top:26px;display:flex;gap:40px;font-size:14px}@media print{button{
     try { await window.EB_Sync.saveBoxStdTx(id, { create: !e.id, expect: e.base, drugs, fields, had, others }); }
     catch (err) {
       const c = err && err.code;
-      this.setState(s => s.boxEd ? { boxEd: { ...s.boxEd, busy: false, err: c === 'BOX_EXISTS' ? `มี ${id} อยู่แล้ว กลับไปเปลี่ยนชื่อกล่อง` : c === 'BOX_OUT' ? `${id} เพิ่งถูกจ่ายออก แก้ได้หลังรับคืน` : c === 'DRUGS_CHANGED' ? 'ยาในกล่องนี้เพิ่งถูกแก้จากเครื่องอื่น ปิดหน้าต่างนี้แล้วเปิดใหม่' : 'บันทึกไม่สำเร็จ ตรวจสอบอินเทอร์เน็ตแล้วลองใหม่' } } : {});
+      this.setState(s => s.boxEd ? { boxEd: { ...s.boxEd, busy: false, err: c === 'BOX_EXISTS' ? `มี ${id} อยู่แล้ว กลับไปเปลี่ยนชื่อกล่อง` : c === 'BOX_OUT' ? `${id} เพิ่งถูกจ่ายออก แก้ได้หลังรับคืน` : c === 'DRUGS_CHANGED' ? 'ยาในกล่องนี้เพิ่งถูกแก้จากเครื่องอื่น ปิดหน้าต่างนี้แล้วเปิดใหม่' : this._failText(err, 'บันทึกไม่สำเร็จ ตรวจสอบอินเทอร์เน็ตแล้วลองใหม่') } } : {});
       return;
     }
     const part = [d.add.length && e.id && `เพิ่ม ${d.add.map(x => `${x.n} (${x.par})`).join('; ')}`, d.cut.length && `ตัดออก ${d.cut.map(x => x.name).join('; ')}`, d.par.length && `ปรับจำนวน ${d.par.map(x => `${x.n} ${x.src ? x.src.par : ''}→${x.par}`).join('; ')}`, d.had.length && `HAD ${d.had.map(x => `${x.n}: ${x.had ? 'เป็น HAD' : 'ไม่เป็น HAD'}`).join('; ')}`].filter(Boolean).join(' · ');
@@ -8397,7 +8403,7 @@ footer{margin-top:26px;display:flex;gap:40px;font-size:14px}@media print{button{
       yesLabel: back ? 'นำกลับมาใช้' : 'พักใช้กล่องนี้', onYes: () => this._once(async () => {
         if (this._isOffline()) return;
         try { await window.EB_Sync.setBoxRetiredTx(id, !back); }
-        catch (err) { this.flash(err && err.code === 'BOX_OUT' ? `⚠️ ${id} เพิ่งถูกจ่ายออก รับคืนก่อนจึงพักใช้ได้` : '⚠️ บันทึกไม่สำเร็จ — ตรวจสอบการเชื่อมต่ออินเทอร์เน็ตแล้วลองใหม่'); return; }
+        catch (err) { this.flash(err && err.code === 'BOX_OUT' ? `⚠️ ${id} เพิ่งถูกจ่ายออก รับคืนก่อนจึงพักใช้ได้` : this._failText(err, '⚠️ บันทึกไม่สำเร็จ — ตรวจสอบการเชื่อมต่ออินเทอร์เน็ตแล้วลองใหม่')); return; }
         this.flash(back ? `นำ ${id} กลับมาใช้แล้ว` : `พักใช้ ${id} แล้ว`);
         this.logAction({ cat: 'register', action: back ? 'นำกลับมาใช้' : 'พักใช้กล่อง', eb: id, dept: '—', drug: '—' });
         this.logBoxHist(id, back ? 'นำกล่องกลับมาใช้' : 'พักใช้กล่อง');
@@ -8840,7 +8846,7 @@ footer{margin-top:26px;display:flex;gap:40px;font-size:14px}@media print{button{
         if (ret) {
           try { good.push({ id, dept: box.dept || '', used: await this._returnOne(box, m.snap[id] || [], m.use[id] || {}, by, date, m.who[id] ? { hn: this._hn(m.who[id].hn), patient: m.who[id].patient.trim() } : {}) }); }
           catch (e) {
-            err[id] = e.code === 'NOT_OUT' ? 'มีคนรับคืนไปแล้ว' : e.code === 'DRUGS_CHANGED' ? 'รายการยาเพิ่งเปลี่ยน ใส่ยาที่ใช้อีกครั้ง' : 'บันทึกไม่สำเร็จ ตรวจสอบสัญญาณแล้วลองใหม่';
+            err[id] = e.code === 'NOT_OUT' ? 'มีคนรับคืนไปแล้ว' : e.code === 'DRUGS_CHANGED' ? 'รายการยาเพิ่งเปลี่ยน ใส่ยาที่ใช้อีกครั้ง' : e.unsure ? 'สัญญาณขาด อาจบันทึกไปแล้ว ตรวจสอบสถานะกล่องก่อนทำซ้ำ' : 'บันทึกไม่สำเร็จ ตรวจสอบสัญญาณแล้วลองใหม่';
             if (!e.code || !/^(NOT_OUT|DRUGS_CHANGED)$/.test(e.code)) break; // no connection: do not wait for every box
           }
         } else if (await this._dispenseOne(box, m.dept, date, by)) good.push({ id });
@@ -9048,7 +9054,7 @@ footer{margin-top:26px;display:flex;gap:40px;font-size:14px}@media print{button{
           this.flash((err.code === 'NOT_OUT'
             ? `⚠️ กล่อง ${resolvedSwapEB} ถูกรับคืนไปแล้ว (อาจโดยผู้อื่น) — กรุณารีเฟรชหน้าแล้วตรวจสอบอีกครั้ง`
             : err.code === 'DRUGS_CHANGED' ? `⚠️ รายการยาใน ${resolvedSwapEB} เพิ่งเปลี่ยน — ยังไม่ได้รับคืน กรุณาทำที่เมนูรับคืนอีกครั้ง`
-            : '⚠️ บันทึกรับคืนไม่สำเร็จ — ตรวจสอบการเชื่อมต่ออินเทอร์เน็ต') + ` (จ่าย ${dispEB} → ${formDept} บันทึกสำเร็จแล้ว)`);
+            : this._failText(err, '⚠️ บันทึกรับคืนไม่สำเร็จ — ตรวจสอบการเชื่อมต่ออินเทอร์เน็ต')) + ` (จ่าย ${dispEB} → ${formDept} บันทึกสำเร็จแล้ว)`);
           // the dispense form is finished; what is left is the return, so open
           // that with everything already typed instead of a form that can only fail
           this.resetForm('dispense');
@@ -9124,7 +9130,7 @@ footer{margin-top:26px;display:flex;gap:40px;font-size:14px}@media print{button{
         this.flash(err.code === 'NOT_OUT'
           ? `⚠️ กล่อง ${retEB} ถูกรับคืนไปแล้ว (อาจโดยผู้อื่น) — กรุณารีเฟรชหน้าแล้วตรวจสอบอีกครั้ง`
           : err.code === 'DRUGS_CHANGED' ? `⚠️ รายการยาใน ${retEB} เพิ่งเปลี่ยน — กรุณาตรวจสอบจำนวนที่ใช้อีกครั้ง`
-          : '⚠️ บันทึกไม่สำเร็จ — ตรวจสอบการเชื่อมต่ออินเทอร์เน็ต');
+          : this._failText(err, '⚠️ บันทึกไม่สำเร็จ — ตรวจสอบการเชื่อมต่ออินเทอร์เน็ต'));
         return;
       }
       msg = `รับคืน ${retEB} เข้าห้องยาสำเร็จ`; nextOf = ['return', retEB];
@@ -11696,7 +11702,7 @@ td.l{text-align:left;padding-left:4px}
     const printed = st.regPrinted;
     const skipPrint = st.regSkipPrint;
     const printBtnStyle = printed
-      ? { display: 'inline-flex', alignItems: 'center', gap: 7, height: 50, padding: '0 18px', border: '1.5px solid #A7DFC2', background: 'linear-gradient(135deg,#E8F7EE,#D4F0E2)', color: '#0B7560', borderRadius: 13, fontFamily: 'inherit', fontSize: 13.5, fontWeight: 600, cursor: 'pointer', transition: 'all .22s', boxShadow: '0 2px 8px rgba(22,156,127,.15)' }
+      ? { display: 'inline-flex', alignItems: 'center', gap: 7, height: 50, padding: '0 18px', border: '1.5px solid #A7DFC2', background: 'linear-gradient(135deg,#E8F7err,#D4F0E2)', color: '#0B7560', borderRadius: 13, fontFamily: 'inherit', fontSize: 13.5, fontWeight: 600, cursor: 'pointer', transition: 'all .22s', boxShadow: '0 2px 8px rgba(22,156,127,.15)' }
       : { display: 'inline-flex', alignItems: 'center', gap: 7, height: 50, padding: '0 18px', border: '1.5px solid #C3DDEC', background: 'linear-gradient(135deg,#EEF5FA,#E4F0F8)', color: '#1A6FA3', borderRadius: 13, fontFamily: 'inherit', fontSize: 13.5, fontWeight: 600, cursor: skipPrint ? 'default' : 'pointer', transition: 'all .22s', boxShadow: '0 2px 8px rgba(26,111,163,.1)', opacity: skipPrint ? .55 : 1 };
     vals.printEBFormBtn = h(React.Fragment, null,
       h('button', { type: 'button', id: 'f-print', onClick: () => { if (!skipPrint) this.printEBFormPDF(); }, style: printBtnStyle },
