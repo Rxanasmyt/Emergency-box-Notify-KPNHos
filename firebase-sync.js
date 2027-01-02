@@ -570,17 +570,21 @@ function _runTx(ref,fn,{done,quiet,sig}={}){
   const own=e=>/^[A-Z_]+$/.test((e&&e.code)||''); // our own refusals are in capitals
   const go=()=>db.runTransaction(tx=>{
     const run=()=>{
-      let w=false;const t={get:r=>tx.get(r)};
+      let w=false,before=[];const t={get:r=>tx.get(r).then(s=>{if(ref&&r.path===ref.path&&s.exists)before=s.data().ops;return s;})};
       ['set','update','delete'].forEach(k=>{t[k]=(...x)=>{w=true;tx[k](...x);return t;};});
-      return fn(t,op).then(r=>{if(w){if(!done)tx.set(ref,{op},{merge:true});wrote=true;last=r;}return r;});
+      return fn(t,op).then(r=>{if(w){if(!done)tx.set(ref,{op,ops:[...(Array.isArray(before)?before:[]).slice(-7),op]},{merge:true});wrote=true;last=r;}return r;});
     };
     if(!wrote)return run();
-    return (done?done(tx,op):tx.get(ref).then(s=>s.exists&&s.data().op===op)).then(mine=>mine?last:run());
+    return (done?done(tx,op):tx.get(ref).then(s=>{const b=s.exists?s.data():{};return b.op===op||(Array.isArray(b.ops)&&b.ops.includes(op));})).then(mine=>mine?last:run());
   });
-  // no answer although something was sent: look once more before saying it failed, or a
-  // save that did get through stays without its audit entry
-  return go().catch(e=>wrote&&!own(e)?new Promise(ok=>setTimeout(ok,window.__ebRetry||2500)).then(go):Promise.reject(e)).then(r=>{if(sig)delete _lost[sig];return r;},e=>{
+  // no answer although something was sent: look again (after 2.5, 5, 10 and 20 s) before saying
+  // it failed, or a save that did get through stays without its audit entry. Once is enough
+  // for background marks and on the QR page, which holds the entry and tries again itself.
+  const looks=quiet||(component&&component.state&&component.state.publicView)?1:4;
+  const look=n=>e=>wrote&&!own(e)&&n<looks?new Promise(ok=>setTimeout(ok,(window.__ebRetry||2500)*2**n)).then(go).catch(look(n+1)):Promise.reject(e);
+  return go().catch(look(0)).then(r=>{if(sig)delete _lost[sig];return r;},e=>{
     if(sig){if(wrote&&!own(e))_lost[sig]={op,last};else delete _lost[sig];}
+    if(wrote&&!own(e)&&e)e.unsure=true; // it may have been saved all the same
     throw e;
   }).finally(()=>clearTimeout(slow));
 }
@@ -852,7 +856,7 @@ function openBoxTx(boxId,dept,date,time,round){
     const box={openedAt:date,openedTime:time,cycle,usedAt:'',lineOpen:_lineNew(cycle)};
     tx.update(ref,box);
     return {openedNow:true,openedAt:date,openedTime:time,cycle,box:{...b,...box}};
-  }),{sig:'open|'+boxId});
+  }),{sig:'open|'+boxId+'|'+round});
 }
 // givenAt ('YYYY-MM-DD HH:MM', '' = now): when the drug was given, if it is written
 // down later. recordedAt stays the time of writing, every report goes by that.
@@ -934,7 +938,7 @@ function askFixTx(boxId,dept,req){
     const next=[...fix.filter(x=>x.id!==req.id),{...req,k}];
     tx.update(ref,{fix:next});
     return {fix:next,already:false};
-  }));
+  }),{sig:'fix|'+req.id+'|'+req.why});
 }
 // The ward opened the box but gave no drug: box.noUse = {k: cycle, by, date, time}. Tied
 // to this opening and wiped by the next usage entry. usedAt = what the screen knew, so an
@@ -962,7 +966,7 @@ function keepFixTx(boxId,id,by){
     const next=fix.map(y=>y.id===id?{...y,ok:by||'-'}:y);
     tx.update(ref,{fix:next});
     return {fix:next};
-  }));
+  }),{sig:'keep|'+id});
 }
 // The ward's check of a box it is holding. Refused once the box has gone back
 // or moved to another department.
@@ -997,7 +1001,7 @@ function ackBoxCheckTx(boxId,seen,ack){
     if(c.ack)return {ack:c.ack,already:true};
     tx.update(ref,{check:{...c,ack}});
     return {ack,already:false};
-  }));
+  }),{sig:'ack|'+[boxId,seen.date,seen.time,ack.by]});
 }
 // cycle: only this opening of the box. The ward's page passes it, so a phone never
 // loads other wards' patients. No orderBy (that needs an index): sorted here.

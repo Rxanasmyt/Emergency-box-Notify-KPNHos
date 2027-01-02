@@ -3470,7 +3470,7 @@ class Component extends DCLogic {
   // and daysLeft shown in the alert banner could differ by ±1 from what
   // register/detail screens compute for the very same lot.
   // Must equal sw.js's CACHE_NAME suffix — .github/scripts/check-syntax.js fails the deploy if they differ.
-  get APP_VERSION() { return '3.2.6'; }
+  get APP_VERSION() { return '3.2.7'; }
   // Worked out once a minute: a single render asks for it hundreds of times, and
   // toLocaleString made that 85% of all the time spent drawing a screen.
   get TODAY() {
@@ -3947,6 +3947,9 @@ class Component extends DCLogic {
     if (!was || was === key) return;
     this._pubTry = ''; this._pubWant = null;
     try { sessionStorage.removeItem('eb_pub'); } catch (_) {}
+    // a refusal arrives together with this change: it must not vanish with the form
+    const lost = s.pubUsageMsg || (!s.pubUsageDone && Object.keys(s.pubUse || {}).length ? 'กล่องนี้ถูกรับคืนหรือย้ายหน่วยงานแล้ว รายการที่เลือกไว้ยังไม่ได้บันทึก' : '');
+    if (lost) this.flash('⚠️ ' + lost);
     if (Object.keys(s.pubUse || {}).length || s.pubUsageHN || s.pubUsagePatient || s.pubGiven || s.pubFix || s.pubUsageConfirmOpen || s.pubUsageMsg) this.setState({ pubUse: {}, pubUsageHN: '', pubUsagePatient: '', pubGiven: '', pubFix: null, pubUsageConfirmOpen: false, pubUsageMsg: '' });
   }
   async submitPubNoUse() {
@@ -4136,12 +4139,16 @@ class Component extends DCLogic {
   // Checked when the review step opens and again right before the write. Lots
   // are addressed by position, so each one must still be the lot that was on
   // screen; logUsageListTx checks the same against the server.
-  _pubUsageValid() {
+  // held: it was complete when it was confirmed. _pubTry: it has been sent already and the
+  // answer got lost, so it may be saved: then the lots here are short because of this very
+  // entry, and only the server can say (it recognises the entry).
+  _pubUsageValid(held) {
     const items = this._pubUseItems(), live = (this.BOX_DRUGS || {})[this.state.publicBoxId] || [];
     const no = (m, x) => { this.setState({ pubUsageMsg: m, pubUsageMsgOk: false, pubUsageConfirmOpen: false, ...(x || {}) }); this._pubTo('.pu-f'); return false; };
     if (!items.length) return no('กรุณาเลือกยาที่ใช้อย่างน้อย 1 รายการ');
     if (!(this.state.pubUsageHN || '').trim()) return no('กรุณากรอก HN ผู้ป่วย');
-    if (this._pubGivenAt() === null) return no('เวลาที่ใช้ยาต้องไม่เกินเวลาปัจจุบัน และไม่ก่อนวันที่รับกล่อง');
+    if (!held && this._pubGivenAt() === null) return no('เวลาที่ใช้ยาต้องไม่เกินเวลาปัจจุบัน และไม่ก่อนวันที่รับกล่อง');
+    if (this._pubTry) return true;
     const lotOf = it => { const d = live[it.drugIdx], l = d && (d.lots || [])[it.lotIdx]; return l && d.name === it.name && (l.expiry || '') === it.expiry ? l : null; };
     if (items.some(it => !lotOf(it))) return no('ข้อมูลยาในกล่องมีการเปลี่ยนแปลง — กรุณาเลือกยาที่ใช้ใหม่อีกครั้ง', { pubUse: {} });
     const over = items.find(it => it.qty > (lotOf(it).qty || 0));
@@ -4157,7 +4164,7 @@ class Component extends DCLogic {
   nextPubUsage(samePatient, to = '.pu') { this._pubTo(to); this.setState({ pubUsageDone: null, pubUsageMsg: '', pubGiven: '', ...(samePatient ? {} : { pubUsageHN: '', pubUsagePatient: '' }) }); }
   async submitPubUsage(held) {
     if (this.state.pubUsageBusy) return;
-    if (!this._pubUsageValid()) { if (held) this._pubTell('use', held, this.state.pubUsageMsg); return; }
+    if (!this._pubUsageValid(held)) { if (held) this._pubTell('use', held, this.state.pubUsageMsg); return; }
     const boxId = this.state.publicBoxId, items = this._pubUseItems();
     const hn = this._hn(this.state.pubUsageHN), patient = (this.state.pubUsagePatient || '').trim(), at = held || { ...this._pubNow(), given: this._pubGivenAt() }, given = at.given, by = (this.state.pubChk.by || '').trim();
     if (!window.EB_Sync) { this.setState({ pubUsageMsg: 'ระบบซิงค์ยังไม่พร้อม', pubUsageMsgOk: false }); return; }
@@ -4189,6 +4196,7 @@ class Component extends DCLogic {
     } catch (err) {
       const known = ['BAD_QTY', 'NOT_OUT', 'NOT_FOUND', 'INSUFFICIENT_QTY'].includes(err && err.code);
       if (!known && this._pubNoAnswer(err)) { this._pubHold('use', at); return; }
+      this._pubTry = '';
       if (held) this._pubTell('use', held, known ? err.message : 'บันทึกไม่สำเร็จ กรุณาลองใหม่');
       this.setState({ pubUsageBusy: false, pubUsageMsg: known ? err.message : 'บันทึกไม่สำเร็จ กรุณาลองใหม่', pubUsageMsgOk: false, pubOpenFlow: true, ...(err && err.code === 'NOT_FOUND' ? { pubUse: {}, pubUsageConfirmOpen: false } : {}) });
     }
@@ -8708,6 +8716,7 @@ footer{margin-top:26px;display:flex;gap:40px;font-size:14px}@media print{button{
       const c = err && err.code;
       this.flash(c === 'BOX_CHANGED' ? `⚠️ ${box.id} เพิ่งถูกเปลี่ยนสถานะจากเครื่องอื่น — ยังไม่ได้บันทึก กรุณาตรวจสอบสถานะล่าสุดก่อน`
         : c === 'DRUGS_CHANGED' ? `⚠️ รายการยาใน ${box.id} เพิ่งถูกแก้ไขจากเครื่องอื่น — ยังไม่ได้บันทึก กรุณาเปิดกล่องใหม่แล้วตรวจสอบอีกครั้ง`
+        : err && err.unsure ? `⚠️ ${box.id}: สัญญาณขาดระหว่างบันทึก อาจบันทึกไปแล้ว ตรวจสอบสถานะกล่องก่อนทำซ้ำ`
         : '⚠️ บันทึกไม่สำเร็จ — ตรวจสอบการเชื่อมต่ออินเทอร์เน็ตแล้วลองใหม่');
       return false;
     }
