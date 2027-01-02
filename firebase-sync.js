@@ -424,6 +424,9 @@ function syncBoxes(box){
   const{id,...data}=box;
   return db.collection(C.boxes).doc(id).set(data,{merge:true}).catch(err=>{console.error('[Sync] Box write failed:',err.message);throw err;});
 }
+// Saves of a person that have no answer yet. Logging out or reloading waits for them:
+// the audit entry is written after the answer, under the name of whoever is logged in.
+let _open=0;
 // Account and settings writes are transactions too, for the same reason as the boxes:
 // on a connection that hangs, set()/update() neither succeeds nor fails, and the change
 // could land hours later (an old password or role coming back) with no audit entry.
@@ -432,11 +435,12 @@ function syncBoxes(box){
 // had been changed was reported as "not saved", and its owner kept trying the old one.
 // fn must read something first, so that a missing connection fails at once.
 function _plainTx(fn,quiet){
+  if(!quiet)_open++;
   const slow=quiet?0:setTimeout(_slowMsg,7000);let sent=false;
   const own=e=>/^[A-Z_]+$/.test((e&&e.code)||'');
   const go=()=>db.runTransaction(tx=>Promise.resolve(fn(tx)).then(r=>{sent=true;return r;}));
   const look=n=>e=>sent&&!own(e)&&n<(quiet?1:4)?new Promise(ok=>setTimeout(ok,(window.__ebRetry||2500)*2**n)).then(go).catch(look(n+1)):Promise.reject(e);
-  return go().catch(look(0)).catch(e=>{if(sent&&!own(e)&&e)e.unsure=true;throw e;}).finally(()=>clearTimeout(slow));
+  return go().catch(look(0)).catch(e=>{if(sent&&!own(e)&&e)e.unsure=true;throw e;}).finally(()=>{clearTimeout(slow);if(!quiet)_open--;});
 }
 // Create a user. Two admins adding the same username at once: the second used to
 // overwrite the first one's password and role.
@@ -475,8 +479,8 @@ function resetBoxesBatch(boxes,drugs){
     b.set(db.collection(C.boxes).doc(id),{...f,updatedAt},{merge:true});
     b.set(db.collection(C.boxDrugs).doc(id),{boxId:id,drugs:drugs[id],updatedAt},{merge:true});
   });
-  const slow=setTimeout(_slowMsg,7000);
-  return b.commit().finally(()=>clearTimeout(slow)).catch(err=>{console.error('[Sync] Reset failed:',err.message);throw err;});
+  const slow=setTimeout(_slowMsg,7000);_open++;
+  return b.commit().finally(()=>{clearTimeout(slow);_open--;}).catch(err=>{console.error('[Sync] Reset failed:',err.message);throw err;});
 }
 function deleteUser(user){
   if(!db)return Promise.reject(new Error('no-db'));
@@ -574,6 +578,7 @@ function _slowMsg(){if(component&&component.flash)component.flash('สัญญ�
 // did get through is recognised instead of being entered twice (or refused).
 const _lost={};
 function _runTx(ref,fn,{done,quiet,sig}={}){
+  if(!quiet)_open++;
   const old=sig&&_lost[sig],op=old?old.op:db.collection(C.boxes).doc().id;let wrote=!!old,last=old&&old.last;
   const slow=quiet?0:setTimeout(_slowMsg,7000);
   const own=e=>/^[A-Z_]+$/.test((e&&e.code)||''); // our own refusals are in capitals
@@ -595,7 +600,7 @@ function _runTx(ref,fn,{done,quiet,sig}={}){
     if(sig){if(wrote&&!own(e))_lost[sig]={op,last};else delete _lost[sig];}
     if(wrote&&!own(e)&&e)e.unsure=true; // it may have been saved all the same
     throw e;
-  }).finally(()=>clearTimeout(slow));
+  }).finally(()=>{clearTimeout(slow);if(!quiet)_open--;});
 }
 function _txErr(code,msg){const e=new Error(msg);e.code=code;return e;}
 // One atomic, guarded change to a box (and optionally its drugs). Used by
@@ -1372,5 +1377,5 @@ function fetchBackup(){
     return [name,rows];
   }))).then(Object.fromEntries);
 }
-window.EB_Sync={roundOf:_roundOf,fetchBackup,startLoginBoxes,stopLoginBoxes,whenAuthReady,initUsersOnly,initFirebaseSync,startPublicSync,stopSync,stopAll,logAudit,syncBoxes,syncUsers,patchUser,deleteUser,guardedAdminChangeTx,boxTx,syncBoxDrugs,resetBoxesBatch,returnBoxAndDrugsTx,undoInfo,undoTx,saveEditDrugsTx,saveBoxStdTx,setBoxRetiredTx,renameBoxTx,lineTx,remindTx,openBoxTx,logUsageListTx,voidUsageTx,noUseTx,askFixTx,keepFixTx,logBoxCheckTx,ackBoxCheckTx,listenUsageLog,listenAllUsageLog,getDeptPins,syncDeptPins,fetchAuditRange,fetchUsageLogRange,fetchBoxHistory,fetchSheets,logKpiEvent,fetchKpiEvents,listenKpiEvents,logKpiInvestigation,fetchKpiInvestigations,listenKpiInvestigations,syncExpiryAction,listenExpiryActions,syncBoxOpenAction,listenBoxOpenActions};
+window.EB_Sync={saving:()=>_open>0,roundOf:_roundOf,fetchBackup,startLoginBoxes,stopLoginBoxes,whenAuthReady,initUsersOnly,initFirebaseSync,startPublicSync,stopSync,stopAll,logAudit,syncBoxes,syncUsers,patchUser,deleteUser,guardedAdminChangeTx,boxTx,syncBoxDrugs,resetBoxesBatch,returnBoxAndDrugsTx,undoInfo,undoTx,saveEditDrugsTx,saveBoxStdTx,setBoxRetiredTx,renameBoxTx,lineTx,remindTx,openBoxTx,logUsageListTx,voidUsageTx,noUseTx,askFixTx,keepFixTx,logBoxCheckTx,ackBoxCheckTx,listenUsageLog,listenAllUsageLog,getDeptPins,syncDeptPins,fetchAuditRange,fetchUsageLogRange,fetchBoxHistory,fetchSheets,logKpiEvent,fetchKpiEvents,listenKpiEvents,logKpiInvestigation,fetchKpiInvestigations,listenKpiInvestigations,syncExpiryAction,listenExpiryActions,syncBoxOpenAction,listenBoxOpenActions};
 })();

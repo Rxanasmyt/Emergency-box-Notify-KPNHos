@@ -1,4 +1,4 @@
-const CACHE_NAME = 'eb-notify-v3.2.8';
+const CACHE_NAME = 'eb-notify-v3.2.9';
 // Libraries and fonts never change under the same name. They live in their own
 // cache, which a new version of the app does not throw away.
 const LIB_CACHE = 'eb-lib-1';
@@ -57,7 +57,7 @@ async function networkFirst(request, init, key = request) {
   const html = request.mode === 'navigate' || (request.headers.get('accept') || '').includes('text/html');
   const stored = async () => (await caches.match(key)) || (html && await caches.match('./index.html')) || null;
   let done = false;
-  const net = fetch(request, init).then(async r => { done = true; if (r.ok) { const c = await caches.open(CACHE_NAME); c.put(key, r.clone()); } return r; });
+  const net = fetch(request, init).then(async r => { done = true; if (r.status >= 500) { const s = await stored(); if (s) return s; } if (r.ok) { const c = await caches.open(CACHE_NAME); c.put(key, r.clone()); } return r; });
   net.catch(() => {});
   // the page has asked once and got no answer: its scripts need not wait as long again
   const slow = new Promise(ok => setTimeout(ok, Date.now() - stalledAt < 20000 ? 400 : 4000)).then(async () => { if (!done) stalledAt = Date.now(); return (await stored()) || net; });

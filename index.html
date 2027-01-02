@@ -126,7 +126,7 @@ body:has(#dc-root) #boot{display:none}html.resuming body #boot{display:flex;z-in
       // window.__ebHasUnsavedWork is kept live by renderVals() on every render;
       // defer the reload (checked periodically) until it's safe.
       const _tryReload = () => {
-        if (window.__ebHasUnsavedWork) { setTimeout(_tryReload, 3000); return; }
+        if (window.__ebHasUnsavedWork || (window.EB_Sync && window.EB_Sync.saving && window.EB_Sync.saving())) { setTimeout(_tryReload, 3000); return; }
         window.location.reload();
       };
       _tryReload();
@@ -3470,7 +3470,7 @@ class Component extends DCLogic {
   // and daysLeft shown in the alert banner could differ by ±1 from what
   // register/detail screens compute for the very same lot.
   // Must equal sw.js's CACHE_NAME suffix — .github/scripts/check-syntax.js fails the deploy if they differ.
-  get APP_VERSION() { return '3.2.8'; }
+  get APP_VERSION() { return '3.2.9'; }
   // Worked out once a minute: a single render asks for it hundreds of times, and
   // toLocaleString made that 85% of all the time spent drawing a screen.
   get TODAY() {
@@ -4793,7 +4793,7 @@ class Component extends DCLogic {
     // any custom message and show their own generic text, so returnValue's
     // actual content doesn't matter — only that it's set at all.
     this._onBeforeUnload = (e) => {
-      if (!window.__ebHasUnsavedWork) return;
+      if (!window.__ebHasUnsavedWork && !this._saving()) return;
       e.preventDefault();
       e.returnValue = '';
     };
@@ -5205,6 +5205,23 @@ class Component extends DCLogic {
   // Timers stand still while a computer sleeps or a phone keeps the app in the
   // background, so the elapsed time is checked too: a session left overnight used
   // to come back open under the previous person's name.
+  _saving() { return !!this._multiRun || !!(window.EB_Sync && window.EB_Sync.saving && window.EB_Sync.saving()); }
+  // A save on a bad connection can take most of a minute, and its audit entry is written
+  // after the answer: logging out meanwhile left it without a name, or under the next one.
+  _afterSaves(fn) {
+    if (this._leaveI) return;
+    if (!this._saving()) { fn(); return; }
+    this.flash('⏳ กำลังบันทึกอยู่ ระบบจะออกให้เองเมื่อบันทึกเสร็จ');
+    const who = (this.state.currentUser || {}).username, end = Date.now() + 90000;
+    let quiet = 0;
+    this._leaveI = setInterval(() => {
+      quiet = this._saving() ? 0 : quiet + 1;
+      const gone = !this.state.authed || (this.state.currentUser || {}).username !== who;
+      if (!gone && quiet < 2 && Date.now() < end) return;
+      clearInterval(this._leaveI); this._leaveI = null;
+      if (!gone) fn();
+    }, 300);
+  }
   _idleLogout() {
     this.logAction({ cat: 'auth', action: 'ออกระบบ', eb: '—', dept: '—', drug: 'หมดเวลาใช้งาน (auto logout)' });
     this.logout();
@@ -7313,12 +7330,12 @@ footer{margin-top:26px;display:flex;gap:40px;font-size:14px}@media print{button{
       else at[s === 'verified' ? 'ready' : s === 'prepared' ? 'check' : b.rejectedAt ? 'back' : 'none'].push(b.id);
     });
     const line = (t, a) => a.length ? `${t} ${a.length} กล่อง: ${a.join(', ')}` : '';
-    const tasks = this._collectTodayTasks().filter(t => t.group === 'expiry' || t.group === 'problem' || t.group === 'open' || t.group === 'long');
+    const tasks = this._collectTodayTasks().filter(t => t.group === 'expiry' || t.group === 'problem' || t.group === 'open' || t.group === 'long' || t.group === 'fixuse');
     const refill = this._refillList();
     return [
       `สรุปกล่องยาฉุกเฉิน รพ.กรงปินัง`, `${this.fmtISO(this.isoOf(this.TODAY))} เวลา ${this.nowTime()} น.`, '',
       at.ready.length ? line('พร้อมจ่าย', at.ready) : 'ไม่มีกล่องพร้อมจ่าย', line('อยู่ที่หน่วยงาน', at.out), line('รอเภสัชกรตรวจสอบ', at.check), line('ถูกตีกลับ รอแก้ไข', at.back), line('รอจัดเตรียม', at.none),
-      ...(tasks.length ? ['', 'ต้องติดตาม', ...tasks.map(t => `- ${t.boxId} ${t.title}: ${t.detail}`)] : []),
+      ...(tasks.length ? ['', 'ต้องติดตาม', ...tasks.map(t => t.group === 'fixuse' ? `- ${t.boxId} หน่วยงานขอแก้รายการใช้ยา: ${t.title}` : `- ${t.boxId} ${t.title}: ${t.detail}`)] : []),
       ...(refill.length ? ['', 'ยาที่ต้องเตรียม', ...refill.map(g => `- ${g.name} ${g.total} หน่วย (${g.boxes.map(x => x.id).join(', ')})`)] : []),
       '', `ผู้สรุป ${(this.state.currentUser || {}).name || '—'}`,
     ].filter((x, i, a) => x !== '' || a[i - 1] !== '').filter((x, i) => x !== '' || i > 0).join('\n');
@@ -7802,12 +7819,14 @@ footer{margin-top:26px;display:flex;gap:40px;font-size:14px}@media print{button{
     const words = norm(q).split(' ').filter(Boolean);
     const hit = (t) => { const x = norm(t); return words.every(w => x.includes(w)); };
     const out = [];
-    const boxNo = /^(?:eb)?[\s-]*(\d{1,3})$/.exec(norm(q));
+    let boxNo = /^(?:eb)?[\s-]*(\d{1,3})$/.exec(norm(q));
+    const noOf = b => +(/(\d+)\D*$/.exec(b.id) || [0, -1])[1], isNo = b => noOf(b) === +boxNo[1] && (!/^eb/.test(norm(q)) || /^eb/i.test(b.id));
+    if (boxNo && !this.BOXES.some(isNo)) boxNo = null; // "50" on the way to "50% Glucose"
     this.BOXES.forEach(b => {
       const isOut = b.dispense && !b.receiver, stage = this._regStage(b);
       const st = isOut ? `อยู่ที่ ${b.dept || '—'}` : stage === 'verified' ? 'พร้อมจ่าย' : stage === 'prepared' ? 'รอตรวจสอบ' : b.rejectedAt ? 'ถูกตีกลับ' : 'รอจัดเตรียม';
       const exp = this.boxExpiryISO(b.id, this.BOX_DRUGS);
-      if (boxNo ? (/(\d+)\D*$/.exec(b.id) || [])[1] === String(+boxNo[1]) && (!/^eb/.test(norm(q)) || /^eb/i.test(b.id)) : hit(`${b.id} ${st}`)) out.push({ key: 'b' + b.id, group: 'กล่อง', name: b.id, at: this.placeOf(b).name, sub: isOut ? 'จ่ายออกอยู่' : st, right: exp ? `ส่งคืน ${this.fmtISO(this.returnDateISO(exp))}` : '', run: () => this._quickOpenBox(b.id) });
+      if (boxNo ? isNo(b) : hit(`${b.id} ${st}`)) out.push({ key: 'b' + b.id, group: 'กล่อง', name: b.id, at: this.placeOf(b).name, sub: isOut ? 'จ่ายออกอยู่' : st, right: exp ? `ส่งคืน ${this.fmtISO(this.returnDateISO(exp))}` : '', run: () => this._quickOpenBox(b.id) });
     });
     const by = {};
     this.BOXES.forEach(b => ((this.BOX_DRUGS || {})[b.id] || []).forEach(d => (d.lots || []).forEach(l => {
@@ -8040,7 +8059,7 @@ footer{margin-top:26px;display:flex;gap:40px;font-size:14px}@media print{button{
       else this.flash(this._failText(err, '⚠️ บันทึกไม่สำเร็จ — ตรวจสอบการเชื่อมต่ออินเทอร์เน็ต'));
       return;
     }
-    this.setState(s => ({ users: s.users.map(u => u.username === username ? changed : u) }));
+    this.setState(s => ({ users: s.users.map(u => u.username === username ? { ...u, status: newStatus } : u) }));
     this.flash(label);
     this.logAction({ cat: 'user', action: 'จัดการผู้ใช้', eb: '—', dept: changed.dept, drug: `${newStatus === 'active' ? 'เปิดใช้งาน' : 'ระงับ'}บัญชี ${changed.name}` });
   }
@@ -8713,13 +8732,15 @@ footer{margin-top:26px;display:flex;gap:40px;font-size:14px}@media print{button{
   // (someone else dispensed, verified or edited it) nothing is written.
   // Resolves true/false, never rejects, and flashes the reason itself.
   async _boxTx(box, fields, drugs, expectDrugs) {
-    if (this._isOffline()) return false;
+    this._txErr = null;
+    if (this._isOffline()) { this._txErr = {}; return false; }
     if (!window.EB_Sync) { this.flash('⚠️ ระบบซิงค์ยังไม่พร้อม — กรุณารีเฟรชหน้าแล้วลองใหม่'); return false; }
     const expect = {};
     ['dispense', 'receiver', 'preparedAt', 'registeredAt', 'stdAt', 'retired'].forEach(k => { expect[k] = box[k] || ''; });
     try { await window.EB_Sync.boxTx(box.id, expect, fields, drugs, expectDrugs); }
     catch (err) {
       const c = err && err.code;
+      this._txErr = err || {};
       this.flash(c === 'BOX_CHANGED' ? `⚠️ ${box.id} เพิ่งถูกเปลี่ยนสถานะจากเครื่องอื่น — ยังไม่ได้บันทึก กรุณาตรวจสอบสถานะล่าสุดก่อน`
         : c === 'DRUGS_CHANGED' ? `⚠️ รายการยาใน ${box.id} เพิ่งถูกแก้ไขจากเครื่องอื่น — ยังไม่ได้บันทึก กรุณาเปิดกล่องใหม่แล้วตรวจสอบอีกครั้ง`
         : err && err.unsure ? `⚠️ ${box.id}: สัญญาณขาดระหว่างบันทึก อาจบันทึกไปแล้ว ตรวจสอบสถานะกล่องก่อนทำซ้ำ`
@@ -8732,6 +8753,7 @@ footer{margin-top:26px;display:flex;gap:40px;font-size:14px}@media print{button{
   }
   // Dispense one box: save, then log. The single form and "several boxes" use the same.
   async _dispenseOne(box, dept, date, by) {
+    this._txErr = null;
     if (!this._multiCan('dispense', box)) { this.flash(`⚠️ ${box.id} ไม่ได้อยู่ในสถานะพร้อมจ่ายแล้ว ยังไม่ได้บันทึก`); return false; }
     if (!await this._boxTx(box, { dept, dispense: date, dispenser: by, dispensedTime: `${this.isoOf(this.TODAY)} ${this.nowTime()}`, receiver: '', retDate: '', openedAt: '', openedTime: '', cycle: '', usedAt: '', check: null })) return false;
     this.logAction({ cat: 'dispense', action: 'จ่าย', eb: box.id, dept, drug: this.nearDrugOf(box.id), on: date });
@@ -8850,7 +8872,11 @@ footer{margin-top:26px;display:flex;gap:40px;font-size:14px}@media print{button{
             if (!e.code || !/^(NOT_OUT|DRUGS_CHANGED)$/.test(e.code)) break; // no connection: do not wait for every box
           }
         } else if (await this._dispenseOne(box, m.dept, date, by)) good.push({ id });
-        else err[id] = 'ยังไม่ได้จ่าย ตรวจสอบสถานะกล่องอีกครั้ง';
+        else {
+          const e = this._txErr; // null: refused before it was sent
+          err[id] = !e || e.code === 'BOX_CHANGED' ? 'สถานะเปลี่ยนจากเครื่องอื่นแล้ว' : e.unsure ? 'สัญญาณขาด อาจบันทึกไปแล้ว ตรวจสอบสถานะกล่องก่อนทำซ้ำ' : 'บันทึกไม่สำเร็จ ตรวจสอบสัญญาณแล้วลองใหม่';
+          if (e && e.code !== 'BOX_CHANGED') break;
+        }
         this._setMulti({ done: good.length });
       }
     } finally { this._multiRun = false; }
@@ -8861,7 +8887,7 @@ footer{margin-top:26px;display:flex;gap:40px;font-size:14px}@media print{button{
     if (left.length) {
       // the saved ones are off the list, the others stay with their reason
       this._setMulti(x => ({ busy: false, review: false, sel: left.filter(id => { const b = this.BOXES.find(y => y.id === id); return b && this._multiCan(m.mode, b) && !(ret && this._isOpened(b)); }), err,
-        ...(left.some(id => /รายการยา/.test(err[id] || '')) ? { use: Object.fromEntries(Object.entries(x.use).filter(([id]) => !/รายการยา/.test(err[id] || ''))), snap: { ...x.snap, ...Object.fromEntries(left.map(id => [id, (this.BOX_DRUGS || {})[id] || []])) } } : {}) }));
+        ...(left.some(id => /รายการยา/.test(err[id] || '')) ? { use: Object.fromEntries(Object.entries(x.use).filter(([id]) => !/รายการยา/.test(err[id] || ''))), snap: { ...x.snap, ...Object.fromEntries(left.filter(id => /รายการยา/.test(err[id] || '')).map(id => [id, (this.BOX_DRUGS || {})[id] || []])) } } : {}) }));
       this.flash(`⚠️ ${good.length ? `บันทึกแล้ว ${good.length} กล่อง (${names}) · ` : ''}ยังไม่ได้บันทึก ${left.map(id => id + (err[id] ? ` ${err[id]}` : '')).join(' · ')}`);
       return;
     }
@@ -10518,7 +10544,7 @@ td.l{text-align:left;padding-left:4px}
         const n = Number(v);
         if (!v || isNaN(n) || n <= 0) { this.setState({ thrMsg: 'กรอกตัวเลข 1–365 (ยังใช้ค่าเดิมอยู่)' }); return; }
         if (!window.EB_Notify || this._isOffline()) return;
-        window.EB_Notify.saveToFirestore({ thresholdDays: Math.min(Math.round(n), 365) }).then(ok => {
+        window.EB_Notify.saveToFirestore({ thresholdDays: Math.max(1, Math.min(Math.round(n), 365)) }).then(ok => {
           if (ok === false) this.flash('⚠️ บันทึกเกณฑ์แจ้งเตือนไม่สำเร็จ — ตรวจสอบการเชื่อมต่ออินเทอร์เน็ตแล้วลองใหม่');
           else this.setState({ thrMsg: n > 365 ? 'บันทึกแล้ว (สูงสุด 365 วัน)' : 'บันทึกแล้ว' });
         });
@@ -10593,7 +10619,7 @@ td.l{text-align:left;padding-left:4px}
     const _outN = (this.BOXES || []).filter(b => b.dispense && !b.receiver).map(b => b.id);
     vals.resetOutText = st.showResetBoxes && _outN.length ? `ยังมี ${_outN.length} กล่องอยู่ที่หน่วยงาน (${_outN.join(', ')}) ถ้ารีเซ็ต ระบบจะไม่รู้ว่ากล่องเหล่านี้อยู่ที่ไหน` : '';
 
-    vals.doLogout = () => this.askConfirm({ tone: 'plain', icon: 'logout', title: 'ออกจากระบบ?', body: 'คุณจะถูกนำกลับไปหน้าเข้าสู่ระบบ', yesLabel: 'ออกจากระบบ', noLabel: 'อยู่ต่อ', onYes: () => { this.logAction({ cat: 'auth', action: 'ออกระบบ', eb: '—', dept: '—', drug: 'ออกจากระบบโดยผู้ใช้' }); this.logout(); } });
+    vals.doLogout = () => this.askConfirm({ tone: 'plain', icon: 'logout', title: 'ออกจากระบบ?', body: 'คุณจะถูกนำกลับไปหน้าเข้าสู่ระบบ', yesLabel: 'ออกจากระบบ', noLabel: 'อยู่ต่อ', onYes: () => this._afterSaves(() => { this.logAction({ cat: 'auth', action: 'ออกระบบ', eb: '—', dept: '—', drug: 'ออกจากระบบโดยผู้ใช้' }); this.logout(); }) });
     // one state for "what is on screen is not the server's latest": a listener that
     // died (it restarts by itself) or the database not answering for 5 seconds
     vals.notLive = !!st.authed && !st.pubOffline && !!(st._syncError || st.dataStale);

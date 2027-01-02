@@ -1024,3 +1024,10 @@ Direct request, after the admin shared a screenshot of a different hospital app'
   4. `guardedAdminChangeTx` refuses (`NO_USER`) when the account was deleted meanwhile; it left an account with only a role.
   5. After changing one's own password the next reload keeps the login (`_sessK`).
   6. The KPI cards agree with an independent model over random events, all presets, past fiscal year, custom ranges and the comparison with the previous period. Repeat that after changing `_kpiCards`, `_kpiNums` or `_kpiPrevRange`.
+- **v3.2.9 — logging out waits for a save, several boxes stop at a lost connection, number search.** Where this disagrees with older notes above, this wins:
+  1. The audit entry is written after the answer to a save, which can take most of a minute, under the name of whoever is logged in THEN. Logging out meanwhile left it as "ระบบ" or under the next person. `EB_Sync.saving()` counts unanswered saves of a person (`_open`, in `_runTx`, `_plainTx` and the box reset; not background marks): logging out goes through `_afterSaves()`, and the reload after a new version and closing the page look at it too. The idle logout does not wait, on purpose.
+  2. `saveMulti` for dispensing went on with every box after the connection was lost (most of a minute each) and said "ยังไม่ได้จ่าย" although the box might have been saved. `_boxTx` leaves the reason in `this._txErr`; only a changed box goes on to the next. After a refusal only the boxes whose drugs changed get a fresh `snap`.
+  3. Quick search compares box numbers as numbers ("TR-07" was not found by 07), and a number no box has is searched as text ("50" finds 50% Glucose).
+  4. The handover text lists correction requests of the wards, without the free-text reason (it could hold patient data).
+  5. `networkFirst` uses the stored copy for an answer of 500 or more (an error page of a proxy used to replace the app).
+  6. The refill list and the 12-month swap plan agree with an independent model.
