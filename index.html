@@ -29,7 +29,6 @@
 #boot img{width:84px;height:84px}#boot i{display:block;width:150px;height:4px;border-radius:2px;overflow:hidden;background:rgba(255,255,255,.2)}#boot i::after{content:'';display:block;width:40%;height:100%;border-radius:2px;background:#6FE3C0;animation:bootbar 1.3s ease-in-out infinite}
 @keyframes bootbar{0%{transform:translateX(-100%)}100%{transform:translateX(250%)}}#boot p{margin:0;font-weight:400;font-size:15px}#boot button{min-height:46px;padding:0 24px;border:0;border-radius:12px;background:#fff;color:#14506E;font:inherit;cursor:pointer}#boot [hidden]{display:none}
 body:has(#dc-root) #boot{display:none}html.resuming body #boot{display:flex;z-index:2000}@media (prefers-reduced-motion:reduce){#boot i::after{width:100%;animation:none}}
-@media (max-width: 480px) { .lg-id .eb-chips { grid-template-columns: repeat(2, 1fr) !important; } }
 </style>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Emergency Box Management & Alert System</title>
@@ -2038,6 +2037,8 @@ html:has(.app-wrap), html:has(.app-wrap) body { overscroll-behavior: none; } /* 
 /* QR page: at the top, or it covers the review step at the bottom */
 body:has(.pb) .app-toast { top: calc(12px + env(safe-area-inset-top, 0px)); bottom: auto !important; }
 .pb-twice.bad { background: #FDEAEA; color: #A01B1B; } .pu-no { margin: 4px 0 10px; } .esh-r small { display: block; font-size: 12px; color: #52636F; }
+@media (max-width: 480px) { .lg-id .eb-chips { grid-template-columns: repeat(2, 1fr) !important; }
+  .hist-tools > button { flex: 1 1 40%; } html.tx1 .sc-line .sc-pick, html.tx2 .sc-line .sc-pick { flex: 1 1 auto; } }
 </style>
 </helmet>
 
@@ -3471,7 +3472,7 @@ class Component extends DCLogic {
   // and daysLeft shown in the alert banner could differ by ±1 from what
   // register/detail screens compute for the very same lot.
   // Must equal sw.js's CACHE_NAME suffix — .github/scripts/check-syntax.js fails the deploy if they differ.
-  get APP_VERSION() { return '3.3.3'; }
+  get APP_VERSION() { return '3.3.4'; }
   // Worked out once a minute: a single render asks for it hundreds of times, and
   // toLocaleString made that 85% of all the time spent drawing a screen.
   get TODAY() {
@@ -3700,6 +3701,15 @@ class Component extends DCLogic {
     if (k && patch[k] !== undefined && st.authed && st.screen === 'entry' && !st[land] && !st.submitting && st[k]) {
       patch[land] = true;
       this.flash(m === 'return' ? `${st[k]} ถูกรับคืนไปแล้วจากเครื่องอื่น` : `${st[k]} ไม่ได้อยู่ในห้องยาแล้ว กรุณาเลือกกล่องใหม่`);
+    }
+    // the box shown in Detail was renamed or taken out of use on another device: an open
+    // drug editor must never carry on with the next box in the list
+    const gone = st.authed && all.length && !all.includes(st.selectedEB) && this.RETIRED.find(b => b.id === st.selectedEB);
+    if (gone) {
+      const to = all.includes(gone.renamedTo) ? gone.renamedTo : '';
+      patch.selectedEB = to || all[0];
+      if (st.editDrugs) { this._bdBackup = null; patch.editDrugs = false; patch.boxDrugs = null; }
+      if (st.screen === 'detail') this.flash(`⚠️ ${gone.id} ${to ? `เปลี่ยนชื่อเป็น ${to} ` : 'ถูกเลิกใช้'}แล้วจากเครื่องอื่น${st.editDrugs ? ' รายการที่กำลังแก้ยังไม่ได้บันทึก' : ''}`);
     }
     if (Object.keys(patch).length) this.setState(patch);
   }
