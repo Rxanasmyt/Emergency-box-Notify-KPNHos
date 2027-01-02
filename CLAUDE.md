@@ -1045,3 +1045,7 @@ Direct request, after the admin shared a screenshot of a different hospital app'
   2. LINE counts BYTES (a Thai letter is 3): `buildDaily` measures with `bytes()` and lists fewer rows when the first page would pass 29 KB. `check-line.js` measures the same way.
   3. `_startWorkflow` reads the token again when GitHub refuses it: a screen that was logged in while the admin renewed it kept sending with the old one.
   4. `cacheFirst` does not keep an HTML answer: hosting answers a missing file with the app page and status 200.
+- **v3.3.3 — role changed while logged in, damaged account records, long names on the label.** Where this disagrees with older notes above, this wins:
+  1. When another admin took rights away, a screen of the admin that was open went blank, an open dialog stayed, and a nurse stayed on the entry form. `componentDidUpdate` now calls `_roleChanged(old)`: it tells the person, and with fewer rights closes what is no longer allowed. A new admin-only screen or dialog needs a line there.
+  2. An account whose name had been emptied in the console stopped the whole app for that person (`componentDidUpdate` set the name again and again). The users listener makes every account field text, and uses the username when there is no name.
+  3. Label PDF: with one long drug name the date of the "ยาที่ Exp เร็วที่สุด" line ran off the sheet. The name is shortened now, never the date; long staff names get smaller letters. `_printSheet` tables keep their right border on paper.

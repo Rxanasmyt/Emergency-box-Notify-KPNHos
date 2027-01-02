@@ -3471,7 +3471,7 @@ class Component extends DCLogic {
   // and daysLeft shown in the alert banner could differ by ±1 from what
   // register/detail screens compute for the very same lot.
   // Must equal sw.js's CACHE_NAME suffix — .github/scripts/check-syntax.js fails the deploy if they differ.
-  get APP_VERSION() { return '3.3.2'; }
+  get APP_VERSION() { return '3.3.3'; }
   // Worked out once a minute: a single render asks for it hundreds of times, and
   // toLocaleString made that 85% of all the time spent drawing a screen.
   get TODAY() {
@@ -4975,10 +4975,11 @@ class Component extends DCLogic {
       this.logout();
       this.setState({ loginError: 'บัญชีของคุณถูกระงับการใช้งาน กรุณาติดต่อผู้ดูแลระบบ' });
     } else if (['role', 'name', 'dept'].some(k => me[k] !== undefined && me[k] !== this.state.currentUser[k])) {
-      const was = this.state.currentUser, now = { ...was, role: me.role, name: me.name || was.name, dept: me.dept }, sign = {};
+      const was = this.state.currentUser, now = { ...was, role: me.role, name: me.name, dept: me.dept }, sign = {};
       // forms already open are signed with the corrected name too
       ['regPreparer', 'regChecker', 'dispenser', 'retReceiver', 'swapReceiver'].forEach(k => { if (this.state[k] && this.state[k] === was.name) sign[k] = now.name; });
       this.setState({ currentUser: now, ...sign });
+      if (now.role !== was.role) this._roleChanged(was.role);
     }
     this._maybeOpenTasks(false);
   }
@@ -7284,7 +7285,7 @@ ${x.b.dispense ? `<h2>การใช้ยา</h2>${x.use.length ? `<table><the
 @font-face{font-family:Sarabun;src:url(${window.location.origin}/fonts/Sarabun-Regular.ttf)}@font-face{font-family:Sarabun;font-weight:700;src:url(${window.location.origin}/fonts/Sarabun-Bold.ttf)}
 *{box-sizing:border-box}body{font:15px/1.5 Sarabun,sans-serif;color:#111;margin:0;padding:22px}header{display:flex;align-items:flex-start;gap:16px;margin-bottom:14px}h1{font-size:20px;margin:0}header p{margin:2px 0 0;font-size:13px}button{margin-left:auto;font:700 15px Sarabun,sans-serif;padding:9px 22px;border:0;border-radius:9px;background:#1A6FA3;color:#fff;cursor:pointer}
 table{width:100%;border-collapse:collapse}th,td{border:1px solid #777;padding:6px 9px;text-align:left;vertical-align:top}th{background:#e6ebef}td.n,th.n{text-align:center;white-space:nowrap}tr{break-inside:avoid}.g{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.c{border:1px solid #bbb;border-radius:8px;padding:10px;text-align:center;font-size:13px;break-inside:avoid}.c img{width:130px;height:130px;display:block;margin:0 auto 6px}
-footer{margin-top:26px;display:flex;gap:40px;font-size:14px}@media print{button{display:none}body{padding:0}}@page{size:A4;margin:12mm}</style></head><body><header><div><h1>${this._esc(title)}</h1><p>โรงพยาบาลกรงปินัง · พิมพ์เมื่อ ${this.fmtISO(this.isoOf(this.TODAY))} ${this.nowTime()} น.</p></div><button onclick="print()">พิมพ์</button></header>${body}</body></html>`);
+footer{margin-top:26px;display:flex;gap:40px;font-size:14px}@media print{button{display:none}body{padding:0 1px}}@page{size:A4;margin:12mm}</style></head><body><header><div><h1>${this._esc(title)}</h1><p>โรงพยาบาลกรงปินัง · พิมพ์เมื่อ ${this.fmtISO(this.isoOf(this.TODAY))} ${this.nowTime()} น.</p></div><button onclick="print()">พิมพ์</button></header>${body}</body></html>`);
     win.document.close();
   }
   // What the pharmacy must take from stock to make every box complete again:
@@ -8023,6 +8024,20 @@ ${parts.map(B => `<table class="m"><thead><tr><th>รายการยา</th>$
   // users/PINs/reset-boxes again without a direct Firestore console edit
   _activeAdminCount(excludingUsername) {
     return this.state.users.filter(u => u.role === 'admin' && (u.status || 'active') === 'active' && u.username !== excludingUsername).length;
+  }
+  // Another admin changed the role of the person using this screen. With fewer rights, a
+  // screen or dialog that is no longer allowed is closed (an admin screen went blank).
+  _roleChanged(old) {
+    const s = this.state, me = s.currentUser, r = me.role, rank = ['nurse', 'technician', 'pharmacist', 'admin'];
+    this.flash(`บทบาทของคุณถูกเปลี่ยนเป็น ${(this.ROLES[r] || { label: r }).label}`);
+    if (rank.indexOf(r) >= rank.indexOf(old)) return;
+    const f = { confirm: null, boxEd: null, boxRn: null, showResetBoxes: false, voidUse: null, undo: null, expiryActionModal: null, boxOpenActionModal: null, showAddUser: false, editUser: '', nu_name: '', nu_username: '', nu_role: 'technician', nu_dept: 'ห้องยา', nu_pass: '' };
+    if (s.showChangePw && s.changePwUsername !== me.username) Object.assign(f, { showChangePw: false, changePwOld: '', changePwNew: '', changePwConfirm: '', changePwError: '' });
+    if (s.editDrugs && !this._canEditDrugs(s.selectedEB)) { this._bdBackup = null; Object.assign(f, { editDrugs: false, boxDrugs: null }); }
+    if (r === 'nurse') { this._regTouched = false; Object.assign(f, { multi: null, showRefill: false, showHandover: false, usSum: null, sheet: '', sheetSel: '', sheetPast: null, scan: null }); this._scanStop(); }
+    if (r === 'nurse' && s.screen === 'entry') Object.assign(f, this._clearDirtyFields(s.formMode), { boxDrugs: null, screen: 'dashboard' });
+    if (['users', 'notify', 'kpi'].includes(s.screen)) f.screen = 'dashboard';
+    this.setState(f);
   }
   async setUserRole(username, role) {
     if (this._isOffline()) return;
@@ -9722,12 +9737,15 @@ td.l{text-align:left;padding-left:4px}
     doc.setFont('Sarabun', 'bold'); doc.setFontSize(12);
     doc.text('ยาที่ Exp เร็วที่สุด', ML, y);
     doc.setFont('Sarabun', 'normal');
+    const sign = (t, x) => { const z = doc.getFontSize(), w = doc.getTextWidth(t || ''); if (w > MR - x) doc.setFontSize(Math.max(6, z * (MR - x) / w)); doc.text(t, x, y); doc.setFontSize(z); }; // a long name gets smaller letters
     const nearLabelW = doc.getTextWidth('ยาที่ Exp เร็วที่สุด');
     // several drugs can share the date: keep the line inside the sheet (the
     // table above marks every one of them)
     let near = nearText;
     for (let n = nearDrugNames.length - 1; n > 0 && doc.getTextWidth(near) > CW - nearLabelW - 3; n--)
       near = nearDrugNames.slice(0, n).map(x => parseDrug(x).drug).join(', ') + ` +${nearDrugNames.length - n} รายการ  ` + fmtCE(nearDate);
+    // one long name: shorten the name, never lose the date over the edge
+    for (let nm = nearDrugNames.length ? parseDrug(nearDrugNames[0]).drug : '', tail = nearDrugNames.length > 1 ? `… +${nearDrugNames.length - 1} รายการ  ` : '…  '; nm.length > 6 && doc.getTextWidth(near) > CW - nearLabelW - 3;) { nm = nm.slice(0, -1).replace(/[\s\u0e31\u0e34-\u0e3a\u0e47-\u0e4e]+$/, ''); near = nm + tail + fmtCE(nearDate); }
     doc.text(near, ML + nearLabelW + 3, y);
     doc.line(ML + nearLabelW + 3, y + 0.8, MR, y + 0.8);
 
@@ -9754,7 +9772,7 @@ td.l{text-align:left;padding-left:4px}
     doc.setFont('Sarabun', 'bold'); doc.setFontSize(10.5);
     doc.text('ผู้จัด', ML, y);
     doc.setFont('Sarabun', 'normal');
-    doc.text(preparer, ML + 10, y);
+    sign(preparer, ML + 10);
     doc.line(ML + 10, y + 0.8, MR, y + 0.8);
 
     y += 7.5 * _k;
@@ -9762,7 +9780,7 @@ td.l{text-align:left;padding-left:4px}
     doc.text('ผู้ตรวจสอบ', ML, y);
     const chkX = ML + doc.getTextWidth('ผู้ตรวจสอบ') + 2;
     doc.line(chkX, y + 0.8, MR, y + 0.8);
-    if (known.checker) { doc.setFont('Sarabun', 'normal'); doc.text(known.checker, chkX + 1, y); }
+    if (known.checker) { doc.setFont('Sarabun', 'normal'); sign(known.checker, chkX + 1); }
 
     y += 4 * _k;
     doc.setLineWidth(0.4);

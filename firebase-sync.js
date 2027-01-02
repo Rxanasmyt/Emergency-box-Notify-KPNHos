@@ -72,6 +72,9 @@ function _startUsersListener(){
       const users=[],seen=new Set();
       snap.forEach(doc=>{
         const u={uid:doc.id,...doc.data()};
+        // the login and every name on screen count on text; the console can leave a number or nothing
+        ['username','password','role','status','dept'].forEach(k=>{if(u[k]!=null&&typeof u[k]!=='string')u[k]=typeof u[k]==='object'?'':String(u[k]);});
+        u.name=typeof u.name==='object'?u.username:String(u.name||'').trim()||u.username;
         if(u.username&&!seen.has(u.username)){seen.add(u.username);users.push(u);}
       });
       component.setState({users,usersSynced:true});
